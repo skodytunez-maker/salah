@@ -98,6 +98,8 @@ export default Object.freeze({
   "aboutUi.portraits": "مصادر الصور الشخصية",
   "aboutUi.alphabetAudio": "صوتيات الحروف:",
   "aboutUi.alphabetLicenses": "تراخيص صوتيات الحروف",
+  "onboardingUi.liveWallpapers": "خلفيات حية",
+  "onboardingUi.reciterCount": "أكثر من ٧٠ قارئًا للقرآن",
   "onboardingUi.welcome": "مرحبًا بك",
   "onboardingUi.note": "اختر مدينة وطريقة للحساب. لا يلزم التسجيل. تُحفظ علاماتك الشخصية على جهازك.",
   "onboardingUi.chooseCity": "تحديد المدينة",

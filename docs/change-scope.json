@@ -1,74 +1,134 @@
 {
   "schema": 1,
-  "version": 578,
-  "baseCommit": "38562a9fb9e329eadf80c74b44ef16ede4fd9648",
-  "baseTree": "001dfefd586503f213cd5660f2a7b558034e8c71",
-  "note": "Prominent personal Adjr menu button and shareable invitation code. No change to registration or attribution.",
-  "previousReleaseSource": "export const APP_VERSION=577;\nexport const APP_UPDATED_AT='2026-12-03';\nexport const APP_UPDATE_DATE='3 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":523,\"date\":\"2026-11-19\",\"changes\":[\"Темы переписок: восемь тёмных оформлений, свои обои и сохранение темы для каждой переписки на этом устройстве.\"]};\nexport const APP_NEWS_UNTIL='2026-11-26T23:59:59Z';\n",
+  "version": 579,
+  "baseCommit": "622480d079f899ca9761ffed79c74b8e74fbc68e",
+  "baseTree": "37aa1a0f3e140fdce498e5f96f9b62bd71968e17",
+  "note": "Five first-launch highlights and three QuranEnc meaning editions (Arabic, Bengali and French).",
+  "previousReleaseSource": "export const APP_VERSION=578;\nexport const APP_UPDATED_AT='2026-12-03';\nexport const APP_UPDATE_DATE='3 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":523,\"date\":\"2026-11-19\",\"changes\":[\"Темы переписок: восемь тёмных оформлений, свои обои и сохранение темы для каждой переписки на этом устройстве.\"]};\nexport const APP_NEWS_UNTIL='2026-11-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Build the next quiet update and refresh exact offline resource sizes."
+      "reason": "Build the next quiet update."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Build the next quiet update and refresh exact offline resource sizes."
+      "reason": "Refresh the cached shell and exact source sizes."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Verify that only the requested Adjr change is stacked on the locked 577 candidate."
+      "reason": "Scope this update to first-launch information and language editions."
     },
     {
       "path": "dist/js/app.js",
-      "reason": "Show the personal Adjr code above totals and share it explicitly from the menu."
+      "reason": "Add localized feature highlights to the existing first-launch flow."
     },
     {
-      "path": "dist/js/account-referrals.js",
-      "reason": "Show the personal Adjr code above totals and share it explicitly from the menu."
+      "path": "dist/style.css",
+      "reason": "Style five mobile first-launch highlights."
     },
     {
-      "path": "dist/css/quran-awards.css",
-      "reason": "Show the personal Adjr code above totals and share it explicitly from the menu."
+      "path": "dist/js/i18n/public/ar.js",
+      "reason": "Localize the first-launch highlights."
     },
     {
-      "path": "dist/js/i18n/referrals/index.js",
-      "reason": "Localize the invitation action and message."
+      "path": "dist/js/i18n/public/az.js",
+      "reason": "Localize the first-launch highlights."
     },
     {
-      "path": "scripts/check-account-referrals.mjs",
-      "reason": "Exercise the menu button, stable account scope and invitation sharing."
+      "path": "dist/js/i18n/public/de.js",
+      "reason": "Localize the first-launch highlights."
+    },
+    {
+      "path": "dist/js/i18n/public/en.js",
+      "reason": "Localize the first-launch highlights."
+    },
+    {
+      "path": "dist/js/i18n/public/kk.js",
+      "reason": "Localize the first-launch highlights."
+    },
+    {
+      "path": "dist/js/i18n/public/ru.js",
+      "reason": "Localize the first-launch highlights."
+    },
+    {
+      "path": "dist/js/i18n/public/tg.js",
+      "reason": "Localize the first-launch highlights."
+    },
+    {
+      "path": "dist/js/i18n/public/uz.js",
+      "reason": "Localize the first-launch highlights."
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Localize the invitation action and message."
+      "reason": "Rebuild the corresponding locale catalogue."
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Localize the invitation action and message."
+      "reason": "Rebuild the corresponding locale catalogue."
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Localize the invitation action and message."
+      "reason": "Rebuild the corresponding locale catalogue."
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Localize the invitation action and message."
+      "reason": "Rebuild the corresponding locale catalogue."
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Localize the invitation action and message."
+      "reason": "Rebuild the corresponding locale catalogue."
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Localize the invitation action and message."
+      "reason": "Rebuild the corresponding locale catalogue."
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Localize the invitation action and message."
+      "reason": "Rebuild the corresponding locale catalogue."
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Localize the invitation action and message."
+      "reason": "Rebuild the corresponding locale catalogue."
+    },
+    {
+      "path": "dist/data/quran-translation-manifest.json",
+      "reason": "Pin QuranEnc Arabic, Bengali and French editions with all verse mappings verified."
+    },
+    {
+      "path": "dist/js/quran-translations.js",
+      "reason": "Validate the new publisher editions and preserve the existing cache and source validation."
+    },
+    {
+      "path": "dist/js/quran.js",
+      "reason": "Apply Arabic right-to-left direction to meaning text, notes and search results."
+    },
+    {
+      "path": "dist/js/quran-translation-picker.js",
+      "reason": "Display native language names and direction for the new choices."
+    },
+    {
+      "path": "dist/js/quran-ayah-card.js",
+      "reason": "Render Arabic tafsir right-to-left in the existing export."
+    },
+    {
+      "path": "docs/content-rights-register.json",
+      "reason": "Record the publication conditions and verified coverage of the three new editions."
+    },
+    {
+      "path": "scripts/check-app-start.mjs",
+      "reason": "Check the requested change through existing app entry points."
+    },
+    {
+      "path": "scripts/check-quran-translations.mjs",
+      "reason": "Check the requested change through existing app entry points."
+    },
+    {
+      "path": "scripts/check-quran-translation-picker.mjs",
+      "reason": "Check the requested change through existing app entry points."
+    },
+    {
+      "path": "scripts/check-quran-library-language.mjs",
+      "reason": "Check the requested change through existing app entry points."
     }
   ],
   "generated": [
@@ -1460,7 +1520,7 @@
     },
     {
       "path": "dist/css/quran-awards.css",
-      "sha": "75872753dc077cfb70be09defb4ad9677dc3c0c0"
+      "sha": "0b1edae1b9e8015544e7993fec2954378de690c7"
     },
     {
       "path": "dist/css/radio-preview.css",
@@ -2604,7 +2664,7 @@
     },
     {
       "path": "dist/js/account-referrals.js",
-      "sha": "2797532aab71254a4073cabfacbaec2b24eed2e5"
+      "sha": "a791bdabcfa5080f97fe0f34d199867edbd5c950"
     },
     {
       "path": "dist/js/account-summary-core.js",
@@ -2692,7 +2752,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "3cd759abdf25f170ed469196cf5635e08409b034"
+      "sha": "717a96d14dd2ae7981318ffca037e2901b153898"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2712,7 +2772,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "e926a93c180ee541ebe08007c355853ed72f6bb6"
+      "sha": "942db0c42ed5c615649a4e314c62275fb9dc4682"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3012,35 +3072,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "edae4690abe05ee64434d057f310cb3066bf0808"
+      "sha": "64b15bc84e0f58a0b818cc93af24ba55314aa762"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "ef176e1f34058c6e82bc913d5931ee3831bef709"
+      "sha": "a7228e8a53aa7b91a0c61837d624d857563dfbd7"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "10c76a127556cb174cbb65f815848fd325298a3f"
+      "sha": "b938ef516b6ca9182ffe648467e45538507fd1de"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "b5ef610077c3ff45b6eff989aa01544228eb85e7"
+      "sha": "fa690d6c5ebe3c862ea91cadead9d57684b35e85"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "0914b090c4d19f35131cecb65866a5e10037915b"
+      "sha": "fc1d0ef8694a359ffe0465a4bdc0e22526fe7455"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "01ff8f6d3560d758b976ad6c1c49b98aa85cc8a6"
+      "sha": "4142e28bfa6b6195fb58b342f2caea630973026a"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "0768bda198045490ae99e96428e07946465aaa76"
+      "sha": "d714250f444ac97eadfb7a50476ed41feff82ce5"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "9b446137652d61cbc61fd042ac367c01ac6f95da"
+      "sha": "dacc80af894fc8d7c3359950b6fc3b15de99aa94"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -3796,7 +3856,7 @@
     },
     {
       "path": "dist/js/i18n/referrals/index.js",
-      "sha": "74bd51629302f05bada7583b3e47d9acb613229c"
+      "sha": "9b3d46a0220e92494d78c5b51d90b60fa3a701c8"
     },
     {
       "path": "dist/js/i18n/release/ar.js",
@@ -5256,7 +5316,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "564827de92cdbbb107f99ed6d79a59b715559bec"
+      "sha": "248bf9d89b31b1e838c801f154840b57b00bd292"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5804,7 +5864,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "d8e27475633d6034efda440619a15d15195d5539"
+      "sha": "fa700b6dcbc9981eebf84811c10bd2b3d971b118"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6740,7 +6800,7 @@
     },
     {
       "path": "scripts/check-account-referrals.mjs",
-      "sha": "968723d409e75af57d6650a1a2c21d4dbb1af2c1"
+      "sha": "4f043752645647b9ace09c90a9889a804d4a4973"
     },
     {
       "path": "scripts/check-activity-presence.mjs",

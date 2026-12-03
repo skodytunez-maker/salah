@@ -7,11 +7,12 @@ assert.equal(createHash('sha256').update(manifest).digest('hex'),TRANSLATION_MAN
 const data=JSON.parse(manifest),az=data.editions.find(row=>row.providerKey==='azeri_musayev');
 assert.equal(createHash('sha256').update(source).digest('hex'),az.surahSha256[0]);
 const index=JSON.parse(await readFile(new URL('../dist/data/quran-index.json',import.meta.url),'utf8'));
-assert.deepEqual(data.surahAyahs,index.surahs.map(row=>row.ayahs));assert.equal(data.editions.length,7);
-assert.equal(new Set(data.editions.map(row=>row.id)).size,7);
-for(const row of data.editions){assert.equal(row.surahSha256.length,114);assert.equal(row.publisher,'QuranEnc.com');assert.equal(row.format,'publisher-api-v1');assert.match(row.source,/^https:\/\/quranenc\.com\/en\/browse\/[a-z_]+$/);assert.equal(row.terms,'https://quranenc.com/en/home');}
+assert.deepEqual(data.surahAyahs,index.surahs.map(row=>row.ayahs));assert.equal(data.editions.length,10);
+assert.equal(new Set(data.editions.map(row=>row.id)).size,10);
+for(const row of data.editions){assert.equal(row.surahSha256.length,114);assert.equal(row.publisher,'QuranEnc.com');assert.equal(row.format,'publisher-api-v1');assert.match(row.source,/^https:\/\/quranenc\.com\/(?:ar|bn|en|fr)\/browse\/[a-z_]+$/);assert.equal(row.terms,['ar','bn','fr'].includes(row.language)?'https://quranenc.com/ar/home/about/terms-of-use':'https://quranenc.com/en/home');}
 assert.ok(data.editions.filter(row=>row.language==='uz').every(row=>row.script==='Cyrl'),'Source Uzbek script is not silently transliterated to match the UI');
-assert.ok(data.editions.every(row=>row.language!=='ar'&&!/mokhtasar|tafsir/i.test(row.id)),'This catalogue does not restore public Tafsir');
+assert.deepEqual(data.editions.filter(row=>['ar','bn','fr'].includes(row.language)).map(({providerKey,language,script,direction})=>[providerKey,language,script,direction]),[['arabic_mokhtasar','ar','Arab','rtl'],['bengali_rwwad','bn','Beng','ltr'],['french_rashid','fr','Latn','ltr']]);
+assert.ok(data.editions.every(row=>!/saadi|kathir/i.test(row.id)),'The restricted authors are absent from the public catalogue');
 const stored=new Map(),calls=[];let offline=false,corrupt=false,putFails=false;
 const cache={match:async key=>stored.get(key)?.clone(),put:async(key,response)=>{if(putFails)throw Error('full');stored.set(key,response.clone());},delete:async key=>stored.delete(key)};
 const cacheStorage={open:async name=>{assert.equal(name,QURAN_TRANSLATION_CACHE);return cache;}};
@@ -23,7 +24,7 @@ const fetcher=async(url,options)=>{
  return new Response(corrupt?Buffer.from(source.toString().replace('Allaha','<script>')):source);
 };
 const library=createQuranTranslationLibrary({fetcher,cacheStorage,baseURL:'https://salah.invalid/salah/'});
-const list=await library.list();assert.equal(list.length,7);assert.equal('surahSha256'in list[0],false);
+const list=await library.list();assert.equal(list.length,10);assert.equal('surahSha256'in list[0],false);
 const result=await library.loadSurah(az.id,1,{requireStored:true});assert.equal(result.verses.length,7);assert.equal(result.language,'az');
 const original=JSON.parse(source).result;
 for(let i=0;i<7;i++){assert.equal(result.verses[i].translation,original[i].translation);assert.equal(result.verses[i].footnotes,original[i].footnotes);assert.equal(result.verses[i].sourceArabic,original[i].arabic_text);assert.equal(result.verses[i].number,i+1);}
@@ -33,7 +34,7 @@ offline=true;const before=calls.length;assert.deepEqual(await library.loadSurah(
 // supplied by the installed app/SW and forbid every publisher request entirely.
 let coldManifestReads=0;
 const cold=createQuranTranslationLibrary({cacheStorage,baseURL:'https://salah.invalid/salah/',fetcher:async(url,options)=>{assert.equal(url,'https://salah.invalid/salah/data/quran-translation-manifest.json');assert.equal(options.credentials,'omit');coldManifestReads++;return new Response(manifest);}});
-assert.deepEqual(await cold.loadSurah(az.id,1),result,'A new app session revalidates cached publisher bytes using the locally supplied pinned manifest');assert.equal(coldManifestReads,1);assert.equal((await cold.list()).length,7);assert.equal(coldManifestReads,1);
+assert.deepEqual(await cold.loadSurah(az.id,1),result,'A new app session revalidates cached publisher bytes using the locally supplied pinned manifest');assert.equal(coldManifestReads,1);assert.equal((await cold.list()).length,10);assert.equal(coldManifestReads,1);
 const workerSource=await readFile(new URL('../dist/sw.js',import.meta.url),'utf8');assert.ok(JSON.parse(workerSource.match(/const ASSETS=(\[[^\n]*\]);/)[1]).includes('./data/quran-translation-manifest.json'),'The installed shell includes the pinned manifest needed on a cold offline start');
 offline=false;const key=[...stored.keys()][0];stored.set(key,new Response('{"result":[]}'));
 assert.deepEqual(await library.loadSurah(az.id,1),result,'A corrupt cached file is discarded and replaced by verified publisher bytes');
@@ -58,4 +59,4 @@ for(const name of ['index.html','owner.html','share.html']){
  const html=await readFile(new URL('../dist/'+name,import.meta.url),'utf8'),policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
  assert.ok(policy.split(';').find(row=>row.trim().startsWith('connect-src ')).trim().split(/\s+/).includes('https://quranenc.com'));
 }
-console.log('PASS: seven author/version/script-labelled editions, 798 pinned surah hashes and exact Quran mapping; verified publisher text/notes, offline reuse, corrupt-cache recovery, denied writes, tampering, cancellation, whole-response timeout and bounded source origin.');
+console.log('PASS: ten author/version/script-labelled editions, 1140 pinned surah hashes and exact Quran mapping; verified publisher text/notes, offline reuse, corrupt-cache recovery, denied writes, tampering, cancellation, whole-response timeout and bounded source origin.');

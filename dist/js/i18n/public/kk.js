@@ -98,6 +98,8 @@ export default Object.freeze({
   "aboutUi.portraits": "Портреттердің дереккөздері",
   "aboutUi.alphabetAudio": "Әліпби аудиосы:",
   "aboutUi.alphabetLicenses": "Әліпби аудиосының лицензиялары",
+  "onboardingUi.liveWallpapers": "Жанды тұсқағаздар",
+  "onboardingUi.reciterCount": "70-тен астам Құран қарисы",
   "onboardingUi.welcome": "ҚОШ КЕЛДІҢІЗ",
   "onboardingUi.note": "Қала мен есептеу әдісін таңдаңыз. Тіркелу қажет емес. Жеке белгілер құрылғыңызда сақталады.",
   "onboardingUi.chooseCity": "Қаланы көрсету",

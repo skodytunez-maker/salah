@@ -98,6 +98,8 @@ export default Object.freeze({
   "aboutUi.portraits": "Portret mənbələri",
   "aboutUi.alphabetAudio": "Əlifba audiosu:",
   "aboutUi.alphabetLicenses": "Əlifba audiosunun lisenziyaları",
+  "onboardingUi.liveWallpapers": "Canlı divar kağızları",
+  "onboardingUi.reciterCount": "70-dən çox Quran qarisi",
   "onboardingUi.welcome": "XOŞ GƏLMİSİNİZ",
   "onboardingUi.note": "Şəhər və hesablama üsulunu seçin. Qeydiyyat lazım deyil. Şəxsi qeydlər cihazınızda saxlanılır.",
   "onboardingUi.chooseCity": "Şəhəri göstər",

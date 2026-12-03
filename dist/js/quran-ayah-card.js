@@ -129,7 +129,7 @@ async function renderCards(surah,verse,meta,options){
   ctx.font='76px serif';ctx.fillText('SALAH',width/2,220+topInset+contentOffset);
   ctx.font='25px sans-serif';ctx.direction=exportLabels.direction;ctx.fillText(exportLabels.quran,width/2,275+topInset+contentOffset);
   ctx.fillStyle=colors[2];let y=330+topInset+contentOffset+Math.max(0,(capacity-lines.reduce((n,r)=>n+r.height,0))/2)+(lines[0]?.size||0);
-  for(const row of lines){ctx.direction=row.arabic?'rtl':'ltr';ctx.textAlign='center';if(row.font){ctx.font=row.font;ctx.fillText(row.text,width/2,y);}y+=row.height;}
+  for(const row of lines){ctx.direction=row.arabic||surah.translationInfo?.direction==='rtl'?'rtl':'ltr';ctx.textAlign='center';if(row.font){ctx.font=row.font;ctx.fillText(row.text,width/2,y);}y+=row.height;}
   ctx.direction='ltr';ctx.textAlign='center';ctx.font='30px sans-serif';ctx.fillStyle=colors[3];ctx.fillText(meta.name+(pages.length>1?' · '+(i+1)+'/'+pages.length:''),width/2,contentHeight-235-bottomInset+contentOffset);
   if(hasTranslation){ctx.font='21px sans-serif';if(surah.translationInfo){const measured=ctx.measureText(exportLabels.translation).width;ctx.font=Math.max(12,Math.min(21,21*(width-pad*2)/Math.max(1,measured)))+'px sans-serif';}ctx.globalAlpha=.75;ctx.direction=exportLabels.direction;ctx.fillText(exportLabels.translation,width/2,contentHeight-192-bottomInset+contentOffset);if(surah.translationInfo){ctx.font='14px sans-serif';ctx.direction='ltr';ctx.fillText(surah.translationInfo.source,width/2,contentHeight-168-bottomInset+contentOffset);}ctx.globalAlpha=1;}
   ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(430,contentHeight-153-bottomInset+contentOffset);ctx.lineTo(650,contentHeight-153-bottomInset+contentOffset);ctx.stroke();ctx.globalAlpha=1;
