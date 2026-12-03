@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import{settingsSectionLabel}from '../dist/js/settings-section-label.js';
+import{makkahArabicName,isMakkahArabicName,isMakkahName}from '../dist/js/makkah-prayer.js';
 import{Window}from '../tests/staff/node_modules/happy-dom/lib/index.js';
 
 const win=new Window({url:'https://fixture.invalid/#settings?section=appearance'}),doc=win.document;
 Object.assign(globalThis,{window:win,document:doc,localStorage:win.localStorage,sessionStorage:win.sessionStorage,Event:win.Event,CustomEvent:win.CustomEvent});
 globalThis.fetch=async()=>{throw Error('Network is forbidden in Settings language checks');};
 doc.body.innerHTML='<main id="app"></main><dialog id="modal"><div id="modal-content"></div></dialog><div id="toast" hidden></div>';
-const[{t,setInterfaceLanguage,translateUi,getLocale,subscribeLanguage},{initializeInterfaceLanguage},{esc,modal,closeModal},{latestRequest},{mountCacheSettings},{validateBackup,createBackup,restoreBackup},{settings,updateSettings},{releaseDate,updateStatusMessage}]=await Promise.all([
+const[{t,setInterfaceLanguage,translateUi,getLocale,subscribeLanguage},{initializeInterfaceLanguage},{esc,modal,closeModal},{latestRequest,makkahFromQuery},{mountCacheSettings},{validateBackup,createBackup,restoreBackup},{settings,updateSettings},{releaseDate,updateStatusMessage}]=await Promise.all([
  import('../dist/js/i18n.js'),import('../dist/js/language-settings.js'),import('../dist/js/ui.js'),import('../dist/js/city-data.js'),import('../dist/js/storage-cache.js'),import('../dist/js/backup.js'),import('../dist/js/storage.js'),import('../dist/js/pwa-updates.js')
 ]);
 updateSettings({uiLanguage:'ru',city:{name:'Настройки',latitude:57.15,longitude:65.53,timezone:'Asia/Yekaterinburg'},method:3,school:1});
@@ -21,7 +22,7 @@ async function fixture(file,names,deps={}){
 // are not translation keys, including a city whose name is a Russian UI label.
 const city={name:'Настройки',country:'Россия',latitude:57.15,longitude:65.53,timezone:'Asia/Yekaterinburg'};
 let finishSearch,chosen=null,searchCalls=0;
-const cityApi=await fixture('city-dialog',['openCityDialog'],{personalDataAllowed:()=>true,localCities:()=>[city],latestRequest,searchCities:()=>{searchCalls++;return new Promise(resolve=>finishSearch=resolve);},locateCity:async()=>city,getDevicePosition:async()=>({coords:{latitude:57.15,longitude:65.53}})});
+const cityApi=await fixture('city-dialog',['openCityDialog'],{personalDataAllowed:()=>true,localCities:()=>[city],latestRequest,makkahFromQuery,makkahArabicName,isMakkahArabicName,isMakkahName,searchCities:()=>{searchCalls++;return new Promise(resolve=>finishSearch=resolve);},locateCity:async()=>city,getDevicePosition:async()=>({coords:{latitude:57.15,longitude:65.53}})});
 cityApi.openCityDialog(city,value=>{chosen=value;});
 const form=doc.getElementById('city-search'),input=doc.getElementById('city-name'),results=doc.getElementById('city-results');
 input.value='Ме';input.dispatchEvent(new win.Event('input',{bubbles:true}));

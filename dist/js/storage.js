@@ -2,6 +2,7 @@ import{UI_LANGUAGE_CODES}from './interface-languages.js';
 import{wallpaperChoice}from './wallpapers.js';
 import{backgroundMode}from './day-night.js';
 import{personalTime}from './tahajjud.js';
+import{isSaudiMakkah,makkahCountry}from './makkah-prayer.js';
 
 export let storageAvailable=true;
 export const storageWarnings=[];
@@ -87,7 +88,8 @@ export function normalizeSettings(value,{strict=false,warnings=[]}={}){
    if(!Number.isFinite(city.latitude)||Math.abs(city.latitude)>90||!Number.isFinite(city.longitude)||Math.abs(city.longitude)>180)throw Error();
    if(typeof city.timezone!=='string'||city.timezone.length>80)throw Error();
    new Intl.DateTimeFormat('ru',{timeZone:city.timezone}).format(0);
-   result[cityKey]={name:city.name.trim(),country:city.country??'',latitude:city.latitude,longitude:city.longitude,timezone:city.timezone};
+   const country=isSaudiMakkah(city)?makkahCountry:city.country??'';
+   result[cityKey]={name:city.name.trim(),country,latitude:city.latitude,longitude:city.longitude,timezone:city.timezone};
   }catch{bad('Некорректный город, координаты или часовой пояс.')}
  }
  if(result.travelEnabled){result.travelHomeCity=result.travelHomeCity||result.city;if(result.travelActive==='away'&&!result.travelCity)result.travelActive='home';result.city=result.travelActive==='away'?result.travelCity:result.travelHomeCity;}else result.travelActive='home';

@@ -1,6 +1,7 @@
 import {settings,read,write,storageProblem} from './storage.js';
 import {normalizeTyumenSource,tyumenSourceFiles,matchesTyumenSource} from './tyumen-source.js';
 import {firstAsrValid,parseFirstAsrCalendar,mergeFirstAsr,firstAsrSourceUrl} from './asr-first.js';
+import {makkahIshaTime,usesMakkahIsha} from './makkah-prayer.js';
 const tyumenCity=city=>/^(Тюмень|Tyumen)$/i.test(city?.name||'')&&Math.abs(Number(city?.latitude)-57.1522)<0.2&&Math.abs(Number(city?.longitude)-65.5272)<0.3;
 export function usesAlHakk(){return tyumenCity(settings.city)}
 export function isTyumenTable(data){return data?.source==='al-hakk'||data?.source==='tyumen-table'}
@@ -77,7 +78,26 @@ export async function loadPrayerMonth(context,day,{force=false,signal,prefetchMo
  })();
  inflight.set(requestKey,promise);try{return await promise}finally{inflight.delete(requestKey)}
 }
-export function timingsFor(day,days,school=settings.school){const data=days[day];if(!data||usesAlHakk()&&!matchesTyumenSource(settings.tyumenTimeSource,data))return null;let times={};for(const p of ['Sunrise',...prayers.map(p=>p[0])]){let stamp=Date.parse(data.timings[p]);if(isTyumenTable(data)&&p==='Asr'&&Number(school)===0){stamp=firstAsrValid(day,data,data.asrFirst)?Date.parse(data.asrFirst):null}if(!isTyumenTable(data)&&settings.mosque&&p!=='Sunrise'){const input=settings.mosqueTimes[p];if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(input||''))return null;const iso=data.timings[p];stamp=Date.parse(day+'T'+input+':00'+iso.slice(-6))}if(p!=='Sunrise'&&Number.isFinite(stamp))stamp+=Number((isTyumenTable(data)?settings.tableOffsets:settings.offsets)?.[p]||0)*60000;times[p]=stamp}return times}
+export function timingsFor(day,days,school=settings.school){
+ const data=days[day];
+ if(!data||usesAlHakk()&&!matchesTyumenSource(settings.tyumenTimeSource,data))return null;
+ const table=isTyumenTable(data),offsets=table?settings.tableOffsets:settings.offsets,times={};
+ const isha=!table&&usesMakkahIsha(settings)?makkahIshaTime(data.timings.Maghrib,data.hijri?.month?.number):null;
+ for(const p of ['Sunrise',...prayers.map(p=>p[0])]){
+  let stamp=Date.parse(data.timings[p]);
+  if(p==='Isha')stamp=isha??stamp;
+  if(table&&p==='Asr'&&Number(school)===0)stamp=firstAsrValid(day,data,data.asrFirst)?Date.parse(data.asrFirst):null;
+  if(!table&&settings.mosque&&p!=='Sunrise'){
+   const input=settings.mosqueTimes[p];
+   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(input||''))return null;
+   const iso=data.timings[p];
+   stamp=Date.parse(day+'T'+input+':00'+iso.slice(-6));
+  }
+  if(p!=='Sunrise'&&Number.isFinite(stamp))stamp+=Number(offsets?.[p]||0)*60_000;
+  times[p]=stamp;
+ }
+ return times;
+}
 export function nextPrayer(now,day,days){let entries=[];for(const d of [day,addDays(day,1)]){const t=timingsFor(d,days);if(t&&t.Asr===null&&now>=t.Dhuhr&&now<t.Maghrib)return null;if(t)for(const [key,name]of prayers)if(Number.isFinite(t[key]))entries.push({key,name,time:t[key],day:d})}return entries.sort((a,b)=>a.time-b.time).find(p=>p.time>now)||null}
 export function formatTime(time,zone=settings.city?.timezone){if(!Number.isFinite(time))return '—';return new Intl.DateTimeFormat('ru-RU',{timeZone:zone,hour:'2-digit',minute:'2-digit'}).format(new Date(time))}
 export function countdown(ms){let s=Math.max(0,Math.ceil(ms/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}
