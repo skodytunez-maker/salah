@@ -6,7 +6,8 @@ import {createReferralHandler} from '../supabase/functions/account-referrals/cor
 import {readAccountAdjr,SALAH_OWNER_ID} from '../supabase/functions/account-referrals/ajr-summary.mjs';
 import {combinedPublicBoard} from '../supabase/functions/reciter-competition/guest-board.mjs';
 import {mountAccountReferrals,normalizeReferralCode} from '../dist/js/account-referrals.js';
-import {t,setInterfaceLanguage} from '../dist/js/i18n.js';
+import {PUBLIC_SHARE_URL} from '../dist/js/app-sharing.js';
+import {t,setInterfaceLanguage,translateUi} from '../dist/js/i18n.js';
 
 const owner='11111111-1111-4111-8111-111111111111';
 const other='22222222-2222-4222-8222-222222222222';
@@ -293,5 +294,56 @@ try{
   if(summary.scope)assert.match(area.querySelector('[data-referral-duration]').textContent,/В SALAH за всё время прослушали 35 мин 50 с/);
   else assert.match(area.querySelector('[data-referral-recommendations]').textContent,/Ахмад Талиб бин Хумайд.*1 мин 30 с/);
  }
+
+ area.innerHTML='<div class="app-share-row"></div><button id="menu-next"></button>';
+ const menuNext=area.querySelector('#menu-next'),shared=[],copied=[],requested=[];
+ const device={share:async message=>{shared.push(message);},clipboard:{writeText:async value=>{copied.push(value);}}};
+ const options={title:'referralUi.ajr',userId:owner,isActive:()=>true,before:menuNext,device,request:async(action,id)=>{
+  requested.push([action,id]);return {code,seconds:7200};
+ }};
+ const ajr=mountAccountReferrals(area,options);
+ const toggle=ajr.querySelector('[data-ajr-toggle]'),body=ajr.querySelector('#ajr-menu-content');
+ const share=ajr.querySelector('[data-referral-share]'),copy=ajr.querySelector('[data-referral-copy]');
+ assert.equal(ajr.previousElementSibling.className,'app-share-row');
+ assert.equal(toggle.tagName,'BUTTON');
+ assert.equal(toggle.textContent,'Аджр');
+ assert.equal(toggle.getAttribute('aria-controls'),body.id);
+ assert.equal(body.hidden,true);
+ assert.deepEqual(requested,[]);
+ await toggle.onclick();
+ assert.equal(toggle.getAttribute('aria-expanded'),'true');
+ assert.equal(body.hidden,false);
+ assert.equal(ajr.querySelector('#account-referral-code').value,code);
+ const visibleSections=[...body.children];
+ assert.ok(visibleSections.indexOf(ajr.querySelector('[data-referral-code]'))<visibleSections.indexOf(ajr.querySelector('[data-referral-total]')));
+ assert.equal(share.textContent,'Поделиться кодом');
+ assert.equal(share.hidden,false);
+ assert.deepEqual(requested,[['summary',owner]]);
+ await share.onclick();
+ assert.deepEqual(shared,[{title:'SALAH',text:t('referralUi.shareMessage',{code}),url:PUBLIC_SHARE_URL}]);
+ assert.deepEqual(copied,[]);
+ await copy.onclick();
+ assert.deepEqual(copied,[code]);
+ device.share=async()=>{throw new DOMException('Cancel','AbortError');};
+ await share.onclick();
+ assert.deepEqual(copied,[code],'Closing the share sheet does not copy anything');
+ delete device.share;
+ await share.onclick();
+ assert.deepEqual(copied,[code,t('referralUi.shareMessage',{code})+'\n'+PUBLIC_SHARE_URL]);
+ assert.equal(ajr.querySelector('[data-referral-copy-status]').textContent,t('referralUi.inviteCopied'));
+ for(const locale of ['ar','en','az','de','kk','tg','uz','ru']){
+  setInterfaceLanguage(locale);translateUi(ajr);
+  assert.equal(share.textContent,t('referralUi.share'));
+  assert.equal(ajr.querySelector('#account-referral-code').value,code);
+  assert.ok(t('referralUi.shareMessage',{code}).includes(code));
+ }
+ ajr.remove();
+ assert.equal(mountAccountReferrals(area,{...options,previous:ajr}),ajr,'Same-account Menu re-render retains the open panel and code');
+ assert.equal(body.hidden,false);
+ assert.equal(ajr.querySelector('#account-referral-code').value,code);
+ ajr.remove();
+ const nextAccount=mountAccountReferrals(area,{...options,userId:other,previous:ajr});
+ assert.notEqual(nextAccount,ajr);
+ assert.equal(nextAccount.querySelector('#account-referral-code').value,'','A different account never inherits the previous invitation');
 }finally{await win.happyDOM.close();delete globalThis.document;}
-console.log('PASS: account panel is lazy, retries temporary failure, creates and displays two hours for the signed-in inviter.');
+console.log('PASS: lazy Adjr button, invitation sharing and clipboard fallback, account isolation, retries, code creation and credited time.');

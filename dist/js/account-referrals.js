@@ -1,9 +1,11 @@
-import {getLocale} from './i18n.js';
+import {getLocale,t} from './i18n.js';
+import {PUBLIC_SHARE_URL} from './app-sharing.js';
 import {accountAuthClient,OWNER_PROJECT_URL,OWNER_PUBLIC_KEY} from './owner-auth.js';
 import {esc,uiLeaf,uiMessage,setUiMessage} from './ui.js';
 import {reciterInfo} from './quran-reciters.js';
 
 const codeFormat=/^SALAH-[0-9A-F]{8}$/;
+const menuReferrals=new WeakMap();
 export function normalizeReferralCode(value){
  const code=value.trim().toUpperCase();
  return !code||codeFormat.test(code)?code:null;
@@ -58,24 +60,36 @@ async function accountReferralRequest(action,userId){
  return summary;
 }
 
-export function mountAccountReferrals(area,{userId,isActive,request=accountReferralRequest,before=area.querySelector('#counter-account-out'),title='referralUi.title'}){
- const panel=document.createElement('details');
- panel.className='settings-extra account-devices';
- panel.innerHTML='<summary>'+uiLeaf(title)+'</summary><div class="account-device-body">'+
-  '<div role="status"></div><section class="account-referral-total" data-referral-total hidden aria-labelledby="account-referral-ajr">'+
+export function mountAccountReferrals(area,{userId,isActive,request=accountReferralRequest,before=area.querySelector('#counter-account-out'),title='referralUi.title',previous,device=globalThis.navigator}){
+ const inMenu=title==='referralUi.ajr';
+ if(inMenu&&previous&&menuReferrals.get(previous)===userId){
+  area.insertBefore(previous,before);
+  return previous;
+ }
+ const panel=document.createElement(inMenu?'section':'details');
+ panel.className=inMenu?'ajr-menu-entry':'settings-extra account-devices';
+ if(inMenu)menuReferrals.set(panel,userId);
+ const triggerMarkup=inMenu?
+  '<button type="button" class="ajr-menu-button" data-ajr-toggle aria-expanded="false" aria-controls="ajr-menu-content">'+
+  '<span class="ajr-menu-icon" aria-hidden="true"></span><strong>'+uiLeaf(title)+'</strong><span class="ajr-menu-arrow" aria-hidden="true"></span></button>':
+  '<summary>'+uiLeaf(title)+'</summary>';
+ panel.innerHTML=triggerMarkup+'<div class="account-device-body"'+(inMenu?' id="ajr-menu-content" hidden':'')+'>'+
+  '<div role="status"></div><div class="ajr-invitation-code" data-referral-code hidden><label for="account-referral-code">'+
+  uiLeaf('referralUi.code')+'</label><input id="account-referral-code" type="text" dir="ltr" readonly>'+
+  '<div class="ajr-code-actions"><button class="button" type="button" data-referral-share hidden>'+
+  uiLeaf('referralUi.share')+'</button><button class="button secondary" type="button" data-referral-copy hidden>'+
+  uiLeaf('referralUi.copy')+'</button></div><p data-referral-copy-status role="status"></p></div>'+
+  '<button class="button secondary" type="button" data-referral-create hidden>'+uiLeaf('referralUi.create')+'</button>'+
+  '<section class="account-referral-total" data-referral-total hidden aria-labelledby="account-referral-ajr">'+
   '<h3 id="account-referral-ajr"'+(title==='referralUi.ajr'?' hidden':'')+'>'+uiLeaf('referralUi.ajr')+'</h3><p data-referral-duration aria-live="polite"></p><div data-referral-invitees></div>'+
   '<div data-referral-recommendations></div><p class="account-referral-intention">'+uiLeaf('referralUi.intention')+'</p></section>'+
-  '<div data-referral-code hidden><label for="account-referral-code">'+
-  uiLeaf('referralUi.code')+'</label><input id="account-referral-code" type="text" dir="ltr" readonly></div>'+
-  '<div class="account-device-actions"><button class="button secondary" type="button" data-referral-create hidden>'+
-  uiLeaf('referralUi.create')+'</button><button class="button secondary" type="button" data-referral-copy hidden>'+
-  uiLeaf('referralUi.copy')+'</button><button class="button secondary" type="button" data-referral-refresh hidden>'+
-  uiLeaf('settingsExtra.update')+'</button></div><p data-referral-copy-status role="status"></p></div>';
+  '<div class="account-device-actions"><button class="button secondary" type="button" data-referral-refresh hidden>'+
+  uiLeaf('settingsExtra.update')+'</button></div></div>';
  area.insertBefore(panel,before);
  const status=panel.querySelector('[role="status"]'),copyStatus=panel.querySelector('[data-referral-copy-status]');
  const codeField=panel.querySelector('#account-referral-code'),codeGroup=panel.querySelector('[data-referral-code]');
  const total=panel.querySelector('[data-referral-total]'),totalDuration=panel.querySelector('[data-referral-duration]');
- const create=panel.querySelector('[data-referral-create]'),copy=panel.querySelector('[data-referral-copy]');
+ const create=panel.querySelector('[data-referral-create]'),copy=panel.querySelector('[data-referral-copy]'),share=panel.querySelector('[data-referral-share]');
  const refresh=panel.querySelector('[data-referral-refresh]');
  const live=()=>panel.isConnected&&isActive();
  let busy=false;
@@ -91,7 +105,7 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
    const community=scope==='community';
    const reciterRows=community?'':referralRecommendationsMarkup(recommendations);
    codeField.value=code||'';
-   codeGroup.hidden=copy.hidden=!code;
+   codeGroup.hidden=copy.hidden=share.hidden=!code;
    refresh.hidden=!code&&!community&&!reciterRows;
    create.hidden=Boolean(code);
    total.hidden=!code&&!community&&!reciterRows;
@@ -113,16 +127,40 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
    create.disabled=refresh.disabled=false;
   }
  }
- panel.ontoggle=event=>{if((!event||event.target===panel)&&panel.open)void load('summary');};
+ if(inMenu){
+  const trigger=panel.querySelector('[data-ajr-toggle]'),body=panel.querySelector('#ajr-menu-content');
+  trigger.onclick=()=>{
+   if(!live())return;
+   const open=body.hidden;
+   body.hidden=!open;
+   trigger.setAttribute('aria-expanded',String(open));
+   if(open)return load('summary');
+  };
+ }else panel.ontoggle=event=>{if((!event||event.target===panel)&&panel.open)void load('summary');};
  create.onclick=()=>load('create');
  refresh.onclick=()=>load('summary');
- copy.onclick=async()=>{
-  if(!live()||!codeField.value)return;
+ async function copyText(text,message){
   try{
-   await navigator.clipboard.writeText(codeField.value);
-   if(live())setUiMessage(copyStatus,uiMessage('referralUi.copied'));
+   await device.clipboard.writeText(text);
+   if(live())setUiMessage(copyStatus,uiMessage(message));
   }catch{
    if(live()){codeField.focus();codeField.select();}
   }
+ }
+ copy.onclick=()=>{if(live()&&codeField.value)return copyText(codeField.value,'referralUi.copied');};
+ share.onclick=async()=>{
+  const code=codeField.value;
+  if(!live()||share.disabled||!codeFormat.test(code))return;
+  share.disabled=true;
+  setUiMessage(copyStatus,'');
+  const text=t('referralUi.shareMessage',{code});
+  try{
+   if(typeof device?.share==='function'){
+    try{await device.share({title:'SALAH',text,url:PUBLIC_SHARE_URL});return;}
+    catch(error){if(error?.name==='AbortError')return;}
+   }
+   if(live()&&codeField.value===code)await copyText(text+'\n'+PUBLIC_SHARE_URL,'referralUi.inviteCopied');
+  }finally{share.disabled=false;}
  };
+ return panel;
 }
