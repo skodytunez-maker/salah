@@ -129,6 +129,10 @@
     {
       "path": "scripts/check-quran-library-language.mjs",
       "reason": "Check the requested change through existing app entry points."
+    },
+    {
+      "path": "scripts/check-public-language.mjs",
+      "reason": "Load the actual first-launch storage state and verify that the mounted feature highlights localize in place."
     }
   ],
   "generated": [
