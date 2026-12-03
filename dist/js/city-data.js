@@ -1,4 +1,9 @@
 import{personalDataAllowed}from './audience.js';
+import{makkahCoordinates,isMakkahName,isSaudiMakkah,makkahCountry}from './makkah-prayer.js';
+const makkahCity={
+ name:'Мекка',...makkahCoordinates,
+ country:makkahCountry,admin1:'Mecca Region'
+};
 // Small GeoNames/Open-Meteo seed list gives useful suggestions from two letters, also offline.
 export const commonCities=[
   {
@@ -65,14 +70,7 @@ export const commonCities=[
     "country": "Узбекистан",
     "admin1": "Ташкент"
   },
-  {
-    "name": "Мекка",
-    "latitude": 21.42664,
-    "longitude": 39.82563,
-    "timezone": "Asia/Riyadh",
-    "country": "Саудовская Аравия",
-    "admin1": "Mecca Region"
-  },
+  makkahCity,
   {
     "name": "Алматы",
     "latitude": 43.25249,
@@ -147,11 +145,15 @@ export const commonCities=[
   }
 ];
 const normal=value=>String(value||'').trim().toLocaleLowerCase('ru').replaceAll('ё','е');
+export function makkahFromQuery(query){
+ const name=String(query??'').trim().replace(/(?:\s*[,،]\s*|\s+)(?:саудовская аравия|saudi arabia|السعودية)$/iu,'');
+ return isMakkahName(name)?cleanCity(makkahCity):null;
+}
 export function validTimezone(value){try{if(typeof value!=='string'||!value)return false;new Intl.DateTimeFormat('ru',{timeZone:value});return true}catch{return false}}
 export function validCoordinates(latitude,longitude){return typeof latitude==='number'&&Number.isFinite(latitude)&&Math.abs(latitude)<=90&&typeof longitude==='number'&&Number.isFinite(longitude)&&Math.abs(longitude)<=180}
-export function cleanCity(value){if(!value||typeof value.name!=='string'||!value.name.trim()||!validCoordinates(value.latitude,value.longitude)||!validTimezone(value.timezone))return null;return {name:value.name.trim().slice(0,160),country:String(value.country||'').slice(0,160),admin1:String(value.admin1||'').slice(0,160),latitude:value.latitude,longitude:value.longitude,timezone:value.timezone}}
+export function cleanCity(value){if(!value||typeof value.name!=='string'||!value.name.trim()||!validCoordinates(value.latitude,value.longitude)||!validTimezone(value.timezone))return null;return {name:value.name.trim().slice(0,160),country:isSaudiMakkah(value)?makkahCountry:String(value.country||'').slice(0,160),admin1:String(value.admin1||'').slice(0,160),latitude:value.latitude,longitude:value.longitude,timezone:value.timezone}}
 export function mergeCities(...groups){const cities=[];for(const value of groups.flat()){const city=cleanCity(value);if(city&&!cities.some(other=>normal(other.name)===normal(city.name)&&normal(other.country)===normal(city.country)&&Math.abs(other.latitude-city.latitude)<.01&&Math.abs(other.longitude-city.longitude)<.01))cities.push(city)}return cities.slice(0,10)}
-export function localCities(query,currentCity){const text=normal(query);return text.length<2?[]:mergeCities([...commonCities,currentCity].filter(city=>city&&normal(city.name).startsWith(text)).sort((a,b)=>a.name.localeCompare(b.name,'ru')||String(a.admin1||'').localeCompare(String(b.admin1||''),'ru')))}
+export function localCities(query,currentCity){const preferred=makkahFromQuery(query);const text=normal(query);return text.length<2?[]:mergeCities(preferred?[preferred]:[],[...commonCities,currentCity].filter(city=>city&&normal(city.name).startsWith(text)).sort((a,b)=>a.name.localeCompare(b.name,'ru')||String(a.admin1||'').localeCompare(String(b.admin1||''),'ru')))}
 const lookupAbort=()=>Object.assign(new Error('City lookup cancelled'),{name:'AbortError'});
 async function json(url,signal,fetcher){
  const controller=new AbortController();let timer,abort;
@@ -165,7 +167,14 @@ async function json(url,signal,fetcher){
  const request=Promise.resolve().then(()=>{if(controller.signal.aborted)throw lookupAbort();return fetcher(url,{signal:controller.signal,credentials:'omit',cache:'no-store'});}).then(response=>{if(!response.ok)throw Error('City lookup unavailable');return response.json();});
  try{return await Promise.race([request,deadline]);}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
 }
-export async function searchCities(query,{signal,fetcher=fetch}={}){const text=String(query||'').trim();if(text.length<2)return [];const url=new URL('https://geocoding-api.open-meteo.com/v1/search');url.search=new URLSearchParams({name:text,count:'10',language:'ru',format:'json'});const data=await json(url,signal,fetcher);return mergeCities(Array.isArray(data.results)?data.results:[])}
+export async function searchCities(query,{signal,fetcher=fetch}={}){
+ const text=String(query||'').trim();
+ if(text.length<2)return [];
+ const url=new URL('https://geocoding-api.open-meteo.com/v1/search');
+ url.search=new URLSearchParams({name:text,count:'10',language:'ru',format:'json'});
+ const data=await json(url,signal,fetcher),preferred=makkahFromQuery(text);
+ return mergeCities(preferred?[preferred]:[],Array.isArray(data.results)?data.results:[]);
+}
 // Display a settlement, never a region/district returned as the provider's city field.
 export function settlementName(value){
  if(typeof value!=='string')return '';let name=value.trim();

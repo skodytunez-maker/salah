@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import {isMakkahName,isSaudiMakkah,makkahCoordinates,makkahCountry} from '../dist/js/makkah-prayer.js';
 const source=(await fs.readFile(new URL('../dist/js/city-data.js',import.meta.url),'utf8')).replace(/^import[^\n]*\n/gm,'').replace(/\bexport /g,'');
 const point={latitude:57.150123,longitude:65.520987};
 function fixture(){
  let time=1000,id=0,allowed=true,calls=0,bodyMode='normal',requests=[];const timers=new Map(),late=[];
  class Clock extends Date{static now(){return time;}}
  const fetcher=async(url,options)=>{calls++;requests.push({url:String(url),signal:options.signal});assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-store');if(bodyMode==='fetch')return new Promise(()=>{});const data=String(url).includes('bigdatacloud')?{city:'Тюмень',countryName:'Россия'}:{timezone:'Asia/Yekaterinburg'};return {ok:true,json:()=>bodyMode==='body'?new Promise(resolve=>late.push(()=>resolve(data))):Promise.resolve(data)};};
- const context=vm.createContext({Date:Clock,Intl,URL,URLSearchParams,AbortController,Map,WeakMap,Error,Promise,personalDataAllowed:()=>allowed,fetch:fetcher,setTimeout:(fn,ms)=>{const key=++id;timers.set(key,{fn,ms});return key;},clearTimeout:key=>timers.delete(key)});
+ const context=vm.createContext({Date:Clock,Intl,URL,URLSearchParams,AbortController,Map,WeakMap,Error,Promise,isMakkahName,isSaudiMakkah,makkahCoordinates,makkahCountry,personalDataAllowed:()=>allowed,fetch:fetcher,setTimeout:(fn,ms)=>{const key=++id;timers.set(key,{fn,ms});return key;},clearTimeout:key=>timers.delete(key)});
  vm.runInContext(source+'\nglobalThis.lookup={locateCity,searchCities};',context);
  return {locate:(coords=point,options={})=>context.lookup.locateCity(coords,options),search:options=>context.lookup.searchCities('Тюм',options),setAllowed:value=>allowed=value,setMode:value=>bodyMode=value,advance:ms=>time+=ms,setTime:value=>time=value,late,timers,requests,get calls(){return calls;},fire(){for(const [key,timer]of [...timers]){assert.equal(timer.ms,12000);timers.delete(key);timer.fn();}}};
 }

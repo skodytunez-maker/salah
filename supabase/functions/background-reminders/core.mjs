@@ -12,6 +12,7 @@ import {NOTIFICATION_LANGUAGES,notificationLanguage,reminderNotificationText} fr
 
 import {TYUMEN_SOURCES,normalizeTyumenSource,tyumenSourceFiles,matchesTyumenSource} from '../../../dist/js/tyumen-source.js';
 import {mergeFirstAsr,firstAsrValid} from '../../../dist/js/asr-first.js';
+import {makkahIshaTime,usesMakkahIsha} from '../../../dist/js/makkah-prayer.js';
 
 export const PUSH_ORIGIN='https://skodytunez-maker.github.io';
 export const PUBLIC_APP=PUSH_ORIGIN+'/salah/';
@@ -60,8 +61,10 @@ export function cityDay(now,zone){return new Intl.DateTimeFormat('en-CA',{timeZo
 export function isTyumen(p){return /^(Тюмень|Tyumen)$/i.test(p.city.name)&&Math.abs(p.city.latitude-57.1522)<.2&&Math.abs(p.city.longitude-65.5272)<.3;}
 export function serverTimings(day,rows,p){
  const row=rows[day];if(!row||isTyumen(p)&&!matchesTyumenSource(p.tyumenTimeSource,row))return null;
+ const isha=usesMakkahIsha(p)?makkahIshaTime(row.timings?.Maghrib,row.hijriMonth):null;
  const times={};for(const key of PRAYER_KEYS){
   let stamp=Date.parse(row.timings?.[key]);
+  if(key==='Isha')stamp=isha??stamp;
   if(isTyumen(p)&&key==='Asr'&&p.school===0)stamp=firstAsrValid(day,row,row.asrFirst)?Date.parse(row.asrFirst):NaN;
   if(isTyumen(p))stamp+=p.tableOffsets?.[key]*60000||0;
   if(!isTyumen(p)){
@@ -90,14 +93,16 @@ export async function scheduleRows(p,now,{cache,fetcher=fetch}){
   rows=mergeFirstAsr(rows,supplement.days||{});
   await cache.put(key,rows,now+6*3600000);return rows;
  }
+ const makkah=usesMakkahIsha(p);
  for(const month of new Set(dates.map(d=>d.slice(0,7)))){
   const params=new URLSearchParams({latitude:String(p.city.latitude),longitude:String(p.city.longitude),method:String(p.method),school:String(p.school),latitudeAdjustmentMethod:String(p.highLatitude),iso8601:'true'});
-  const key='aladhan:'+month+':'+await digest(params.toString());let saved=await cache.get(key,now);
+  const key=(makkah?'aladhan-makkah-isha-v1:':'aladhan:')+month+':'+await digest(params.toString());let saved=await cache.get(key,now);
   if(!saved){const data=await json('https://api.aladhan.com/v1/calendar/'+month.slice(0,4)+'/'+Number(month.slice(5,7))+'?'+params);
    if(!Array.isArray(data.data)||data.data.length>31)throw Error('schedule-invalid');saved={};
    for(const row of data.data){const day=row.date?.gregorian?.date?.split('-').reverse().join('-');
     if(!shiftDay(day,0)||!day.startsWith(month)||!PRAYER_KEYS.every(key=>typeof row.timings?.[key]==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(row.timings[key])&&Number.isFinite(Date.parse(row.timings[key]))))throw Error('schedule-invalid');
-    saved[day]={timings:Object.fromEntries(PRAYER_KEYS.map(key=>[key,row.timings[key]]))};}
+    saved[day]={timings:Object.fromEntries(PRAYER_KEYS.map(key=>[key,row.timings[key]]))};
+    if(makkah)saved[day].hijriMonth=row.date?.hijri?.month?.number??null;}
    await cache.put(key,saved,now+24*3600000);
   }
   Object.assign(rows,saved);

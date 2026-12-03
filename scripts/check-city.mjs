@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import{localCities,mergeCities,searchCities,locateCity,cityFromLocation,latestRequest}from '../dist/js/city-data.js';
 const tyumen=localCities('Тю').find(city=>city.name==='Тюмень'&&city.timezone==='Asia/Yekaterinburg');assert.ok(localCities('Тю').some(city=>city.name==='Тюкалинск'),'Two letters cannot suggest only Tyumen');assert.ok(localCities('Тю').filter(city=>city.name==='Тюмень').length>1,'Homonymous settlements are kept');assert.equal(tyumen.name,'Тюмень');assert.equal(tyumen.timezone,'Asia/Yekaterinburg');assert.equal(localCities('ме')[0].name,'Медина');assert.deepEqual(localCities('Т'),[]);
+const makkah=localCities('Мекка');
+assert.equal(makkah.length,1);
+for(const query of ['مكة','مكة المكرمة','  مكة   المكرمة  ','مَكَّة الْمُكَرَّمَة','مكـه المكرمه','Mecca','Makkah','Мекка, Саудовская Аравия','Mecca Saudi Arabia','مكة، السعودية']){
+ assert.deepEqual(localCities(query),makkah,'Common spellings find the existing Saudi city');
+}
+assert.deepEqual(localCities('مكة كندا'),[],'An unrelated city query is not aliased to Makkah');
+const california={name:'Мекка',country:'США',admin1:'Калифорния',latitude:33.57219,longitude:-116.0782,timezone:'America/Los_Angeles'};
+const meccaResults=results=>async()=>({ok:true,json:async()=>({results})});
+assert.deepEqual(await searchCities('Mecca',{fetcher:meccaResults([california])}),[makkah[0],california]);
+assert.deepEqual(await searchCities('Мекка',{fetcher:meccaResults([california,{...makkah[0],country:'США'}])}),[makkah[0],california],'A wrong country label can be corrected only when the coordinates and timezone identify Saudi Makkah');
+assert.deepEqual(await searchCities('Mecca, California',{fetcher:meccaResults([california])}),[california]);
 assert.equal(cityFromLocation({city:'городской округ Тюмень',locality:'Центральный район'}, {timezone:'Asia/Yekaterinburg'},{latitude:57.15,longitude:65.52}).name,'Тюмень');
 assert.equal(cityFromLocation({city:'городской округ Тюмень',locality:'Каскара'}, {timezone:'Asia/Yekaterinburg'},{latitude:57.2,longitude:65.7}).name,'Каскара','A village name wins over its encompassing district');
 assert.equal(cityFromLocation({city:'Тюменский муниципальный округ',locality:'Каскара'}, {timezone:'Asia/Yekaterinburg'},{latitude:57.2,longitude:65.7}).name,'Каскара');

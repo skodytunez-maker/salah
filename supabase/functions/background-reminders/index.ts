@@ -78,6 +78,36 @@ function mergeFirstAsr(days,supplement){
   return result;
 }
 
+const makkahCoordinates=Object.freeze({latitude:21.42664,longitude:39.82563,timezone:'Asia/Riyadh'});
+const makkahArabicName='مكة المكرمة';
+const makkahCountry='Саудовская Аравия';
+
+function isMakkahArabicName(value){
+ const name=String(value??'').normalize('NFKC').replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670]/gu,'').trim().replace(/\s+/gu,' ');
+ return /^مك[ةه](?: المكرم[ةه])?$/u.test(name);
+}
+
+function isMakkahName(value){
+ const name=String(value??'').trim().toLowerCase();
+ return /^(?:мекка|макка|makkah|mecca|makka)(?: al[- ]mukarramah)?$/u.test(name)||isMakkahArabicName(name);
+}
+
+function isSaudiMakkah(city){
+ if(city?.timezone!==makkahCoordinates.timezone)return false;
+ if(!Number.isFinite(city.latitude)||!Number.isFinite(city.longitude))return false;
+ if(Math.abs(city.latitude-makkahCoordinates.latitude)>.25||Math.abs(city.longitude-makkahCoordinates.longitude)>.25)return false;
+ return isMakkahName(city.name);
+}
+
+function usesMakkahIsha({city,method,mosque}){return Number(method)===3&&!mosque&&isSaudiMakkah(city);}
+
+function makkahIshaTime(maghribIso,hijriMonth){
+ const month=Number(hijriMonth),maghrib=Date.parse(maghribIso);
+ if(!Number.isInteger(month)||month<1||month>12||!Number.isFinite(maghrib))return null;
+ // AlAdhan method 4 uses 90 minutes after unadjusted Maghrib, or 120 in Ramadan.
+ return maghrib+(month===9?120:90)*60_000;
+}
+
 const minute=60000;
 function personalTime(value){return typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value)?value:''}
 // Timestamps carry the city's offset: no device timezone or fixed 24-hour night.
@@ -665,8 +695,10 @@ function cityDay(now,zone){return new Intl.DateTimeFormat('en-CA',{timeZone:zone
 function isTyumen(p){return /^(Тюмень|Tyumen)$/i.test(p.city.name)&&Math.abs(p.city.latitude-57.1522)<.2&&Math.abs(p.city.longitude-65.5272)<.3;}
 function serverTimings(day,rows,p){
  const row=rows[day];if(!row||isTyumen(p)&&!matchesTyumenSource(p.tyumenTimeSource,row))return null;
+ const isha=usesMakkahIsha(p)?makkahIshaTime(row.timings?.Maghrib,row.hijriMonth):null;
  const times={};for(const key of PRAYER_KEYS){
   let stamp=Date.parse(row.timings?.[key]);
+  if(key==='Isha')stamp=isha??stamp;
   if(isTyumen(p)&&key==='Asr'&&p.school===0)stamp=firstAsrValid(day,row,row.asrFirst)?Date.parse(row.asrFirst):NaN;
   if(isTyumen(p))stamp+=p.tableOffsets?.[key]*60000||0;
   if(!isTyumen(p)){
@@ -695,14 +727,16 @@ async function scheduleRows(p,now,{cache,fetcher=fetch}){
   rows=mergeFirstAsr(rows,supplement.days||{});
   await cache.put(key,rows,now+6*3600000);return rows;
  }
+ const makkah=usesMakkahIsha(p);
  for(const month of new Set(dates.map(d=>d.slice(0,7)))){
   const params=new URLSearchParams({latitude:String(p.city.latitude),longitude:String(p.city.longitude),method:String(p.method),school:String(p.school),latitudeAdjustmentMethod:String(p.highLatitude),iso8601:'true'});
-  const key='aladhan:'+month+':'+await digest(params.toString());let saved=await cache.get(key,now);
+  const key=(makkah?'aladhan-makkah-isha-v1:':'aladhan:')+month+':'+await digest(params.toString());let saved=await cache.get(key,now);
   if(!saved){const data=await json('https://api.aladhan.com/v1/calendar/'+month.slice(0,4)+'/'+Number(month.slice(5,7))+'?'+params);
    if(!Array.isArray(data.data)||data.data.length>31)throw Error('schedule-invalid');saved={};
    for(const row of data.data){const day=row.date?.gregorian?.date?.split('-').reverse().join('-');
     if(!shiftDay(day,0)||!day.startsWith(month)||!PRAYER_KEYS.every(key=>typeof row.timings?.[key]==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(row.timings[key])&&Number.isFinite(Date.parse(row.timings[key]))))throw Error('schedule-invalid');
-    saved[day]={timings:Object.fromEntries(PRAYER_KEYS.map(key=>[key,row.timings[key]]))};}
+    saved[day]={timings:Object.fromEntries(PRAYER_KEYS.map(key=>[key,row.timings[key]]))};
+    if(makkah)saved[day].hijriMonth=row.date?.hijri?.month?.number??null;}
    await cache.put(key,saved,now+24*3600000);
   }
   Object.assign(rows,saved);
