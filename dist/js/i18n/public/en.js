@@ -98,6 +98,8 @@ export default Object.freeze({
   "aboutUi.portraits": "Portrait sources",
   "aboutUi.alphabetAudio": "Alphabet audio:",
   "aboutUi.alphabetLicenses": "Alphabet audio licences",
+  "onboardingUi.liveWallpapers": "Live wallpapers",
+  "onboardingUi.reciterCount": "70+ Quran reciters",
   "onboardingUi.welcome": "WELCOME",
   "onboardingUi.note": "Choose a city and calculation method. Registration is not required. Personal marks are stored on your device.",
   "onboardingUi.chooseCity": "Set city",

@@ -98,6 +98,8 @@ export default Object.freeze({
   "aboutUi.portraits": "Portretlar manbalari",
   "aboutUi.alphabetAudio": "Alifbo audiolari:",
   "aboutUi.alphabetLicenses": "Alifbo audiolari litsenziyalari",
+  "onboardingUi.liveWallpapers": "Jonli fon rasmlari",
+  "onboardingUi.reciterCount": "70 dan ortiq Qur’on qorisi",
   "onboardingUi.welcome": "XUSH KELIBSIZ",
   "onboardingUi.note": "Shahar va hisoblash usulini tanlang. Ro‘yxatdan o‘tish shart emas. Shaxsiy belgilar qurilmangizda saqlanadi.",
   "onboardingUi.chooseCity": "Shaharni ko‘rsatish",

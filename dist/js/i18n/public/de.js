@@ -98,6 +98,8 @@ export default Object.freeze({
   "aboutUi.portraits": "Quellen der Porträts",
   "aboutUi.alphabetAudio": "Alphabet-Audio:",
   "aboutUi.alphabetLicenses": "Lizenzen der Alphabet-Audios",
+  "onboardingUi.liveWallpapers": "Animierte Hintergründe",
+  "onboardingUi.reciterCount": "Über 70 Koranrezitatoren",
   "onboardingUi.welcome": "WILLKOMMEN",
   "onboardingUi.note": "Wähle eine Stadt und eine Berechnungsmethode. Eine Registrierung ist nicht nötig. Persönliche Einträge werden auf deinem Gerät gespeichert.",
   "onboardingUi.chooseCity": "Stadt festlegen",

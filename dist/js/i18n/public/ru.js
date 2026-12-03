@@ -98,6 +98,8 @@ export default Object.freeze({
   "aboutUi.portraits": "Источники портретов",
   "aboutUi.alphabetAudio": "Аудио алфавита:",
   "aboutUi.alphabetLicenses": "Лицензии аудио алфавита",
+  "onboardingUi.liveWallpapers": "Живые обои",
+  "onboardingUi.reciterCount": "70+ чтецов Корана",
   "onboardingUi.welcome": "ДОБРО ПОЖАЛОВАТЬ",
   "onboardingUi.note": "Выберите город и метод расчёта. Регистрация не нужна. Личные отметки хранятся на вашем устройстве.",
   "onboardingUi.chooseCity": "Указать город",

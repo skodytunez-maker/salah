@@ -2,8 +2,9 @@
 // Quran edition. Every downloaded publisher response is pinned to this release.
 export const QURAN_TRANSLATION_CACHE='salah-quran-translations-v1';
 export const BUNDLED_TRANSLATION_ID='ru.kuliev';
-export const QURAN_TRANSLATION_IDS=Object.freeze([BUNDLED_TRANSLATION_ID,'quranenc.azeri_musayev','quranenc.german_bubenheim','quranenc.kazakh_altai','quranenc.uzbek_sadiq','quranenc.uzbek_mansour','quranenc.tajik_arifi','quranenc.english_saheeh']);
-export const TRANSLATION_MANIFEST_SHA256='05394d9dc4a7c068aa6b85ac40316eb3aa8345cf132d723a0fd81f05b0470a6c';
+const NEW_QURANENC_EDITIONS=Object.freeze({ar:{key:'arabic_mokhtasar',script:'Arab',direction:'rtl'},bn:{key:'bengali_rwwad',script:'Beng',direction:'ltr'},fr:{key:'french_rashid',script:'Latn',direction:'ltr'}});
+export const QURAN_TRANSLATION_IDS=Object.freeze([BUNDLED_TRANSLATION_ID,'quranenc.azeri_musayev','quranenc.german_bubenheim','quranenc.kazakh_altai','quranenc.uzbek_sadiq','quranenc.uzbek_mansour','quranenc.tajik_arifi','quranenc.english_saheeh',...Object.values(NEW_QURANENC_EDITIONS).map(row=>'quranenc.'+row.key)]);
+export const TRANSLATION_MANIFEST_SHA256='b6fbc91ae5cb156458f8a4f5703595a390ff5f93833818db70f872ab8d881957';
 const TRANSLATION_LIMIT=2_000_000;
 const activeTranslationDownloads=new Set();
 const reflectTranslationDownloads=()=>{const data=globalThis.document?.documentElement?.dataset;if(data){if(activeTranslationDownloads.size)data.translationTextDownload='active';else delete data.translationTextDownload;}};
@@ -17,7 +18,13 @@ function translationManifestValid(value){
  if(!translationRecord(value)||value.format!=='salah-quran-translations-v1'||!/^\d{4}-\d{2}-\d{2}$/.test(value.verifiedAt||'')||value.surahAyahs?.length!==114||value.surahAyahs.some(n=>!Number.isInteger(n)||n<1||n>286)||value.surahAyahs.reduce((n,v)=>n+v,0)!==6236||!Array.isArray(value.editions)||!value.editions.length||value.editions.length>32)throw translationFailure('translation_manifest_invalid');
  const ids=new Set();
  for(const row of value.editions){
-  if(!translationRecord(row)||!/^[a-z][a-z_]{2,70}$/.test(row.providerKey||'')||row.id!=='quranenc.'+row.providerKey||ids.has(row.id)||!['en','az','tg','uz','kk','de'].includes(row.language)||!['Latn','Cyrl'].includes(row.script)||row.direction!=='ltr'||typeof row.author!=='string'||!row.author.trim()||row.author.length>200||!/^\d+[.]\d+[.]\d+$/.test(row.version||'')||row.format!=='publisher-api-v1'||row.publisher!=='QuranEnc.com'||row.source!=='https://quranenc.com/en/browse/'+row.providerKey||row.terms!=='https://quranenc.com/en/home'||row.surahSha256?.length!==114||!row.surahSha256.every(translationHex))throw translationFailure('translation_manifest_invalid');
+  const added=Object.hasOwn(NEW_QURANENC_EDITIONS,row?.language)?NEW_QURANENC_EDITIONS[row.language]:null;
+  const validLocale=added
+   ?row.providerKey===added.key&&row.script===added.script&&row.direction===added.direction&&/^\d{4}-\d{2}-\d{2}$/.test(row.verifiedAt||'')
+   :['en','az','tg','uz','kk','de'].includes(row?.language)&&['Latn','Cyrl'].includes(row?.script)&&row?.direction==='ltr';
+  const sourceLanguage=added?row.language:'en';
+  const terms=added?'https://quranenc.com/ar/home/about/terms-of-use':'https://quranenc.com/en/home';
+  if(!translationRecord(row)||!/^[a-z][a-z_]{2,70}$/.test(row.providerKey||'')||row.id!=='quranenc.'+row.providerKey||ids.has(row.id)||!validLocale||typeof row.author!=='string'||!row.author.trim()||row.author.length>200||!/^\d+[.]\d+[.]\d+$/.test(row.version||'')||row.format!=='publisher-api-v1'||row.publisher!=='QuranEnc.com'||row.source!=='https://quranenc.com/'+sourceLanguage+'/browse/'+row.providerKey||row.terms!==terms||row.surahSha256?.length!==114||!row.surahSha256.every(translationHex))throw translationFailure('translation_manifest_invalid');
   ids.add(row.id);
  }
  return value;
@@ -59,7 +66,7 @@ export function createQuranTranslationLibrary({fetcher=(...args)=>fetch(...args)
    // Preserve the publisher's numbering, whitespace, footnote markers and text.
    return Object.freeze({number:start+i+1,ayah:i+1,translation:item.translation,footnotes:item.footnotes,sourceArabic:item.arabic_text});
   });
-  return Object.freeze({edition:row.id,number:surah,language:row.language,script:row.script,direction:row.direction,author:row.author,version:row.version,publisher:row.publisher,source:row.source,verifiedAt:data.verifiedAt,verses:Object.freeze(verses)});
+  return Object.freeze({edition:row.id,number:surah,language:row.language,script:row.script,direction:row.direction,author:row.author,version:row.version,publisher:row.publisher,source:row.source,verifiedAt:row.verifiedAt??data.verifiedAt,verses:Object.freeze(verses)});
  }
  function cacheKey(row,surah){return new URL('./data/translation-cache/'+row.providerKey+'/'+row.version+'/'+row.surahSha256[surah-1]+'/'+surah+'.json',baseURL).href;}
  async function cachedSurah(cache,row,data,surah){
@@ -94,7 +101,7 @@ export function createQuranTranslationLibrary({fetcher=(...args)=>fetch(...args)
   if(rows.length!==6236)throw translationFailure('translation_incomplete');return rows;
  }
  async function savedCount(id){const{data,row}=await edition(id),cache=await openCache();if(!cache)return 0;let count=0;for(let surah=1;surah<=114;surah++)if(await cachedSurah(cache,row,data,surah))count++;return count;}
- async function list(){const data=await manifest();return data.editions.map(({surahSha256,databaseComparisonSha256,...row})=>Object.freeze({...row,verifiedAt:data.verifiedAt}));}
+ async function list(){const data=await manifest();return data.editions.map(({surahSha256,databaseComparisonSha256,...row})=>Object.freeze({...row,verifiedAt:row.verifiedAt??data.verifiedAt}));}
  return Object.freeze({list,loadSurah,saveAll,searchRows,savedCount});
 }
 export const quranTranslations=createQuranTranslationLibrary();

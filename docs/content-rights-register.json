@@ -289,9 +289,10 @@
       "evidence": [
         "docs/quran-translation-sources-501.json",
         "https://quranenc.com/en/home",
-        "https://quranenc.com/en/home/api"
+        "https://quranenc.com/en/home/api",
+        "https://quranenc.com/ar/home/about/terms-of-use"
       ],
-      "findings": "Seven named publisher editions use unchanged original-script API text and footnotes, with translator/publisher/version/source credits. All 798 surah responses and the displayed metadata are pinned in the source manifest; the full meaning corpus is fetched lazily rather than packaged. The included test fixture is an unmodified source API response. QuranEnc permits redistribution subject to its published conditions; this is a provider-terms record, not ownership clearance.",
+      "findings": "Ten named publisher editions, including Arabic Al-Mukhtasar and Bengali and French translations, use unchanged original-script API text and footnotes, with translator/publisher/version/source credits. All 1140 surah responses and the displayed metadata are pinned in the source manifest; the full meaning corpus is fetched lazily rather than packaged. The included test fixture is an unmodified source API response. QuranEnc permits redistribution subject to its published conditions; this is a provider-terms record, not ownership clearance.",
       "nextAction": "Keep the original text and notes, author/publisher/source/version attribution and the published usage conditions. Check publisher updates before refreshing a pinned edition; do not replace it with a similarly named text or assume another provider's translation license applies."
     }
   ],

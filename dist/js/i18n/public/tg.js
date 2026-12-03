@@ -98,6 +98,8 @@ export default Object.freeze({
   "aboutUi.portraits": "Манбаъҳои аксҳо",
   "aboutUi.alphabetAudio": "Садои алифбо:",
   "aboutUi.alphabetLicenses": "Иҷозатномаҳои садои алифбо",
+  "onboardingUi.liveWallpapers": "Обои зинда",
+  "onboardingUi.reciterCount": "Зиёда аз 70 қории Қуръон",
   "onboardingUi.welcome": "ХУШ ОМАДЕД",
   "onboardingUi.note": "Шаҳр ва усули ҳисобро интихоб кунед. Бақайдгирӣ лозим нест. Қайдҳои шахсӣ дар дастгоҳи шумо нигоҳ дошта мешаванд.",
   "onboardingUi.chooseCity": "Нишон додани шаҳр",

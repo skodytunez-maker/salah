@@ -59,3 +59,32 @@ console.log('PASS: actual app bootstrap reaches render after an installed Settin
 for(const type of ['reload','back_forward']){const loc={hash:'#quran',pathname:'/salah/',search:''};assert.equal(normalizeStandaloneLaunch({locationObject:loc,historyObject:{replaceState(){throw Error('Should preserve resume');}},isStandalone:true,navigationType:type}),false);}assert.equal(run({hash:'#quran',search:'?entry=shortcut'}).result,false);assert.equal(run({hash:'#quran?surah=2&ayah=255'}).result,false);assert.equal(run({hash:'#support?thread=example'}).result,false);for(const hash of ['#lesson?invite=example-invite','#lesson?class=00000000-0000-4000-8000-000000000001'])assert.equal(run({hash}).result,false,'A lesson invitation must keep its intended destination');assert.equal(run({hash:'#access_token=callback'}).result,false);assert.equal(run({hash:'#account',search:'?code=callback'}).result,false);console.log('PASS: fresh installed/native launches use Home; reload/warm documents, shortcuts, auth and item/message deep links remain intact.');
 
 const resumeStorage=new Map(),storageObject={getItem:k=>resumeStorage.get(k),setItem:(k,v)=>resumeStorage.set(k,v),removeItem:k=>resumeStorage.delete(k)},resumeEvents={},resumeDoc={hidden:true,addEventListener:(k,f)=>resumeEvents[k]=f},resumeLocation={hash:'#quran?surah=2&ayah=3'};rememberStandaloneResume({storageObject,locationObject:resumeLocation,documentObject:resumeDoc,windowObject:{addEventListener(){}},isStandalone:true});resumeEvents.visibilitychange();const recovered={hash:'#home',pathname:'/salah/',search:''},resumeHistory={state:{},replaceState(_s,_t,url){recovered.hash=url.slice(url.indexOf('#'));}};assert.equal(normalizeStandaloneLaunch({locationObject:recovered,historyObject:resumeHistory,isStandalone:true,storageObject}),false);assert.equal(recovered.hash,'#home','A fresh launch must not restore an old reading or menu route');assert.equal(resumeStorage.has(WARM_LAUNCH_KEY),false);resumeEvents.visibilitychange();resumeDoc.hidden=false;resumeEvents.visibilitychange();assert.equal(resumeStorage.has(WARM_LAUNCH_KEY),false);resumeLocation.hash='#account?qr=private-request';resumeDoc.hidden=true;resumeEvents.visibilitychange();assert.equal(resumeStorage.has(WARM_LAUNCH_KEY),false);console.log('PASS: fresh installed documents start Home despite stale resume markers; same-document foregrounding is untouched and auth/QR secrets are never recorded.');
+
+const welcomeSource=appSource.slice(appSource.indexOf('const onboardingHighlights='),appSource.indexOf('const travelHooks='));
+assert.ok(welcomeSource.includes('function onboarding()'));
+const welcomeStrings=await import('../dist/js/i18n.js');
+for(const code of ['ru','en','ar','az','de','kk','tg','uz']){
+ welcomeStrings.setInterfaceLanguage(code);
+ const persisted=new Map(),begin={};
+ let shown='',cityOpened=0;
+ const settingsOnboarding=()=>runInNewContext(welcomeSource+'\nonboarding();onboarding', {
+  read:(key,fallback)=>persisted.get(key)??fallback,
+  write:(key,value)=>persisted.set(key,value),
+  modal:html=>{shown=html;},
+  uiLeaf:welcomeStrings.t,
+  uiAttribute:()=> '',
+  document:{getElementById:id=>id==='begin'?begin:null},
+  cityDialog:()=>{cityOpened++;}
+ });
+ const reopen=settingsOnboarding();
+ assert.equal((shown.match(/<li>/g)||[]).length,5);
+ for(const key of ['onboardingUi.liveWallpapers','onboardingUi.reciterCount','reciterUi.salahTop','nav.adhkar','quranUi.mushafMadani']){
+  assert.notEqual(welcomeStrings.t(key),key);
+  assert.ok(shown.includes(welcomeStrings.t(key)));
+ }
+ assert.equal(persisted.get('onboarding-highlights-seen'),true);
+ begin.onclick();assert.equal(cityOpened,1);
+ reopen();assert.doesNotMatch(shown,/onboarding-highlights/);
+ settingsOnboarding();assert.doesNotMatch(shown,/onboarding-highlights/);
+}
+console.log('PASS: five localized feature highlights on first onboarding, retained city selection and no repeat after reload.');
