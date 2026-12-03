@@ -1,4 +1,4 @@
-export const APP_VERSION=577;
+export const APP_VERSION=578;
 export const APP_UPDATED_AT='2026-12-03';
 export const APP_UPDATE_DATE='3 декабря 2026';
 export const APP_CHANGES=[];
