@@ -299,7 +299,7 @@ try{
  const menuNext=area.querySelector('#menu-next'),shared=[],copied=[],requested=[];
  const device={share:async message=>{shared.push(message);},clipboard:{writeText:async value=>{copied.push(value);}}};
  const options={title:'referralUi.ajr',userId:owner,isActive:()=>true,before:menuNext,device,request:async(action,id)=>{
-  requested.push([action,id]);return {code,seconds:7200};
+  requested.push([action,id]);return {code,seconds:7200,referrals:{count:2,invitees:['Fixture',null]}};
  }};
  const ajr=mountAccountReferrals(area,options);
  const toggle=ajr.querySelector('[data-ajr-toggle]'),body=ajr.querySelector('#ajr-menu-content');
@@ -334,6 +334,8 @@ try{
  for(const locale of ['ar','en','az','de','kk','tg','uz','ru']){
   setInterfaceLanguage(locale);translateUi(ajr);
   assert.equal(share.textContent,t('referralUi.share'));
+  assert.equal(ajr.querySelector('[data-referral-invitees] summary').textContent,t('referralUi.whoInvited'));
+  assert.match(ajr.querySelector('[data-referral-invitees] ul').textContent,new RegExp(t('referralUi.hiddenInvitee')));
   assert.equal(ajr.querySelector('#account-referral-code').value,code);
   assert.ok(t('referralUi.shareMessage',{code}).includes(code));
  }

@@ -262,7 +262,7 @@ body.reduce-motion .release-motion-preview [data-release-motion-part="element"],
  margin-block-start:6px;padding:12px;border:1px solid var(--line,#344057);
  border-radius:16px;background:var(--surface,#121a33);
 }
-.ajr-menu-entry>.account-device-body[hidden],.ajr-invitation-code[hidden]{display:none}
+.ajr-menu-entry [hidden],.ajr-invitation-code[hidden]{display:none!important}
 .ajr-menu-entry [role="status"]:empty{display:none}
 .ajr-menu-entry [role="status"]:not(:empty){margin:0 0 10px;color:var(--muted,#aebacf)}
 .ajr-invitation-code{display:grid;gap:8px;margin-block-end:14px;min-width:0}

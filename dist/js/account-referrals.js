@@ -23,10 +23,10 @@ export function referralInviteesMarkup(referrals){
  if(!Number.isSafeInteger(referrals?.count)||referrals.count<0||!Array.isArray(referrals.invitees)||
     referrals.invitees.length!==Math.min(referrals.count,100))return '';
  return '<p class="muted">'+uiLeaf('referralUi.directCount',{count:referrals.count})+'</p>'+
-  (referrals.count?'<details class="settings-extra"><summary>'+uiLeaf('reciterAudience.whoInvited')+'</summary>'+
+  (referrals.count?'<details class="settings-extra"><summary>'+uiLeaf('referralUi.whoInvited')+'</summary>'+
    '<ul>'+referrals.invitees.map(label=>'<li>'+(typeof label==='string'&&label.trim()?
-    '<span lang="" dir="auto">'+esc(label.slice(0,40))+'</span>':uiLeaf('reciterAudience.hiddenInvitee'))+'</li>').join('')+'</ul>'+
-   (referrals.count>100?'<p class="muted">'+uiLeaf('reciterAudience.invitedPreview')+'</p>':'')+'</details>':'');
+    '<span lang="" dir="auto">'+esc(label.slice(0,40))+'</span>':uiLeaf('referralUi.hiddenInvitee'))+'</li>').join('')+'</ul>'+
+   (referrals.count>100?'<p class="muted">'+uiLeaf('referralUi.invitedPreview')+'</p>':'')+'</details>':'');
 }
 
 export function referralRecommendationsMarkup(recommendations,formatTime=value=>esc(duration(value))){

@@ -2,6 +2,9 @@ export default Object.freeze({
  ru:Object.freeze({
   'referralUi.invitedListening':"Прослушали по приглашениям · 2 уровня",
   'referralUi.directCount':"Пригласил лично · {count}",
+  'referralUi.whoInvited':"Кто пришёл",
+  'referralUi.hiddenInvitee':"Пользователь скрыл имя",
+  'referralUi.invitedPreview':"Показаны первые 100 приглашённых.",
   'referralUi.communityListening':"Общее прослушивание SALAH",
   'referralUi.communityTotal':"В SALAH за всё время прослушали {duration}",
   'referralUi.recommendations':"Рекомендованные чтецы",
@@ -26,6 +29,9 @@ export default Object.freeze({
  en:Object.freeze({
   'referralUi.invitedListening':"Listening from two levels of invitations",
   'referralUi.directCount':"Direct invitees · {count}",
+  'referralUi.whoInvited':"Who joined",
+  'referralUi.hiddenInvitee':"User chose to hide their name",
+  'referralUi.invitedPreview':"Showing the first 100 invitees.",
   'referralUi.communityListening':"Total SALAH listening",
   'referralUi.communityTotal':"All-time listening in SALAH: {duration}",
   'referralUi.recommendations':"Recommended reciters",
@@ -50,6 +56,9 @@ export default Object.freeze({
  az:Object.freeze({
   'referralUi.invitedListening':"İki dəvət səviyyəsi üzrə dinləmə vaxtı",
   'referralUi.directCount':"Birbaşa dəvət olunanlar · {count}",
+  'referralUi.whoInvited':"Kim qoşuldu",
+  'referralUi.hiddenInvitee':"İstifadəçi adını gizlədib",
+  'referralUi.invitedPreview':"İlk 100 dəvət olunan göstərilir.",
   'referralUi.communityListening':"SALAH-da ümumi dinləmə",
   'referralUi.communityTotal':"SALAH-da bütün dövrlər üzrə dinləmə: {duration}",
   'referralUi.recommendations':"Tövsiyə etdiyin qarilər",
@@ -74,6 +83,9 @@ export default Object.freeze({
  tg:Object.freeze({
   'referralUi.invitedListening':"Вақти шунидани ду зинаи даъват",
   'referralUi.directCount':"Даъватшудагони мустақим · {count}",
+  'referralUi.whoInvited':"Кӣ ҳамроҳ шуд",
+  'referralUi.hiddenInvitee':"Корбар номи худро пинҳон кардааст",
+  'referralUi.invitedPreview':"100 даъватшудаи аввал нишон дода шудаанд.",
   'referralUi.communityListening':"Шунидани умумӣ дар SALAH",
   'referralUi.communityTotal':"Вақти умумии шунидан дар SALAH: {duration}",
   'referralUi.recommendations':"Қориҳои тавсиядодаи ту",
@@ -98,6 +110,9 @@ export default Object.freeze({
  uz:Object.freeze({
   'referralUi.invitedListening':"Ikki bosqichdagi takliflar orqali tinglangan vaqt",
   'referralUi.directCount':"Bevosita taklif qilinganlar · {count}",
+  'referralUi.whoInvited':"Kim qo‘shildi",
+  'referralUi.hiddenInvitee':"Foydalanuvchi ismini yashirgan",
+  'referralUi.invitedPreview':"Dastlabki 100 nafar taklif qilingan foydalanuvchi ko‘rsatilgan.",
   'referralUi.communityListening':"SALAH’da jami tinglangan vaqt",
   'referralUi.communityTotal':"SALAH’da barcha davrlarda tinglangan vaqt: {duration}",
   'referralUi.recommendations':"Sen tavsiya qilgan qorilar",
@@ -122,6 +137,9 @@ export default Object.freeze({
  kk:Object.freeze({
   'referralUi.invitedListening':"Екі деңгейдегі шақырулар бойынша тыңдалған уақыт",
   'referralUi.directCount':"Тікелей шақырылғандар · {count}",
+  'referralUi.whoInvited':"Кім қосылды",
+  'referralUi.hiddenInvitee':"Пайдаланушы атын жасырған",
+  'referralUi.invitedPreview':"Алғашқы 100 шақырылған адам көрсетілген.",
   'referralUi.communityListening':"SALAH-та жалпы тыңдалған уақыт",
   'referralUi.communityTotal':"SALAH-та барлық уақыттағы тыңдау: {duration}",
   'referralUi.recommendations':"Өзің ұсынған қарилар",
@@ -146,6 +164,9 @@ export default Object.freeze({
  de:Object.freeze({
   'referralUi.invitedListening':"Hörzeit aus zwei Einladungsebenen",
   'referralUi.directCount':"Direkt Eingeladene · {count}",
+  'referralUi.whoInvited':"Wer beigetreten ist",
+  'referralUi.hiddenInvitee':"Name auf Wunsch ausgeblendet",
+  'referralUi.invitedPreview':"Die ersten 100 Eingeladenen werden angezeigt.",
   'referralUi.communityListening':"Gesamte Hörzeit in SALAH",
   'referralUi.communityTotal':"Bisherige Hörzeit in SALAH: {duration}",
   'referralUi.recommendations':"Von dir empfohlene Rezitatoren",
@@ -170,6 +191,9 @@ export default Object.freeze({
  ar:Object.freeze({
   'referralUi.invitedListening':"وقت الاستماع عبر مستويين من الدعوات",
   'referralUi.directCount':"المدعوون مباشرةً · {count}",
+  'referralUi.whoInvited':"من انضم",
+  'referralUi.hiddenInvitee':"اختار المستخدم إخفاء اسمه",
+  'referralUi.invitedPreview':"يُعرض أول 100 مدعو.",
   'referralUi.communityListening':"إجمالي الاستماع في SALAH",
   'referralUi.communityTotal':"إجمالي وقت الاستماع في SALAH منذ البداية: {duration}",
   'referralUi.recommendations':"القراء الذين أوصيت بهم",
