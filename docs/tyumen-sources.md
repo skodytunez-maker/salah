@@ -25,3 +25,10 @@ The photo prints the calculation-method label “Spiritual Administration of Mus
 The first-Asr column remains `asrFirst` for school 0, and «Аср в мечетях» remains `timings.Asr` for school 1. Personal table offsets still apply after reading the published values. October, other months, other cities and calculated-source offsets are not changed. Tests compare every cell, both Asr choices, foreground/server calculations, personal corrections, PDF output, widget and reminder events.
 
 Rollout refreshes the web cache to `tyumen-table-v3` and the server cache to `tyumen-published-v4`; old stored rows cannot mask the correction. `build-push-function.mjs` embeds scheduler code, not timetable values: the server fetches the published JSON. Its November request includes `?source=2026-11-15` to bypass an older unversioned CDN response. The app's new service-worker shell precaches its canonical data using `cache:reload`. Publish the corrected JSON before deploying the rebuilt background-reminders bundle. Existing reminder preferences and notification configuration are preserved.
+
+
+## December 2026 calendar
+
+The selected Calendar source previously stopped at 30 November. Add all 31 days from the owner-supplied photo labeled Tyumen December 2026, including the separately printed first Asr and mosque Asr values. The printed method is Spiritual Administration of Muslims of the Moscow Region. The Auto and Al-Hakk choices retain their December source.
+
+The app precaches the added table. Publish the file before deploying the updated reminder worker. The explicit Calendar reminder cache advances to v5 so a saved November-only result cannot hide December.
