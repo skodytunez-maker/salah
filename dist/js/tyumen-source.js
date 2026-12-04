@@ -4,7 +4,7 @@ export function normalizeTyumenSource(value){return TYUMEN_SOURCES.includes(valu
 export function tyumenSourceFiles(value){
  const source=normalizeTyumenSource(value);
  const calendar=['tyumen-october-2026.json','tyumen-november-2026.json'];
- return source==='calendar'?calendar:source==='al-hakk'?['al-hakk-tyumen.json']:['al-hakk-tyumen.json',...calendar];
+ return source==='calendar'?[...calendar,'tyumen-december-2026.json']:source==='al-hakk'?['al-hakk-tyumen.json']:['al-hakk-tyumen.json',...calendar];
 }
 export function matchesTyumenSource(value,row){
  const source=normalizeTyumenSource(value);
