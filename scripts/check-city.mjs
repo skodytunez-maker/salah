@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import{readFile}from 'node:fs/promises';
 import{localCities,mergeCities,searchCities,locateCity,cityFromLocation,latestRequest}from '../dist/js/city-data.js';
 const tyumen=localCities('Тю').find(city=>city.name==='Тюмень'&&city.timezone==='Asia/Yekaterinburg');assert.ok(localCities('Тю').some(city=>city.name==='Тюкалинск'),'Two letters cannot suggest only Tyumen');assert.ok(localCities('Тю').filter(city=>city.name==='Тюмень').length>1,'Homonymous settlements are kept');assert.equal(tyumen.name,'Тюмень');assert.equal(tyumen.timezone,'Asia/Yekaterinburg');assert.equal(localCities('ме')[0].name,'Медина');assert.deepEqual(localCities('Т'),[]);
 const makkah=localCities('Мекка');
@@ -22,8 +23,18 @@ assert.equal(mergeCities([tyumen],[{...tyumen,latitude:tyumen.latitude+.005}]).l
 let urls=[];const search=await searchCities('Тюм',{fetcher:async(url,options)=>{urls.push(String(url));assert.equal(options.credentials,'omit');return {ok:true,json:async()=>({results:[tyumen,{name:'bad'}]})}}});assert.equal(search.length,1);assert.equal(new URL(urls[0]).searchParams.get('name'),'Тюм');
 // These are local test doubles only: no external reverse request uses fictional/stored GPS.
 const sameName=await searchCities('Тюмень',{fetcher:async()=>({ok:true,json:async()=>({results:[tyumen,{...tyumen,latitude:58.41553,longitude:49.23639,timezone:'Europe/Kirov',admin1:'Кировская область'}]})})});assert.equal(sameName.length,2);assert.notEqual(sameName[0].timezone,sameName[1].timezone,'Names alone cannot merge distinct cities');
-const coords={latitude:57.150123,longitude:65.520987};const located=await locateCity(coords,{fetcher:async url=>{urls.push(String(url));return {ok:true,json:async()=>String(url).includes('bigdatacloud')?{city:'Тюмень',countryName:'Россия'}:{timezone:'Asia/Yekaterinburg'}}}});assert.equal(located.name,'Тюмень');assert.equal(located.latitude,coords.latitude);assert.equal(located.longitude,coords.longitude);assert.equal(located.timezone,'Asia/Yekaterinburg');
+const coords={latitude:57.150123,longitude:65.520987};const located=await locateCity(coords,{fetcher:async url=>{urls.push(String(url));return {ok:true,json:async()=>String(url).includes('/reverse-geocode-client')?{city:'Тюмень',countryName:'Россия'}:{timezone:'Asia/Yekaterinburg'}}}});assert.equal(located.name,'Тюмень');assert.equal(located.latitude,coords.latitude);assert.equal(located.longitude,coords.longitude);assert.equal(located.timezone,'Asia/Yekaterinburg');
 assert.equal(cityFromLocation({locality:'Село'}, {timezone:'Asia/Omsk'},coords).name,'Село');assert.equal(cityFromLocation({}, {timezone:'Asia/Omsk'},coords),null);assert.equal(cityFromLocation({city:'Медина'}, {timezone:'Invalid'},coords),null);
 await assert.rejects(locateCity(coords,{fetcher:async()=>({ok:false})}));await assert.rejects(locateCity({latitude:NaN,longitude:5},{fetcher:()=>{throw Error('Should not fetch invalid position')}}));
+// The old provider host redirects. Chromium/WebKit reject a redirect to a
+// different origin unless the destination is allowed by the app's connect-src.
+const reverse=new URL(urls.find(url=>url.includes('/reverse-geocode-client')));
+assert.equal(reverse.origin,'https://api-bdc.io','Use the current provider directly');
+for(const entry of ['index.html','owner.html','share.html']){
+ const html=await readFile(new URL('../dist/'+entry,import.meta.url),'utf8');
+ const directive=html.match(/connect-src ([^;"<>]+)/)?.[1]?.split(/\s+/)??[];
+ assert.ok(directive.includes(reverse.origin),entry+' must allow the live geocoder');
+ assert.ok(!directive.includes('https://api.bigdatacloud.net'),entry+' must not rely on the redirecting origin');
+}
 const queue=latestRequest(),first=queue.start(),second=queue.start();assert.equal(first.signal.aborted,true);assert.equal(first.current(),false);assert.equal(second.current(),true);queue.cancel();assert.equal(second.current(),false);const third=queue.start();assert.equal(third.current(),true);
 console.log('PASS: two-letter city suggestions, selected-city matching, deduplication, remote validation, precise GPS with correct city timezone, failed lookup, stale/cancelled requests.');

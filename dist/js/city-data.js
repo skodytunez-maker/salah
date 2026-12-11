@@ -202,7 +202,7 @@ export async function locateCity(coords,{signal,fetcher=fetch}={}){
  let cache=resolvedLocations.get(fetcher);if(!cache){cache=new Map();resolvedLocations.set(fetcher,cache);}
  for(const [name,row]of cache)if(now<row.at||now-row.at>=LOCATION_CACHE_MS)cache.delete(name);
  const cached=cache.get(key);if(cached)return {...cached.city};
- const reverse=new URL('https://api.bigdatacloud.net/data/reverse-geocode-client');reverse.search=new URLSearchParams({latitude:String(latitude),longitude:String(longitude),localityLanguage:'ru'});
+ const reverse=new URL('https://api-bdc.io/data/reverse-geocode-client');reverse.search=new URLSearchParams({latitude:String(latitude),longitude:String(longitude),localityLanguage:'ru'});
  const timezone=new URL('https://api.open-meteo.com/v1/forecast');timezone.search=new URLSearchParams({latitude:String(latitude),longitude:String(longitude),timezone:'auto'});
  const group=new AbortController(),cancel=()=>group.abort();signal?.addEventListener('abort',cancel,{once:true});if(signal?.aborted)cancel();
  let place,zone;try{[place,zone]=await Promise.all([json(reverse,group.signal,fetcher),json(timezone,group.signal,fetcher)]);}finally{group.abort();signal?.removeEventListener('abort',cancel);}
