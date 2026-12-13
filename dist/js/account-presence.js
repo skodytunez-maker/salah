@@ -16,7 +16,13 @@ export async function optionalPresenceSnapshot(read,{timeout=800,setTimer=setTim
 export async function postPresence(request,url,options){
  const response=await request(url,options);if(response.status!==400)return response;
  let body,error;try{body=JSON.parse(options.body);error=await response.clone().json();}catch{return response;}
- if(error?.error!=='invalid_presence'||!Object.hasOwn(body.p_context||{},'country'))return response;
+ if(error?.error!=='invalid_presence')return response;
+ if(Object.hasOwn(body.p_context?.reading||{},'pagesRead')){
+  delete body.p_context.reading.pagesRead;
+  const legacy=await request(url,{...options,body:JSON.stringify(body)});
+  if(legacy.status!==400||!Object.hasOwn(body.p_context,'country'))return legacy;
+  try{if((await legacy.clone().json()).error!=='invalid_presence')return legacy;}catch{return legacy;}
+ }else if(!Object.hasOwn(body.p_context||{},'country'))return response;
  delete body.p_context.country;return request(url,{...options,body:JSON.stringify(body)});
 }
 let initialized=false;

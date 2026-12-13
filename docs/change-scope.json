@@ -1,54 +1,101 @@
 {
   "schema": 1,
-  "version": 580,
-  "baseCommit": "647a72f709da17297d57e14baed2ee92e8f10545",
-  "baseTree": "be48518d1efe9cccd54289cc03dbfa7c835a6876",
-  "note": "Restore December 2026 in the selected Tyumen calendar with exact supplied rows.",
-  "previousReleaseSource": "export const APP_VERSION=579;\nexport const APP_UPDATED_AT='2026-12-03';\nexport const APP_UPDATE_DATE='3 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":523,\"date\":\"2026-11-19\",\"changes\":[\"Темы переписок: восемь тёмных оформлений, свои обои и сохранение темы для каждой переписки на этом устройстве.\"]};\nexport const APP_NEWS_UNTIL='2026-11-26T23:59:59Z';\n",
+  "version": 581,
+  "baseCommit": "94b44d7ff449475881e71a8bc4e7a04a650006c8",
+  "note": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged.",
+  "previousReleaseSource": "export const APP_VERSION=580;\nexport const APP_UPDATED_AT='2026-12-04';\nexport const APP_UPDATE_DATE='4 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":523,\"date\":\"2026-11-19\",\"changes\":[\"Темы переписок: восемь тёмных оформлений, свои обои и сохранение темы для каждой переписки на этом устройстве.\"]};\nexport const APP_NEWS_UNTIL='2026-11-26T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/data/tyumen-december-2026.json",
-      "reason": "Restore all 31 days of the selected Tyumen calendar from the owner-supplied December 2026 photo."
+      "path": "dist/quran.css",
+      "reason": "Compact ordinary phone reader. Keep basmala separate in both script editions and fallback, preserve 6236 numbered ayat and verify layout."
     },
     {
-      "path": "dist/js/tyumen-source.js",
-      "reason": "Add December to the explicit Calendar source while preserving Auto and Al-Hakk."
+      "path": "dist/js/quran-reader-script.js",
+      "reason": "Compact ordinary phone reader. Keep basmala separate in both script editions and fallback, preserve 6236 numbered ayat and verify layout."
     },
     {
-      "path": "dist/js/app-release.js",
-      "reason": "Advance the scoped application release."
+      "path": "scripts/check-quran-reader-script.mjs",
+      "reason": "Compact ordinary phone reader. Keep basmala separate in both script editions and fallback, preserve 6236 numbered ayat and verify layout."
+    },
+    {
+      "path": "scripts/check-quran-reader-width.mjs",
+      "reason": "Compact ordinary phone reader. Keep basmala separate in both script editions and fallback, preserve 6236 numbered ayat and verify layout."
+    },
+    {
+      "path": "dist/js/account-reading-context.js",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "dist/js/quran-reading-progress.js",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "dist/js/quran-mushaf-listening.js",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "dist/js/quran-mushaf.js",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "scripts/check-quran-mushaf.mjs",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "scripts/check-account-reading-context.mjs",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "supabase/migrations/20261213070000_reading_total.sql",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "supabase/functions/account-presence/index.ts",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "dist/js/account-presence.js",
+      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
+    },
+    {
+      "path": "dist/js/i18n/quran/ru.js",
+      "reason": "Identify the SALAH Russian transcription for following along with the reciter."
+    },
+    {
+      "path": "scripts/check-quran-mushaf-offline.mjs",
+      "reason": "Exercise the real reading coverage module during offline page changes in the isolated DOM."
+    },
+    {
+      "path": "dist/js/quran.js",
+      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
+    },
+    {
+      "path": "scripts/check-quran-library-language.mjs",
+      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
+    },
+    {
+      "path": "scripts/check-quran-reading-progress.mjs",
+      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Cache the new calendar offline and update the release metadata."
+      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
     },
     {
-      "path": "supabase/functions/background-reminders/core.mjs",
-      "reason": "Reload the explicit Calendar source after adding December without invalidating other sources."
+      "path": "dist/js/app-release.js",
+      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
     },
     {
-      "path": "supabase/functions/background-reminders/index.ts",
-      "reason": "Keep the checked background reminder bundle in sync."
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
     },
     {
-      "path": "scripts/check-tyumen-december.mjs",
-      "reason": "Reproduce the current missing-calendar case and verify the full month, both Asr settings, offline use, widget and reminders."
-    },
-    {
-      "path": "scripts/check-tyumen-november.mjs",
-      "reason": "Expect the new specific server cache version and keep November data verified."
-    },
-    {
-      "path": "docs/tyumen-sources.md",
-      "reason": "Document the source, selection boundaries and release order."
+      "path": "dist/privacy.html",
+      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Verify the change against the published 579 baseline."
-    },
-    {
-      "path": "scripts/check-prayer-offline.mjs",
-      "reason": "Verify that the explicit Calendar saves December offline without importing the Al-Hakk source."
+      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
     }
   ],
   "generated": [
@@ -2499,6 +2546,10 @@
       "sha": "f907b6d09742d3f3aab968054835febab60140d1"
     },
     {
+      "path": "dist/data/tyumen-december-2026.json",
+      "sha": "8f90ed472bc2f146224030a7b8e9fee8a3bca755"
+    },
+    {
       "path": "dist/data/tyumen-first-asr.json",
       "sha": "cb81e7c327ae88233cf3c292019dd6dfd01630f1"
     },
@@ -2672,7 +2723,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "5fd64520a5a4ca242d7f89b6d9e3a42dad3f1984"
+      "sha": "1672a25a77da0a540bda3ae2606deb55bc3d030c"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5008,7 +5059,7 @@
     },
     {
       "path": "dist/js/tyumen-source.js",
-      "sha": "a3ef8b04f5c89b22979b57f2ae8b760e841c53ba"
+      "sha": "ff781232bf748e036219994401cbda2d7e40482d"
     },
     {
       "path": "dist/js/ui.js",
@@ -5236,7 +5287,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "f1fec288a7722fcec9d4300da397e2f6757c01c8"
+      "sha": "b195072de9beae09ac9000fee304f68677c0e135"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5784,7 +5835,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "21cd1e8f48069f7845fa3ad73f175c729aae0da7"
+      "sha": "459438be9addcbc4a60834db08463e46077ce353"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6308,7 +6359,7 @@
     },
     {
       "path": "docs/tyumen-sources.md",
-      "sha": "de04af7985014131399c988a1b80bf1126135448"
+      "sha": "d0c25dd74d21d0e49458bf8f53a8874d6ca70524"
     },
     {
       "path": "docs/tyumen-tablet-provenance.json",
@@ -7448,7 +7499,7 @@
     },
     {
       "path": "scripts/check-prayer-offline.mjs",
-      "sha": "93844e90bd946c8c0e97ca78893e23afd28c06b4"
+      "sha": "86a52451fc4b8e709993d1a9c5b184144fd18ed2"
     },
     {
       "path": "scripts/check-presence-background.mjs",
@@ -8096,11 +8147,11 @@
     },
     {
       "path": "scripts/check-tyumen-december.mjs",
-      "sha": "95fb68ba46dd8c78cf794c05f945fe3707b6d325"
+      "sha": "dc75582eba55fe2c9726b057439b0ff22f038e85"
     },
     {
       "path": "scripts/check-tyumen-november.mjs",
-      "sha": "b46ce58221944cc156d141d0e1db87351c9b45c5"
+      "sha": "80278a8568c1d3284a016f9c50889fc6a3532184"
     },
     {
       "path": "scripts/check-tyumen-october.mjs",
@@ -8256,7 +8307,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/core.mjs",
-      "sha": "88ee212ed531d465e9d7b8a0054cb7ebdf66c77b"
+      "sha": "5e2f92adf547e2e677956c702feccb42ca12b73f"
     },
     {
       "path": "supabase/functions/background-reminders/firebase-owner-return.mjs",
@@ -8272,7 +8323,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/index.ts",
-      "sha": "190675ada9a679873ca4cc6c58528e19b3347ed7"
+      "sha": "a0171f3275fb1f627b2a9b3a81f896d8a3c2cb33"
     },
     {
       "path": "supabase/functions/background-reminders/native-support-dispatch.mjs",

@@ -100,7 +100,7 @@ export default Object.freeze({
   "quranUi.translationAuthor": "Автор перевода",
   "quranUi.kuliyevEdition": "Эльмир Кулиев · русский перевод",
   "quranUi.transcriptionAuthor": "Автор и вариант транскрипции",
-  "quranUi.salahFormat": "SALAH · единый формат",
+  "quranUi.salahFormat": "SALAH · для чтения за чтецом",
   "quranUi.originalFormat": "Islam.Global · исходный",
   "quranUi.originalTranscription": "Автор транскрипции: Islam.Global · кириллица",
   "quranUi.arabicSize": "Размер арабского текста",

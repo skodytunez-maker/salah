@@ -1,3 +1,5 @@
+import {mushafSwipe} from '../dist/js/quran-mushaf-core.js';
+import {readerOpening,readerLine} from '../dist/js/quran-reader-script.js';
 import{reciterIsAvailable,visibleReciters}from '../dist/js/quran-reciters.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -28,7 +30,7 @@ const foreignMeaning={id:foreignId,number:1,language:'en',author:'Test source au
 const arabicMeaning={...foreignMeaning,edition:arabicMeaningId,language:'ar',direction:'rtl',verses:surah.verses.map(verse=>({ayah:verse.ayah,translation:'النص التجريبي '+verse.ayah,footnotes:'ملاحظة '+verse.ayah}))};
 let state={surah:{number:1},meta:sourceIndex.surahs[0],ayah:2,status:'playing',reciter:'ar.alafasy',positionSeconds:20,durationSeconds:300};
 const playback={get state(){return state;},subscribe(fn){listeners.add(fn);fn(state);return()=>listeners.delete(fn);},start(){actions.audio++;},stop(){actions.audio++;},toggle(){actions.audio++;},pause(){actions.audio++;},seek(){actions.seek++;}};
-const ctx=vm.createContext({reciterIsAvailable,visibleReciters,...language,...labels,document:doc,window:w,location:w.location,history:w.history,URLSearchParams,Intl,AbortController,read:(key,fallback)=>storage.has(key)?storage.get(key):fallback,write:(key,value)=>{actions.writes++;storage.set(key,value);return true;},
+const ctx=vm.createContext({mountPageCoverage:()=>()=>{},mushafSwipe,readerOpening,readerLine,reciterIsAvailable,visibleReciters,...language,...labels,document:doc,window:w,location:w.location,history:w.history,URLSearchParams,Intl,AbortController,read:(key,fallback)=>storage.has(key)?storage.get(key):fallback,write:(key,value)=>{actions.writes++;storage.set(key,value);return true;},
  RECITERS,reciterInfo,reciterHasSurah,reciterOptions,normalizeReciterFavorites:()=>[],RECITER_FAVORITES_KEY:'favorites',esc,toast(){},actionIcon:()=>'<svg aria-hidden="true"></svg>',actionLabel:(_name,text)=>'<svg aria-hidden="true"></svg><span>'+esc(text)+'</span>',
  loadIndex:async()=>{actions.loads++;return sourceIndex;},loadSurah:async()=>{actions.loads++;return surah;},validPosition,applyApprovedReciters:async()=>{},quranPlayback:playback,readReadingPosition:()=>null,saveReadingPosition:()=>true,readListeningPosition:()=>null,readResumeAfterDismiss:()=>null,
  QURAN_TRANSLATION_IDS:['ru.kuliev',foreignId,arabicMeaningId],BUNDLED_TRANSLATION_ID:'ru.kuliev',quranTranslations:{list:async()=>[foreignMeaning],loadSurah(id,number,{signal}={}){assert.ok(id===foreignId||id===arabicMeaningId);assert.equal(number,1);assert.equal(signal?.aborted||false,false);actions.loads++;return Promise.resolve(id===arabicMeaningId?arabicMeaning:foreignMeaning);}},mountQuranTranslationPicker(_button,{onSelect}){actions.pickerMounts++;chooseMeaning=onSelect;return()=>{};},
@@ -37,7 +39,33 @@ const ctx=vm.createContext({reciterIsAvailable,visibleReciters,...language,...la
  hasOwnTranscription:()=>true,readingTranscription:(_surah,verse)=>verse.transliteration,ownTranscriptionNote:'Original source note',arabicWithHints:verse=>esc(verse.arabic),TAJWEED_RULES:{},readerScriptGuide:()=>'',mountReaderScript:()=>{actions.scriptMounts++;return{update(){actions.scriptUpdates++;},dispose(){}};},mountReaderDownload:()=>({reset(){actions.downloads++;},dispose(){}}),estimatedAudioBytes:()=>1048576,
  createReaderFollow:()=>()=>null,mountReadingProgress:()=>({follow(){},dispose(){}}),matchMedia:()=>({matches:false,addEventListener(){}}),setTimeout:fn=>{frames.push(fn);return frames.length;},clearTimeout(){},requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},mountRecognition(){},mountMushaf(){},mountListeningShare(){},mountReciterLibrary(){},
  console});
-await load('quran.js',ctx);await ctx.showQuran(host);
+await load('quran.js',ctx);
+// Same physical direction and threshold as Mushaf. Test actual touch handlers.
+const swipeShell=doc.createElement('section');
+swipeShell.innerHTML='<div class="quran-verses"><p></p><button></button></div><div class="quran-opening"></div>';
+doc.body.append(swipeShell);
+const passage=swipeShell.querySelector('p'),startUrl=w.location.hash;
+const touchEvent=(node,name,x,y,extra=false)=>{
+ const e=new w.Event('touch'+name,{bubbles:true}),finger={identifier:1,clientX:x,clientY:y};
+ e.touches=name==='end'?[]:extra?[finger,{identifier:2}]:[finger];e.changedTouches=[finger];node.dispatchEvent(e);
+};
+const swipe=(node,dx,dy=0)=>{touchEvent(node,'start',160,200);touchEvent(node,'end',160+dx,200+dy);};
+for(const n of [1,2,57,113,114]){
+ const remove=ctx.bindSurahSwipe(swipeShell,n,(surah,ayah)=>'#quran?surah='+surah+'&ayah='+ayah+'&offline=1',()=>true);
+ for(const step of [1,-1]){
+  const expected=n+step;
+  swipe(passage,100*step);
+  assert.equal(w.location.hash,expected>0&&expected<=114?'#quran?surah='+expected+'&ayah=1&offline=1':startUrl);
+  w.location.hash=startUrl;
+ }
+ swipe(passage,24);swipe(passage,110,150);swipe(swipeShell.querySelector('button'),120);
+ touchEvent(passage,'start',110,200);touchEvent(passage,'move',112,251);touchEvent(passage,'end',248,206);
+ touchEvent(passage,'start',110,200);touchEvent(passage,'move',160,213,true);touchEvent(passage,'end',249,205);
+ touchEvent(passage,'start',110,200);touchEvent(passage,'cancel',150,200);touchEvent(passage,'end',250,200);
+ assert.equal(w.location.hash,startUrl);remove();swipe(passage,140);assert.equal(w.location.hash,startUrl);
+}
+swipeShell.remove();
+await ctx.showQuran(host);
 const shell=host.querySelector('.quran-reader'),arabic=host.querySelector('#quran-ayah-2 .quran-arabic'),translation=host.querySelector('#quran-ayah-2 .quran-translation'),transcription=host.querySelector('#quran-ayah-2 .quran-transliteration'),readerSelect=host.querySelector('[data-quran-option=reciter]'),editionSelect=host.querySelector('[data-quran-option=transcriptionEdition]'),jump=host.querySelector('#quran-verse-number'),options=host.querySelector('.quran-reading-options'),bookmark=host.querySelector('[data-bookmark-ayah="2"]'),more=host.querySelector('#quran-ayah-2 details');
 assert.equal(host.querySelectorAll('.quran-meaning-picker-open').length,1,'A surah keeps exactly one existing translation picker');assert.ok(options.querySelector('.quran-meaning-picker-open'),'The picker stays inside Aa → text and authors');
 const text={arabic:arabic.textContent,translation:translation.textContent,transcription:transcription.textContent},hash=w.location.hash,saved=JSON.stringify([...storage]),baseline={...actions},frameCount=frames.length;

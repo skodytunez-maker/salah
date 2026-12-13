@@ -1,10 +1,38 @@
+import {readingTranscription} from '../dist/js/quran-transcription.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import{Window}from '../tests/staff/node_modules/happy-dom/lib/index.js';
-import{readerWordsForSurah,readerHasBasmala,readerVerseMarkup,mountReaderScript,readerScriptGuide}from '../dist/js/quran-reader-script.js';
+import{readerLine,readerOpening,readerWordsForSurah,readerHasBasmala,readerVerseMarkup,mountReaderScript,readerScriptGuide}from '../dist/js/quran-reader-script.js';
 
 const layouts={tajweed:JSON.parse(await fs.readFile(new URL('../dist/data/mushaf-print/layout.json',import.meta.url),'utf8')).pages,madani:JSON.parse(await fs.readFile(new URL('../dist/data/mushaf-print/madani-layout.json',import.meta.url),'utf8')).pages};
 const surahs=[];for(let s=1;s<=114;s++)surahs.push(JSON.parse(await fs.readFile(new URL('../dist/data/quran/'+s+'.json',import.meta.url),'utf8')));
+const cues={2:'Алиф лам мим',3:'Алиф лам мим',7:'Алиф лам мим сад',13:'Алиф лам мим ра',19:'Каф ха я ‘айн сад',20:'Та ха',26:'Та син мим',27:'Та син',28:'Та син мим',36:'Я син',38:'Сад',50:'Қаф',68:'Нун'};
+for(const n of [10,11,12,14,15])cues[n]='Алиф лам ра';
+for(const n of [29,30,31,32])cues[n]='Алиф лам мим';
+for(const n of [40,41,42,43,44,45,46])cues[n]='Ха мим';
+assert.equal(Object.keys(cues).length,29);
+let separate=0;
+for(const surah of surahs){
+ const first=surah.verses[0],opening=readerOpening(surah.number,first);
+ assert.equal(!!opening,![1,9].includes(surah.number),'Unexpected opening '+surah.number);
+ if(opening)separate++;
+ const salahReading=JSON.parse(await fs.readFile(new URL('../dist/data/quran-reading/'+surah.number+'.json',import.meta.url),'utf8'));
+ for(const edition of ['source','salah-preview']){
+  const text=readingTranscription({...surah,salahReading},first,edition),line=readerLine(surah.number,first,text);
+  assert.equal([opening,line.arabic].filter(Boolean).join(' '),first.arabic);
+  const cue=edition==='salah-preview'&&cues[surah.number];
+  if(cue){
++   assert(line.text===cue||line.text.startsWith(cue+' '),surah.number+' '+line.text);
+   if([10,11,12,13,14,15,27,38,50,68].includes(surah.number))
+    assert.equal(line.text.slice(cue.length), ' '+text.split(' ').slice(surah.number===13||[10,11,12,14,15].includes(surah.number)?4:surah.number===27?3:2).join(' '));
+   else assert.equal(line.text,cue);
+  }else assert.equal([line.intro,line.text].filter(Boolean).join(' '),text);
+  assert.equal(!!line.intro,!!opening&&edition==='salah-preview');
+ }
+ for(const v of surah.verses.slice(1))assert.equal(readerOpening(surah.number,v),'');
+}
+assert.equal(separate,112);
+assert.equal(readerLine(42,surahs[41].verses[1],'‘аййнсиинқааф').text,'‘Айн син қаф');
 const w=new Window(),saved={window:globalThis.window,IntersectionObserver:globalThis.IntersectionObserver};let observer;
 globalThis.window=w;globalThis.IntersectionObserver=class{constructor(callback){this.callback=callback;observer=this;this.targets=[];}observe(p){this.targets.push(p);}disconnect(){this.disconnected=true;}emit(p,visible=true){this.callback([{target:p,isIntersecting:visible}]);}};
 try{
@@ -40,6 +68,18 @@ try{
  [p1]=setup();let release;const gate=new Promise(resolve=>release=resolve);
  const slow=mountReaderScript(shell,surah,p,{...deps,ensureFont:async(page,edition)=>{if(edition==='tajweed')await gate;}});observer.emit(p1);await tick();slow.update({hints:false,arabic:true});await tick();assert.equal(p1.dataset.medinaEdition,'madani');release();await tick();assert.equal(p1.dataset.medinaEdition,'madani');slow.dispose();
  [p1]=setup();let finish;const lateGate=new Promise(resolve=>finish=resolve),late=mountReaderScript(shell,surah,p,{...deps,ensureFont:()=>lateGate});observer.emit(p1);await tick();late.dispose();finish();await tick();assert.equal(p1.querySelector('.quran-medina-word'),null,'No late DOM replacement after navigating away');
+ [p1]=setup();
+ const opening=readerOpening(2,surah.verses[0]),body=readerLine(2,surah.verses[0],'').arabic;
+ shell.insertAdjacentHTML('afterbegin','<div class="quran-opening"><p class="quran-arabic">'+opening+'</p></div>');
+ const intro=shell.querySelector('.quran-opening p');p1.textContent=body;
+ const withIntro=mountReaderScript(shell,surah,p,deps);
+ observer.emit(p1);await tick();
+ assert.equal(intro.querySelectorAll('.quran-medina-word').length,4);
+ assert.equal(intro.querySelector('.quran-medina-accessible').textContent,opening);
+ assert.equal(p1.querySelector('.quran-medina-accessible').textContent,body);
+ assert.equal(p1.querySelector('.quran-medina-basmala'),null);
+ withIntro.update({arabic:true,hints:false});await tick();assert.equal(intro.dataset.medinaEdition,'madani');
+ observer.emit(p1,false);assert.equal(intro.textContent,opening);assert.equal(p1.textContent,body);withIntro.dispose();
  assert.match(readerScriptGuide(),/Мединское начертание/);assert.match(readerScriptGuide(),/Al Quran Cloud/);
  const quran=await fs.readFile(new URL('../dist/js/quran.js',import.meta.url),'utf8'),sw=await fs.readFile(new URL('../dist/sw.js',import.meta.url),'utf8');assert.match(quran,/readerScript\?\.dispose\(\)/);assert.match(quran,/readerScript\?\.update\(p\)/);assert.match(sw,/\.\/js\/quran-reader-script\.js/);
  console.log('PASS: both printed editions map all 6,236 ayat and every original word cell into reader cards; original accessible Arabic and basmalas preserved; lazy fonts, multi-page ayah, network fallback and retry, color toggling, stale responses, hide-Arabic, bounded font retention and navigation cleanup.');

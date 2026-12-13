@@ -1,3 +1,4 @@
+import{mountPageCoverage}from './quran-reading-progress.js';
 import{t,getLocale,subscribeLanguage}from './i18n.js';
 import{uiLeaf,uiTextAttributes,uiAttribute,setUiLabel,setUiAttribute,clearUiLabel,translateQuranUi,translateReciterGroups,bindQuranUi,quranModal,downloadErrorKey}from './quran-ui.js';
 import{createMushafPages}from './quran-mushaf-page-cache.js';
@@ -88,6 +89,8 @@ export function mountMushaf(host,index,requestedPage=null){
   if(modeNavigation){const params=new URLSearchParams(location.hash.split('?')[1]||'');params.set('view','mushaf');params.set('page',String(page));window.history.replaceState(window.history.state,'','#quran?'+params.toString());modeNavigation=false;}
   drawBookmarks();fitPrintedPage(paper,prefs.size);retainFonts();
   drawRead();readingCheckpoint={page,edition:readingEdition()};publishReadingCheckpoint();
+  stopCoverage?.();
+  stopCoverage=mountPageCoverage(paper,{page,edition:readingEdition,canTrack:()=>!closed&&ticket===generation&&requested===page&&!listening?.followingAudio?.()});
   if(!write(MUSHAF_LAST_KEY,page))toast(t('quranUi.positionFailed'));
   listening?.setPage(page);listening?.refresh();
   requestAnimationFrame(()=>{if(!closed&&ticket===generation){fitPrintedPage(paper,prefs.size);window.scrollTo(0,0);}});
@@ -95,6 +98,7 @@ export function mountMushaf(host,index,requestedPage=null){
  };
  const openPage=(target=requested)=>{
   if(globalThis.navigator?.onLine===false)offlineRequested=true;
+  stopCoverage?.();stopCoverage=null;readingCheckpoint=null;
   const ticket=++generation,edition=unicodeMode()?'unicode':prefs.edition;requested=target;drawRead();status.onclick=null;status.onkeydown=null;status.removeAttribute('tabindex');status.setAttribute('role','status');
   const cached=pages.peek(target,edition);if(cached){commit(cached,target,edition,ticket);return;}
   paper.setAttribute('aria-busy','true');setUiLabel(status,'quranUi.mushafOpeningPage',{page:target});
@@ -116,7 +120,7 @@ export function mountMushaf(host,index,requestedPage=null){
   if(!write(MUSHAF_OFFLINE_MODE_KEY,value))toast(t('quranUi.mushafSettingsFailed'));
   const target=anchor&&pageForPosition(anchor[0],anchor[1])||page;modeNavigation=true;mark.disabled=true;host.querySelector('.mushaf-options').open=false;drawBookmarks();openPage(target);
  }});
- let readingCheckpoint=null;const publishReadingCheckpoint=()=>{if(!closed&&!document.hidden&&shell.isConnected&&readingCheckpoint){try{window.dispatchEvent(new window.CustomEvent('salah:reading-checkpoint',{detail:readingCheckpoint}));}catch{}}};
+ let stopCoverage=null,readingCheckpoint=null;const publishReadingCheckpoint=()=>{if(!closed&&!document.hidden&&shell.isConnected&&readingCheckpoint){try{window.dispatchEvent(new window.CustomEvent('salah:reading-checkpoint',{detail:readingCheckpoint}));}catch{}}};
  window.addEventListener('salah:account-context-ready',publishReadingCheckpoint);document.addEventListener('visibilitychange',publishReadingCheckpoint);
  openPage();
  const resize=()=>{if(!closed&&printLines)fitPrintedPage(paper,prefs.size);};
@@ -131,7 +135,7 @@ export function mountMushaf(host,index,requestedPage=null){
   const juz=juzEndingOn(page);if(juz){const done=readButton.disabled&&!!printLines&&page===requested;setUiLabel(readButton,done?'quranUi.mushafJuzMarked':'quranUi.mushafJuzRead');setUiAttribute(readButton,'aria-label',done?'quranUi.mushafJuzReadLabel':'quranUi.mushafMarkJuzRead',{juz:juz.juz});}
  };
  const offLanguage=subscribeLanguage(paintLanguage);paintLanguage();
- const dispose=()=>{closed=true;offLanguage();offlineControls?.dispose();document.removeEventListener('keydown',escapeReading);document.body.classList.remove('mushaf-reading');window.removeEventListener('salah:learning-progress',drawRead);window.removeEventListener('salah:account-context-ready',publishReadingCheckpoint);document.removeEventListener('visibilitychange',publishReadingCheckpoint);pages.dispose();if(colors.open)colors.close();listening?.dispose();touch=null;window.removeEventListener('resize',resize);paper.removeEventListener('touchstart',touchStart);paper.removeEventListener('touchmove',touchMove);paper.removeEventListener('touchend',touchEnd);paper.removeEventListener('touchcancel',touchCancel);paper.removeEventListener('keydown',keydown);document.body.classList.remove('quran-focus');};
+ const dispose=()=>{closed=true;stopCoverage?.();offLanguage();offlineControls?.dispose();document.removeEventListener('keydown',escapeReading);document.body.classList.remove('mushaf-reading');window.removeEventListener('salah:learning-progress',drawRead);window.removeEventListener('salah:account-context-ready',publishReadingCheckpoint);document.removeEventListener('visibilitychange',publishReadingCheckpoint);pages.dispose();if(colors.open)colors.close();listening?.dispose();touch=null;window.removeEventListener('resize',resize);paper.removeEventListener('touchstart',touchStart);paper.removeEventListener('touchmove',touchMove);paper.removeEventListener('touchend',touchEnd);paper.removeEventListener('touchcancel',touchCancel);paper.removeEventListener('keydown',keydown);document.body.classList.remove('quran-focus');};
  dispose.navigateTo=value=>{const target=parseMushafPage(value);if(closed||!shell.isConnected||target===null)return false;if(target!==requested||!printLines)openPage(target);return true;};
  return dispose;
 }

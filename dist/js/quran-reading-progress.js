@@ -19,6 +19,64 @@ export function saveReadingPosition(index,position,storage={read,write}){
  positions[next.surah]=next.ayah;
  const savedLast=storage.write('quran-last-position',next),savedSurahs=storage.write(READING_POSITIONS_KEY,positions);return savedLast&&savedSurahs;
 }
+
+// A visible checkpoint is separate from completed coverage. Count each section
+// only after it has actually been on screen. Never extrapolate between pages.
+export function mountPageCoverage(shell,{surah=null,page=null,edition,canTrack,win=window,doc=document}){
+ const paper=page!==null;
+ const nodes=paper?[shell]:Array.from(shell.querySelectorAll('.quran-verse'));
+ const visible=new Set(),samples=new Map();
+ let interval=null,disposed=false,lastPage=null,candidate=null;
+ function reset(){samples.clear();lastPage=candidate=null;}
+ function pause(){if(interval!==null)win.clearInterval(interval);interval=null;}
+ function resume(){
+  pause();candidate=null;if(!disposed&&!doc.hidden&&visible.size)interval=win.setInterval(sample,1000);
+ }
+ function sample(){
+  if(disposed||doc.hidden||!shell.isConnected||!canTrack()||doc.querySelector('dialog[open],.mushaf-options[open],.quran-reading-options[open]')){candidate=null;return;}
+  const top=Math.max(0,doc.querySelector(paper?'.mushaf-top':'.quran-reader-top')?.getBoundingClientRect().bottom||0);
+  const bottom=Math.min(win.innerHeight,doc.querySelector('.quran-global-player:not([hidden])')?.getBoundingClientRect().top??win.innerHeight);
+  const line=top+Math.min(40,(bottom-top)*.2);
+  let first=Infinity,current=null;
+  for(const node of visible){
+   const rect=node.getBoundingClientRect();
+   if(rect.height<=0||rect.bottom<=top||rect.top>=bottom)continue;
+   const verse=paper?null:surah.verses[Number(node.dataset.ayah)-1];
+   if(!paper&&!verse)continue;
+   if(!paper&&rect.bottom>line&&rect.top<first){first=rect.top;current=verse.page;}
+   const state=samples.get(node)||{ticks:0,mask:0};
+   if(state.done)continue;
+   let mask=0;
+   for(let i=0;i<5;i++){
+    const y=rect.top+(i+.5)*rect.height/5;
+    if(y>=top&&y<=bottom)mask|=1<<i;
+   }
+   if(!mask)continue;
+   state.mask|=mask;state.ticks++;samples.set(node,state);
+   const seconds=paper?15:Math.min(25,Math.max(4,Math.ceil(verse.arabic.trim().split(/\s+/).length/2)));
+   if(state.mask!==31||state.ticks<seconds)continue;
+   state.done=true;
+   const detail={page:paper?page:verse.page,edition:edition(),...(paper?{wholePage:true}:{surah:surah.number,ayah:verse.ayah,coverageOnly:true})};
+   win.dispatchEvent(new win.CustomEvent('salah:reading-checkpoint',{detail}));
+  }
+  // Keep the reading line independent of other short verses lower on screen.
+  if(current&&current===candidate&&current!==lastPage){
+   lastPage=current;
+   win.dispatchEvent(new win.CustomEvent('salah:reading-checkpoint',{detail:{page:current,edition:edition()}}));
+  }
+  candidate=current;
+ }
+ const observer=win.IntersectionObserver?new win.IntersectionObserver(entries=>{
+  if(disposed)return;
+  for(const entry of entries)if(entry.isIntersecting)visible.add(entry.target);else visible.delete(entry.target);
+  if(!visible.size)pause();else if(interval===null)resume();
+ }):null;
+ for(const node of nodes)if(observer)observer.observe(node);else visible.add(node);
+ if(!observer)resume();
+ doc.addEventListener('visibilitychange',resume);win.addEventListener('salah:account-context-ready',reset);
+ return ()=>{disposed=true;pause();observer?.disconnect();doc.removeEventListener('visibilitychange',resume);win.removeEventListener('salah:account-context-ready',reset);};
+}
+
 // Observe the verse at the reading line, including long ayat and fast scrolling.
 // Restore the requested anchor through font reflow until the reader interacts.
 export function mountReadingProgress(shell,{initialAyah,onPosition,onFlush,canTrack=()=>true,win=window,doc=document}){
