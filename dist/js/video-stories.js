@@ -82,7 +82,7 @@ async function api(params={},options={}){
 }
 
 
-const reactions = ['🤲', '❤️', '👍', '🔥', '✨'];
+const reactions = ['🤲', '❤️', '👍', '🔥', '✨', '👏'];
 
 function pollFields(){
  return '<details data-story-poll-draft><summary>'+leaf('addPoll')+'</summary>'+
@@ -185,13 +185,15 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
    burstTimer=setTimeout(stopBurst,900);return;
   }
   const bounds=playback.getBoundingClientRect();
-  const w=bounds.width,h=bounds.height;
+  const w=bounds.width,h=responsePanel==='comment'?
+   Math.min(bounds.height,viewport?.height||bounds.height):bounds.height;
   if(!w||!h)return;
   const start=origin||trigger.getBoundingClientRect();
   const x=start.left+start.width/2-bounds.left,y=start.top+start.height/2-bounds.top;
   const layer=burst=document.createElement('div');
+  if(responsePanel==='comment')layer.style.zIndex='1';
   layer.className='story-reaction-burst';layer.setAttribute('aria-hidden','true');
-  layer.style.setProperty('--reaction-glow',({'❤️':'#ff557c','👍':'#ffd260','🤲':'#ffe6b4','✨':'#fff3a0'})[emoji]||'#fc8224');
+  layer.style.setProperty('--reaction-glow',({'❤️':'#ff557c','👍':'#ffd260','🤲':'#ffe6b4','✨':'#fff3a0','👏':'#ffc45c'})[emoji]||'#fc8224');
   playback.append(layer);
   const pos=(u,v,k,r)=>'translate3d('+u+'px,'+v+'px,0) translate(-50%,-50%) scale('+k+') rotate('+r+'deg)';
   let end=0;
@@ -213,6 +215,11 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
    if(!spark){
     if(emoji==='❤️')frames.push({transform:pos(u,v-8,k*.86,tilt),offset:.66},{transform:pos(u,v-15,k*1.1,tilt),offset:.76});
     if(emoji==='👍')frames.push({transform:pos(u,v+12,k*.94,tilt-8),offset:.68},{transform:pos(u,v-10,k,tilt),offset:.78});
+    if(emoji==='👏')frames.push(
+     {transform:pos(u-5,v-2,k*.83,tilt-12),offset:.61},
+     {transform:pos(u+4,v-8,k*1.08,tilt+7),offset:.67},
+     {transform:pos(u-4,v-6,k*.86,tilt-10),offset:.73},
+     {transform:pos(u+4,v-12,k*1.05,tilt+6),offset:.79});
     if(emoji==='✨')frames.push({transform:pos(u,v,k*.65,tilt+20),opacity:.58,offset:.68},{transform:pos(u,v,k*1.08,tilt+42),opacity:1,offset:.8});
    }
    const drift=emoji==='🤲'?-h*.12:emoji==='❤️'?-h*.08:hero?-40:55;
@@ -404,10 +411,34 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  const engagementParams=()=>({
   engagement:'1',id:viewer.queue[viewer.index].id,...(viewer.collection==='archive'?{archive:'1'}:{})
  });
+ // Keep the reply sheet above the software keyboard without resizing the video.
+ const viewport=window.visualViewport;
+ function syncReplyViewport(){
+  const open=responsePanel==='comment'&&viewer&&viewer.collection!=='archive';
+  engagement.classList.toggle('story-reply-open',!!open);
+  if(!open||!viewport){
+   engagement.style.removeProperty('--story-covered');
+   engagement.style.removeProperty('--story-visible');
+   return;
+  }
+  const bottom=playback.getBoundingClientRect().bottom;
+  const covered=Math.max(0,Math.round(bottom-viewport.height-(viewport.offsetTop||0)));
+  engagement.style.setProperty('--story-covered',covered+'px');
+  engagement.style.setProperty('--story-visible',Math.floor(viewport.height)+'px');
+ }
+ for(const type of ['resize','scroll'])viewport?.addEventListener?.(type,()=>{
+  if(responsePanel==='comment')syncReplyViewport();
+ },{signal});
+ function quickReactions(){
+  return '<div class="story-quick" role="group" data-i18n-aria-label="videoStories.react">'+reactions.map(value=>
+   '<button type="button" data-story-reaction="'+value+'" aria-pressed="'+(social.reaction===value)+'">'+value+'</button>'
+  ).join('')+'</div>';
+ }
  function clearEngagement(){
   stopBurst();
   clearShare();peopleJob=null;viewTotal.textContent='';viewStart=null;viewReceipt={};viewNotice.hidden=true;
   social=null;responsePanel=null;reply=null;socialPending=false;resumeAfterPanel=false;
+  syncReplyViewport();
   responses.replaceChildren();responses.hidden=true;engagement.hidden=true;engagementStatus.textContent='';
  }
  function renderEngagement(){
@@ -427,6 +458,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   get('[data-story-like-count]').textContent=social.likes||'';
   if(social.reaction)responseButtons.react.textContent=social.reaction;
   else responseButtons.react.innerHTML=smileIcon;
+  syncReplyViewport();
   responses.hidden=!responsePanel;
   if(!responsePanel){responses.replaceChildren();return;}
   const close='<button type="button" class="video-story-responses-close" data-story-response-close data-i18n-aria-label="common.close">×</button>';
@@ -457,6 +489,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
     }).join('')+'</div>';
   }else if(responsePanel==='comment'){
    responses.innerHTML=close+'<h3>'+leaf(isArchive?'comment':'privateComment')+'</h3>'+
+    (isArchive?'':quickReactions())+
     (social.comments.length?'<ul class="video-story-comments">'+social.comments.map(comment=>'<li dir="auto">'+esc(comment.body)+'</li>').join('')+'</ul>':'')+
     (isArchive?'':'<form data-story-comment-form><textarea dir="auto" data-story-comment-text maxlength="500" rows="2" required data-i18n-aria-label="videoStories.comment" data-i18n-placeholder="videoStories.comment">'+esc(reply.text)+'</textarea><button type="submit">'+leaf('sendComment')+'</button></form>');
   }
@@ -503,6 +536,11 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   if(!viewer||!social||socialPending)return;
   const step=playId,account=actorEpoch,params=engagementParams();
   const submitted=reply;
+  const quick=change.action==='react'&&responsePanel==='comment'&&responses.querySelector('.story-quick');
+  if(quick){
+   quick.setAttribute('aria-busy','true');
+   responses.querySelector('[type="submit"]').disabled=true;
+  }
   const current=()=>alive()&&step===playId&&account===actorEpoch;
   socialPending=true;engagementStatus.textContent='';
   try{
@@ -515,13 +553,26 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
    }
    if(!current())return;
    social=nextState;
+   // A reaction acknowledgement must not rebuild a focused textarea or move its caret.
+   if(change.action==='react'&&responsePanel==='comment'&&responses.querySelector('.story-quick')){
+    for(const button of responses.querySelectorAll('[data-story-reaction]')){
+     button.setAttribute('aria-pressed',String(button.dataset.storyReaction===social.reaction));
+    }
+    if(social.reaction)responseButtons.react.textContent=social.reaction;
+    else responseButtons.react.innerHTML=smileIcon;
+    stopBurst();
+    if(quick?.isConnected&&reactions.includes(change.value)&&social.reaction===change.value){
+     celebrateReaction(change.value,responseButtons.react,origin);
+    }
+    return;
+   }
    const focused=document.activeElement;
    const control=focused?.dataset?.storyReaction!==undefined?'react':focused?.dataset?.storyVote!==undefined?'poll':null;
    renderEngagement();
    if(control)responses.querySelector('[data-story-response-close]')?.focus();
    if(change.action==='react'){
     stopBurst();
-    if(reactions.includes(change.value)&&nextState.reaction===change.value&&responsePanel==='react'){
+    if(!quick&&reactions.includes(change.value)&&nextState.reaction===change.value&&responsePanel==='react'){
      showResponsePanel(null);celebrateReaction(change.value,responseButtons.react,origin);
     }
    }else if(change.action==='like'){
@@ -535,8 +586,19 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   }catch(error){
    if(!current())return;
    engagementStatus.textContent=word(error.message==='sign_in'?'signIn':error.message==='comment_limit'?'commentLimit':'sendFailed');
-  }finally{if(current())socialPending=false;}
+  }finally{
+   if(current()){
+    socialPending=false;
+    if(quick?.isConnected){
+     quick.removeAttribute('aria-busy');
+     responses.querySelector('[type="submit"]').disabled=false;
+    }
+   }
+  }
  }
+ engagement.addEventListener('pointerdown',event=>{
+  if(event.target.closest('.story-quick button')&&document.activeElement?.matches('[data-story-comment-text]'))event.preventDefault();
+ },{signal});
  engagement.addEventListener('click',event=>{
   if(event.target.closest('[data-save-clip]')&&!canExport()){event.preventDefault();showResponsePanel(null);return;}
   const button=event.target.closest('button');if(!button||button.disabled||!social)return;

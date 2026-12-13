@@ -488,3 +488,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 13 December 2026 · 586. Show signed-in story views automatically without interrupting playback. Show the visibility notice and preserve previous hidden-name choices, device privacy signals and audience restrictions. No backend change or backfill.
 
 13 December 2026 · 587. Retry a failed story view once while the same clip and account are active. Allow the verified owner to reload a failed list without resuming video. No server, privacy, playback or announcement changes.
+
+13 December 2026 · 588. Six reactions including applause, in two rows above the reply. Keep the keyboard, caret and private draft through a reaction. Retain the 583 announcement.
