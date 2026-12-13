@@ -268,3 +268,17 @@ dialog:has(.video-story-player:not([hidden])){inset:0;width:100%;height:100%;max
  .video-story-actions [data-story-action="comment"]{padding-inline:8px}
  .video-story-actions [data-story-like-count]{max-width:3ch}
 }
+
+/* A single inline player keeps the native overlay out of the story. */
+.video-story-stage video{pointer-events:none}
+.video-story-stage video::-webkit-media-controls-start-playback-button{display:none!important}
+.video-story-stage [data-story-toggle] svg{position:absolute;top:50%;box-sizing:border-box;width:64px;height:64px;padding:4px;background:none;border:0;filter:drop-shadow(0 1px 5px #0009)}
+.video-story-stage .video-story-player-status{top:calc(50% + 54px);max-width:90%;font-size:.875rem}
+.video-story-stage .story-scrub{position:absolute;inset:auto 5% 4px;box-sizing:border-box;width:90%;height:40px;padding:0;margin:0;background:transparent;accent-color:#f6dfa6;direction:ltr;cursor:pointer;appearance:auto}
+.video-story-stage .story-scrub:disabled{visibility:hidden}
+.video-story-stage .story-scrub::-webkit-slider-runnable-track{height:3px;background:#fffa;border-radius:4px}
+.video-story-stage .story-scrub::-webkit-slider-thumb{margin-top:-6px}
+.video-story-stage .video-story-player-brand{width:100%;box-sizing:border-box}
+.video-story-stage .video-story-byline{flex-direction:column;align-items:flex-start;gap:3px}
+.video-story-stage .video-story-byline time{max-width:100%}
+.video-story-stage .video-story-rate{width:58px;flex:none}

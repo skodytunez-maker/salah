@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "videoStories.newsTitle": "SALAH hekayələri",
+ "videoStories.newsText": "Smaylikə toxunub 🔥 seçin. Videonu dostlarınıza göndərmək və ya statusda paylaşmaq üçün kağız təyyarəyə toxunun.",
+ "videoStories.newsWhere": "Menyu → Video xəbərlər",
+ "videoStories.seek": "Videoda keçid",
  "videoStories.share": "Paylaş",
  "videoStories.shareHint": "Mesajlaşma tətbiqini, sonra Statusum və ya Hekayə seçimini seçin. Bu seçim yoxdursa, videonu saxlayıb qalereyadan paylaşın.",
  "videoStories.saveVideo": "Videonu saxla",

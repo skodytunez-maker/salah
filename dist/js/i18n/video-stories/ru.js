@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "videoStories.newsTitle": "Сторис SALAH",
+ "videoStories.newsText": "Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.",
+ "videoStories.newsWhere": "Меню → Видео-новости",
+ "videoStories.seek": "Перемотка видео",
  "videoStories.share": "Поделиться",
  "videoStories.shareHint": "Выберите мессенджер и затем «Мой статус» или «История». Если такого пункта нет, сохраните видео и добавьте его из галереи.",
  "videoStories.saveVideo": "Сохранить видео",

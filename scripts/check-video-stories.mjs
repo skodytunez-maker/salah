@@ -163,8 +163,9 @@ const viewSource=await readFile(new URL('../dist/js/video-stories.js',import.met
 let tickCapture,clockOffset=0;
 const clock=class extends Date{static now(){return Date.now()+clockOffset;}};
 const completePart=()=>{clockOffset=55100;try{tickCapture();}finally{clockOffset=0;}};
+let stallClock;
 const view=vm.runInNewContext(viewSource.replace(/^import .*\n/gm,'').replace(/^export /gm,'')+'\n({videoStoriesMarkup,mountVideoStories,mountHomeVideoStories})',{
- window,document,MutationObserver:window.MutationObserver,AbortController,AbortSignal,crypto,URL,URLSearchParams,Date:clock,Intl,clearInterval,setTimeout,clearTimeout,
+ window,document,MutationObserver:window.MutationObserver,AbortController,AbortSignal,crypto,URL,URLSearchParams,Date:clock,Intl,clearInterval,setTimeout:(fn,ms,...args)=>ms===12000&&stallClock?stallClock(fn):setTimeout(fn,ms,...args),clearTimeout,
  setInterval:(fn,delay)=>{if(delay===150){tickCapture=fn;return;}return setInterval(fn,delay);},
  fetch:async(url,opts)=>String(url).endsWith('.mp4')?new Response(video,{headers:{'content-type':'video/mp4'}}):Response.json({items:shared}),esc,uiLeaf,t,getLocale,translateUi:()=>{},subscribeLanguage:()=>()=>{},OWNER_PROJECT_URL:'https://test.invalid',OWNER_PUBLIC_KEY:'local fixture',
  registerPlayback:()=>()=>{},claimPlayback:()=>{playbackClaims++;},setForegroundAudio:()=>{},createPlayerWindowHistory,
@@ -257,6 +258,28 @@ Object.defineProperty(document,'hidden',{value:false,configurable:true});
 Object.defineProperty(player,'paused',{value:false,writable:true,configurable:true});
 player.pause=()=>{stops++;player.paused=true;player.dispatchEvent(new window.Event('pause'));};
 player.play=async()=>{starts++;player.paused=false;player.dispatchEvent(new window.Event('play'));};
+
+assert.equal(player.hasAttribute('controls'),false,'One transport only in the inline story viewer');
+assert.equal(viewer.querySelectorAll('[data-story-toggle]').length,1);
+assert.ok(preview.hasAttribute('controls'),'Keep native controls for unpublished previews');
+
+let stalled;
+try{
+ stallClock=fn=>(stalled=fn,1234567);
+ Object.defineProperties(player,{currentTime:{value:6,writable:true,configurable:true},duration:{value:30,configurable:true}});
+ player.dispatchEvent(new window.Event('timeupdate'));assert.equal(typeof stalled,'function');
+ const firstTimeout=stalled;player.dispatchEvent(new window.Event('timeupdate'));assert.equal(stalled,firstTimeout,'Identical timestamps cannot hide a frozen video');
+ stalled();assert.ok(player.paused);assert.ok(surface.classList.contains('is-paused'));assert.match(viewer.querySelector('[data-story-play-status]').textContent,/Повторить/);
+ surface.click();await settle();player.currentTime=0;player.dispatchEvent(new window.Event('loadedmetadata'));
+ assert.equal(player.currentTime,6,'Retry keeps the position');assert.equal(player.paused,false);
+ firstTimeout();assert.equal(player.paused,false,'Expired watchdog cannot stop a later attempt');
+ assert.equal(viewer.querySelector('[data-story-play-status]').textContent,'');
+ const scrub=viewer.querySelector('[data-story-seek]');assert.equal(scrub.disabled,false);
+ scrub.value='8';scrub.oninput();assert.equal(player.currentTime,8);
+ surface.click();stalled();assert.equal(viewer.querySelector('[data-story-play-status]').textContent,'','An explicit pause is not a stall');
+ surface.click();await settle();
+}finally{stallClock=null;starts=0;stops=0;}
+console.log('PASS: single inline transport, six-second stall, renewed URL, resume, stale timeout, scrub and user pause.');
 const waitHold=()=>new Promise(resolve=>setTimeout(resolve,300));
 assert.ok(surface,'A story needs a central play/pause target');
 press(nextTap,'pointerdown');await waitHold();assert.equal(player.paused,true);

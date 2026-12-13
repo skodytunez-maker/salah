@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "videoStories.newsTitle": "SALAH hikoyalari",
+ "videoStories.newsText": "Smaylikni bosib 🔥 ni tanlang. Videoni do‘stlarga yuborish yoki statusga joylash uchun qog‘oz samolyotni bosing.",
+ "videoStories.newsWhere": "Menyu → Video yangiliklar",
+ "videoStories.seek": "Video davomida o‘tish",
  "videoStories.share": "Ulashish",
  "videoStories.shareHint": "Messenjerni, keyin “Mening statusim” yoki “Hikoya”ni tanlang. Imkon bo‘lmasa, videoni saqlang va galereyadan joylang.",
  "videoStories.saveVideo": "Videoni saqlash",

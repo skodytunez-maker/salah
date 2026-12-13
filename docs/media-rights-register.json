@@ -3901,6 +3901,15 @@
       "note": "Original repository-authored vector UI illustration of one SALAH news card without a paging rail. No external photographs,embedded fonts,religious quotations,user content or scripts. Project-origin evidence does not claim exclusive copyright."
     },
     {
+      "path": "dist/assets/updates/story-583.svg",
+      "gitBlobSha": "670dfc289cb36b7dc9964ff31c68dd08f576f8ba",
+      "bytes": 1829,
+      "kind": "illustration",
+      "rightsReviewStatus": "origin-supported",
+      "rightsEvidence": "docs/release-artwork.md",
+      "note": "Original vector illustration for the SALAH Stories announcement, drawn in SVG for this edition. Contains no photographs, fonts, third-party artwork or user data."
+    },
+    {
       "path": "dist/wallpapers/makkah/day-phone-clock-v2.webp",
       "gitBlobSha": "15a7ea0da1b318ec359778725cc28240bee9b7ac",
       "bytes": 1938628,

@@ -116,7 +116,16 @@ try{
  assert.equal(hasSeenAnnouncement(),false,'Showing news does not acknowledge it');
  releaseModal.close();assert.equal(hasSeenAnnouncement(),false,'Closing without the confirmation leaves the news unacknowledged');
  showAppRelease(APP_ANNOUNCEMENT);assert.equal(releaseModal.open,true);
- if(APP_ANNOUNCEMENT.version===523){
+ if(APP_ANNOUNCEMENT.version===583){
+  assert.equal(releaseModal.querySelectorAll('.release-feature').length,1);
+  const selected=releaseModal.querySelector('[data-story-news]'),picture=selected.querySelector('img');
+  assert.equal(selected.querySelectorAll('.release-motion-preview [data-release-motion-part]').length,5);
+  for(const lang of ['en','az','tg','uz','kk','de','ar','ru']){
+   setInterfaceLanguage(lang);assert.equal(selected.querySelector('img'),picture);
+   assert.equal(selected.querySelector('h3').textContent,t('videoStories.newsTitle'));
+   assert.ok(selected.querySelector('p').textContent.includes('🔥'));assert.equal(hasSeenAnnouncement(),false);
+  }
+ }else if(APP_ANNOUNCEMENT.version===523){
   assert.equal(releaseModal.querySelectorAll('.release-feature').length,1);assert.equal(releaseModal.querySelectorAll('[data-theme-news]').length,1);assert.equal(releaseModal.querySelectorAll('.release-theme-scene').length,8);assert.equal(releaseModal.querySelectorAll('.release-motion-preview').length,1);
   const selected=releaseModal.querySelector('[data-theme-news]'),picture=selected.querySelector('img'),track=selected.querySelector('[data-release-motion-part]'),confirmation=releaseModal.querySelector('[data-close]');confirmation.focus();
   assert.equal(track.style.getPropertyValue('--release-motion-keyframes'),'release-theme-tour');
