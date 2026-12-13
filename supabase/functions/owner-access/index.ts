@@ -305,7 +305,7 @@ export function safeOwnerUserDetails(details,id){
  const wins=row=>['week','month'].includes(row.kind)?(Array.isArray(row.wins)?row.wins:[]).slice(0,200).filter(win=>date(win.start)&&date(win.end)&&win.start<win.end&&seconds(win.seconds)>0).map(win=>({start:win.start,end:win.end,seconds:seconds(win.seconds)})):[];
  const kinds=new Set(['founder','week','month','streak7','streak30','streak100','streak200','streak365','hours25','hours50','hours100','hours250','hours500','hours1000','hours5000','reading1','reading10','khatm','adhkar7','adhkar30']);
  const periods={};for(const period of ['all','day','week','month'])periods[period]=details.connected===true?seconds(details.periods?.[period]):null;
- const context=details.context,city=typeof context?.city==='string'&&context.city.trim()?context.city.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,160):null;const v=context?.reading,reading=v&&Number.isInteger(v.page)&&v.page>=1&&v.page<=604&&['madani','tajweed'].includes(v.edition)&&Number.isFinite(Date.parse(v.savedAt))?{page:v.page,edition:v.edition,savedAt:new Date(v.savedAt).toISOString()}:null;
+ const context=details.context,city=typeof context?.city==='string'&&context.city.trim()?context.city.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,160):null;const v=context?.reading,reading=v&&Number.isInteger(v.page)&&v.page>=1&&v.page<=604&&['madani','tajweed'].includes(v.edition)&&Number.isFinite(Date.parse(v.savedAt))?{page:v.page,edition:v.edition,savedAt:new Date(v.savedAt).toISOString(),...(Number.isInteger(v.pagesRead)&&v.pagesRead>=0&&v.pagesRead<=604?{pagesRead:v.pagesRead}:{})}:null;
  const resolvedLocation=canonicalAccountLocation(city,context?.country);const country=resolvedLocation.country;
  const referrals=details.referrals;
  const verifiedReferrals=Number.isSafeInteger(referrals?.count)&&referrals.count>=0&&Array.isArray(referrals.invitees)&&
@@ -336,8 +336,8 @@ export async function readOwnerUserDetails(sql,id,activityDay=null){
   const earnedAwards=awards.map(row=>({...row,...(['week','month'].includes(row.kind)?{wins:wins.filter(win=>win.kind===row.kind).map(({start,end,seconds})=>({start,end,seconds}))}:{})}));
   const [saved]=await tx`select max(updated_at) as "updatedAt" from salah_competition_private.totals where user_id=${id}::uuid`;
   const targetDay=activityDay||user.day;const [activity]=await tx`select exists(select 1 from salah_counter_private.activity_days where user_id=${id}::uuid and day=${targetDay}::date) as active`;
-  const [context]=await tx`select city,country,reading_page as page,reading_edition as edition,reading_saved_at as "savedAt" from salah_counter_private.account_context where user_id=${id}::uuid`;
-  return{context:{city:context?.city||null,country:context?.country||null,reading:context?.page?{page:context.page,edition:context.edition,savedAt:context.savedAt}:null},adhkar:{day:targetDay,active:activity?.active===true},hasAvatar:user.hasAvatar,connected:user.connected||scores.length>0,periods,reciters,awards:earnedAwards,updatedAt:saved?.updatedAt||null};
+  const [context]=await tx`select city,country,reading_page as page,reading_edition as edition,reading_saved_at as "savedAt",reading_total as "pagesRead" from salah_counter_private.account_context where user_id=${id}::uuid`;
+  return{context:{city:context?.city||null,country:context?.country||null,reading:context?.page?{page:context.page,edition:context.edition,savedAt:context.savedAt,...(Number.isInteger(context.pagesRead)?{pagesRead:context.pagesRead}:{})}:null},adhkar:{day:targetDay,active:activity?.active===true},hasAvatar:user.hasAvatar,connected:user.connected||scores.length>0,periods,reciters,awards:earnedAwards,updatedAt:saved?.updatedAt||null};
  });
 }
 

@@ -520,3 +520,37 @@ body.mushaf-reading .mushaf-print-line{border-bottom:0}body.mushaf-reading .mush
 .reciter-audience-list[hidden]{display:none}
 .reciter-audience-list h2{margin:0;font-size:1.05rem}
 .reciter-audience-list .list-button{display:grid;gap:4px}
+
+/* The opening stands outside the numbered verses and their audio controls. */
+.quran-reader .quran-opening{text-align:center;padding:8px 0 16px}
+.quran-reader .quran-opening .quran-arabic{margin:0;text-align:center;padding-inline:0;line-height:1.95}
+.quran-reader .quran-opening .quran-transliteration{margin:2px 0 0;line-height:1.5;text-align:center;color:var(--reader-muted)}
+.hide-arabic.hide-transliteration .quran-opening,
+.hide-arabic .quran-opening:has(.quran-transliteration[hidden]){display:none}
+@media(max-width:600px){
+ .quran-reader .quran-surah-heading{padding:18px 0 12px}
+ .quran-reader .quran-surah-heading h1{margin:7px 0 0;line-height:1.35}
+ .quran-reader .quran-heading-arabic{line-height:1.85;margin:0}
+ .quran-reader .quran-mushaf-inline,.quran-reader #quran-verse-jump{margin-top:5px}
+ .quran-reader .quran-verse{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  padding-block:6px 16px;column-gap:4px;border-top-color:color-mix(in srgb,var(--reader-line) 60%,transparent)
+ }
+ .quran-reader .quran-verse-meta{grid-area:1/1;justify-content:flex-start;gap:4px 10px;margin:0;min-width:0}
+ .quran-reader .quran-ayah-number{padding:0;min-height:0;background:transparent;font-size:12px;font-weight:600;direction:ltr}
+ .quran-reader .quran-verse-playing{margin:0;overflow-wrap:anywhere}
+ .quran-reader .quran-verse-actions{grid-area:1/2;gap:0;margin:0}
+ .quran-reader .quran-verse .quran-verse-actions>button,
+ .quran-reader .quran-verse .quran-verse-more>summary{
+  width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:12px;box-shadow:none;background:transparent
+ }
+ .quran-reader .quran-verse-actions>button:active,.quran-reader .quran-verse-more[open]>summary{background:var(--reader-line)}
+ .quran-reader .quran-verse-more>div{bottom:auto;top:44px;right:auto;inset-inline-end:0}
+ .quran-reader .quran-verse>p,.quran-reader .quran-verse>.quran-translation-notes{grid-column:1/-1;min-width:0;margin:0}
+ .quran-reader .quran-verse>.quran-arabic{line-height:1.98;padding-inline:.18em;margin-bottom:6px}
+ .quran-reader .quran-verse>.quran-transliteration{line-height:1.48;font-weight:500}
+ .quran-reader .quran-verse>p.quran-translation{line-height:1.5;text-align:start}
+ .quran-reader .quran-verse>p.quran-translation[lang=ar]{line-height:1.85}
+ .quran-reader:not(.hide-transliteration) .quran-verse>p.quran-translation,
+ .quran-reader .quran-verse>.quran-translation-notes{margin-top:4px}
+}

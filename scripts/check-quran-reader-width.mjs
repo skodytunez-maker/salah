@@ -11,6 +11,17 @@ for(const[width,height,left,right]of [[390,844,0,0],[375,667,0,0],[568,320,44,0]
  if(mode==='reader'&&width<=600){assert.deepEqual(actual,[left,right],'Phone reader removes only the outer gutter while respecting physical safe insets');const inner=w.getComputedStyle(d.querySelector('.quran-reader'));assert.equal(inner.paddingLeft,'12px');assert.equal(inner.paddingRight,'12px');assert.equal(inner.getPropertyValue('--quran-arabic-size'),'34px');assert.equal(d.querySelector('.quran-arabic').textContent,'بِسْمِ اللَّهِ');}
  else if(mode==='mushaf')assert.deepEqual(actual,[0,0],'Printed/Unicode Mushaf keeps its existing edge-to-edge frame');
  else{el.textContent=baselineStyles.replaceAll('@media(','@media (');el.textContent=active(w,el.sheet.cssRules);const old=w.getComputedStyle(d.querySelector('.workspace'));assert.deepEqual(actual,[px(old.paddingLeft,left,right),px(old.paddingRight,left,right)],'Library and tablet reader keep the actual preceding cascade,including fixture limitations of max()/env()');}
+ if(mode==='reader'){
+  d.querySelector('.quran-reader').insertAdjacentHTML('beforeend','<article class="quran-verse"><div class="quran-verse-meta">2:1</div><p class="quran-transliteration">Алиф лам мим</p><div class="quran-verse-actions"><button>☆</button><details class="quran-verse-more"><summary>…</summary></details></div></article>');
+  const css=selector=>w.getComputedStyle(d.querySelector(selector));
+  if(width<=600){
+   assert.equal(css('.quran-verse').display,'grid');
+   assert.equal(css('.quran-transliteration').marginTop,'0px');
+   for(const selector of ['button','summary']){
+    assert.equal(css(selector).width,'44px');assert.equal(css(selector).height,'44px');
+   }
+  }else assert.notEqual(css('.quran-verse').display,'grid');
+ }
  await w.happyDOM.close();
 }
 console.log('PASS: actual ordered CSS widens only ordinary phone reader;12px internal text gutter,sensor insets,tablet/library/Mushaf,Arabic bytes/font sizing and toolbar retained. Media/supports are flattened in a controlled DOM;not a Safari/phone layout claim.');

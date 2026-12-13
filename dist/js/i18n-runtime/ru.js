@@ -2647,7 +2647,7 @@ export default Object.freeze({
  "quranUi.removeFavorite": "Убрать из избранных",
  "quranUi.resumeListeningFailed": "Не удалось продолжить прослушивание",
  "quranUi.resumeReading": "Продолжить чтение",
- "quranUi.salahFormat": "SALAH · единый формат",
+ "quranUi.salahFormat": "SALAH · для чтения за чтецом",
  "quranUi.saveAllTexts": "Сохранить все тексты · {size}",
  "quranUi.saveTextsFailed": "Не удалось сохранить все тексты. Проверьте интернет и свободное место.",
  "quranUi.savedTextCount": "Сохранено сур: {count} из 114.",

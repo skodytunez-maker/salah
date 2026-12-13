@@ -102,6 +102,7 @@ export function mountMushafListening(host,{page,index,getEdition,getLines,getFol
    if(loaded){const keys=pageKeys(),first=keys[0]?.split(':').map(Number);for(const option of select.options)option.disabled=!!first&&!reciterHasSurah(option.value,first[0]);follower.loaded(keys,playback.state);}
    draw(playback.state);
   },
+  followingAudio(){return getFollow()&&['playing','loading'].includes(playback.state.status);},
   manualNavigation(target){follower.suspend();arrival={page:target,edition:getEdition(),automatic:false,until:Date.now()+10000};},
   dispose(){closed=true;starting++;offLanguage();unsubscribe();wordFollow.dispose();toolbar.remove();panel.remove();}
  };

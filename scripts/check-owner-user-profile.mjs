@@ -18,6 +18,14 @@ for(const mode of ['user','user-avatar']){
  }
 }
 const handler=createOwnerHandler(config),response=await handler(request());assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store, private');const details=await response.json();assert.equal(details.id,first);assert.deepEqual(details.context,{...sample.context,country:'Россия'});assert.equal(details.periods.all,90600);assert.equal(details.reciters.length,1);assert.equal(details.awards.length,1);assert.ok(!JSON.stringify(details).includes('PRIVATE'));
+for(const [input,expected] of [[0,0],[137,137],[604,604],[605,undefined],[-2,undefined],['9',undefined],[null,undefined]]){
+ const profile={...sample,context:{...sample.context,reading:{...sample.context.reading,pagesRead:input,history:'PRIVATE'}}};
+ const result=await createOwnerHandler({...config,readUser:async()=>profile})(request());
+ assert.equal(result.status,200);
+ const reading=(await result.json()).context.reading;
+ assert.equal(reading.pagesRead,expected,'Preserve only valid totals through the owner API');
+ assert.equal(reading.history,undefined);
+}
 assert.equal((await handler(request('user',first+','+second))).status,400);assert.equal((await handler(request('user',second))).status,404);
 const image=await handler(request('user-avatar'));assert.equal(image.status,200);assert.equal(image.headers.get('content-type'),'image/jpeg');assert.equal(image.headers.get('cache-control'),'no-store, private');assert.equal((await image.arrayBuffer()).byteLength,4);
 for(const bytes of [new TextEncoder().encode('<svg>bad</svg>'),new Uint8Array(200001)])assert.equal((await createOwnerHandler({...config,readAvatar:async()=>bytes})(request('user-avatar'))).status,404);
@@ -40,6 +48,7 @@ const statements=[];
 const tag=client=>(parts,...args)=>{const text=parts.reduce((s,part,i)=>s+(i?'$'+i:'')+part,'');statements.push(text);return client.query(text,args).then(r=>r.rows);};
 const sql=tag(db);sql.begin=fn=>db.transaction(tx=>fn(tag(tx)));
 await db.exec('alter table salah_counter_private.account_context add column country text');
+await db.exec(await fs.readFile(new URL('../supabase/migrations/20261213070000_reading_total.sql',import.meta.url),'utf8'));
 await db.exec("insert into salah_counter_private.account_context(user_id,city,reading_page,reading_edition,reading_saved_at) values('11111111-1111-4111-8111-111111111111','Казань',187,'tajweed','2026-11-02T01:00:00Z')");
 const stored=await readOwnerUserDetails(sql,first);assert.equal(stored.context.city,'Казань');assert.equal(stored.context.reading.page,187);assert.equal((await readOwnerUserDetails(sql,second)).context.reading,null);assert.equal(stored.periods.all,90600);assert.equal(stored.hasAvatar,true);assert.deepEqual(stored.reciters.map(x=>x.id),['ar.alafasy','ar.badralturki']);assert.equal(stored.awards[0].kind,'hours25');assert.ok(statements[0].includes('set transaction read only'));assert.ok(!statements.some(s=>/\b(insert|update|delete|claim_founder|award_streak|award_hours)\b/i.test(s)),'Viewing a profile cannot award, update, or reset anything');
 await db.exec("insert into salah_counter_private.activity_days values('11111111-1111-4111-8111-111111111111','2026-10-30')");const withActivity=await readOwnerUserDetails(sql,first,'2026-10-30');assert.deepEqual(withActivity.adhkar,{day:'2026-10-30',active:true});const otherDay=await readOwnerUserDetails(sql,first,'2026-10-29');assert.equal(otherDay.adhkar.active,false);
@@ -115,4 +124,7 @@ const stale=controller.select(first);const count=states.length;controller.dispos
 const html=ownerUserCard({nickname:'<script>private</script>',id:first},{details:sample,avatarUrl:'blob:fixture-1'});assert.ok(!html.includes('<script>'));assert.match(html,/25 ч 10 мин/);assert.match(html,/Мишари/);assert.match(html,/25 часов с Кораном/);assert.match(html,/listening-25-v2.svg/);assert.match(html,/src="blob:fixture-1"/);assert.ok(!ownerUserCard({nickname:'No photo'},{avatarUrl:'https://untrusted.invalid/x'}).includes('https://untrusted'));assert.match(ownerUserCard({nickname:'Legacy'},{details:{connected:false}}),/ещё не сохранены/);
 console.log('PASS: profile navigation discards stale results, clears private photos, escapes nicknames, displays actual earned award art and distinguishes missing data.');
 
-assert.match(html,/Город для намаза/);assert.match(html,/Тюмень/);assert.match(html,/Стр. 127 \/ 604/);assert.match(ownerUserCard({nickname:'Empty'},{details:{connected:false}}),/Пока нет данных/);console.log('PASS: prayer city label, bounded last mushaf page and unknown states.');
+assert.match(html,/Город для намаза/);assert.match(html,/Тюмень/);assert.match(html,/Стр. 127 \/ 604/);
+assert.match(html,/0 \/ 604/,'Jumping to page 127 never implies 127 completed pages');
+const completedCard=ownerUserCard({nickname:'Fixture'},{details:{...sample,context:{...sample.context,reading:{...sample.context.reading,pagesRead:5}}}});
+assert.match(completedCard,/5 \/ 604/);assert.match(completedCard,/value="5" max="604"/);assert.match(ownerUserCard({nickname:'Empty'},{details:{connected:false}}),/Пока нет данных/);console.log('PASS: prayer city label, bounded last mushaf page and unknown states.');

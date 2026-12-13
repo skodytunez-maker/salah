@@ -1,3 +1,4 @@
+import{mountPageCoverage}from '../dist/js/quran-reading-progress.js';
 import*as interfaceLanguage from '../dist/js/i18n.js';
 import*as quranUi from '../dist/js/quran-ui.js';
 import assert from 'node:assert/strict';
@@ -99,3 +100,37 @@ assert.deepEqual(abandonedReader.state().mounts,[]);
 assert.equal(abandonedReader.routeHost.textContent,'home','A late success cannot replace Home even before a route cancellation callback');
 await abandonedReader.close();
 console.log('PASS: deferred Quran reader, current deep link, one pending import, route-safe retry and no stale navigation.');
+{
+ const w=new Window(),doc=w.document,shell=doc.createElement('main');doc.body.append(shell);
+ let tick=null,active=true,hidden=false;
+ Object.defineProperty(doc,'hidden',{get:()=>hidden});
+ const clock={innerHeight:800,CustomEvent:w.CustomEvent,dispatchEvent:e=>w.dispatchEvent(e),
+  addEventListener:(...a)=>w.addEventListener(...a),removeEventListener:(...a)=>w.removeEventListener(...a),
+  setInterval(fn,ms){assert.equal(ms,1000);tick=fn;return 1;},clearInterval(){tick=null;}};
+ const events=[],step=n=>{for(let i=0;i<n;i++)tick?.();};
+ w.addEventListener('salah:reading-checkpoint',e=>events.push(e.detail));
+ const options={win:clock,doc,edition:()=>'madani',canTrack:()=>active};
+ let y=0;shell.getBoundingClientRect=()=>({top:y,bottom:y+1200,height:1200});
+ const stop=mountPageCoverage(shell,{...options,page:2});
+ step(14);active=false;step(15);active=true;
+ hidden=true;doc.dispatchEvent(new w.Event('visibilitychange'));assert.equal(tick,null);
+ step(30);hidden=false;doc.dispatchEvent(new w.Event('visibilitychange'));
+ y=-400;assert.equal(events.length,0);step(1);
+ assert.deepEqual(events,[{page:2,wholePage:true,edition:'madani'}]);
+ step(10);assert.equal(events.length,1);
+ w.dispatchEvent(new w.Event('salah:account-context-ready'));
+ y=0;step(20);assert.equal(events.length,1,'Partial view of a tall page never completes it');
+ y=-400;step(1);assert.equal(events.length,2);
+ stop();assert.equal(tick,null);
+ shell.innerHTML='<article class="quran-verse" data-ayah="1"></article><article class="quran-verse" data-ayah="2"></article>';
+ const surah={number:1,verses:[1,2].map(ayah=>({ayah,page:ayah,arabic:'ا'}))};
+ y=0;Array.from(shell.children).forEach((el,i)=>el.getBoundingClientRect=()=>({top:y+i*300,bottom:y+i*300+300,height:300}));
+ events.length=0;
+ const dispose=mountPageCoverage(shell,{...options,surah});
+ step(1);assert.equal(events.length,0);step(1);assert.deepEqual(events,[{page:1,edition:'madani'}]);
+ step(2);assert.deepEqual(events.filter(e=>e.coverageOnly).map(e=>e.ayah),[1,2]);
+ y=-300;step(2);assert.equal(events.at(-1).page,2);y=0;step(2);assert.equal(events.at(-1).page,1);
+ assert.equal(events.filter(e=>e.ayah).length,2);
+ dispose();assert.equal(tick,null);await w.happyDOM.close();
+ console.log('PASS: foreground coverage, no audio/background credit, account reset, page visibility, rereading and stable reading line.');
+}
