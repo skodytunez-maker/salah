@@ -1,4 +1,11 @@
 export default Object.freeze({
+ "videoStories.viewers": "Zuschauer",
+ "videoStories.whoViewed": "Wer hat zugesehen?",
+ "videoStories.noViews": "Noch niemand auf der Liste",
+ "videoStories.namedOnly": "Hier erscheinen nur Personen, die ihren Spitznamen freigegeben haben.",
+ "videoStories.askName": "Meinen Spitznamen dem Inhaber von SALAH zeigen, wenn ich auf diesem Gerät Storys ansehe?",
+ "videoStories.showName": "Anzeigen",
+ "videoStories.hideName": "Verbergen",
  "videoStories.newsTitle": "SALAH-Storys",
  "videoStories.newsText": "Tippe auf den Smiley und wähle 🔥. Mit dem Papierflieger kannst du das Video an Freunde senden oder im Status teilen.",
  "videoStories.newsWhere": "Menü → Video-News",

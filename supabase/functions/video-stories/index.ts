@@ -38,9 +38,23 @@ async function engagement(request: Request, id: string, archive: boolean) {
   let change: ReturnType<typeof storyInteraction> | {action:'read'} = {action:'read'};
   if (request.method === 'POST') {
     if (!actor) return {status:401, result:{error:'sign_in'}};
+    let input;
     try {
-      change = storyInteraction(JSON.parse(new TextDecoder().decode(await readLimitedBody(request,{max:4096}))));
-    } catch { change = null; }
+      input = JSON.parse(new TextDecoder().decode(await readLimitedBody(request,{max:4096})));
+    } catch { return {status:400, result:{error:'invalid_change'}}; }
+    if (input?.action === 'view' && Object.keys(input).length === 1) {
+      // Only a confirmed account can opt in for itself. Replays keep the first receipt.
+      const [row] = await sql`with available as (
+        select id from salah_video_stories_private.stories
+        where id=${id}::uuid and published_at is not null and removed_at is null
+          and (highlighted or expires_at>now()) for share
+      ), added as (
+        insert into salah_video_stories_private.story_views(story_id,user_id)
+        select id,${actor}::uuid from available on conflict do nothing
+      ) select exists(select 1 from available) as visible`;
+      return row.visible ? {status:200,result:{ok:true}} : {status:404,result:{error:'unavailable'}};
+    }
+    change = storyInteraction(input);
     if (!change) return {status:400, result:{error:'invalid_change'}};
   }
   const [row] = await sql`select salah_video_stories_private.interact(
@@ -69,6 +83,22 @@ Deno.serve(async(request:Request)=>{
   if((archive||request.method!=='GET')&&!await isOwner(request))return reply({error:'owner_required'},403);
 
   // Only the MFA-checked archive may read identities. Public engagement stays aggregate-only.
+  if(params.has('viewerPage')){
+   if(!archive||request.method!=='GET')return reply({error:'owner_required'},403);
+   const page=params.get('viewerPage')||'';
+   if(!id||!/^(0|[1-9]\d{0,5})$/.test(page))return reply({error:'invalid_request'},400);
+   const rows=await sql`select left(u.raw_user_meta_data->>'nickname',40) as nickname,e.liked,e.reaction,count(*) over() as total
+    from salah_video_stories_private.story_views v
+    left join salah_video_stories_private.engagement e on e.story_id=v.story_id and e.user_id=v.user_id
+    join salah_video_stories_private.stories s on s.id=v.story_id
+    join auth.users u on u.id=v.user_id
+    where v.story_id=${id}::uuid and s.published_at is not null and s.removed_at is null
+    order by v.viewed_at desc,v.user_id limit 51 offset ${Number(page)*50}`;
+   return reply({total:Number(rows[0]?.total||0),viewers:rows.slice(0,50).map(r=>({
+    nickname:(r.nickname||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim(),
+    liked:r.liked===true,reaction:r.reaction
+   })),more:rows.length>50});
+  }
   if(params.has('reactorPage')){
    if(!archive||request.method!=='GET')return reply({error:'owner_required'},403);
    const page=params.get('reactorPage')||'';
@@ -88,8 +118,15 @@ Deno.serve(async(request:Request)=>{
 
   if(request.method==='GET'){
    if(id===null){
+    if(archive){
+     const rows=await sql`select s.id,s.published_at,s.expires_at,s.highlighted,
+      (select count(*) from salah_video_stories_private.story_views v where v.story_id=s.id) as viewers
+      from salah_video_stories_private.stories s where s.published_at is not null and s.removed_at is null
+      order by s.published_at desc,s.id limit 100`;
+     return reply({items:rows.map(row=>({...storyRecord(row),viewers:Number(row.viewers)}))});
+    }
     const rows=await sql`select id,published_at,expires_at,highlighted from salah_video_stories_private.stories
-     where published_at is not null and removed_at is null and (${archive} or highlighted or expires_at>now())
+     where published_at is not null and removed_at is null and (highlighted or expires_at>now())
      order by published_at desc,id limit 100`;
     return reply({items:rows.map(storyRecord)});
    }
@@ -112,8 +149,10 @@ Deno.serve(async(request:Request)=>{
     return row?reply({item:storyRecord(row)}):reply({error:'unavailable'},404);
    }
    if(change.remove!==true)return reply({error:'invalid_change'},400);
-   const [row]=await sql`update salah_video_stories_private.stories set removed_at=coalesce(removed_at,now()),highlighted=false
-     where id=${id}::uuid and published_at is not null returning id,mime_type`;
+   const [row]=await sql`with removed as (update salah_video_stories_private.stories set removed_at=coalesce(removed_at,now()),highlighted=false
+     where id=${id}::uuid and published_at is not null returning id,mime_type),
+     cleared as (delete from salah_video_stories_private.story_views where story_id in (select id from removed))
+     select id,mime_type from removed`;
    if(!row)return reply({error:'unavailable'},404);
    await store.remove([videoPath(row.id,row.mime_type)]).catch(()=>{});
    return reply({removed:true});

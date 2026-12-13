@@ -13,6 +13,7 @@ const db=new PGlite();
 await db.exec("create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);");
 await db.exec(await readFile(new URL('../supabase/migrations/20261122213000_video_stories.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261125143000_video_story_engagement.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261213145000_story_viewers.sql',import.meta.url),'utf8'));
 const sql=async(parts,...args)=>(await db.query(parts.reduce((query,part,index)=>query+(index?'$'+index:'')+part,''),args)).rows;
 sql.json=JSON.stringify;
 const storyTestActors=new Map();
@@ -119,6 +120,25 @@ assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react
 assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'🤲'}})).data.reaction,'🤲');
 await db.exec("alter table auth.users add column raw_user_meta_data jsonb");
 await sql`update auth.users set raw_user_meta_data='{"nickname":"Test nickname","private":"hidden"}' where id=${personA}::uuid`;
+const viewsQuery='?archive=1&viewerPage=0&id='+third;
+const viewers=async()=> (await request(viewsQuery,{token:verified})).data;
+const recordView=(token,id=third)=>engagementRequest(id,{token,change:{action:'view'}});
+for(const token of [null,unverified,viewerA])assert.equal((await request(viewsQuery,{token})).status,403);
+assert.equal((await request('?viewerPage=0&id='+third,{token:viewerA})).status,403);
+assert.equal((await request(viewsQuery.replace('Page=0','Page=-1'),{token:verified})).status,400);
+assert.deepEqual(await viewers(),{total:0,viewers:[],more:false},'A reaction alone is not consent');
+storyTestActors.set('valid-anonymous-viewer',{id:personA,is_anonymous:true,email_confirmed_at:'2026-11-25'});
+for(const token of [null,'Bearer valid-unconfirmed-viewer','Bearer valid-anonymous-viewer'])assert.equal((await recordView(token)).status,401);
+assert.equal((await recordView(viewerA,second)).status,404);
+assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'view',user_id:personB}})).status,400);
+for(let n=0;n<3;n++)assert.deepEqual((await recordView(viewerA)).data,{ok:true});
+assert.deepEqual(await viewers(),{total:1,viewers:[{nickname:'Test nickname',liked:true,reaction:'🤲'}],more:false});
+assert.equal((await recordView(viewerB)).status,200);
+assert.equal((await viewers()).total,2);
+assert.equal((await request('?archive=1',{token:verified})).data.items.find(s=>s.id===third).viewers,2);
+assert.equal((await request('')).data.items.find(s=>s.id===third).viewers,undefined);
+assert.equal((await request(viewsQuery.replace(third,second),{token:verified})).data.total,0);
+assert.ok(!JSON.stringify((await engagementRequest(third)).data).includes('Test nickname'));
 const peopleQuery='?archive=1&reactorPage=0&id='+third;
 for(const token of [null,unverified,viewerA]){
  assert.equal((await request(peopleQuery,{token})).status,403);
@@ -149,11 +169,23 @@ await sql`update salah_video_stories_private.stories
 assert.equal((await engagementRequest(third,{token:viewerA})).status,404);
 assert.equal((await engagementRequest(third,{token:viewerA,change:comment})).status,404);
 assert.equal((await engagementRequest(third,{archive:true,token:verified})).status,200);
+assert.equal((await recordView(viewerB)).status,404);
+assert.equal((await viewers()).total,2);
 await db.exec('set role authenticated');
+await assert.rejects(db.query('select * from salah_video_stories_private.story_views'),/permission denied/);
 await assert.rejects(db.query("select salah_video_stories_private.interact(null,null,false,'read','{}')"),/permission denied/);
 await db.exec('reset role');
 console.log('PASS: verified account binding, private comments, stored like/reaction, one vote per account, results, expiration, and restricted database access.');
 
+await db.exec("insert into auth.users(id) select gen_random_uuid() from generate_series(1,51)");
+await sql`insert into salah_video_stories_private.story_views(story_id,user_id) select ${third}::uuid,id from auth.users on conflict do nothing`;
+assert.equal((await viewers()).viewers.length,50);assert.equal((await viewers()).more,true);
+const last=(await request(viewsQuery.replace('Page=0','Page=1'),{token:verified})).data;
+assert.equal(last.viewers.length,3);assert.equal(last.more,false);assert.equal(last.total,53);
+assert.equal((await patch(third,{remove:true})).status,200);
+assert.equal((await viewers()).total,0);
+assert.equal((await sql`select * from salah_video_stories_private.story_views`).length,0);
+console.log('PASS: story-scoped unique viewer receipts, no inferred views, owner MFA, expiration and removal.');
 await db.close();
 console.log('PASS: owner MFA gate, bounded storage, upload retry, expiration at 24/48 hours, private archive, highlights and unpublishing.');
 
@@ -165,7 +197,7 @@ const clock=class extends Date{static now(){return Date.now()+clockOffset;}};
 const completePart=()=>{clockOffset=55100;try{tickCapture();}finally{clockOffset=0;}};
 let stallClock;
 const view=vm.runInNewContext(viewSource.replace(/^import .*\n/gm,'').replace(/^export /gm,'')+'\n({videoStoriesMarkup,mountVideoStories,mountHomeVideoStories})',{
- window,document,MutationObserver:window.MutationObserver,AbortController,AbortSignal,crypto,URL,URLSearchParams,Date:clock,Intl,clearInterval,setTimeout:(fn,ms,...args)=>ms===12000&&stallClock?stallClock(fn):setTimeout(fn,ms,...args),clearTimeout,
+ personalDataAllowed:()=>true,window,document,MutationObserver:window.MutationObserver,AbortController,AbortSignal,crypto,URL,URLSearchParams,Date:clock,Intl,clearInterval,setTimeout:(fn,ms,...args)=>ms===12000&&stallClock?stallClock(fn):setTimeout(fn,ms,...args),clearTimeout,
  setInterval:(fn,delay)=>{if(delay===150){tickCapture=fn;return;}return setInterval(fn,delay);},
  fetch:async(url,opts)=>String(url).endsWith('.mp4')?new Response(video,{headers:{'content-type':'video/mp4'}}):Response.json({items:shared}),esc,uiLeaf,t,getLocale,translateUi:()=>{},subscribeLanguage:()=>()=>{},OWNER_PROJECT_URL:'https://test.invalid',OWNER_PUBLIC_KEY:'local fixture',
  registerPlayback:()=>()=>{},claimPlayback:()=>{playbackClaims++;},setForegroundAudio:()=>{},createPlayerWindowHistory,
@@ -194,9 +226,14 @@ function newStorySocial(){
 }
 let viewSocial=newStorySocial();
 
-let shared=[],attempts=[];
-const unmount=view.mountVideoStories(root,{watchActor:fn=>{onActorChange=actor=>{viewSocial=newStorySocial();fn(actor);};onActorChange('test-account');return ()=>{};},ownerAccess:()=>true,confirmAccess:async()=>true,observeAccess:()=>()=>{},resolveMedia:value=>value,request:async(params,options)=>{
+let shared=[],attempts=[],requestedIds=[],ownerActive=true,ownerChanged,delayedList;
+const unmount=view.mountVideoStories(root,{watchActor:fn=>{onActorChange=actor=>{viewSocial=newStorySocial();fn(actor);};onActorChange('test-account');return ()=>{};},ownerAccess:()=>ownerActive,confirmAccess:async()=>true,observeAccess:fn=>{ownerChanged=fn;return()=>{};},resolveMedia:value=>value,request:async(params,options)=>{
 
+ if(params.viewerPage!==undefined){
+  assert.ok(options.owner);assert.equal(params.archive,'1');requestedIds.push(params.id);
+  if(params.id===second)return new Promise(resolve=>{delayedList=resolve;});
+  return {viewers:[{nickname:'<img src=x>',liked:true,reaction:'🔥'}],more:false,total:1};
+ }
  if(params.reactorPage!==undefined){
   assert.equal(options.owner,true);assert.equal(params.archive,'1');
   return {reactors:[{nickname:'<img src=x>',liked:true,reaction:'🤲'}],more:false};
@@ -345,6 +382,15 @@ responsePanel.querySelector('[data-people-page]').click();await settle();
 assert.ok(responsePanel.querySelector('[data-reactors]').textContent.includes('<img src=x>'));
 assert.equal(responsePanel.querySelector('[data-reactors] img'),null);
 assert.ok(responsePanel.querySelector('[data-reactors]').textContent.includes('🤲'));
+assert.equal(action('viewers').hidden,true);
+action('react').click();assert.equal(action('viewers').hidden,false);
+action('viewers').click();await settle();
+assert.equal(player.paused,true);
+assert.equal(responsePanel.querySelector('[data-viewer-count]').textContent,'1');
+assert.ok(responsePanel.querySelector('[data-reactors]').textContent.includes('🔥'));
+assert.equal(responsePanel.querySelector('[data-reactors] img'),null);
+assert.equal(requestedIds.at(-1),attempts[0]);
+action('react').click();
 const testFile=window.File;window.File=File;
 let shareArgs;
 window.navigator.canShare=payload=>payload.files?.[0]?.type==='video/mp4';
@@ -432,6 +478,14 @@ archiveClip.click();await settle();
 assert.equal(action('share').hidden,true,'Never export private archive grants');
 action('react').click();await settle();
 assert.ok(responsePanel.querySelector('[data-people-page]'));
+action('react').click();action('viewers').click();await settle();
+const tabFor=id=>[...responsePanel.querySelectorAll('[data-view-clip]')].find(btn=>shared[Number(btn.dataset.viewClip)].id===id);
+assert.ok(tabFor(second));
+tabFor(second).click();await settle();
+assert.equal(requestedIds.at(-1),second);
+ownerActive=false;ownerChanged();
+delayedList({viewers:[{nickname:'Private'}],total:1});await settle();
+assert.equal(viewer.hidden,true);assert.ok(!responsePanel.textContent.includes('Private'));
 unmountHome();unmount();
 {
  document.body.innerHTML=view.videoStoriesMarkup();
@@ -456,6 +510,37 @@ unmountHome();unmount();
  assert.equal(wrapper.querySelector('[data-save-clip]'),null);
  closing();
  console.log('PASS: archive cannot be exported, guest cannot list identities, closed share ignores late download.');
+}
+{
+ document.body.innerHTML=view.videoStoriesMarkup();
+ const wrapper=document.body.firstElementChild,clip=wrapper.querySelector('[data-story-player] video'),reports=[];
+ for(const el of wrapper.querySelectorAll('video')){el.pause=()=>{};el.load=()=>{};el.play=async()=>{};}
+ Object.defineProperty(clip,'paused',{value:false,configurable:true});
+ let account;
+ const close=view.mountVideoStories(wrapper,{ownerAccess:()=>false,confirmAccess:async()=>false,
+  observeAccess:()=>()=>{},watchActor:fn=>{account=fn;return()=>{};},resolveMedia:v=>v,openStories:shared,
+  request:async(params,opts)=>{
+   if(opts.method==='POST'){reports.push([params.id,opts.expectedActor,JSON.parse(opts.body)]);return {ok:true};}
+   if(params.engagement)return newStorySocial();
+   return params.id?{url:'https://test.invalid/demo.mp4'}:{items:shared};
+  }});
+ await settle();
+ const emit=event=>clip.dispatchEvent(new window.Event(event));
+ const choiceButton=value=>wrapper.querySelector('[data-view-choice] [data-name-choice="'+value+'"]');
+ assert.ok(wrapper.querySelector('[data-story-action="viewers"]').hidden);
+ emit('playing');clip.currentTime=1;emit('timeupdate');assert.equal(reports.length,0);
+ account('reader-1');await settle();
+ emit('playing');clip.currentTime=2;emit('timeupdate');assert.equal(reports.length,0);
+ choiceButton('no').click();assert.equal(reports.length,0);
+ account('reader-2');await settle();
+ choiceButton('yes').click();assert.equal(reports.length,0);
+ emit('playing');emit('timeupdate');assert.equal(reports.length,0);
+ clip.currentTime=3;emit('timeupdate');await settle();
+ assert.equal(reports.length,1);assert.equal(reports[0][1],'reader-2');assert.deepEqual(reports[0][2],{action:'view'});
+ emit('playing');clip.currentTime=4;emit('timeupdate');await settle();assert.equal(reports.length,1);
+ account('reader-3');await settle();emit('playing');account(null);clip.currentTime=5;emit('timeupdate');await settle();
+ assert.equal(reports.length,1);close();
+ console.log('PASS: guests, opt-out, account changes, stalled playback and duplicate playback produce no extra views.');
 }
 // Exercise the real composer with a deterministic MP4 recorder and no physical camera.
 {

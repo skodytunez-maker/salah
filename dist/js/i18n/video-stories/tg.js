@@ -1,4 +1,11 @@
 export default Object.freeze({
+ "videoStories.viewers": "Тамошобинон",
+ "videoStories.whoViewed": "Кӣ тамошо кард",
+ "videoStories.noViews": "Дар рӯйхат ҳоло касе нест",
+ "videoStories.namedOnly": "Танҳо касоне намоёнанд, ки ба нишон додани лақаби худ розӣ шудаанд.",
+ "videoStories.askName": "Ҳангоми тамошои ҳикояҳо дар ин дастгоҳ лақаби ман ба соҳиби SALAH нишон дода шавад?",
+ "videoStories.showName": "Нишон додан",
+ "videoStories.hideName": "Пинҳон кардан",
  "videoStories.newsTitle": "Ҳикояҳои SALAH",
  "videoStories.newsText": "Ба чеҳраи хандон зер карда, 🔥-ро интихоб кунед. Барои ба дӯстон фиристодани видео ё дар ҳолат гузоштани он ҳавопаймои коғазиро пахш кунед.",
  "videoStories.newsWhere": "Меню → Хабарҳои видеоӣ",

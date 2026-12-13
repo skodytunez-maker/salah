@@ -1,4 +1,11 @@
 export default Object.freeze({
+ "videoStories.viewers": "Viewers",
+ "videoStories.whoViewed": "Who watched",
+ "videoStories.noViews": "No viewers listed yet",
+ "videoStories.namedOnly": "Only viewers who agreed to share their nickname appear here.",
+ "videoStories.askName": "Show my nickname to the SALAH owner when I watch stories on this device?",
+ "videoStories.showName": "Show",
+ "videoStories.hideName": "Hide",
  "videoStories.newsTitle": "SALAH Stories",
  "videoStories.newsText": "Tap the smiley and choose 🔥. Tap the paper plane to send a video to friends or share it to your status.",
  "videoStories.newsWhere": "Menu → Video news",

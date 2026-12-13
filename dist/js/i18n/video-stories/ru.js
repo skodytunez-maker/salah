@@ -1,4 +1,11 @@
 export default Object.freeze({
+ "videoStories.viewers": "Зрители",
+ "videoStories.whoViewed": "Кто посмотрел",
+ "videoStories.noViews": "Пока нет зрителей в списке",
+ "videoStories.namedOnly": "Здесь видны только те, кто разрешил показать свой ник.",
+ "videoStories.askName": "Показывать владельцу SALAH мой ник при просмотре сторис на этом устройстве?",
+ "videoStories.showName": "Показывать",
+ "videoStories.hideName": "Скрывать",
  "videoStories.newsTitle": "Сторис SALAH",
  "videoStories.newsText": "Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.",
  "videoStories.newsWhere": "Меню → Видео-новости",

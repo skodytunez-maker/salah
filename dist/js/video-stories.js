@@ -95,6 +95,8 @@ const storyIcon=paths=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" 
 const smileIcon=storyIcon('<circle cx="12" cy="12" r="9.5"/><path d="M8.5 10h.1m6.8 0h.1M8 14a4.5 4.5 0 0 0 8 0"/>');
 function engagementMarkup(){
  return '<div class="video-story-engagement" data-story-engagement hidden>'+
+  '<button type="button" class="story-viewer-badge" data-story-action="viewers" aria-expanded="false" hidden>'+storyIcon('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')+leaf('viewers')+'<b data-view-total></b></button>'+
+  '<div class="story-view-choice" data-view-choice hidden></div>'+
   '<section class="video-story-responses" data-story-responses hidden></section>'+
   '<p data-story-engagement-status role="status"></p><div class="video-story-actions">'+
   '<button type="button" data-story-action="comment" aria-expanded="false">'+leaf('reply')+'</button>'+
@@ -108,7 +110,7 @@ function engagementMarkup(){
 function watchStoryAccount(change){
  if(!personalDataAllowed())return ()=>{};
  const {data}=accountAuthClient().auth.onAuthStateChange((event,session)=>{
-  if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED')change(session?.user?.id||null);
+  if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED')change(session?.user?.email_confirmed_at&&!session.user.is_anonymous?session.user.id:null);
  });
  return ()=>data.subscription.unsubscribe();
 }
@@ -293,26 +295,82 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
    }
   }finally{job.pending=false;}
  }
+ const viewChoice=get('[data-view-choice]'),viewTotal=get('[data-view-total]');
+ let selectedClip=0,viewStart=null,choice=null;
+ const reported=new Set();
+ const canIdentify=()=>actor&&!owner&&!ownerAccess()&&viewer&&viewer.collection!=='archive'&&personalDataAllowed()&&
+  window.navigator?.doNotTrack!=='1'&&window.doNotTrack!=='1'&&!window.navigator?.globalPrivacyControl;
+ const choiceKey=()=>'salah:story-name:'+actor;
+ function readChoice(){
+  try{return window.localStorage.getItem(choiceKey());}catch{return null;}
+ }
+ function choiceMarkup(){
+  return '<span>'+leaf('askName')+'</span><div>'+['yes','no'].map(value=>
+   '<button type="button" data-name-choice="'+value+'" aria-pressed="'+(choice===value)+'">'+leaf(value==='yes'?'showName':'hideName')+'</button>'
+  ).join('')+'</div>';
+ }
+ function syncCount(){
+  const item=viewer&&owned.find(row=>row.id===viewer.queue[viewer.index].id);
+  viewTotal.textContent=owner&&ownerAccess()&&Number.isSafeInteger(item?.viewers)?
+   new Intl.NumberFormat(getLocale()).format(item.viewers):'';
+ }
+ function syncAudience(){
+  const allowed=owner&&ownerAccess();
+  responseButtons.viewers.hidden=!allowed||!!responsePanel;
+  responseButtons.viewers.setAttribute('aria-expanded',String(responsePanel==='viewers'));
+  if(!allowed||!viewTotal.textContent)syncCount();
+  viewChoice.hidden=!!responsePanel||!canIdentify()||choice==='yes'||choice==='no';
+  if(!viewChoice.hidden){viewChoice.innerHTML=choiceMarkup();translateUi(viewChoice);}
+ }
+ function reportView(){
+  if(!alive()||!canIdentify()||choice!=='yes'||readChoice()!=='yes'||!viewStart||viewStart.actor!==actor||
+     viewStart.step!==playId||!viewStart.played||viewStart.sent||document.hidden)return;
+  const params=engagementParams(),key=actor+'/'+params.id;
+  viewStart.sent=true;
+  if(reported.has(key))return;
+  reported.add(key);
+  void request(params,{method:'POST',body:JSON.stringify({action:'view'}),contentType:'application/json',
+   engagement:true,expectedActor:actor,signal}).then(result=>{
+    if(result?.ok!==true)reported.delete(key);
+   }).catch(()=>reported.delete(key));
+ }
+ function viewerPanel(){
+  const queue=viewer.queue;
+  return '<h3>'+leaf('whoViewed')+' <b data-viewer-count></b></h3>'+
+   (queue.length>1?'<div class="story-clip-tabs">'+queue.map((item,i)=>
+    '<button type="button" data-view-clip="'+i+'" aria-pressed="'+(selectedClip===i)+'"><bdi>'+(i+1)+'</bdi>'+esc(date(item))+'</button>'
+   ).join('')+'</div>':'')+'<small>'+leaf('namedOnly')+'</small><div data-reactors aria-live="polite"></div>';
+ }
  async function loadPeople(page=0){
-  if(!owner||!ownerAccess()||responsePanel!=='react'||!viewer)return;
+  const viewers=responsePanel==='viewers';
+  if(!owner||!ownerAccess()||(!viewers&&responsePanel!=='react')||!viewer)return;
   const slot=responses.querySelector('[data-reactors]');
   if(!slot)return;
   const job=peopleJob={};
-  const id=viewer.queue[viewer.index].id;
+  const id=viewer.queue[viewers?selectedClip:viewer.index].id;
   const current=()=>alive()&&owner&&ownerAccess()&&peopleJob===job&&slot.isConnected;
   slot.textContent=word('loading');
   try{
-   const data=await request({archive:'1',id,reactorPage:String(page)},{owner:true,signal});
+   const data=await request({archive:'1',id,[viewers?'viewerPage':'reactorPage']:String(page)},{owner:true,signal});
    if(!current())return;
-   if(!Array.isArray(data.reactors))throw Error('unavailable');
-   slot.innerHTML=(data.reactors.length?'<ul>'+data.reactors.map(row=>
-    '<li><bdi>'+esc(row.nickname||word('noName'))+'</bdi><span>'+
+   const rows=viewers?data.viewers:data.reactors;
+   if(!Array.isArray(rows))throw Error('unavailable');
+   if(viewers){
+    if(!Number.isSafeInteger(data.total)||data.total<0)throw Error('unavailable');
+    const count=new Intl.NumberFormat(getLocale()).format(data.total);
+    responses.querySelector('[data-viewer-count]').textContent=count;
+    owned=owned.map(item=>item.id===id?{...item,viewers:data.total}:item);
+    if(selectedClip===viewer.index)viewTotal.textContent=count;
+   }
+   slot.innerHTML=(rows.length?'<ul>'+rows.map(row=>
+    '<li>'+(viewers?'<i aria-hidden="true">'+esc([...(row.nickname||'•')][0])+'</i>':'')+
+    '<bdi>'+esc(row.nickname||word('noName'))+'</bdi><span>'+
     (row.liked?'<span class="story-liked" aria-label="'+esc(word('like'))+'">♥</span>':'')+
     (reactions.includes(row.reaction)?row.reaction:'')+'</span></li>'
-   ).join('')+'</ul>':leaf('noReactions'))+
+   ).join('')+'</ul>':leaf(viewers?'noViews':'noReactions'))+
     (page?'<button type="button" data-people-page="'+(page-1)+'">'+uiLeaf('duaUi.previous')+'</button>':'')+
     (data.more?'<button type="button" data-people-page="'+(page+1)+'">'+uiLeaf('duaUi.next')+'</button>':'');
-   responses.scrollTop=0;
+   translateUi(slot);responses.scrollTop=0;
   }catch{if(current())slot.textContent=word('loadFailed');}
  }
  const engagementParams=()=>({
@@ -320,14 +378,14 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  });
  function clearEngagement(){
   stopBurst();
-  clearShare();peopleJob=null;
+  clearShare();peopleJob=null;viewTotal.textContent='';viewStart=null;viewChoice.hidden=true;viewChoice.replaceChildren();
   social=null;responsePanel=null;reply=null;socialPending=false;resumeAfterPanel=false;
   responses.replaceChildren();responses.hidden=true;engagement.hidden=true;engagementStatus.textContent='';
  }
  function renderEngagement(){
   if(!social||!viewer)return;
   const isArchive=viewer.collection==='archive';
-  engagement.hidden=false;
+  engagement.hidden=false;syncAudience();
   responseButtons.share.hidden=!canExport();
   responseButtons.share.setAttribute('aria-expanded',String(responsePanel==='share'));
   responseButtons.like.hidden=isArchive||!!social.offline;
@@ -344,7 +402,11 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   responses.hidden=!responsePanel;
   if(!responsePanel){responses.replaceChildren();return;}
   const close='<button type="button" class="video-story-responses-close" data-story-response-close data-i18n-aria-label="common.close">×</button>';
-  if(responsePanel==='share'){
+  if(responsePanel==='viewers'&&owner&&ownerAccess()){
+   responses.innerHTML=close+viewerPanel();
+   responses.querySelector('[data-view-clip][aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'center'});
+   void loadPeople();
+  }else if(responsePanel==='share'){
    responses.innerHTML=close+'<h3>'+leaf('share')+'</h3><div class="story-share-body" data-share-body role="status"></div>';
    renderShare();
   }else if(responsePanel==='react'){
@@ -353,7 +415,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
      reaction+(social.reactionCounts?.[reaction]?'<small>'+esc(String(social.reactionCounts[reaction]))+'</small>':'')+'</button>'
    ).join('')+'</div>'+(owner&&ownerAccess()?
     '<button type="button" data-people-page="0">'+leaf('whoReacted')+'</button><div data-reactors aria-live="polite"></div>':
-    '<small>'+leaf('visibleOwner')+'</small>');
+    '<small>'+leaf('visibleOwner')+'</small>'+(canIdentify()?'<div class="story-view-choice">'+choiceMarkup()+'</div>':''));
   }else if(responsePanel==='poll'&&social.poll){
    const counts=social.poll.choices.map((_,i)=>Math.max(0,Number(social.counts?.[i])||0));
    const total=counts.reduce((sum,n)=>sum+n,0);
@@ -389,7 +451,11 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  }
  function showResponsePanel(panel){
   if(panel!=='share')clearShare();
-  if(panel!=='react')peopleJob=null;
+  peopleJob=null;
+  if(panel==='viewers'){
+   if(!owner||!ownerAccess()||!viewer)return;
+   selectedClip=viewer.index;
+  }
   const focusBack=responsePanel&&responseButtons[responsePanel];
   if(panel&&responsePanel===null){
    resumeAfterPanel=!player.paused||!!press?.resume;
@@ -447,6 +513,21 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   const button=event.target.closest('button');if(!button||button.disabled||!social)return;
   if(button.hasAttribute('data-share-send')){void shareFile();return;}
   if(button.hasAttribute('data-share-retry')){void prepareShare();return;}
+  if(button.hasAttribute('data-name-choice')&&canIdentify()){
+   const value=button.dataset.nameChoice;
+   if(value!=='yes'&&value!=='no')return;
+   choice=value;
+   try{window.localStorage.setItem(choiceKey(),value);}catch{choice='no';}
+   renderEngagement();reportView();return;
+  }
+  if(button.hasAttribute('data-view-clip')&&responsePanel==='viewers'&&owner&&ownerAccess()){
+   const index=Number(button.dataset.viewClip);
+   if(Number.isInteger(index)&&viewer?.queue[index]){
+    selectedClip=index;renderEngagement();
+    responses.querySelector('[data-view-clip][aria-pressed=true]')?.focus({preventScroll:true});
+   }
+   return;
+  }
   if(button.hasAttribute('data-people-page')){void loadPeople(Number(button.dataset.peoplePage));return;}
   const {storyAction,storyReaction,storyVote,storyResponseClose}=button.dataset;
   if(storyResponseClose!==undefined){showResponsePanel(null);return;}
@@ -466,8 +547,14 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  },{signal});
  const stopActor=watchActor(nextActor=>{
   if(nextActor===actor)return;
-  actor=nextActor;if(!viewer)return;
-  actorEpoch++;viewer.replies.clear();clearEngagement();void loadEngagement();
+  const firstLogin=!actor&&nextActor;
+  actor=nextActor;choice=actor?readChoice():null;
+  if(!viewer)return;
+  actorEpoch++;viewer.replies.clear();clearEngagement();
+  if(firstLogin&&!player.paused&&player.hasAttribute('src')&&!document.hidden&&canIdentify()){
+   viewStart={actor,step:playId,time:player.currentTime};
+  }
+  void loadEngagement();
  });
 
  const mediaOwner={},videos=[player,preview],pauseVideos=()=>{
@@ -510,14 +597,18 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   if(!alive()||token!==requestId||!owner)return;
   try{
    const result=await request({archive:'1'},{owner:true,signal});
-   if(alive()&&token===requestId&&owner&&Array.isArray(result.items)){owned=result.items.filter(storyItem);render();}
+   if(alive()&&token===requestId&&owner&&Array.isArray(result.items)){owned=result.items.filter(storyItem);syncCount();render();}
   }catch{if(alive()&&owner&&token===requestId)editorStatus.textContent=word('loadFailed');}
  }
 
  function syncOwner(){
   const allowed=ownerAccess();if(!alive()||allowed===owner)return;
   owner=allowed;editor.hidden=!owner;
-  if(viewer&&responsePanel==='react'){peopleJob=null;renderEngagement();}
+  if(viewer&&social){
+   if(!allowed&&responsePanel==='viewers')showResponsePanel(null);
+   else if(responsePanel==='react'){peopleJob=null;renderEngagement();}
+   syncAudience();
+  }
   if(!owner){cancelRecording();if(viewer?.collection==='archive')closePlayback();owned=[];resetDraft();render();}
   void refresh();
  }
@@ -905,11 +996,21 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  },{signal});
  player.addEventListener('timeupdate',()=>{
   if(!viewer||sourceRequest||needsRetry||!player.hasAttribute('src'))return;
+  if(viewStart&&!viewStart.sent&&!player.paused&&!player.seeking&&!document.hidden&&!responsePanel&&
+     player.currentTime>viewStart.time&&viewStart.step===playId&&viewStart.actor===actor){
+   viewStart.played=true;
+   if(choice==='yes')reportView();
+  }
   if(!player.paused&&player.currentTime!==lastPosition){lastPosition=player.currentTime;arm();}
   if(!scrub.disabled)scrub.value=String(player.currentTime);
   if(viewer&&Number.isFinite(player.duration)&&player.duration>0)progress.children[viewer.index].value=Math.min(1,player.currentTime/player.duration);
  },{signal});
- player.addEventListener('playing',()=>{if(viewer&&player.hasAttribute('src'))rememberStory(viewer.queue[viewer.index].id);},{signal});
+ player.addEventListener('seeking',()=>{viewStart=null;},{signal});
+ player.addEventListener('playing',()=>{
+  if(!viewer||!player.hasAttribute('src')||needsRetry||sourceRequest)return;
+  rememberStory(viewer.queue[viewer.index].id);
+  if(!document.hidden&&!responsePanel&&canIdentify())viewStart={actor,step:playId,time:player.currentTime};
+ },{signal});
  player.addEventListener('ended',()=>{
   if(!viewer||needsRetry||sourceRequest||!player.hasAttribute('src')||responsePanel||press?.held||document.hidden)return;
   if(viewer.index+1<viewer.queue.length)void playStory(viewer.index+1);
