@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "videoStories.quickReactions": "تفاعلات سريعة",
+ "videoStories.insertEmoji": "إدراج رمز تعبيري في الرد",
  "videoStories.viewers": "المشاهدون",
  "videoStories.whoViewed": "من شاهد القصة",
  "videoStories.noViews": "لا يوجد مشاهدون في القائمة بعد",

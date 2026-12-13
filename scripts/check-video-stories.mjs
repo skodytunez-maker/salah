@@ -114,6 +114,9 @@ for(let attempt=0;attempt<2;attempt++){
  assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'🤲'}})).data.reaction,'🤲');
 }
 await db.exec('begin;'+await readFile(new URL('../supabase/migrations/20261213124500_story_fire_reaction.sql',import.meta.url),'utf8')+'commit;');
+await db.exec('begin;'+await readFile(new URL('../supabase/migrations/20261213171500_story_clap_reaction.sql',import.meta.url),'utf8')+'commit;');
+assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'👏'}})).data.reactionCounts['👏'],1);
+assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'👏'}})).data.reactionCounts['👏'],1);
 assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'🔥'}})).data.reactionCounts['🔥'],1);
 assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'❌'}})).status,400);
 assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:null}})).data.reaction,null);
@@ -133,6 +136,10 @@ assert.equal((await recordView(viewerA,second)).status,404);
 assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'view',user_id:personB}})).status,400);
 for(let n=0;n<3;n++)assert.deepEqual((await recordView(viewerA)).data,{ok:true});
 assert.deepEqual(await viewers(),{total:1,viewers:[{nickname:'Test nickname',liked:true,reaction:'🤲'}],more:false});
+await engagementRequest(third,{token:viewerA,change:{action:'react',value:'👏'}});
+assert.equal((await viewers()).viewers[0].reaction,'👏');
+assert.equal((await request('?archive=1&reactorPage=0&id='+third,{token:verified})).data.reactors[0].reaction,'👏');
+await engagementRequest(third,{token:viewerA,change:{action:'react',value:'🤲'}});
 assert.equal((await recordView(viewerB)).status,200);
 assert.equal((await viewers()).total,2);
 assert.equal((await request('?archive=1',{token:verified})).data.items.find(s=>s.id===third).viewers,2);
@@ -226,6 +233,10 @@ function newStorySocial(){
 }
 let viewSocial=newStorySocial();
 
+const keyboard=new window.EventTarget();
+Object.assign(keyboard,{height:812,offsetTop:0});
+Object.defineProperty(window,'visualViewport',{value:keyboard,configurable:true});
+let failQuick=false,holdQuick=null;
 let shared=[],attempts=[],requestedIds=[],ownerActive=true,ownerChanged,delayedList,failPeoplePage=true;
 const unmount=view.mountVideoStories(root,{watchActor:fn=>{onActorChange=actor=>{viewSocial=newStorySocial();fn(actor);};onActorChange('test-account');return ()=>{};},ownerAccess:()=>ownerActive,confirmAccess:async()=>true,observeAccess:fn=>{ownerChanged=fn;return()=>{};},resolveMedia:value=>value,request:async(params,options)=>{
 
@@ -243,7 +254,11 @@ const unmount=view.mountVideoStories(root,{watchActor:fn=>{onActorChange=actor=>
   if(options.method==='POST'){
    const change=JSON.parse(options.body);
    if(change.action==='like')Object.assign(viewSocial,{likes:1,liked:change.value});
-   if(change.action==='react')viewSocial.reaction=change.value;
+   if(change.action==='react'){
+    if(failQuick){failQuick=false;throw new Error('offline');}
+    if(holdQuick)await new Promise(resolve=>{holdQuick=resolve;});
+    viewSocial.reaction=change.value;
+   }
    if(change.action==='vote')Object.assign(viewSocial,{vote:change.value,counts:[0,1,0]});
    if(change.action==='comment'){
     commentIds.push(change.id);
@@ -366,7 +381,7 @@ const expectBurst=value=>{
  assert.ok(flights.every(f=>f.frames.at(-1).opacity===0));
  flights.length=0;
 };
-for(const value of ['🔥','🤲','❤️','👍','✨']){
+for(const value of ['🔥','🤲','❤️','👍','✨','👏']){
  await react(value);assert.equal(action('react').textContent,value);assert.ok(responsePanel.hidden);
  expectBurst(value);
  await react(value);assert.equal(burst(),null);assert.equal(flights.length,0);
@@ -378,7 +393,7 @@ const likeBurst=burst();await react('👍');expectBurst('👍');assert.equal(lik
 window.matchMedia=()=>({matches:true});await react('🔥');assert.equal(flights.length,0);assert.equal(burst(),null);assert.ok(action('react').classList.contains('story-confirmed'));
 window.matchMedia=originalMotion;window.HTMLElement.prototype.animate=originalAnimation;viewer.getBoundingClientRect=oldBounds;
 await react('🤲');action('react').click();
-console.log('PASS: all five confirmed story reactions, like, duration, removal, replacement and reduced motion.');
+console.log('PASS: all six confirmed story reactions, like, duration, removal, replacement and reduced motion.');
 responsePanel.querySelector('[data-people-page]').click();await settle();
 assert.ok(responsePanel.querySelector('[data-reactors]').textContent.includes('<img src=x>'));
 assert.equal(responsePanel.querySelector('[data-reactors] img'),null);
@@ -428,9 +443,77 @@ assert.ok(action('like').querySelector('svg'));assert.ok(action('poll').querySel
 textarea.value='<em>Мой комментарий</em>';
 textarea.dispatchEvent(new window.Event('input',{bubbles:true}));
 textarea.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+const quick=emoji=>responsePanel.querySelector('.story-quick [data-story-reaction="'+emoji+'"]');
+assert.equal(responsePanel.querySelectorAll('.story-quick [data-story-reaction]').length,6);
+assert.equal(socialPanel.querySelector('.video-story-actions').hidden,true,'The toolbar is replaced by the composer');
+assert.equal(socialPanel.querySelectorAll('textarea').length,1);
+assert.equal(responsePanel.querySelectorAll('form').length,1);
+const expand=responsePanel.querySelector('[data-story-expand]');
+const grid=responsePanel.querySelector('[data-story-emoji-grid]');
+assert.equal(grid.hidden,true);
+const originalDraft=textarea.value;
+textarea.setSelectionRange(4,4);
+expand.click();assert.equal(grid.hidden,false);assert.equal(expand.getAttribute('aria-expanded'),'true');
+assert.equal(grid.querySelectorAll('button').length,18);
+assert.equal(responsePanel.querySelectorAll('.story-quick .story-mini-emoji').length,6);
+assert.equal(grid.querySelectorAll('button .story-mini-emoji').length,18);
+assert.match(storyStyle.textContent,/@media\(prefers-reduced-motion:no-preference\)\{[^@]*body:not\(\.reduce-motion,\.no-transitions\)[^{]*\.story-mini-emoji\{[^}]*animation:/);
+grid.querySelector('[data-story-insert="😊"] .story-mini-emoji').click();
+assert.equal(textarea.value,originalDraft.slice(0,4)+'😊'+originalDraft.slice(4));
+assert.equal(textarea.selectionStart,6);assert.equal(commentIds.length,0);
+assert.equal(document.activeElement,textarea);
+textarea.value='a'.repeat(499);textarea.setSelectionRange(499,499);
+grid.querySelector('[data-story-insert="😊"]').click();
+assert.equal(textarea.value.length,499);
+textarea.value=originalDraft;textarea.dispatchEvent(new window.Event('input',{bubbles:true}));
+expand.click();assert.equal(grid.hidden,true);
+assert.equal(socialPanel.querySelectorAll('textarea').length,1);
+assert.ok(quick('👏'));
+viewer.getBoundingClientRect=()=>({left:0,top:0,width:375,height:812,bottom:812});
+keyboard.height=430;keyboard.offsetTop=20;keyboard.dispatchEvent(new window.Event('resize'));
+assert.equal(socialPanel.style.getPropertyValue('--story-covered'),'362px');
+keyboard.offsetTop=60;keyboard.dispatchEvent(new window.Event('scroll'));
+assert.equal(socialPanel.style.getPropertyValue('--story-covered'),'322px');
+textarea.setSelectionRange(4,4);
+const quickDraft=textarea.value;
+const quickPress=new window.PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch'});
+quick('👏').dispatchEvent(quickPress);assert.ok(quickPress.defaultPrevented);
+window.HTMLElement.prototype.animate=function(frames,timing){flights.push({frames,timing});};
+window.matchMedia=()=>({matches:false});
+failQuick=true;quick('👏').click();await settle();
+assert.equal(quick('👏').getAttribute('aria-pressed'),'false');assert.equal(burst(),null);
+assert.equal(responsePanel.querySelector('[type=submit]').disabled,false);
+holdQuick=true;quick('👏').click();
+assert.equal(burst(),null);assert.equal(responsePanel.querySelector('[type=submit]').disabled,true);
+assert.equal(quick('👏').getAttribute('aria-pressed'),'false');
+holdQuick();holdQuick=null;await settle();
+expectBurst('👏');
+assert.equal(quick('👏').getAttribute('aria-pressed'),'true');
+assert.equal(action('react').textContent,'👏');
+assert.equal(responsePanel.querySelector('textarea'),textarea);
+assert.equal(document.activeElement,textarea);
+assert.equal(textarea.selectionStart,4);assert.equal(textarea.value,quickDraft);
+assert.equal(commentIds.length,0);assert.equal(player.paused,true);
+quick('👏').click();await settle();assert.equal(burst(),null);assert.equal(quick('👏').getAttribute('aria-pressed'),'false');
+assert.equal(document.activeElement,textarea);assert.equal(textarea.value,quickDraft);
+window.matchMedia=originalMotion;window.HTMLElement.prototype.animate=originalAnimation;
+keyboard.height=812;keyboard.offsetTop=0;keyboard.dispatchEvent(new window.Event('resize'));
+viewer.getBoundingClientRect=oldBounds;
+console.log('PASS: six quick reactions, viewport offsets, caret and draft, paused video, no text submission, confirmed animation, removal and offline retry.');
 assert.equal(player.getAttribute('src'),'https://test.invalid/'+attempts[0]+'.mp4','Editing a comment must not navigate between stories');
 viewer.querySelector('[data-story-step="1"]').click();
 assert.equal(responsePanel.hidden,true);
+assert.ok(!socialPanel.classList.contains('story-reply-open'));
+assert.equal(socialPanel.querySelector('.video-story-actions').hidden,false);
+action('comment').click();await settle();
+const grip=responsePanel.querySelector('[data-story-grip]');
+const pull=(name,y)=>grip.dispatchEvent(new window.PointerEvent(name,{bubbles:true,pointerType:'touch',pointerId:17,clientX:145,clientY:y,isPrimary:true,button:0}));
+pull('pointerdown',10);pull('pointercancel',70);pull('pointerup',100);
+assert.equal(responsePanel.hidden,false);
+pull('pointerdown',10);pull('pointerup',65);
+assert.equal(responsePanel.hidden,true);assert.equal(socialPanel.querySelector('.video-story-actions').hidden,false);
+console.log('PASS: one reply field above the keyboard, one inline emoji tray, insertion at caret, length limit, cancelled and completed swipe.');
+assert.equal(socialPanel.style.getPropertyValue('--story-covered'),'');
 action('comment').click();await settle();
 assert.equal(player.getAttribute('src'),'https://test.invalid/'+attempts[0]+'.mp4','Dismissing a reply must not skip the story');
 assert.equal(responsePanel.querySelector('textarea').value,textarea.value);
@@ -446,6 +529,7 @@ assert.equal(responsePanel.querySelector('textarea').value,textarea.value,'Keep 
 sendComment();await settle();assert.equal(commentIds.length,2);assert.equal(commentIds[0],commentIds[1]);
 assert.equal(responsePanel.querySelector('li').textContent,'<em>Мой комментарий</em>');
 assert.equal(responsePanel.querySelector('li em'),null);
+assert.equal(socialPanel.querySelector('.video-story-actions').hidden,true);
 assert.equal(responsePanel.querySelector('textarea').value,'');
 const unsent=responsePanel.querySelector('textarea');unsent.value='private';unsent.dispatchEvent(new window.Event('input',{bubbles:true}));
 onActorChange('another-account');
@@ -481,6 +565,7 @@ assert.equal(player.hasAttribute('src'),false);assert.equal(window.location.href
 const archiveClip=list.querySelector('[data-archive="1"]');
 archiveClip.click();await settle();
 assert.equal(action('share').hidden,true,'Never export private archive grants');
+action('comment').click();assert.equal(responsePanel.querySelector('.story-quick'),null);action('comment').click();
 action('react').click();await settle();
 assert.ok(responsePanel.querySelector('[data-people-page]'));
 action('react').click();action('viewers').click();await settle();

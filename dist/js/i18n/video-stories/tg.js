@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "videoStories.quickReactions": "Вокунишҳои зуд",
+ "videoStories.insertEmoji": "Ба матн эмодзи гузоред",
  "videoStories.viewers": "Тамошобинон",
  "videoStories.whoViewed": "Кӣ тамошо кард",
  "videoStories.noViews": "Дар рӯйхат ҳоло касе нест",
