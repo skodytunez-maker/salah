@@ -257,9 +257,9 @@ dialog:has(.video-story-player:not([hidden])){inset:0;width:100%;height:100%;max
 [data-reactors] li>span {display:flex;align-items:center;gap:8px;font-size:1.2rem}
 [data-reactors] .story-liked {color:#ff858a}
 [data-reactors] button {margin:6px 6px 0 0}
-.story-fire-burst{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;contain:strict;user-select:none}
-.story-fire-burst span{position:absolute;top:0;left:0;line-height:1;font-size:clamp(28px,8vmin,44px);color:#ffd27b;opacity:0}
-.story-fire-burst span:first-child{text-shadow:0 0 16px #fc822478}
+.story-reaction-burst{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;contain:strict;user-select:none}
+.story-reaction-burst span{position:absolute;top:0;left:0;line-height:1;font-size:clamp(28px,8vmin,44px);color:#ffd27b;opacity:0}
+.story-reaction-burst span:first-child{text-shadow:0 0 16px var(--reaction-glow)}
 .video-story-actions [data-story-action].story-confirmed{outline:2px solid #ffc669;background:#ffb33c26}
 .video-story-reactions button{padding-inline:6px}
 @media(max-width:360px){.video-story-reactions{gap:3px}}

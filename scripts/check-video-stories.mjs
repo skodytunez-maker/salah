@@ -309,20 +309,38 @@ action('react').click();
 responsePanel.querySelector('[data-story-reaction="🤲"]').click();await settle();
 assert.equal(action('react').textContent,'🤲');
 const originalAnimation=window.HTMLElement.prototype.animate;
-let flights=0;
-window.HTMLElement.prototype.animate=()=>{flights++;};
+const flights=[];
+window.HTMLElement.prototype.animate=function(frames,timing){flights.push({frames,timing});};
 const oldBounds=viewer.getBoundingClientRect;
 viewer.getBoundingClientRect=()=>({left:0,top:0,width:375,height:812});
-const fire=async()=>{if(responsePanel.hidden)action('react').click();responsePanel.querySelector('[data-story-reaction="🔥"]').click();await settle();};
+const react=async value=>{if(responsePanel.hidden)action('react').click();responsePanel.querySelector('[data-story-reaction="'+value+'"]').click();await settle();};
 const originalMotion=window.matchMedia;
 window.matchMedia=()=>({matches:false});
-await fire();assert.equal(action('react').textContent,'🔥');
-assert.equal(flights,36);assert.equal(viewer.querySelector('.story-fire-burst').getAttribute('aria-hidden'),'true');
-await fire();assert.equal(viewer.querySelector('.story-fire-burst'),null);assert.equal(flights,36);
-window.matchMedia=()=>({matches:true});await fire();assert.equal(flights,36);assert.ok(action('react').classList.contains('story-confirmed'));
+const burst=()=>viewer.querySelector('.story-reaction-burst');
+const expectBurst=value=>{
+ const layer=burst();
+ assert.equal(viewer.querySelectorAll('.story-reaction-burst').length,1);
+ assert.equal(layer.getAttribute('aria-hidden'),'true');
+ assert.equal([...layer.children].filter(n=>n.textContent===value).length,18);
+ assert.equal(flights.length,36);
+ const end=Math.max(...flights.map(({timing:t})=>t.duration+t.delay));
+ assert.ok(end>=1950&&end<=2150);
+ assert.ok(flights.every(f=>f.frames.at(-1).opacity===0));
+ flights.length=0;
+};
+for(const value of ['🔥','🤲','❤️','👍','✨']){
+ await react(value);assert.equal(action('react').textContent,value);assert.ok(responsePanel.hidden);
+ expectBurst(value);
+ await react(value);assert.equal(burst(),null);assert.equal(flights.length,0);
+}
+action('react').click(); // Close the picker after removing the last reaction.
+action('like').click();await settle();assert.equal(flights.length,0);
+action('like').click();await settle();expectBurst('❤️');
+const likeBurst=burst();await react('👍');expectBurst('👍');assert.equal(likeBurst.isConnected,false);
+window.matchMedia=()=>({matches:true});await react('🔥');assert.equal(flights.length,0);assert.equal(burst(),null);assert.ok(action('react').classList.contains('story-confirmed'));
 window.matchMedia=originalMotion;window.HTMLElement.prototype.animate=originalAnimation;viewer.getBoundingClientRect=oldBounds;
-action('react').click();responsePanel.querySelector('[data-story-reaction="🤲"]').click();await settle();
-console.log('PASS: verified fire reaction, animated burst, remove and reduced motion.');
+await react('🤲');action('react').click();
+console.log('PASS: all five confirmed story reactions, like, duration, removal, replacement and reduced motion.');
 responsePanel.querySelector('[data-people-page]').click();await settle();
 assert.ok(responsePanel.querySelector('[data-reactors]').textContent.includes('<img src=x>'));
 assert.equal(responsePanel.querySelector('[data-reactors] img'),null);

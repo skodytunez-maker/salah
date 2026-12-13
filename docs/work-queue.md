@@ -480,3 +480,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 
 
 13 December 2026 · 583 candidate. Stories announcement, single inline Play, bounded loading and same-position retry, stable menu and dock. Physical iPhone recheck outstanding.
+
+13 December 2026 · 584. Extend the existing Stories burst to all reaction choices and the heart button. Keep the 583 Stories announcement, expiry and receipt. Preserve removal, reduced motion and player controls.
