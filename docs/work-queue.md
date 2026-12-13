@@ -477,3 +477,6 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 ## SALAH 569 — возврат карточки SAHABA
 
 Владелец проверил 568 и сообщил, что пробное скрытие карточки не исправляет переход из системного плеера. По прямому запросу возвращена исходная карточка из 567. Восстановление не меняет поведение плеера или установки. Дальнейшее сравнение — поведение с удалённой с телефона веб-иконкой SAHABA при сохранении SALAH.
+
+
+13 December 2026 · 583 candidate. Stories announcement, single inline Play, bounded loading and same-position retry, stable menu and dock. Physical iPhone recheck outstanding.

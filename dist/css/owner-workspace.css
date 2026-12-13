@@ -325,3 +325,15 @@ body.owner-profile-page #owner-user-card-status:not(:empty){padding-bottom:var(-
 .owner-profile-preview .owner-profile-panel span{display:block;height:12px;width:55%;margin:10px 0 16px;border-radius:6px;background:rgba(176,196,225,.10)}
 .owner-profile-preview .owner-profile-panel span:nth-child(2){width:36%;height:24px}
 .owner-profile-preview .owner-profile-panel span:last-child{width:68%;margin-bottom:10px}
+
+/* Stable row bases even with an oversized provisional iOS viewport.
+   Long labels and enlarged text can still expand vertically. */
+@media(max-width:759px){
+ body.menu-page #app>.panel.section>:is(.list-button,.app-share-row){flex:0 0 auto;min-height:52px}
+ body.menu-page #app>.panel.section>.list-button.account-entry{min-height:72px}
+ body.menu-page #app>.panel.section{min-height:0;flex:0 0 auto}
+}
+@media(max-width:759px) and (orientation:portrait){
+ body:is(.menu-page,.home-page):not(.about-screen) #app-bottom-dock{height:auto;bottom:0}
+ body:is(.menu-page,.home-page) #app-bottom-dock>#mobile-nav{bottom:max(12px,env(safe-area-inset-bottom,0px))}
+}

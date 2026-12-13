@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "videoStories.newsTitle": "Ҳикояҳои SALAH",
+ "videoStories.newsText": "Ба чеҳраи хандон зер карда, 🔥-ро интихоб кунед. Барои ба дӯстон фиристодани видео ё дар ҳолат гузоштани он ҳавопаймои коғазиро пахш кунед.",
+ "videoStories.newsWhere": "Меню → Хабарҳои видеоӣ",
+ "videoStories.seek": "Ҷойи навозиши видео",
  "videoStories.share": "Мубодила",
  "videoStories.shareHint": "Паёмрасон ва сипас «Вазъи ман» ё «Ҳикоя»-ро интихоб кунед. Агар имкон набошад, видеоро захира кунед ва аз галерея нашр кунед.",
  "videoStories.saveVideo": "Захира кардани видео",

@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "videoStories.newsTitle": "قصص SALAH",
+ "videoStories.newsText": "اضغط على الوجه المبتسم واختر 🔥. اضغط على الطائرة الورقية لإرسال الفيديو إلى أصدقائك أو مشاركته في حالتك.",
+ "videoStories.newsWhere": "القائمة ← أخبار بالفيديو",
+ "videoStories.seek": "التنقل في الفيديو",
  "videoStories.share": "مشاركة",
  "videoStories.shareHint": "اختر تطبيق المراسلة ثم حالتي أو قصتي. إذا لم يظهر الخيار، احفظ الفيديو وانشره من المعرض.",
  "videoStories.saveVideo": "حفظ الفيديو",

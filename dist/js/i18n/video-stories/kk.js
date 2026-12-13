@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "videoStories.newsTitle": "SALAH хикаялары",
+ "videoStories.newsText": "Смайликті басып, 🔥 таңдаңыз. Видеоны достарыңызға жіберу немесе мәртебеге қою үшін қағаз ұшақты басыңыз.",
+ "videoStories.newsWhere": "Мәзір → Бейне жаңалықтар",
+ "videoStories.seek": "Бейне ішіндегі орын",
  "videoStories.share": "Бөлісу",
  "videoStories.shareHint": "Мессенджерді, содан кейін «Менің күйім» немесе «Оқиға» тармағын таңдаңыз. Ондай тармақ болмаса, видеоны сақтап, галереядан жүктеңіз.",
  "videoStories.saveVideo": "Видеоны сақтау",

@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "videoStories.newsTitle": "SALAH Stories",
+ "videoStories.newsText": "Tap the smiley and choose 🔥. Tap the paper plane to send a video to friends or share it to your status.",
+ "videoStories.newsWhere": "Menu → Video news",
+ "videoStories.seek": "Seek in video",
  "videoStories.share": "Share",
  "videoStories.shareHint": "Choose a messenger, then My status or Story. If unavailable, save the video and post it from your gallery.",
  "videoStories.saveVideo": "Save video",

@@ -908,3 +908,6 @@ One truthful current-version card describes a closed-mode Home composition corre
 
 ## Maintenance544 — reviewed foreground contours
 The current-version card accurately describes closed-mode mask corrections,not new public sky availability. Its before/after SVG uses exact unchanged Badakhshan day photo bytes and actual frozen/reviewed alpha clips. Eight localizations and523announcement/receipts/expiry retained;no external push. Full normal rights inventory is updated without upgrading the photo’s needs-review status. Native archive ceiling remains100MiB.
+
+
+Edition 583 introduces the public Stories tour only. Five flames animate from the reaction button above the preview. Story sharing and the menu path have eight translations. Existing acknowledgement, motion preferences and visibility rules apply. No external push.

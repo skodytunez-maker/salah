@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "videoStories.newsTitle": "SALAH-Storys",
+ "videoStories.newsText": "Tippe auf den Smiley und wähle 🔥. Mit dem Papierflieger kannst du das Video an Freunde senden oder im Status teilen.",
+ "videoStories.newsWhere": "Menü → Video-News",
+ "videoStories.seek": "Videoposition",
  "videoStories.share": "Teilen",
  "videoStories.shareHint": "Wähle im Messenger „Mein Status“ oder „Story“. Fehlt die Option, speichere das Video und poste es aus der Galerie.",
  "videoStories.saveVideo": "Video speichern",
