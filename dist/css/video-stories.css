@@ -306,34 +306,72 @@ dialog:has(.video-story-player:not([hidden])){inset:0;width:100%;height:100%;max
 [data-reactors] i+bdi{flex:1}
 [data-reactors] li>span:empty{display:none}
 
-/* Story reply sheet. The keyboard inset belongs to the composer, never the film. */
+/* One reply sheet replaces the toolbar, including when iOS shifts the visual viewport. */
+.story-writing .video-story-stage::after{
+ content:"";position:absolute;inset:0;pointer-events:none;background:#03081680;
+}
 .video-story-engagement.story-reply-open:not([hidden]){
- bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--story-covered,0px)));
+ bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--story-covered,0px)));
  max-height:calc(var(--story-visible,100dvh) - 16px);
- display:flex;flex-direction:column;
+ display:flex;flex-direction:column;isolation:isolate;
 }
+.story-reply-open .video-story-actions{display:none}
 .story-reply-open .video-story-responses{
- min-height:0;max-height:min(65dvh,calc(var(--story-visible,100dvh) - 70px));
- grid-template-columns:minmax(0,1fr);padding:10px 12px 0;gap:8px;
- background:linear-gradient(180deg,#0b1528e8,#101a2dfa);border-radius:22px;
- box-shadow:0 12px 32px #0005;
+ min-height:0;max-height:calc(var(--story-visible,100dvh) - 28px);box-sizing:border-box;
+ grid-template-columns:minmax(0,1fr);margin:0;padding:0 10px 0;gap:4px;
+ background:linear-gradient(180deg,#1b2840f5,#0e192bf7);
+ border:1px solid #e8d8ad40;border-radius:26px;box-shadow:0 12px 32px #0005;
 }
-.story-reply-open .video-story-actions,.story-reply-open [role="status"]{flex-shrink:0}
-.story-reply-open .video-story-comments{max-height:12dvh;overflow:auto;overscroll-behavior:contain}
+.story-reply-open .story-reply-grip{grid-area:1/1;touch-action:none;align-self:stretch;min-height:44px;margin-inline:44px;cursor:grab}
+.story-reply-grip::before{display:block;content:"";margin:9px auto 0;width:38px;height:4px;background:#d3d9e285;border-radius:3px}
+.story-reply-open .video-story-responses h3{margin:17px 0 2px;padding:0 38px;pointer-events:none;text-align:center;font-size:.81rem;font-weight:500;color:#e1d5b9}
+.story-reply-open .video-story-responses-close{font-size:1.2rem;color:#cbd2df}
+.story-reply-open .video-story-comments{max-height:min(100px,18dvh);overflow:auto;overscroll-behavior:contain}
 .story-reply-open .video-story-responses form{
- position:sticky;bottom:0;padding:5px 0 10px;background:#101a2d;align-items:center;
+ position:sticky;bottom:0;padding:4px 0 9px;background:#101b2d;align-items:end;gap:6px;min-width:0;
 }
-.story-reply-open textarea{box-sizing:border-box;border-radius:16px;min-height:44px;max-height:96px}
-.story-reply-open form button{font-size:.875rem;max-width:42%;overflow-wrap:anywhere;border-radius:15px;color:#0c1423;background:var(--gold,#ebd6a4)}
+.story-reply-open textarea{box-sizing:border-box;border-radius:22px;min-height:44px;max-height:92px;resize:none;line-height:22px;padding:10px 14px;overflow:auto}
+.story-reply-open form button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:50%;color:#0c1423;background:var(--gold,#ebd6a4)}
+.story-reply-open form svg,.story-expand-emoji svg{width:22px;height:22px}
 .story-reply-open form button:disabled{opacity:.55}
-.story-quick{
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;justify-self:center;width:min(100%,264px);
+.story-reply-open [data-story-engagement-status]:not(:empty){order:-1;flex-shrink:0;margin:0 0 4px;max-height:20dvh;overflow:auto;border-radius:14px}
+.story-quick,.story-extra-emoji:not([hidden]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:0}
+.story-quick button,.story-extra-emoji button{
+ display:grid;place-items:center;min-height:44px;min-width:0;width:100%;border-radius:16px;padding:0;background:transparent;
+ font-size:clamp(1.25rem,6.6vw,1.8rem);line-height:1.2;touch-action:manipulation;
 }
-.story-quick button{
- display:grid;place-items:center;min-height:clamp(44px,7dvh,62px);
- border-radius:20px;padding:0;background:#ffffff06;font-size:clamp(1.7rem,8vw,2.25rem);
- line-height:1.2;touch-action:manipulation;
-}
+.story-quick .story-expand-emoji{color:#ebdab1;background:#ffffff0d;justify-self:center}
+.story-expand-emoji[aria-expanded=true] svg{transform:rotate(180deg)}
+.story-extra-emoji:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid #ffffff20;max-height:min(172px,32dvh);overflow:auto;overscroll-behavior:contain}
+.story-extra-emoji small{grid-column:1/-1;color:#cbd2df;text-align:center;padding:6px}
 .story-quick button[aria-pressed=true]{background:#e8c77d1c;box-shadow:inset 0 0 16px #f2cb7512}
-.story-quick button:active{background:#ffffff1a}
+.story-quick button:active,.story-extra-emoji button:active{background:#ffffff1a}
 .story-quick[aria-busy=true]{opacity:.75}
+.story-mini-emoji{display:block;pointer-events:none;transform-origin:50% 70%}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion,.no-transitions) .story-reply-open .video-story-responses{animation:story-reply-show .18s ease-out}
+ body:not(.reduce-motion,.no-transitions) .story-reply-open .story-mini-emoji{
+  animation:var(--story-gesture,story-mini-wave) .52s var(--story-lag,0ms) ease-out;
+  transition:scale .22s cubic-bezier(.15,.9,.35,1.55);
+ }
+ .story-quick button:nth-child(2),.story-extra-emoji button:nth-of-type(6n+2){--story-lag:45ms}
+ .story-quick button:nth-child(3),.story-extra-emoji button:nth-of-type(6n+3){--story-lag:90ms}
+ .story-quick button:nth-child(4),.story-extra-emoji button:nth-of-type(6n+4){--story-lag:135ms}
+ .story-quick button:nth-child(5),.story-extra-emoji button:nth-of-type(6n+5){--story-lag:180ms}
+ .story-quick button:nth-child(6),.story-extra-emoji button:nth-of-type(6n){--story-lag:225ms}
+ .story-quick [data-story-reaction="❤️"],.story-quick [data-story-reaction="👏"],.story-extra-emoji button:nth-of-type(even){--story-gesture:story-mini-pulse}
+ body:not(.reduce-motion,.no-transitions) .story-reply-open button:active .story-mini-emoji{scale:.8;transition-duration:.08s}
+ body:not(.reduce-motion,.no-transitions) .story-expand-emoji svg{transition:transform .2s ease-out}
+}
+@keyframes story-mini-wave{
+ 0%,100%{transform:none}
+ 28%{transform:translateY(-3px) rotate(-12deg) scale(1.11)}
+ 54%{transform:rotate(9deg)}
+ 78%{transform:rotate(-4deg)}
+}
+@keyframes story-mini-pulse{
+ 0%,48%,100%{transform:none}
+ 24%{transform:scale(1.18)}
+ 70%{transform:scale(1.1)}
+}
+@keyframes story-reply-show{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

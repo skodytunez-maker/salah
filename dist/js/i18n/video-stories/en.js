@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "videoStories.quickReactions": "Quick reactions",
+ "videoStories.insertEmoji": "Insert emoji into your reply",
  "videoStories.viewers": "Viewers",
  "videoStories.whoViewed": "Who watched",
  "videoStories.noViews": "No viewers listed yet",

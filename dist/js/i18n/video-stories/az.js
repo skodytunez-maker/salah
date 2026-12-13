@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "videoStories.quickReactions": "Sürətli reaksiyalar",
+ "videoStories.insertEmoji": "Mətnə emoji əlavə et",
  "videoStories.viewers": "İzləyicilər",
  "videoStories.whoViewed": "Kim baxıb",
  "videoStories.noViews": "Siyahıda hələ heç kim yoxdur",

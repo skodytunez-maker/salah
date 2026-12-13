@@ -34,6 +34,70 @@
       "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
     },
     {
+      "path": "dist/js/i18n/video-stories/ru.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/en.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/ar.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/az.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/de.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/kk.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/tg.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/uz.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+    },
+    {
       "path": "supabase/functions/video-stories/core.mjs",
       "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
     },
