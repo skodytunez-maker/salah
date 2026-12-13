@@ -27,13 +27,15 @@ globalThis.fetch=async input=>{
 };
 
 const tracks=[],contexts=[];
-let holdNextPlay=false,failNextPlay=false,resolvePlay;
+let holdNextPlay=false,failNextPlay=false,resolvePlay,silentNextPlay=false,playCount=0;
 globalThis.Audio=class{
  constructor(src){
   this.src=src;this.currentSrc=src;this.currentTime=0;this.duration=70;
   this.readyState=1;this.paused=true;this.ended=false;tracks.push(this);
  }
  async play(){
+  playCount++;
+  if(silentNextPlay){silentNextPlay=false;this.currentSrc=this.src;this.currentTime=0;this.ended=false;this.paused=true;return;}
   if(failNextPlay){failNextPlay=false;throw new DOMException('Playback denied','NotAllowedError');}
   if(holdNextPlay){holdNextPlay=false;await new Promise(resolve=>{resolvePlay=resolve;});}
   this.currentSrc=this.src;this.paused=false;this.ended=false;this.onplay?.();
@@ -75,7 +77,10 @@ try{
  try{
   for(const number of [96,97,98]){
    locked=number!==98;
+   const before=playCount;
+   silentNextPlay=number===97;
    track.end();await flush();
+   assert.equal(playCount-before,number===97?2:1,'Only a silent start needs one additional play call');
    assert.equal(quranPlayback.state.surah.number,number+1);
    assert.equal(quranPlayback.state.status,'playing');
    assert.equal(track.paused,false);

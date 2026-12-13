@@ -1,109 +1,41 @@
 {
   "schema": 1,
-  "version": 588,
-  "baseCommit": "f3cd7f119287670c98e66220cfeaec00a7839f35",
-  "note": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement.",
-  "previousReleaseSource": "export const APP_VERSION=587;\nexport const APP_UPDATED_AT='2026-12-13';\nexport const APP_UPDATE_DATE='13 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 589,
+  "baseCommit": "f53e7cab3760249eec48f281f5136641d243eaf9",
+  "note": "Quran automatic handoff paused at zero. No changes to account, counting or other features.",
+  "previousReleaseSource": "export const APP_VERSION=588;\nexport const APP_UPDATED_AT='2026-12-13';\nexport const APP_UPDATE_DATE='13 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+      "reason": "Quran automatic handoff paused at zero. No changes to account, counting or other features."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+      "reason": "Quran automatic handoff paused at zero. No changes to account, counting or other features."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+      "reason": "Quran automatic handoff paused at zero. No changes to account, counting or other features."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+      "reason": "Quran automatic handoff paused at zero. No changes to account, counting or other features."
     },
     {
-      "path": "dist/js/video-stories.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+      "path": "dist/js/quran-session.js",
+      "reason": "Quran automatic handoff paused at zero. No changes to account, counting or other features."
     },
     {
-      "path": "dist/css/video-stories.css",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+      "path": "dist/js/quran-audio.js",
+      "reason": "Quran automatic handoff paused at zero. No changes to account, counting or other features."
     },
     {
-      "path": "scripts/check-video-stories.mjs",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+      "path": "scripts/check-quran-pause-authority.mjs",
+      "reason": "Quran automatic handoff paused at zero. No changes to account, counting or other features."
     },
     {
-      "path": "dist/js/i18n/video-stories/ru.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/en.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/ar.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/az.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/de.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/kk.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/tg.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/uz.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "supabase/functions/video-stories/core.mjs",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
-    },
-    {
-      "path": "supabase/migrations/20261213171500_story_clap_reaction.sql",
-      "reason": "Quick story replies, applause and keyboard positioning. Keep the 583 announcement."
+      "path": "scripts/check-quran-rain-handoff.mjs",
+      "reason": "Quran automatic handoff paused at zero. No changes to account, counting or other features."
     }
   ],
   "generated": [
@@ -1523,7 +1455,7 @@
     },
     {
       "path": "dist/css/video-stories.css",
-      "sha": "0a4301d9195b02955a595d8df5d5ef0c1c97b89e"
+      "sha": "c4194331aa9ccfbf465b80f0db45a74b59413352"
     },
     {
       "path": "dist/daily-dua.css",
@@ -2731,7 +2663,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "87a0b7761b19e9be9a554b2ad2860fe81c34d044"
+      "sha": "5472e931cdba0642664c22d8130556f227d4fba4"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3051,35 +2983,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "6b2658adfb236940b9bf79bb38c9ce1cd82ba452"
+      "sha": "8ae94e35c10940dfe4630957394435209e17b39d"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "3775268e1f136e66a8c2191b13a72ef2a908129f"
+      "sha": "2f4f21f2a18db3fe6096a3246700cbf673d03df3"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "77f2d791b4d0398d436c36236783a47c85d891b2"
+      "sha": "17578113f4967e6cb9e0796eb1744489e8c63441"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "745fc1788760b062c8b84b55a1f03e6284af8cad"
+      "sha": "c991ff782ee0dec402f866f62e7cb357d7cd0043"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "1de3ecdf2b86efa34a9815ce7243b2f63124e4ac"
+      "sha": "d56ea9ac10599dce39ae92e1e579b82cdba73d64"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "c79617595fd65bbc5315642d44ca987b32ca883c"
+      "sha": "5e6ede632c036199dfa198b1e365ce9acb3f72d9"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "462d5796cfe4c82ad53608fc5ee395debddd8b34"
+      "sha": "748d8e8f7091f29a0cef1554e9522e4c799c6caf"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "90a21fd490b17f08e93f258790b5e5c3bae1914d"
+      "sha": "a77c4441713ba7d2bafc1f5c0922028f3c81c654"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4107,19 +4039,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/ar.js",
-      "sha": "75f064d6328cde32615d1093eeb8c85ff4992940"
+      "sha": "73e2545f36224b672c9e60f23adafe7f45a65a56"
     },
     {
       "path": "dist/js/i18n/video-stories/az.js",
-      "sha": "17e35aae4f93b67552caa4dce7f50afb814a1713"
+      "sha": "25abeab160d2c6fa4b4ccb38fbe65a9d3eaf8bb1"
     },
     {
       "path": "dist/js/i18n/video-stories/de.js",
-      "sha": "76cfa326b10c851d61d831dc6b58c7ca940bc246"
+      "sha": "f6d1d685cb9a35b871905ea0dbe86ef405aaf1bb"
     },
     {
       "path": "dist/js/i18n/video-stories/en.js",
-      "sha": "3d5f3754709c14e40e9d923e624f0e035d0ec9c9"
+      "sha": "0396baeab0602ede87313380ddb5e07ffecd368a"
     },
     {
       "path": "dist/js/i18n/video-stories/index.js",
@@ -4127,19 +4059,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/kk.js",
-      "sha": "60e247c9dfcf0e9c16aa8d0f38b8b462ac2dfa06"
+      "sha": "7b85d6afbd1d8129683a2307157c1f48efab1e91"
     },
     {
       "path": "dist/js/i18n/video-stories/ru.js",
-      "sha": "d4b2b4621a187905bd0f1602acc3244fbd337eab"
+      "sha": "60c20be0ebc081fa0d3215399efe5ce9789c5e7c"
     },
     {
       "path": "dist/js/i18n/video-stories/tg.js",
-      "sha": "cbc4c175c7b0e6bfa92187270814f50290dfc616"
+      "sha": "490ca4516a6bbb104d4c601d1ffba3f815ba2252"
     },
     {
       "path": "dist/js/i18n/video-stories/uz.js",
-      "sha": "f93c8a28e740ca8c0ef09f96d478a7a2b18142da"
+      "sha": "497ce244acc296da7508ff510c67ecc346f8fda0"
     },
     {
       "path": "dist/js/image-presentation.js",
@@ -5207,7 +5139,7 @@
     },
     {
       "path": "dist/js/video-stories.js",
-      "sha": "0db0ec9693f39bee1da83d21700663ed0dc006af"
+      "sha": "6352d70bc13fdc0b447326cd307765685fd46a87"
     },
     {
       "path": "dist/js/wallpaper-layout.js",
@@ -5295,7 +5227,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "bb4b40f65f3e655d8e7d52dd08d03c430cbdc6ea"
+      "sha": "69a40d27cbd541e1c8a9c95d0ab56d5dda724d41"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5843,7 +5775,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "0a431489c21476928dd86bd9dc5c54186ce1e714"
+      "sha": "5a729fa08cc70fd783b8f2e845a7cc5feccf551d"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6387,7 +6319,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "b073e0e7924532a7903d736869ffa66263b3fc7b"
+      "sha": "04084106ca10c6b38854a7e6a76e2befccfcb7b8"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -8195,7 +8127,7 @@
     },
     {
       "path": "scripts/check-video-stories.mjs",
-      "sha": "ef37352b02e7419fa7907c43a981eabb18215c0a"
+      "sha": "7b918a7f37705d7e249371be1ef09cabb1d3a1a0"
     },
     {
       "path": "scripts/check-wallpapers.mjs",
@@ -8603,7 +8535,7 @@
     },
     {
       "path": "supabase/functions/video-stories/core.mjs",
-      "sha": "3f42fe411285ec6a8ca241119268f186f391c477"
+      "sha": "a60c73af1e56a6235edc3ebf90450d986ce0eb6d"
     },
     {
       "path": "supabase/functions/video-stories/index.ts",
@@ -8996,6 +8928,10 @@
     {
       "path": "supabase/migrations/20261213145000_story_viewers.sql",
       "sha": "af831bf51d2e405d4e9b0004de17edf137e2db17"
+    },
+    {
+      "path": "supabase/migrations/20261213171500_story_clap_reaction.sql",
+      "sha": "9d2cd3dac198d82f1ec20a8272b0bce3039ac632"
     }
   ]
 }

@@ -490,3 +490,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 13 December 2026 · 587. Retry a failed story view once while the same clip and account are active. Allow the verified owner to reload a failed list without resuming video. No server, privacy, playback or announcement changes.
 
 13 December 2026 · 588. One compact story reply sheet replaces the toolbar. Six quick reactions including applause and an expandable inline text emoji picker with short, motion-aware gestures. Keep the keyboard, caret and private draft through a reaction. Retain the 583 announcement.
+
+14 December 2026 · 589. Retry one automatic whole-surah start that resolves paused at zero before any play event. Preserve explicit pause, interruptions, timer and rejected playback. Keep mail work separate.

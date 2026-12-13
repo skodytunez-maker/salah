@@ -15,7 +15,7 @@ function requestTrackPlay(track,lease){
  let attempt;try{attempt=track.play();}catch(error){settled();throw error;}
  return Promise.resolve(attempt).finally(settled);
 }
-export function createQuranPlayer({surah,reciter,offlineOnly=false,onState,onVerse,onError,createAudio=url=>new Audio(url),loadTimings=loadAyahTimings,getAudio=url=>offlineAudioStore.getAudio(url),initialAudio=undefined,loadDurations=loadSurahDurations,setTimer=setTimeout,clearTimer=clearTimeout,audioNavigator=globalThis.navigator,audioDocument=globalThis.document,audioWindow=globalThis.window,audioSessionOwner=null}){
+export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHandoff=false,onState,onVerse,onError,createAudio=url=>new Audio(url),loadTimings=loadAyahTimings,getAudio=url=>offlineAudioStore.getAudio(url),initialAudio=undefined,loadDurations=loadSurahDurations,setTimer=setTimeout,clearTimer=clearTimeout,audioNavigator=globalThis.navigator,audioDocument=globalThis.document,audioWindow=globalThis.window,audioSessionOwner=null}){
  const whole=reciterInfo(reciter).format==='surah',timed=!!timingUrl(surah,reciter);
  let startOffset=0,next=null,durationTable=null,durationTask=null,durationStatus=whole?'ready':'loading';const durationController=new AbortController();
  let audio=null,objectUrl=null,token=0,disposed=false,current=0,continuous=false,status='stopped',ayah=null,timings=null,timingController=null,timingStatus=whole?(timed?'loading':'unavailable'):'ready';
@@ -97,6 +97,8 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,onState,onVer
  async function play(index=current,all=continuous,seconds=0,autoplay=true,retrying=false){
   if(disposed||!Number.isInteger(index)||index<0||index>=surah.verses.length)return;
   if(whole)index=0;
+  const startingNext=automaticHandoff&&whole&&autoplay&&!retrying&&seconds===0;
+  automaticHandoff=false;
   const prepared=!whole&&all&&next?.index===index?next.resource:null;if(prepared)next.resource=null;clearNext();
   const id=++token;release();playWanted=autoplay;startOffset=Number.isFinite(seconds)&&seconds>=0&&seconds<=86400?seconds:0;current=index;continuous=all;status='loading';ayah=whole?null:surah.verses[index].ayah;timingStatus=whole?(timed?'loading':'unavailable'):'ready';emit();if(!whole)onVerse(ayah);
   if(disposed||id!==token){if(prepared)discardPrepared(prepared);return;}
@@ -174,7 +176,17 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,onState,onVer
     Promise.resolve().then(()=>supplied||loadTimings(surah,reciter,{signal:controller.signal,...(offlineOnly?{fetcher:async()=>{throw Error('Offline')}}:{})})).then(table=>{if(disposed||id!==token||!audio)return;timings=table;timingStatus=table?'ready':'unavailable';sync(id,true)}).catch(()=>{if(disposed||id!==token||!audio)return;timingStatus='unavailable';sync(id,true)});
    }
    if(!autoplay){status='paused';startDurations();emit();return;}
-    await requestTrackPlay(track,lease);if(disposed||id!==token||mediaPlayLeases.get(track)!==lease||!playWanted||status==='paused'){stopObsoletePlay(track,lease);return;}
+   const superseded=()=>disposed||id!==token||mediaPlayLeases.get(track)!==lease||!playWanted||status==='paused';
+   await requestTrackPlay(track,lease);
+   if(superseded()){stopObsoletePlay(track,lease);return;}
+   // A fulfilled play() can leave the next source paused at zero without
+   // a play event. Retry once on the same element and lease. A real pause,
+   // interrupted session, rejected play or prior progress must never retry.
+   if(startingNext&&status==='loading'&&track.paused&&track.currentTime===0&&
+      !track.seeking&&!track.ended&&!track.error&&audioNavigator?.audioSession?.state!=='interrupted'){
+    await requestTrackPlay(track,lease);
+    if(superseded()){stopObsoletePlay(track,lease);return;}
+   }
    if(track.paused){playWanted=false;audioSession.setIntent(false,{retainPlayback:true});clearWatchdog();status='paused';emit();return;}
    status='playing';sync(id);prepareNext();emit();
    startDurations();

@@ -222,3 +222,47 @@ for(const action of ['explicit-pause','settled-source-pause','system-interruptio
  assert.equal(a.paused,true);assert.equal(a.plays,1);p.destroy();
 }
 console.log('PASS: source selection preserves explicit Pause, settled native Pause, interruption, Stop and paused play-promise truth.');
+
+ // Some players fulfil play() at a chapter boundary with the new source at
+ // 0:00, no play event and the native element still paused.
+for(const voice of ['ar.haithamaldukhain','ar.yasseraldossaricontinuous','ar.mahermuaiqlycontinuous']){
+ for(const mode of ['silent','old-pause','twice','explicit','native','interruption','stop','progress','denied','manual','late']){
+  const f=fixture();await f.session.start(f.data(2),voice);await flush();
+  const a=f.tracks[0],before=a.plays,play=a.play.bind(a);a.currentSrc=a.src;
+  let attempts=0;
+  a.play=function(){
+   if(++attempts>1&&mode!=='twice'){
+    if(mode==='late')this.nextPlay='pending';
+    return play();
+   }
+   this.plays++;this.ended=false;this.paused=true;this.currentTime=mode==='progress'?1:0;
+   if(mode==='old-pause')this.onpause();
+   this.currentSrc=this.src;
+   if(mode==='explicit')f.actions.pause();
+   if(mode==='native')this.onpause();
+   if(mode==='interruption')f.native.change('interrupted');
+   if(mode==='stop')f.session.stop();
+   if(mode==='denied')return Promise.reject(Object.assign(Error('Denied'),{name:'NotAllowedError'}));
+   return Promise.resolve();
+  };
+  if(mode==='manual')await f.session.changeSurah(1);
+  else{a.currentTime=a.duration;a.paused=true;a.ended=true;a.onended();}
+  await flush();
+  if(mode!=='stop')assert.equal(f.session.state.surah.number,3);
+  assert.equal(f.tracks.length,1);
+  if(['silent','old-pause'].includes(mode)){
+   assert.equal(f.session.state.status,'playing',voice+' '+mode+' must start the next surah');
+   assert.equal(a.plays,before+2);assert.equal(a.paused,false);
+   a.currentTime=1.5;a.ontimeupdate();assert.equal(f.session.state.positionSeconds,1.5);
+  }else if(mode==='late'){
+   assert.equal(a.pending.length,1);
+   f.actions.pause();a.pending[0].finish();await flush();
+   assert.equal(f.session.state.status,'paused');assert.equal(a.paused,true);
+  }else{
+   assert.equal(attempts,mode==='twice'?2:1,mode+' no extra attempts');
+   assert.equal(f.session.state.status,mode==='stop'?'stopped':mode==='denied'?'error':'paused');
+  }
+  f.session.stop();
+ }
+}
+console.log('PASS: one silent-start retry at zero, no manual, denied, interrupted, stopped, paused or in-progress retry.');
