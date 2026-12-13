@@ -37,3 +37,8 @@ Feature art is the real theme catalogue: eight existing256px thumbnails with the
 
 
 546: single-news-546.svg is an original code-authored diagram of the actual single-card news arrangement with a picture,description and confirmation button,and without arrows/page count. It includes no external images,fonts,scripts,religious quotation or user content. The546 title/explanation are localized in all8languages;the owner explicitly retained the existing545 description.
+
+
+## Stories 583
+
+The original SVG in `dist/assets/updates/story-583.svg` uses hand-authored paths for the arch, crescent, city, story progress bar and action symbols. No imported artwork. The flames use the device emoji font through the shared release gallery motion loop.
