@@ -296,7 +296,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   }finally{job.pending=false;}
  }
  const viewNotice=get('[data-story-view-notice]'),viewTotal=get('[data-view-total]');
- let selectedClip=0,viewStart=null,choice=null;
+ let selectedClip=0,viewStart=null,choice=null,viewReceipt={};
  const reported=new Set();
  const canIdentify=()=>actor&&!owner&&!ownerAccess()&&viewer&&viewer.collection!=='archive'&&personalDataAllowed()&&
   window.navigator?.doNotTrack!=='1'&&window.doNotTrack!=='1'&&!window.navigator?.globalPrivacyControl;
@@ -328,18 +328,35 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   viewNotice.hidden=!canIdentify()||choice!=='yes';
   if(!viewNotice.hidden)translateUi(viewNotice);
  }
- function reportView(){
+ function reportView(reconnected=false){
   if(!alive()||viewNotice.hidden||!canIdentify()||choice!=='yes'||readChoice()!=='yes'||!viewStart||viewStart.actor!==actor||
      viewStart.step!==playId||!viewStart.played||viewStart.sent||document.hidden)return;
-  const params=engagementParams(),key=actor+'/'+params.id;
-  viewStart.sent=true;
-  if(reported.has(key))return;
-  reported.add(key);
+  const params=engagementParams(),key=actor+'/'+params.id,receipt=viewReceipt;
+  if(reported.has(key)||receipt.done){viewStart.sent=true;return;}
+  if(receipt.pending||window.navigator?.onLine===false||(!reconnected&&receipt.retryAt>Date.now()))return;
+  receipt.pending=true;
+  const retry=!!receipt.retryAt;
+  // Retry only while the same viewer is still watching this clip. Never queue identity on disk.
+  function failed(error){
+   receipt.pending=false;
+   if(retry||['sign_in','owner_required','invalid_change','invalid_request','closed'].includes(error?.message)){
+    receipt.done=true;return;
+   }
+   receipt.retryAt=Date.now()+2000;
+  }
   void request(params,{method:'POST',body:JSON.stringify({action:'view'}),contentType:'application/json',
    engagement:true,expectedActor:actor,signal}).then(result=>{
-    if(result?.ok!==true)reported.delete(key);
-   }).catch(()=>reported.delete(key));
+    if(result?.ok!==true){failed();return;}
+    receipt.pending=false;receipt.done=true;
+    reported.add(key);
+    if(receipt===viewReceipt&&viewStart)viewStart.sent=true;
+   },failed);
  }
+ window.addEventListener('online',()=>{
+  if(viewReceipt.pending||viewReceipt.done||!viewer||player.paused||player.seeking||
+     responsePanel||needsRetry||sourceRequest||!viewStart?.played||document.hidden)return;
+  reportView(true);
+ },{signal});
  function viewerPanel(){
   const queue=viewer.queue;
   return '<h3>'+leaf('whoViewed')+' <b data-viewer-count></b></h3>'+
@@ -349,6 +366,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  }
  async function loadPeople(page=0){
   const viewers=responsePanel==='viewers';
+  if(!Number.isSafeInteger(page)||page<0||page>999999)return;
   if(!owner||!ownerAccess()||(!viewers&&responsePanel!=='react')||!viewer)return;
   const slot=responses.querySelector('[data-reactors]');
   if(!slot)return;
@@ -377,14 +395,18 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
     (page?'<button type="button" data-people-page="'+(page-1)+'">'+uiLeaf('duaUi.previous')+'</button>':'')+
     (data.more?'<button type="button" data-people-page="'+(page+1)+'">'+uiLeaf('duaUi.next')+'</button>':'');
    translateUi(slot);responses.scrollTop=0;
-  }catch{if(current())slot.textContent=word('loadFailed');}
+  }catch{
+   if(!current())return;
+   slot.innerHTML='<span>'+leaf('loadFailed')+'</span> <button type="button" data-people-page="'+page+'">'+leaf('retryShare')+'</button>';
+   translateUi(slot);
+  }
  }
  const engagementParams=()=>({
   engagement:'1',id:viewer.queue[viewer.index].id,...(viewer.collection==='archive'?{archive:'1'}:{})
  });
  function clearEngagement(){
   stopBurst();
-  clearShare();peopleJob=null;viewTotal.textContent='';viewStart=null;viewNotice.hidden=true;
+  clearShare();peopleJob=null;viewTotal.textContent='';viewStart=null;viewReceipt={};viewNotice.hidden=true;
   social=null;responsePanel=null;reply=null;socialPending=false;resumeAfterPanel=false;
   responses.replaceChildren();responses.hidden=true;engagement.hidden=true;engagementStatus.textContent='';
  }

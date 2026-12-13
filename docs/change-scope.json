@@ -1,105 +1,33 @@
 {
   "schema": 1,
-  "version": 586,
-  "baseCommit": "1561528cbbdfe5a5413779dd878510995b3a9534",
-  "note": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement.",
-  "previousReleaseSource": "export const APP_VERSION=585;\nexport const APP_UPDATED_AT='2026-12-13';\nexport const APP_UPDATE_DATE='13 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 587,
+  "baseCommit": "b6546916d08a292beba805ccf720d72cd66006b3",
+  "note": "Scoped recovery for interrupted viewer receipts and viewer lists. Retain the 583 announcement.",
+  "previousReleaseSource": "export const APP_VERSION=586;\nexport const APP_UPDATED_AT='2026-12-13';\nexport const APP_UPDATE_DATE='13 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
+      "reason": "Scoped recovery for interrupted viewer receipts and viewer lists. Retain the 583 announcement."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
+      "reason": "Scoped recovery for interrupted viewer receipts and viewer lists. Retain the 583 announcement."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
+      "reason": "Scoped recovery for interrupted viewer receipts and viewer lists. Retain the 583 announcement."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
+      "reason": "Scoped recovery for interrupted viewer receipts and viewer lists. Retain the 583 announcement."
     },
     {
       "path": "dist/js/video-stories.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/css/video-stories.css",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
+      "reason": "Scoped recovery for interrupted viewer receipts and viewer lists. Retain the 583 announcement."
     },
     {
       "path": "scripts/check-video-stories.mjs",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/privacy.html",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/ru.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/en.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/ar.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/az.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/de.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/kk.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/tg.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/uz.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
+      "reason": "Scoped recovery for interrupted viewer receipts and viewer lists. Retain the 583 announcement."
     }
   ],
   "generated": [
@@ -1519,7 +1447,7 @@
     },
     {
       "path": "dist/css/video-stories.css",
-      "sha": "b9c117ca3732ca9eece8bf3a98345d6ca2a166a6"
+      "sha": "0a4301d9195b02955a595d8df5d5ef0c1c97b89e"
     },
     {
       "path": "dist/daily-dua.css",
@@ -2727,7 +2655,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "8dd2bb031ee7b5688d00b75d6a039eff25e0f10a"
+      "sha": "8bc83c2697c2bbc18b5f59ec77d996cdd358d9be"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3047,35 +2975,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "4ab1ce499063b9ed20543be272ea4fb2c5d7e451"
+      "sha": "6b2658adfb236940b9bf79bb38c9ce1cd82ba452"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "228b9925ce58725a32873f6c1f60bee66d4f3022"
+      "sha": "3775268e1f136e66a8c2191b13a72ef2a908129f"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "7bf99dd2784c681dbfbb9bf00edee390fdfbe4b8"
+      "sha": "77f2d791b4d0398d436c36236783a47c85d891b2"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "3efaa9cf7de596a6fcba8ddaad0fb49720b2d334"
+      "sha": "745fc1788760b062c8b84b55a1f03e6284af8cad"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "5fa8f9976956aab3c53cc72006160a4819d7b61f"
+      "sha": "1de3ecdf2b86efa34a9815ce7243b2f63124e4ac"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "3d1eef35257a504b98f5ab809de1db2fbd9a8b7a"
+      "sha": "c79617595fd65bbc5315642d44ca987b32ca883c"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "2f092e19be0f41f61ec81f6ace8b638cb821f5d1"
+      "sha": "462d5796cfe4c82ad53608fc5ee395debddd8b34"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "80045ae5d1cef0c3cdb7cf29fac5534f724cf2be"
+      "sha": "90a21fd490b17f08e93f258790b5e5c3bae1914d"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4103,19 +4031,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/ar.js",
-      "sha": "0f1e5529106bd75bd1044141197450658dbc3a29"
+      "sha": "75f064d6328cde32615d1093eeb8c85ff4992940"
     },
     {
       "path": "dist/js/i18n/video-stories/az.js",
-      "sha": "618050ecbfb23ff453b8ff40a4f8f8f564c8b6b9"
+      "sha": "17e35aae4f93b67552caa4dce7f50afb814a1713"
     },
     {
       "path": "dist/js/i18n/video-stories/de.js",
-      "sha": "b4b6e5ea5b97b4bac067b5c3b3dc98769146de0f"
+      "sha": "76cfa326b10c851d61d831dc6b58c7ca940bc246"
     },
     {
       "path": "dist/js/i18n/video-stories/en.js",
-      "sha": "5288b827c3811ffe9803f780e83c4019c63c2c35"
+      "sha": "3d5f3754709c14e40e9d923e624f0e035d0ec9c9"
     },
     {
       "path": "dist/js/i18n/video-stories/index.js",
@@ -4123,19 +4051,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/kk.js",
-      "sha": "ba11663eea66fcdf1c74d8d6250ecb53f102cefe"
+      "sha": "60e247c9dfcf0e9c16aa8d0f38b8b462ac2dfa06"
     },
     {
       "path": "dist/js/i18n/video-stories/ru.js",
-      "sha": "b5c9c7f77d7416df6892e53826b6bd612c80d49f"
+      "sha": "d4b2b4621a187905bd0f1602acc3244fbd337eab"
     },
     {
       "path": "dist/js/i18n/video-stories/tg.js",
-      "sha": "fe7ed747e1657675b5e26e56d602fcad7ca1bf6d"
+      "sha": "cbc4c175c7b0e6bfa92187270814f50290dfc616"
     },
     {
       "path": "dist/js/i18n/video-stories/uz.js",
-      "sha": "e8b07ea10d011606ada90ae31544096af02376c7"
+      "sha": "f93c8a28e740ca8c0ef09f96d478a7a2b18142da"
     },
     {
       "path": "dist/js/image-presentation.js",
@@ -5203,7 +5131,7 @@
     },
     {
       "path": "dist/js/video-stories.js",
-      "sha": "504aa17c0922ddb1e6a814c0b238bec516768387"
+      "sha": "aeea5140bd608e3736e1d80403aeb63a99b95c47"
     },
     {
       "path": "dist/js/wallpaper-layout.js",
@@ -5251,7 +5179,7 @@
     },
     {
       "path": "dist/privacy.html",
-      "sha": "e3014cfeb95b276014eb3593c343e027d6912f5e"
+      "sha": "7f0734a8ef672effd731ec86ca8412773ac27e61"
     },
     {
       "path": "dist/qibla.css",
@@ -5291,7 +5219,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "3fb2480ce4644293e849698f660e29e3ad460399"
+      "sha": "ad958461acd64fa3f619fcc68ddff08ee96a176e"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5839,7 +5767,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "d6fbbaffaefe9fb4d82f329f8a96d6d28496a027"
+      "sha": "3ad14138bd46ad5ca3635ce63ca2615a0d4ed2b3"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6383,7 +6311,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "3b8fc749941669c83865be72de98388a3bebb3c0"
+      "sha": "162c9e8b7f0655620bb831e498a61baf33a0f2e5"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -8191,7 +8119,7 @@
     },
     {
       "path": "scripts/check-video-stories.mjs",
-      "sha": "856fda5250bada9eebc4d015751b8158e726b39b"
+      "sha": "588b269656c5274debff57c20203fb3d4f085975"
     },
     {
       "path": "scripts/check-wallpapers.mjs",

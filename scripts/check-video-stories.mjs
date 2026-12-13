@@ -226,11 +226,12 @@ function newStorySocial(){
 }
 let viewSocial=newStorySocial();
 
-let shared=[],attempts=[],requestedIds=[],ownerActive=true,ownerChanged,delayedList;
+let shared=[],attempts=[],requestedIds=[],ownerActive=true,ownerChanged,delayedList,failPeoplePage=true;
 const unmount=view.mountVideoStories(root,{watchActor:fn=>{onActorChange=actor=>{viewSocial=newStorySocial();fn(actor);};onActorChange('test-account');return ()=>{};},ownerAccess:()=>ownerActive,confirmAccess:async()=>true,observeAccess:fn=>{ownerChanged=fn;return()=>{};},resolveMedia:value=>value,request:async(params,options)=>{
 
  if(params.viewerPage!==undefined){
   assert.ok(options.owner);assert.equal(params.archive,'1');requestedIds.push(params.id);
+  if(failPeoplePage){failPeoplePage=false;throw new TypeError('offline');}
   if(params.id===second)return new Promise(resolve=>{delayedList=resolve;});
   return {viewers:[{nickname:'<img src=x>',liked:true,reaction:'🔥'}],more:false,total:1};
  }
@@ -386,6 +387,10 @@ assert.equal(action('viewers').hidden,true);
 action('react').click();assert.equal(action('viewers').hidden,false);
 action('viewers').click();await settle();
 assert.equal(player.paused,true);
+const retryPeople=responsePanel.querySelector('[data-reactors] [data-people-page="0"]');
+assert.ok(retryPeople,'The owner must be able to retry loading viewers without closing the list');
+retryPeople.click();await settle();
+assert.equal(player.paused,true);
 assert.equal(responsePanel.querySelector('[data-viewer-count]').textContent,'1');
 assert.ok(responsePanel.querySelector('[data-reactors]').textContent.includes('🔥'));
 assert.equal(responsePanel.querySelector('[data-reactors] img'),null);
@@ -516,11 +521,14 @@ unmountHome();unmount();
  const wrapper=document.body.firstElementChild,clip=wrapper.querySelector('[data-story-player] video'),reports=[];
  for(const el of wrapper.querySelectorAll('video')){el.pause=()=>{};el.load=()=>{};el.play=async()=>{};}
  Object.defineProperty(clip,'paused',{value:false,configurable:true});
- let account;
+ let account,transientFailures=0,deny=false;
  const close=view.mountVideoStories(wrapper,{ownerAccess:()=>false,confirmAccess:async()=>false,
   observeAccess:()=>()=>{},watchActor:fn=>{account=fn;return()=>{};},resolveMedia:v=>v,openStories:shared,
   request:async(params,opts)=>{
-   if(opts.method==='POST'){reports.push([params.id,opts.expectedActor,JSON.parse(opts.body)]);return {ok:true};}
+   if(opts.method==='POST'){reports.push([params.id,opts.expectedActor,JSON.parse(opts.body)]);
+    if(deny)throw Error('sign_in');
+    if(transientFailures>0){transientFailures--;throw new TypeError('offline');}
+    return {ok:true};}
    if(params.engagement)return newStorySocial();
    return params.id?{url:'https://test.invalid/demo.mp4'}:{items:shared};
   }});
@@ -551,7 +559,40 @@ unmountHome();unmount();
  account('reader-5');await settle();
  emit('playing');window.localStorage.setItem('salah:story-name:reader-5','no');
  clip.currentTime=7;emit('timeupdate');assert.equal(reports.length,1);
+ account('reader-6');await settle();transientFailures=1;
+ emit('playing');clip.currentTime=8;emit('timeupdate');await settle();
+ assert.equal(reports.length,2);
+ Object.defineProperty(window.navigator,'onLine',{value:false,configurable:true});
+ clockOffset=4000;clip.currentTime=8.5;emit('timeupdate');await settle();
+ assert.equal(reports.length,2,'Buffered playback while offline does not burn the retry');
+ delete window.navigator.onLine;clockOffset=0;
+ window.dispatchEvent(new window.Event('online'));await settle();
+ assert.equal(reports.length,3,'A transient error must not drop a view when the network returns');
+ assert.deepEqual(reports[1],reports[2]);
+ clockOffset=10000;clip.currentTime=9;emit('timeupdate');await settle();
+ window.dispatchEvent(new window.Event('online'));await settle();assert.equal(reports.length,3);
+ clockOffset=0;
+ account('reader-7');await settle();transientFailures=3;
+ emit('playing');clip.currentTime=10;emit('timeupdate');await settle();assert.equal(reports.length,4);
+ clip.currentTime=11;emit('timeupdate');await settle();assert.equal(reports.length,4);
+ clockOffset=5000;clip.currentTime=12;emit('timeupdate');await settle();assert.equal(reports.length,5);
+ clockOffset=12000;clip.currentTime=13;emit('timeupdate');await settle();
+ window.dispatchEvent(new window.Event('online'));await settle();assert.equal(reports.length,5,'No unbounded retries');
+ clockOffset=0;
+ account('reader-8');await settle();emit('playing');clip.currentTime=14;emit('timeupdate');await settle();
+ assert.equal(reports.length,6);account(null);await settle();
+ window.dispatchEvent(new window.Event('online'));await settle();assert.equal(reports.length,6,'No resend after logout');
+ account('reader-9');await settle();transientFailures=1;
+ emit('playing');clip.currentTime=15;emit('timeupdate');await settle();assert.equal(reports.length,7);
+ window.localStorage.setItem('salah:story-name:reader-9','no');
+ window.dispatchEvent(new window.Event('online'));await settle();assert.equal(reports.length,7,'Retry respects an updated choice');
+ account('reader-10');await settle();deny=true;
+ emit('playing');clip.currentTime=16;emit('timeupdate');await settle();
+ clockOffset=5000;clip.currentTime=17;emit('timeupdate');await settle();
+ window.dispatchEvent(new window.Event('online'));await settle();assert.equal(reports.length,8,'No retry after auth denial');
+ clockOffset=0;
  close();
+ console.log('PASS: bounded retry for the same clip and account during playback or reconnection.');
  console.log('PASS: automatic unique signed-in views with disclosure, no prompt, respecting hidden names, DNT and account changes.');
 }
 // Exercise the real composer with a deterministic MP4 recorder and no physical camera.
