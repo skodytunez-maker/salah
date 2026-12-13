@@ -174,14 +174,13 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   clearTimeout(burstTimer);
   burst?.remove();burst=null;
   responseButtons.react.classList.remove('story-confirmed');
+  responseButtons.like.classList.remove('story-confirmed');
  }
- function celebrateFire(origin){
-  stopBurst();
+ function celebrateReaction(emoji,trigger,origin){
   if(document.hidden)return;
-  const trigger=responseButtons.react;
-  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!trigger.animate){
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.body.matches('.reduce-motion,.no-transitions')||!trigger.animate){
    trigger.classList.add('story-confirmed');
-   burstTimer=setTimeout(stopBurst,700);return;
+   burstTimer=setTimeout(stopBurst,900);return;
   }
   const bounds=playback.getBoundingClientRect();
   const w=bounds.width,h=bounds.height;
@@ -189,26 +188,38 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   const start=origin||trigger.getBoundingClientRect();
   const x=start.left+start.width/2-bounds.left,y=start.top+start.height/2-bounds.top;
   const layer=burst=document.createElement('div');
-  layer.className='story-fire-burst';layer.setAttribute('aria-hidden','true');
+  layer.className='story-reaction-burst';layer.setAttribute('aria-hidden','true');
+  layer.style.setProperty('--reaction-glow',({'❤️':'#ff557c','👍':'#ffd260','🤲':'#ffe6b4','✨':'#fff3a0'})[emoji]||'#fc8224');
   playback.append(layer);
   const pos=(u,v,k,r)=>'translate3d('+u+'px,'+v+'px,0) translate(-50%,-50%) scale('+k+') rotate('+r+'deg)';
+  let end=0;
   for(let i=0;i<36;i++){
    const hero=i===0,spark=i%2===1;
    const node=document.createElement('span');
-   node.textContent=spark?'✦':'🔥';layer.append(node);
+   node.textContent=spark?'✦':emoji;layer.append(node);
    const spread=(i*.618034+.07)%1;
    const u=hero?w*.5:w*(.03+.94*spread);
    const v=hero?h*.39:h*(.04+((i*7)%17)/24);
-   const tilt=(spread-.5)*68,k=hero?2.45:spark? .16+spread*.32:.5+(i%5)*.24;
+   const tilt=hero?0:(spread-.5)*(emoji==='🤲'?24:68);
+   const k=hero?2.45:spark? .16+spread*.32:.5+(i%5)*.24;
    const curve=(u-x)*.16;
-   node.animate([
+   const frames=[
     {transform:pos(x,y,.08,0),opacity:0},
     {transform:pos(x+(u-x)*.3,y+(v-y)*.35,k*.72,tilt*.3),opacity:1,offset:.14},
-    {transform:pos(u,v,k,tilt),opacity:1,offset:.62},
-    {transform:pos(u+curve,v+(hero?-40:55),k*.4,tilt*1.35),opacity:0}
-   ],{duration:hero?1060:840+i%7*74,delay:hero?0:i%5*46,easing:'cubic-bezier(.16,.54,.42,1)',fill:'both'});
+    {transform:pos(u,v,k,tilt),opacity:1,offset:.56}
+   ];
+   if(!spark){
+    if(emoji==='❤️')frames.push({transform:pos(u,v-8,k*.86,tilt),offset:.66},{transform:pos(u,v-15,k*1.1,tilt),offset:.76});
+    if(emoji==='👍')frames.push({transform:pos(u,v+12,k*.94,tilt-8),offset:.68},{transform:pos(u,v-10,k,tilt),offset:.78});
+    if(emoji==='✨')frames.push({transform:pos(u,v,k*.65,tilt+20),opacity:.58,offset:.68},{transform:pos(u,v,k*1.08,tilt+42),opacity:1,offset:.8});
+   }
+   const drift=emoji==='🤲'?-h*.12:emoji==='❤️'?-h*.08:hero?-40:55;
+   frames.push({transform:pos(u+curve,v+drift,k*.4,emoji==='✨'?tilt+65:tilt*1.35),opacity:0});
+   const duration=hero?1800:1250+i%7*92,delay=hero?0:i%5*60;
+   end=Math.max(end,duration+delay);
+   node.animate(frames,{duration,delay,easing:'cubic-bezier(.16,.54,.42,1)',fill:'both'});
   }
-  burstTimer=setTimeout(stopBurst,1550);
+  burstTimer=setTimeout(stopBurst,end+60);
  }
  let shareJob=null, peopleJob=null;
  function clearShare(){
@@ -415,9 +426,12 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
    if(control)responses.querySelector('[data-story-response-close]')?.focus();
    if(change.action==='react'){
     stopBurst();
-    if(change.value==='🔥'&&nextState.reaction==='🔥'&&responsePanel==='react'){
-     showResponsePanel(null);celebrateFire(origin);
+    if(reactions.includes(change.value)&&nextState.reaction===change.value&&responsePanel==='react'){
+     showResponsePanel(null);celebrateReaction(change.value,responseButtons.react,origin);
     }
+   }else if(change.action==='like'){
+    stopBurst();
+    if(change.value&&nextState.liked&&!responsePanel)celebrateReaction('❤️',responseButtons.like,origin);
    }
    if(change.action==='comment'){
     engagementStatus.textContent=word('commentSent');
@@ -436,7 +450,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   if(button.hasAttribute('data-people-page')){void loadPeople(Number(button.dataset.peoplePage));return;}
   const {storyAction,storyReaction,storyVote,storyResponseClose}=button.dataset;
   if(storyResponseClose!==undefined){showResponsePanel(null);return;}
-  if(storyAction==='like'){void saveResponse({action:'like',value:!social.liked});return;}
+  if(storyAction==='like'){void saveResponse({action:'like',value:!social.liked},button.getBoundingClientRect());return;}
   if(storyAction){showResponsePanel(responsePanel===storyAction?null:storyAction);return;}
   if(storyReaction){void saveResponse({action:'react',value:social.reaction===storyReaction?null:storyReaction},button.getBoundingClientRect());return;}
   if(storyVote!==undefined)void saveResponse({action:'vote',value:Number(storyVote)});
