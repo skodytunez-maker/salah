@@ -109,6 +109,7 @@ export default Object.freeze({
  "accountUi.signedInNicknameFailed": "Anmeldung bestätigt. Der Anzeigename konnte nicht gespeichert werden. Sie können ihn hier ändern.",
  "accountUi.signingIn": "Anmeldung läuft…",
  "accountUi.verifyAndSignIn": "Bestätigen und anmelden",
+ "accountUi.waitServer": "Warte auf Antwort vom Server. Du musst nicht noch einmal tippen.",
  "accountUi.yourAccount": "Ihr Konto",
  "adhkarUi.accountChanged": "Das Konto wurde gewechselt. Zähler erneut öffnen.",
  "adhkarUi.addAndOpen": "Hinzufügen und öffnen",

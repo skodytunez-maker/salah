@@ -83,6 +83,7 @@ export default Object.freeze({
   "accountUi.verifyAndSignIn": "Тасдиқ ва вуруд",
   "accountUi.resend": "Фиристодани рамзи нав",
   "accountUi.changeEmail": "Иваз кардани почта",
+  "accountUi.waitServer": "Ҷавоби серверро интизорем. Дубора пахш кардан лозим нест.",
   "accountUi.resendWait": "Рамзи навро баъди {seconds} с. фиристодан мумкин аст.",
   "accountUi.newEmailSent": "Мактуби нав фиристода шуд. Рамзи мактуби охиринро ворид кунед.",
   "accountUi.codeLength": "Рамзи мактубро ворид кунед: аз 6 то 8 рақам.",

@@ -15,7 +15,7 @@ import{uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute}from '../dist/js
 setInterfaceLanguage('ru');
 
 const source=await readFile(new URL('../dist/js/counter-account.js',import.meta.url),'utf8');
-const executable=source.replace(/^import[^\n]*\n/gm,'').replace(/\bexport /g,'')+'\n;({showCounterAccount,counterSyncStatus,synchronizeCounters});';
+const executable=source.replace(/^import[^\n]*\n/gm,'').replace(/\bexport /g,'')+'\n;({showCounterAccount,counterSyncStatus,synchronizeCounters,listen:fn=>{slowMailNotice=fn;}});';
 const appSource=await readFile(new URL('../dist/js/app.js',import.meta.url),'utf8');
 const menuExecutable=appSource.slice(appSource.indexOf('function more(){'),appSource.indexOf('\nfunction render('))+'\n;({more});';
 const decode=value=>String(value).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
@@ -60,7 +60,7 @@ function browser(){
  const navigator={onLine:true};class FixtureDate extends Date{static now(){return fixture.now;}}
  const context=createContext({t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,teamPreviewVerified:()=>false,teamPreviewNews:{refresh(){},open(){}},createAdhkarActivityQueue,mountAccountLessonLink:()=>{},lessonAccountReturn,hasFounderWelcomeSeen,accountProfileMarkup,mountQrScanner:(area,options)=>{fixture.scannerOptions=options;},setQrApproval:request=>{fixture.qrApproval=request;},history:{state:{},replaceState(state,title,url){fixture.qrUrl=url;location.hash=url.slice(url.indexOf('#'));}},mountAccountAwards:()=>{},mountAccountAvatar:()=>{},mountAccountDevices:(area,options)=>{fixture.deviceMount=options.mountIn;const panel=new Element('details');panel.innerHTML='<div class="account-device-body"></div>';options.mountIn.append(panel);return panel;},captureQrApproval:()=>false,hasQrApproval:()=>!!fixture.qrApproval,mountQrApproval:async(area,session)=>{fixture.qrMounted=!!session;fixture.qrGate?.resolve();return true;},mountQrLogin:()=>{},stopQrLogin:()=>{},Date:FixtureDate,location,document:{createElement:tag=>new Element(tag),getElementById:id=>app.querySelector('#'+id)},window,navigator,crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},localStorage:storage,URLSearchParams,mountStaffEntry:async container=>{assert.ok(container);container.hidden=true;},mountOwnerAccount:async container=>{assert.ok(container);container.hidden=true;},createCounterSync,accountAuthClient:()=>({auth}),checkAccountSession:createSessionGuard({getAuth:()=>auth,now:()=>fixture.now}),OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture-public-key',Event,AbortSignal,Response,
   fetch:async(url,options)=>{assert.equal(url,'https://fixture.invalid/functions/v1/adhkar-sync');assert.equal(options.cache,'no-store');assert.equal(options.credentials,'omit');fixture.syncRequests++;if(fixture.syncGate)await fixture.syncGate.promise;return Response.json({totals:{}});},
-  esc:value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),setTimeout:()=>0,clearTimeout(){},setInterval:()=>0});
+  esc:value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),setTimeout:(fn,delay)=>fixture.arm?.(fn,delay)??0,clearTimeout(id){fixture.cancel?.(id);},setInterval:()=>0});
  Object.assign(context,{normalizeReferralCode});
  return{app,location,window,navigator,fixture,select:selector=>app.querySelector(selector),...new Script(executable).runInContext(context)};
 }
@@ -134,7 +134,7 @@ for(const mode of ['invalid','expired','unconfirmed']){
 }
 for(const error of [{status:429,code:'over_request_rate_limit',message:'Private limit'},{status:503,message:'Private service error'},{name:'AuthRetryableFetchError',message:'Private network error'},{code:'request_timeout',message:'Private timeout'},Error('Private unknown failure')]){
  const b=browser();await open(b);await requestCode(b);b.fixture.verifyError=error;await confirm(b);
- assert.equal(b.select('#counter-email-code').value,'123456');assert.doesNotMatch(b.select('#account-sync-status').textContent,/Код неверен|истёк|Private/);assert.equal(b.select('#counter-account-email-form').querySelector('button').disabled,false);assert.equal(b.select('#counter-email-resend').disabled,false);assert.equal(b.fixture.mail.length,1);assert.equal(b.fixture.syncRequests,0);
+ assert.equal(b.select('#counter-email-code').value,'123456');assert.doesNotMatch(b.select('#account-sync-status').textContent,/Код неверен|истёк|Private/);assert.equal(b.select('#counter-account-email-form').querySelector('button').disabled,false);assert.equal(b.select('#counter-email-resend').disabled,true,'Verification failures do not bypass the resend cooldown');assert.match(b.select('#counter-email-resend').textContent,/60 с/);assert.equal(b.fixture.mail.length,1);assert.equal(b.fixture.syncRequests,0);
  b.fixture.verifyError=null;await confirm(b);assert.equal(b.counterSyncStatus().signedIn,true);assert.equal(b.fixture.mail.length,1,'A transient failure must not force another email');
 }
 const offlineCode=browser();await open(offlineCode);await requestCode(offlineCode);offlineCode.navigator.onLine=false;await confirm(offlineCode);assert.equal(offlineCode.fixture.codes.length,0);assert.equal(offlineCode.select('#counter-email-code').value,'123456');assert.match(offlineCode.select('#account-sync-status').textContent,/Нет соединения/);
@@ -157,15 +157,82 @@ assert.match(accountLayout,/\.owner-login #account-owner-panel>\.owner-account>s
 assert.match(accountLayout,/\.owner-login #account-owner-panel>\.owner-account>summary\{[^}]*linear-gradient\(125deg/,'Owner dashboard is visually elevated as a button');
 console.log('PASS: first prominent entry updates after confirmed login/logout; authorized account shows editable nickname and profile; email code then confirmed account, no cloud before confirmation; safe code/send/password failures; mail-app return preserves forms; route changes reject stale responses. No email or network requests sent.');
 
+// A slow request is distinct from inbox delivery. Timers must not outlive the form.
+const waiting=browser();await open(waiting);
+const tasks=new Map();let sequence=0;
+waiting.fixture.arm=(fn,delay)=>{tasks.set(++sequence,{fn,delay});return sequence;};
+waiting.fixture.cancel=id=>tasks.delete(id);
+const runDelay=delay=>{
+ const entry=[...tasks].find(([,task])=>task.delay===delay);
+ assert.ok(entry,'Expected timer at '+delay);
+ tasks.delete(entry[0]);entry[1].fn();
+};
+const observed=[];
+waiting.fixture.otpGate=deferred();
+const pending=requestCode(waiting);
+assert.ok([...tasks.values()].some(t=>t.delay===8000),'Long server wait must be observable');
+waiting.listen((...args)=>{observed.push(args);throw Error('Observer failed');});
+waiting.fixture.now=8000;runDelay(8000);
+assert.deepEqual(observed,[[]]);
+assert.match(waiting.select('#account-sync-status').textContent,/ответа сервера/);
+assert.equal(waiting.fixture.mail.length,1);
+waiting.fixture.otpGate.resolve();await pending;
+const retryButton=waiting.select('#counter-email-resend');
+assert.match(retryButton.textContent,/60 с/);assert.equal(retryButton.disabled,true);
+waiting.fixture.now+=59000;runDelay(1000);assert.match(retryButton.textContent,/ 1 с/);
+waiting.fixture.now+=1500;runDelay(1000);assert.equal(retryButton.disabled,false);
+assert.equal(retryButton.textContent,'Отправить новый код');
+waiting.fixture.otpGate=deferred();
+const resendSlow=retryButton.onclick();runDelay(8000);assert.deepEqual(observed,[[],[]]);
+waiting.fixture.otpGate.resolve();await resendSlow;
+waiting.select('#counter-email-change').onclick();
+assert.equal(waiting.select('#counter-email-resend'),null);
+assert.ok(![...tasks.values()].some(x=>x.delay===1000),'No stale countdown');
+waiting.fixture.otpGate=deferred();const leaving=requestCode(waiting);
+waiting.location.hash='#more';runDelay(8000);assert.equal(observed.length,2);
+waiting.fixture.otpGate.resolve();await leaving;
+console.log('PASS: delayed initial and repeat requests, isolated observer, returning after sleep and cancellation.');
+
+const limited=browser();await open(limited);
+limited.fixture.otpError={status:429,code:'over_email_send_rate_limit'};
+const limitedForm=await requestCode(limited);
+assert.match(limited.select('#account-sync-status').textContent,/Слишком много запросов/);
+await limitedForm.submit();assert.equal(limited.fixture.mail.length,1,'A rate-limited initial request must not be sent again immediately');
+const limitedButton=limitedForm.querySelector('button');
+assert.equal(limitedButton.disabled,true);
+assert.match(limitedButton.textContent,/60 с/);
+const alternate=limited.select('#counter-account-email');
+alternate.value='another@example.test';alternate.oninput();
+assert.equal(limitedButton.disabled,false,'Correcting the address remains possible');
+alternate.value='fixture@example.test';alternate.oninput();
+assert.equal(limitedButton.disabled,true,'Editing and restoring the same address does not reset the clock');
+limited.fixture.now=60001;alternate.oninput();limited.fixture.otpError=null;
+await limitedForm.submit();assert.equal(limited.fixture.mail.length,2);
+assert.ok(limited.select('#counter-email-code'));
+
+const priorCode=browser();await open(priorCode);await requestCode(priorCode);
+priorCode.select('#counter-email-code').value='12345678';
+priorCode.fixture.now=61000;priorCode.fixture.otpError={status:429};
+await priorCode.select('#counter-email-resend').onclick();
+assert.equal(priorCode.select('#counter-email-code').value,'12345678');
+assert.equal(priorCode.select('#counter-email-resend').disabled,true);
+await priorCode.select('#counter-account-email-form').submit();
+assert.equal(priorCode.counterSyncStatus().signedIn,true,'An unsuccessful resend cannot block verification of a valid code');
+assert.equal(priorCode.fixture.mail.length,2);
+console.log('PASS: request limit, corrected address, old code verification after refused resend.');
+
 // Resending remains on the same code screen, respects the minute interval,
 // handles offline/provider failures, and ignores replies for a replaced form.
 const resend=browser();await open(resend);const resendForm=await requestCode(resend);
 await resend.select('#counter-email-resend').onclick();assert.equal(resend.fixture.mail.length,1);assert.match(resend.select('#account-sync-status').textContent,/через 60 с/);
 resend.fixture.now=60001;resend.fixture.otpGate=deferred();const sendAgain=resend.select('#counter-email-resend').onclick();await resend.select('#counter-email-resend').onclick();assert.equal(resend.fixture.mail.length,2);assert.equal(resend.select('#counter-email-resend').disabled,true);const beforeResendVerify=resend.fixture.codes.length;await confirm(resend);assert.equal(resend.fixture.codes.length,beforeResendVerify,'Cannot verify while a new email is pending');
 resend.select('#counter-email-code').value='654321';resend.fixture.otpGate.resolve();await sendAgain;resend.fixture.otpGate=null;
-assert.equal(resend.select('#counter-account-email-form'),resendForm);assert.equal(resend.select('#counter-email-code').value,'');assert.equal(resend.fixture.mail[1].email,'fixture@example.test');assert.equal(resend.fixture.mail[1].options.data.nickname,'Fixture Nick');assert.match(resend.select('#account-sync-status').textContent,/последнего письма/);assert.equal(resend.select('#counter-email-resend').disabled,false);
+assert.equal(resend.select('#counter-account-email-form'),resendForm);assert.equal(resend.select('#counter-email-code').value,'');assert.equal(resend.fixture.mail[1].email,'fixture@example.test');assert.equal(resend.fixture.mail[1].options.data.nickname,'Fixture Nick');assert.match(resend.select('#account-sync-status').textContent,/последнего письма/);assert.equal(resend.select('#counter-email-resend').disabled,true);
 resend.fixture.now=120002;resend.fixture.otpError={status:429,code:'over_email_send_rate_limit',message:'Private limit'};await resend.select('#counter-email-resend').onclick();assert.match(resend.select('#account-sync-status').textContent,/Слишком много запросов/);assert.ok(resend.select('#counter-email-code'));assert.doesNotMatch(resend.app.textContent,/Private limit/);
-resend.fixture.otpError={status:500,code:'unexpected_failure',message:'Private SMTP password'};await resend.select('#counter-email-resend').onclick();assert.match(resend.select('#account-sync-status').textContent,/временно недоступна/);assert.doesNotMatch(resend.app.textContent,/Private SMTP password/);
+assert.equal(resend.select('#counter-email-resend').disabled,true);
+const afterLimit=resend.fixture.mail.length;await resend.select('#counter-email-resend').onclick();
+assert.equal(resend.fixture.mail.length,afterLimit,'A rate-limited resend cannot be repeated immediately');
+resend.fixture.now+=60001;resend.fixture.otpError={status:500,code:'unexpected_failure',message:'Private SMTP password'};await resend.select('#counter-email-resend').onclick();assert.match(resend.select('#account-sync-status').textContent,/временно недоступна/);assert.doesNotMatch(resend.app.textContent,/Private SMTP password/);
 resend.navigator.onLine=false;const requestsBeforeOffline=resend.fixture.mail.length;await resend.select('#counter-email-resend').onclick();assert.equal(resend.fixture.mail.length,requestsBeforeOffline);assert.match(resend.select('#account-sync-status').textContent,/Нет соединения/);assert.equal(resend.select('#counter-email-resend').disabled,false);
 const initialOffline=browser();await open(initialOffline);initialOffline.navigator.onLine=false;await requestCode(initialOffline);assert.equal(initialOffline.fixture.mail.length,0);assert.ok(initialOffline.select('#counter-account-email'));assert.match(initialOffline.select('#account-sync-status').textContent,/Нет соединения/);assert.equal(initialOffline.select('#counter-account-email-form').querySelector('button').disabled,false);
 const staleResend=browser();await open(staleResend);await requestCode(staleResend);staleResend.fixture.now=60001;staleResend.fixture.otpGate=deferred();const oldResend=staleResend.select('#counter-email-resend').onclick();staleResend.location.hash='#more';staleResend.app.innerHTML='<p id="new-screen">Меню</p>';staleResend.fixture.otpGate.resolve();await oldResend;assert.equal(staleResend.select('#new-screen').textContent,'Меню');assert.equal(staleResend.select('#counter-email-code'),null);

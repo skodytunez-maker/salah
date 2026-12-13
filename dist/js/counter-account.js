@@ -18,9 +18,11 @@ let activityQueue=null;
 const getActivityQueue=()=>activityQueue||(activityQueue=createAdhkarActivityQueue({storage:localStorage}));
 let engine=null,session=null,timer=null,busy=null,status='local',reason='',identityKnown=false,host=null,accountScreen=0,accountArea=null;
 export const counterSyncStatus=()=>({status,reason,identityKnown,userId:session?.user?.id||null,signedIn:!!session?.user?.email_confirmed_at&&!session.user.is_anonymous,nickname:typeof session?.user?.user_metadata?.nickname==='string'?session.user.user_metadata.nickname.trim().slice(0,40):'',founderWelcomeSeen:hasFounderWelcomeSeen(session?.user)});
+const emailLimited=error=>error?.status===429||['over_email_send_rate_limit','over_request_rate_limit'].includes(error?.code);
+let slowMailNotice=null;
 function emailErrorMessage(error){
  if(navigator.onLine===false)return uiMessage('accountUi.emailOffline');
- if(error?.status===429||['over_email_send_rate_limit','over_request_rate_limit'].includes(error?.code))return uiMessage('accountUi.emailLimit');
+ if(emailLimited(error))return uiMessage('accountUi.emailLimit');
  if(error?.status>=500||error?.code==='unexpected_failure')return uiMessage('accountUi.emailUnavailable');
  return uiMessage('accountUi.emailFailed');
 }
@@ -74,7 +76,8 @@ export async function synchronizeCounters({verifySession=false}={}){
 }
 let pendingSessionCheck=false;
 function schedule(verify=false){pendingSessionCheck=pendingSessionCheck||verify===true;clearTimeout(timer);timer=setTimeout(()=>{const verifySession=pendingSessionCheck;pendingSessionCheck=false;synchronizeCounters({verifySession});},700);}
-export function initCounterAccounts(){
+export function initCounterAccounts({onSlowCodeRequest}={}){
+ slowMailNotice=onSlowCodeRequest;
  accountAuthClient().auth.onAuthStateChange(event=>{if(event!=='TOKEN_REFRESHED'){identityKnown=false;notice();queueMicrotask(schedule);}});
  window.addEventListener('salah:counter-changed',schedule);
  window.addEventListener('salah:adhkar-counted',event=>{const state=counterSyncStatus();if(!state.signedIn||event.detail?.account!==state.userId)return;try{if(localStorage.getItem('salah:counter-active-account')!==state.userId)return;if(getActivityQueue().mark(state.userId,event.detail.day))schedule();}catch{}});
@@ -198,6 +201,42 @@ export async function showCounterAccount(container,message='',force=false,mode='
   const forgot=area.querySelector('#counter-password-forgot');if(forgot)forgot.onclick=()=>{if(active())return showCounterAccount(container,'',true,'recover');};
   if(recovery)area.querySelector('#counter-recovery-back').onclick=()=>{if(active())return showCounterAccount(container,'',true);};
   const mailForm=area.querySelector('#counter-account-email-form'),mailActive=()=>active()&&area.querySelector('#counter-account-email-form')===mailForm;
+  // Only measure the active request. The inbox delivery time is unknown.
+  async function requestMailCode(email,options){
+   if(navigator.onLine===false)throw Error('offline');
+   const slow=setTimeout(()=>{
+    if(!mailActive()||mailForm.hidden||document.hidden||navigator.onLine===false)return;
+    try{slowMailNotice?.();}catch{}
+    report(uiMessage('accountUi.waitServer'));
+   },8000);
+   try{
+    const {error}=await accountAuthClient().auth.signInWithOtp({email,options});
+    if(error)throw error;
+   }finally{clearTimeout(slow);}
+  }
+  const secondsLeft=until=>Math.min(60,Math.max(0,Math.ceil((until-Date.now())/1000)));
+  // Back off after a refused first request too. Keep this only on this form,
+  // so correcting a typo or using another address is still possible.
+  let stopLimitWait=()=>{};
+  function waitAfterLimit(address,button,label){
+   const input=mailForm.querySelector('input[type=email]'),until=Date.now()+60000;
+   let tick;
+   function stop(){
+    clearTimeout(tick);
+    if(input.oninput===paint)input.oninput=null;
+    stopLimitWait=()=>{};
+   }
+   function paint(){
+    clearTimeout(tick);
+    if(!mailActive()||mailForm.querySelector('button')!==button){stop();return;}
+    const seconds=secondsLeft(until);
+    const blocked=seconds>0&&input.value.trim().toLowerCase()===address.toLowerCase();
+    button.disabled=blocked;
+    setUiMessage(button,blocked?uiMessage('accountUi.resendWait',{seconds}):label);
+    if(seconds)tick=setTimeout(paint,1000);else stop();
+   }
+   stopLimitWait=stop;input.oninput=paint;paint();
+  }
   const sendEmailCode=async e=>{
    e.preventDefault();if(!mailActive())return;const email=mailForm.querySelector('input[type=email]').value.trim(),nickname=recovery?null:mailForm.querySelector('#counter-account-nickname').value.trim(),button=mailForm.querySelector('button');if(button.disabled)return;button.disabled=true;
    if(!email||!mailForm.querySelector('input[type=email]').checkValidity()){button.disabled=false;report(uiMessage('accountUi.emailInvalid'));mailForm.querySelector('input[type=email]').focus();return;}
@@ -205,28 +244,39 @@ export async function showCounterAccount(container,message='',force=false,mode='
    const inviteInput=mailForm.querySelector('#counter-account-invite');
    const inviteCode=recovery?'':normalizeReferralCode(inviteInput.value);
    if(inviteCode===null){button.disabled=false;report(uiMessage('referralUi.invalid'));inviteInput.focus();return;}
+   stopLimitWait();
    const options=recovery?{shouldCreateUser:false}:{shouldCreateUser:true,data:{nickname,...(inviteCode?{salah_invite_code:inviteCode}:{})}};
    const label=uiMessage(recovery?'accountUi.getCode':'accountUi.getRegistrationCode');setUiMessage(button,uiMessage('accountUi.sendingCode'));report(uiMessage('accountUi.sendingEmail'));
    try{
-    if(navigator.onLine===false)throw Error('offline');
-    const {error}=await accountAuthClient().auth.signInWithOtp({email,options});if(error)throw error;if(!mailActive())return;
+    await requestMailCode(email,options);if(!mailActive())return;
     mailForm.innerHTML='<p class="muted">'+uiLeaf('accountUi.codeEmailNote',{email})+'</p><label for="counter-email-code">'+uiLeaf('accountUi.emailCode')+'</label><input id="counter-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" required><button class="button" type="submit">'+uiLeaf('accountUi.verifyAndSignIn')+'</button><button class="text-button" type="button" id="counter-email-resend">'+uiLeaf('accountUi.resend')+'</button><button class="text-button" type="button" id="counter-email-change">'+uiLeaf('accountUi.changeEmail')+'</button>';
-    let sentAt=Date.now(),resending=false,verifying=false;
-    const changeEmail=mailForm.querySelector('#counter-email-change');
-    mailForm.querySelector('#counter-email-resend').onclick=async()=>{
+    let retryAt=Date.now()+60000,resending=false,verifying=false,tick;
+    const changeEmail=mailForm.querySelector('#counter-email-change'),resend=mailForm.querySelector('#counter-email-resend');
+    function updateRetry(){
+     clearTimeout(tick);
+     if(!mailActive()||mailForm.querySelector('#counter-email-resend')!==resend||resending)return;
+     const seconds=secondsLeft(retryAt);
+     resend.disabled=verifying||seconds>0;
+     setUiMessage(resend,seconds?uiMessage('accountUi.resendWait',{seconds}):uiMessage('accountUi.resend'));
+     if(seconds)tick=setTimeout(updateRetry,1000);
+    }
+    updateRetry();
+    resend.onclick=async()=>{
      if(!mailActive()||resending||verifying)return;
-     const remaining=Math.ceil((60000-(Date.now()-sentAt))/1000);
+     const remaining=secondsLeft(retryAt);
      if(remaining>0){report(uiMessage('accountUi.resendWait',{seconds:remaining}));return;}
-     const resend=mailForm.querySelector('#counter-email-resend'),confirm=mailForm.querySelector('button[type=submit]');resending=true;resend.disabled=true;confirm.disabled=true;changeEmail.disabled=true;setUiMessage(resend,uiMessage('accountUi.sendingCode'));
+     const confirm=mailForm.querySelector('button[type=submit]');resending=true;resend.disabled=true;confirm.disabled=true;changeEmail.disabled=true;setUiMessage(resend,uiMessage('accountUi.sendingCode'));
      try{
-      if(navigator.onLine===false)throw Error('offline');
-      const {error}=await accountAuthClient().auth.signInWithOtp({email,options});if(error)throw error;
-      if(!mailActive())return;sentAt=Date.now();mailForm.querySelector('#counter-email-code').value='';report(uiMessage('accountUi.newEmailSent'));
-     }catch(error){if(mailActive())report(emailErrorMessage(error));}
-     finally{resending=false;if(mailActive()){resend.disabled=false;confirm.disabled=false;changeEmail.disabled=false;setUiMessage(resend,uiMessage('accountUi.resend'));}}
+      await requestMailCode(email,options);
+      if(!mailActive())return;retryAt=Date.now()+60000;mailForm.querySelector('#counter-email-code').value='';report(uiMessage('accountUi.newEmailSent'));
+     }catch(error){
+      if(emailLimited(error))retryAt=Date.now()+60000;
+      if(mailActive())report(emailErrorMessage(error));
+     }finally{resending=false;if(mailActive()){confirm.disabled=false;changeEmail.disabled=false;updateRetry();}}
     };
     changeEmail.onclick=()=>{
      if(!mailActive()||resending||verifying||mailForm.querySelector('#counter-email-change')!==changeEmail)return;
+     clearTimeout(tick);
      mailForm.innerHTML=emailFields;
      mailForm.onsubmit=sendEmailCode;
      if(!recovery){
@@ -249,7 +299,7 @@ export async function showCounterAccount(container,message='',force=false,mode='
       code.value='';
      }catch(error){
       verifying=false;
-      if(mailActive()){submit.disabled=false;resend.disabled=false;changeEmail.disabled=false;setUiMessage(submit,uiMessage('accountUi.verifyAndSignIn'));report(loginErrorMessage(error,'code'));}
+      if(mailActive()){submit.disabled=false;changeEmail.disabled=false;updateRetry();setUiMessage(submit,uiMessage('accountUi.verifyAndSignIn'));report(loginErrorMessage(error,'code'));}
       return;
      }
      if(!mailActive())return;
@@ -259,7 +309,12 @@ export async function showCounterAccount(container,message='',force=false,mode='
      if(mailActive())await showCounterAccount(container,nicknameSaved?'':uiMessage('accountUi.signedInNicknameFailed'),true);
     };
     mailForm.querySelector('input').focus();report(recovery?uiMessage('accountUi.recoveryEmailSent'):uiMessage('accountUi.emailSent'));
-   }catch(error){if(mailActive()){button.disabled=false;setUiMessage(button,label);report(recovery&&['otp_disabled','user_not_found','signup_disabled'].includes(error?.code)?uiMessage('accountUi.recoveryEmailSent'):emailErrorMessage(error));}}
+   }catch(error){
+    if(!mailActive())return;
+    if(emailLimited(error))waitAfterLimit(email,button,label);
+    else{button.disabled=false;setUiMessage(button,label);}
+    if(!mailForm.hidden)report(recovery&&['otp_disabled','user_not_found','signup_disabled'].includes(error?.code)?uiMessage('accountUi.recoveryEmailSent'):emailErrorMessage(error));
+   }
   };
   mailForm.onsubmit=sendEmailCode;
   const passwordLogin=area.querySelector('#counter-account-login'),method=area.querySelector('#counter-login-method');

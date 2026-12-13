@@ -109,6 +109,7 @@ export default Object.freeze({
  "accountUi.signedInNicknameFailed": "Sign-in confirmed. Your nickname could not be saved. You can change it here.",
  "accountUi.signingIn": "Signing in…",
  "accountUi.verifyAndSignIn": "Verify and sign in",
+ "accountUi.waitServer": "Waiting for the server to respond. No need to tap again.",
  "accountUi.yourAccount": "Your account",
  "adhkarUi.accountChanged": "The account changed. Reopen the counter.",
  "adhkarUi.addAndOpen": "Add and open",

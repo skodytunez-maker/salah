@@ -109,6 +109,7 @@ export default Object.freeze({
  "accountUi.signedInNicknameFailed": "Вуруд тасдиқ шуд. Лақаб захира нашуд. Онро дар ин ҷо иваз кардан мумкин аст.",
  "accountUi.signingIn": "Ворид мешавад…",
  "accountUi.verifyAndSignIn": "Тасдиқ ва вуруд",
+ "accountUi.waitServer": "Ҷавоби серверро интизорем. Дубора пахш кардан лозим нест.",
  "accountUi.yourAccount": "Ҳисоби шумо",
  "adhkarUi.accountChanged": "Ҳисоби корбар иваз шуд. Ҳисобкунакро боз кушоед.",
  "adhkarUi.addAndOpen": "Илова карда кушодан",

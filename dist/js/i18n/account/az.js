@@ -83,6 +83,7 @@ export default Object.freeze({
   "accountUi.verifyAndSignIn": "Təsdiqlə və daxil ol",
   "accountUi.resend": "Yeni kod göndər",
   "accountUi.changeEmail": "E-poçtu dəyiş",
+  "accountUi.waitServer": "Serverin cavabını gözləyirik. Yenidən basmağa ehtiyac yoxdur.",
   "accountUi.resendWait": "Yeni kodu {seconds} san. sonra göndərmək olar.",
   "accountUi.newEmailSent": "Yeni məktub göndərildi. Son məktubdakı kodu daxil edin.",
   "accountUi.codeLength": "Məktubdakı kodu daxil edin: 6–8 rəqəm.",

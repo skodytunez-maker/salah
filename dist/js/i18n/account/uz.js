@@ -83,6 +83,7 @@ export default Object.freeze({
   "accountUi.verifyAndSignIn": "Tasdiqlash va kirish",
   "accountUi.resend": "Yangi kod yuborish",
   "accountUi.changeEmail": "Pochtani o‘zgartirish",
+  "accountUi.waitServer": "Server javobini kutyapmiz. Qayta bosish shart emas.",
   "accountUi.resendWait": "Yangi kodni {seconds} soniyadan keyin yuborish mumkin.",
   "accountUi.newEmailSent": "Yangi xat yuborildi. Oxirgi xatdagi kodni kiriting.",
   "accountUi.codeLength": "Xatdagi kodni kiriting: 6 tadan 8 tagacha raqam.",

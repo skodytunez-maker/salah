@@ -492,3 +492,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 13 December 2026 · 588. One compact story reply sheet replaces the toolbar. Six quick reactions including applause and an expandable inline text emoji picker with short, motion-aware gestures. Keep the keyboard, caret and private draft through a reaction. Retain the 583 announcement.
 
 14 December 2026 · 589. Retry one automatic whole-surah start that resolves paused at zero before any play event. Preserve explicit pause, interruptions, timer and rejected playback. Keep mail work separate.
+
+14 December 2026 · 590. Show the code retry countdown, pending server response after 8 s, preserve verification on a refused resend. Existing consent and DNT gates apply to the aggregate account/slow/app signal. No inbox timing, address or code in diagnostics.
