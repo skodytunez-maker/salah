@@ -1,4 +1,11 @@
 export default Object.freeze({
+ "videoStories.viewers": "Көрермендер",
+ "videoStories.whoViewed": "Кім көрді",
+ "videoStories.noViews": "Тізімде әзірге ешкім жоқ",
+ "videoStories.namedOnly": "Мұнда лақап атын көрсетуге келіскендер ғана көрінеді.",
+ "videoStories.askName": "Осы құрылғыда хикаяларды көргенде лақап атымды SALAH иесіне көрсетейін бе?",
+ "videoStories.showName": "Көрсету",
+ "videoStories.hideName": "Жасыру",
  "videoStories.newsTitle": "SALAH хикаялары",
  "videoStories.newsText": "Смайликті басып, 🔥 таңдаңыз. Видеоны достарыңызға жіберу немесе мәртебеге қою үшін қағаз ұшақты басыңыз.",
  "videoStories.newsWhere": "Мәзір → Бейне жаңалықтар",

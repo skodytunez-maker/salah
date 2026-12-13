@@ -1,4 +1,11 @@
 export default Object.freeze({
+ "videoStories.viewers": "المشاهدون",
+ "videoStories.whoViewed": "من شاهد القصة",
+ "videoStories.noViews": "لا يوجد مشاهدون في القائمة بعد",
+ "videoStories.namedOnly": "تظهر هنا فقط أسماء من وافقوا على عرض أسمائهم المستعارة.",
+ "videoStories.askName": "هل تريد إظهار اسمك المستعار لمالك تطبيق SALAH عند مشاهدة القصص على هذا الجهاز؟",
+ "videoStories.showName": "إظهار",
+ "videoStories.hideName": "إخفاء",
  "videoStories.newsTitle": "قصص SALAH",
  "videoStories.newsText": "اضغط على الوجه المبتسم واختر 🔥. اضغط على الطائرة الورقية لإرسال الفيديو إلى أصدقائك أو مشاركته في حالتك.",
  "videoStories.newsWhere": "القائمة ← أخبار بالفيديو",

@@ -1,4 +1,11 @@
 export default Object.freeze({
+ "videoStories.viewers": "Tomoshabinlar",
+ "videoStories.whoViewed": "Kim ko‘rdi",
+ "videoStories.noViews": "Ro‘yxatda hali hech kim yo‘q",
+ "videoStories.namedOnly": "Bu yerda faqat taxallusini ko‘rsatishga rozi bo‘lganlar ko‘rinadi.",
+ "videoStories.askName": "Bu qurilmada hikoyalarni ko‘rganimda taxallusim SALAH egasiga ko‘rsatilsinmi?",
+ "videoStories.showName": "Ko‘rsatish",
+ "videoStories.hideName": "Yashirish",
  "videoStories.newsTitle": "SALAH hikoyalari",
  "videoStories.newsText": "Smaylikni bosib 🔥 ni tanlang. Videoni do‘stlarga yuborish yoki statusga joylash uchun qog‘oz samolyotni bosing.",
  "videoStories.newsWhere": "Menyu → Video yangiliklar",
