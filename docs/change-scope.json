@@ -1,109 +1,105 @@
 {
   "schema": 1,
-  "version": 585,
-  "baseCommit": "8732bc300e9fb1e6109b96bd53dba3fa6f9297e3",
-  "note": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement.",
-  "previousReleaseSource": "export const APP_VERSION=584;\nexport const APP_UPDATED_AT='2026-12-13';\nexport const APP_UPDATE_DATE='13 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 586,
+  "baseCommit": "1561528cbbdfe5a5413779dd878510995b3a9534",
+  "note": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement.",
+  "previousReleaseSource": "export const APP_VERSION=585;\nexport const APP_UPDATED_AT='2026-12-13';\nexport const APP_UPDATE_DATE='13 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/video-stories.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/css/video-stories.css",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "scripts/check-video-stories.mjs",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
-      "path": "supabase/migrations/20261213145000_story_viewers.sql",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
-    },
-    {
-      "path": "supabase/functions/video-stories/index.ts",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "path": "dist/privacy.html",
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n/video-stories/ru.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n/video-stories/en.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n/video-stories/ar.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n/video-stories/az.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n/video-stories/de.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n/video-stories/kk.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n/video-stories/tg.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n/video-stories/uz.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Add voluntary named story views with private MFA-gated lists and independent clip selection. Keep the 583 announcement."
+      "reason": "Automatic visible story receipts for signed-in accounts, with a non-blocking notice and respect for privacy controls. Keep the 583 announcement."
     }
   ],
   "generated": [
@@ -1523,7 +1519,7 @@
     },
     {
       "path": "dist/css/video-stories.css",
-      "sha": "1bfac7c91e66bc03bf8107c6a9a93f1360df5ef3"
+      "sha": "b9c117ca3732ca9eece8bf3a98345d6ca2a166a6"
     },
     {
       "path": "dist/daily-dua.css",
@@ -2731,7 +2727,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "84a1f14426e5ea98ff08de6141e042a0a6fbe30f"
+      "sha": "8dd2bb031ee7b5688d00b75d6a039eff25e0f10a"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3051,35 +3047,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "2c70bf6f0378788bfa5f53e4f72175ea8b3e4d00"
+      "sha": "4ab1ce499063b9ed20543be272ea4fb2c5d7e451"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "0cbbc5ec41ddc5a70e1d4a18a7ca7541d168c173"
+      "sha": "228b9925ce58725a32873f6c1f60bee66d4f3022"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "bab799d7e3d59e721de685c4ea48f251c98d71f2"
+      "sha": "7bf99dd2784c681dbfbb9bf00edee390fdfbe4b8"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "12d8298bf488a5598d1ec634b6ab5e9bc5d2bb64"
+      "sha": "3efaa9cf7de596a6fcba8ddaad0fb49720b2d334"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "e39a64d4bee7f5e26898d6a7bc964b3eb2adbd43"
+      "sha": "5fa8f9976956aab3c53cc72006160a4819d7b61f"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "fa3815dba56473f720e2f4ab3ce1ce2d396e6e6c"
+      "sha": "3d1eef35257a504b98f5ab809de1db2fbd9a8b7a"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "9c8ddb675bd4425b4fa164ddb03b16bcc4be7c6f"
+      "sha": "2f092e19be0f41f61ec81f6ace8b638cb821f5d1"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "8eb76eee33feccc62bc06e2498eb265572d47477"
+      "sha": "80045ae5d1cef0c3cdb7cf29fac5534f724cf2be"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4107,19 +4103,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/ar.js",
-      "sha": "99afc017052c0f01646cb7cd435d6d8b27c1de36"
+      "sha": "0f1e5529106bd75bd1044141197450658dbc3a29"
     },
     {
       "path": "dist/js/i18n/video-stories/az.js",
-      "sha": "501ff862302cb56528640130e005ef4fec834f11"
+      "sha": "618050ecbfb23ff453b8ff40a4f8f8f564c8b6b9"
     },
     {
       "path": "dist/js/i18n/video-stories/de.js",
-      "sha": "d3ea9c26570bd15bd526c35712c5d10b16f95cbe"
+      "sha": "b4b6e5ea5b97b4bac067b5c3b3dc98769146de0f"
     },
     {
       "path": "dist/js/i18n/video-stories/en.js",
-      "sha": "f2cac3d59860ca249481c4d6be90f7748bf56ed3"
+      "sha": "5288b827c3811ffe9803f780e83c4019c63c2c35"
     },
     {
       "path": "dist/js/i18n/video-stories/index.js",
@@ -4127,19 +4123,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/kk.js",
-      "sha": "cec357b20307a90b0aea69e371473b891017bfbb"
+      "sha": "ba11663eea66fcdf1c74d8d6250ecb53f102cefe"
     },
     {
       "path": "dist/js/i18n/video-stories/ru.js",
-      "sha": "2dc907be945f66dbceacaedbee712cab81dff4a1"
+      "sha": "b5c9c7f77d7416df6892e53826b6bd612c80d49f"
     },
     {
       "path": "dist/js/i18n/video-stories/tg.js",
-      "sha": "007887bb63daca3785d486840769bc346c8d3022"
+      "sha": "fe7ed747e1657675b5e26e56d602fcad7ca1bf6d"
     },
     {
       "path": "dist/js/i18n/video-stories/uz.js",
-      "sha": "054b08a609a99e732e31adf5fff03a0d99952138"
+      "sha": "e8b07ea10d011606ada90ae31544096af02376c7"
     },
     {
       "path": "dist/js/image-presentation.js",
@@ -5207,7 +5203,7 @@
     },
     {
       "path": "dist/js/video-stories.js",
-      "sha": "a2e187bd679c158439e6dbf0e50abf7f147550e9"
+      "sha": "504aa17c0922ddb1e6a814c0b238bec516768387"
     },
     {
       "path": "dist/js/wallpaper-layout.js",
@@ -5295,7 +5291,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "a9dd3958611f4b92228e83c52dc49d1506364269"
+      "sha": "3fb2480ce4644293e849698f660e29e3ad460399"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5843,7 +5839,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "2bd2377f0a1cb3b9d9420ab7f0a6d63649f1cf5c"
+      "sha": "d6fbbaffaefe9fb4d82f329f8a96d6d28496a027"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6387,7 +6383,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "5464ce6711243aea98a6ae024d120b7cb3bc0533"
+      "sha": "3b8fc749941669c83865be72de98388a3bebb3c0"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -8195,7 +8191,7 @@
     },
     {
       "path": "scripts/check-video-stories.mjs",
-      "sha": "59197837ef248a3fcf0a9f36ed983563b2b09d30"
+      "sha": "856fda5250bada9eebc4d015751b8158e726b39b"
     },
     {
       "path": "scripts/check-wallpapers.mjs",
@@ -8607,7 +8603,7 @@
     },
     {
       "path": "supabase/functions/video-stories/index.ts",
-      "sha": "21b982fd019274dca90a9b4af1913d41b23ca834"
+      "sha": "766401c483bd3608ed09cea6e3c7df8e80c2b8c1"
     },
     {
       "path": "supabase/guest-competition.sql",
@@ -8992,6 +8988,10 @@
     {
       "path": "dist/assets/updates/story-583.svg",
       "sha": "670dfc289cb36b7dc9964ff31c68dd08f576f8ba"
+    },
+    {
+      "path": "supabase/migrations/20261213145000_story_viewers.sql",
+      "sha": "af831bf51d2e405d4e9b0004de17edf137e2db17"
     }
   ]
 }

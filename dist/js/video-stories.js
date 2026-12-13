@@ -96,7 +96,6 @@ const smileIcon=storyIcon('<circle cx="12" cy="12" r="9.5"/><path d="M8.5 10h.1m
 function engagementMarkup(){
  return '<div class="video-story-engagement" data-story-engagement hidden>'+
   '<button type="button" class="story-viewer-badge" data-story-action="viewers" aria-expanded="false" hidden>'+storyIcon('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')+leaf('viewers')+'<b data-view-total></b></button>'+
-  '<div class="story-view-choice" data-view-choice hidden></div>'+
   '<section class="video-story-responses" data-story-responses hidden></section>'+
   '<p data-story-engagement-status role="status"></p><div class="video-story-actions">'+
   '<button type="button" data-story-action="comment" aria-expanded="false">'+leaf('reply')+'</button>'+
@@ -139,7 +138,8 @@ export function videoStoriesMarkup(){
   '<img src="./icon-192.png" alt="" width="32" height="32"><div class="video-story-byline"><strong>SALAH</strong><time data-story-date></time></div>'+
   '<button type="button" class="video-story-player-button" data-story-sound data-i18n-aria-label="notifyUi.sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m11 4-5 4H3v8h3l5 4V4Z"/><path class="video-story-sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="video-story-sound-off" d="m16 9 5 6m0-6-5 6"/></svg></button>'+
   '<select class="video-story-rate" data-story-speed data-i18n-aria-label="videoStories.speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>'+
-  '<button type="button" class="video-story-player-button" data-story-close data-i18n-aria-label="common.close">×</button></div></header>'+
+  '<button type="button" class="video-story-player-button" data-story-close data-i18n-aria-label="common.close">×</button></div>'+
+  '<small data-story-view-notice hidden>'+leaf('viewNotice')+'</small></header>'+
   '<button type="button" class="video-story-player-button" data-story-toggle data-i18n-aria-label="player.play" disabled>'+storyIcon('<path fill="currentColor" d="M8 5L19 12 8 19Z"/>')+'</button>'+
   '<button type="button" class="video-story-player-button video-story-prev" data-story-step="-1" data-i18n-aria-label="duaUi.previous">‹</button>'+
   '<button type="button" class="video-story-player-button video-story-next" data-story-step="1" data-i18n-aria-label="duaUi.next">›</button>'+
@@ -295,17 +295,20 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
    }
   }finally{job.pending=false;}
  }
- const viewChoice=get('[data-view-choice]'),viewTotal=get('[data-view-total]');
+ const viewNotice=get('[data-story-view-notice]'),viewTotal=get('[data-view-total]');
  let selectedClip=0,viewStart=null,choice=null;
  const reported=new Set();
  const canIdentify=()=>actor&&!owner&&!ownerAccess()&&viewer&&viewer.collection!=='archive'&&personalDataAllowed()&&
   window.navigator?.doNotTrack!=='1'&&window.doNotTrack!=='1'&&!window.navigator?.globalPrivacyControl;
  const choiceKey=()=>'salah:story-name:'+actor;
  function readChoice(){
-  try{return window.localStorage.getItem(choiceKey());}catch{return null;}
+  try{
+   const stored=window.localStorage.getItem(choiceKey());
+   return stored===null||stored==='yes'?'yes':'no';
+  }catch{return 'no';}
  }
  function choiceMarkup(){
-  return '<span>'+leaf('askName')+'</span><div>'+['yes','no'].map(value=>
+  return '<span>'+leaf('nameSetting')+'</span><div>'+['yes','no'].map(value=>
    '<button type="button" data-name-choice="'+value+'" aria-pressed="'+(choice===value)+'">'+leaf(value==='yes'?'showName':'hideName')+'</button>'
   ).join('')+'</div>';
  }
@@ -319,11 +322,14 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   responseButtons.viewers.hidden=!allowed||!!responsePanel;
   responseButtons.viewers.setAttribute('aria-expanded',String(responsePanel==='viewers'));
   if(!allowed||!viewTotal.textContent)syncCount();
-  viewChoice.hidden=!!responsePanel||!canIdentify()||choice==='yes'||choice==='no';
-  if(!viewChoice.hidden){viewChoice.innerHTML=choiceMarkup();translateUi(viewChoice);}
+  syncNotice();
+ }
+ function syncNotice(){
+  viewNotice.hidden=!canIdentify()||choice!=='yes';
+  if(!viewNotice.hidden)translateUi(viewNotice);
  }
  function reportView(){
-  if(!alive()||!canIdentify()||choice!=='yes'||readChoice()!=='yes'||!viewStart||viewStart.actor!==actor||
+  if(!alive()||viewNotice.hidden||!canIdentify()||choice!=='yes'||readChoice()!=='yes'||!viewStart||viewStart.actor!==actor||
      viewStart.step!==playId||!viewStart.played||viewStart.sent||document.hidden)return;
   const params=engagementParams(),key=actor+'/'+params.id;
   viewStart.sent=true;
@@ -378,7 +384,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  });
  function clearEngagement(){
   stopBurst();
-  clearShare();peopleJob=null;viewTotal.textContent='';viewStart=null;viewChoice.hidden=true;viewChoice.replaceChildren();
+  clearShare();peopleJob=null;viewTotal.textContent='';viewStart=null;viewNotice.hidden=true;
   social=null;responsePanel=null;reply=null;socialPending=false;resumeAfterPanel=false;
   responses.replaceChildren();responses.hidden=true;engagement.hidden=true;engagementStatus.textContent='';
  }
@@ -436,6 +442,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  }
  async function loadEngagement(){
   if(!viewer)return;
+  syncNotice();
   const step=playId,account=actorEpoch,params=engagementParams();
   reply=viewer.replies.get(params.id)||{text:'',attempt:null};
   viewer.replies.set(params.id,reply);
@@ -604,6 +611,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  function syncOwner(){
   const allowed=ownerAccess();if(!alive()||allowed===owner)return;
   owner=allowed;editor.hidden=!owner;
+  if(viewer)syncNotice();
   if(viewer&&social){
    if(!allowed&&responsePanel==='viewers')showResponsePanel(null);
    else if(responsePanel==='react'){peopleJob=null;renderEngagement();}
@@ -999,7 +1007,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   if(viewStart&&!viewStart.sent&&!player.paused&&!player.seeking&&!document.hidden&&!responsePanel&&
      player.currentTime>viewStart.time&&viewStart.step===playId&&viewStart.actor===actor){
    viewStart.played=true;
-   if(choice==='yes')reportView();
+   if(choice==='yes'&&!viewNotice.hidden)reportView();
   }
   if(!player.paused&&player.currentTime!==lastPosition){lastPosition=player.currentTime;arm();}
   if(!scrub.disabled)scrub.value=String(player.currentTime);

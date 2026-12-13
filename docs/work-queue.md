@@ -484,3 +484,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 13 December 2026 · 584. Extend the existing Stories burst to all reaction choices and the heart button. Keep the 583 Stories announcement, expiry and receipt. Preserve removal, reduced motion and player controls.
 
 13 December 2026 · 585. Only verified owners can inspect unique opted-in viewers per story. No backfill. Retain the 583 announcement, receipt and expiry.
+
+13 December 2026 · 586. Show signed-in story views automatically without interrupting playback. Show the visibility notice and preserve previous hidden-name choices, device privacy signals and audience restrictions. No backend change or backfill.
