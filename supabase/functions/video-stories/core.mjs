@@ -48,7 +48,7 @@ export function storyUploadOptions(params,contentType){
  return {id:id.toLowerCase(),hours:Number(hours),highlighted:highlight==='1',mime};
 }
 
-export const STORY_REACTIONS = ['🤲', '❤️', '👍', '✨'];
+export const STORY_REACTIONS = ['🤲', '❤️', '👍', '🔥', '✨'];
 
 export function storyPoll(encoded) {
   if (encoded === null) return null;
