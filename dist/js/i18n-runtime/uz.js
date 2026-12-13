@@ -109,6 +109,7 @@ export default Object.freeze({
  "accountUi.signedInNicknameFailed": "Kirish tasdiqlandi. Taxallusni saqlab bo‘lmadi. Uni shu yerda o‘zgartirish mumkin.",
  "accountUi.signingIn": "Kirilmoqda…",
  "accountUi.verifyAndSignIn": "Tasdiqlash va kirish",
+ "accountUi.waitServer": "Server javobini kutyapmiz. Qayta bosish shart emas.",
  "accountUi.yourAccount": "Hisobingiz",
  "adhkarUi.accountChanged": "Akkaunt o‘zgardi. Hisoblagichni qayta oching.",
  "adhkarUi.addAndOpen": "Qo‘shish va ochish",

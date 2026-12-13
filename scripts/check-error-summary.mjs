@@ -268,6 +268,20 @@ assert.deepEqual(navigationRow,{version:549,route:'quran',kind:'promise',module:
 assert.match(errorSummaryRows([navigationRow]),/Коран[\s\S]*Не открылся плеер после возврата из списка сур/);
 navigation.reporter.dispose();
 
+const codes=[];
+const mail=fixture({version:589,send:async events=>{codes.push(...JSON.parse(JSON.stringify(events)));return {ok:true};}});
+assert.equal(mail.reporter.queueSlowCodeRequest(),undefined);
+mail.reporter.setEnabled(true);
+mail.nav.doNotTrack='1';assert.equal(mail.reporter.queueSlowCodeRequest(),undefined);
+mail.nav.doNotTrack='0';mail.doc.hidden=true;
+assert.equal(mail.reporter.queueSlowCodeRequest(),undefined);
+mail.doc.hidden=false;
+assert.ok(mail.reporter.queueSlowCodeRequest());
+await mail.reporter.flush();
+assert.deepEqual(codes,[{route:'account',kind:'slow',module:'app',screen:'phone',count:1}]);
+mail.reporter.dispose();
+console.log('PASS: consented slow code request signal carries no address, code or timing details.');
+
 assert.match(sql,/enable row level security/);assert.match(sql,/revoke all on all tables/);
 assert.ok(!/user_id|email|session_id|message|stack/.test(sql+testSql));
 assert.match(source,/on conflict do nothing returning id/);assert.match(source,/owner-access/);assert.match(source,/rate\.total\+units>100/);

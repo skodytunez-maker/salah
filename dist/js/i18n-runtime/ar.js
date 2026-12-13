@@ -109,6 +109,7 @@ export default Object.freeze({
  "accountUi.signedInNicknameFailed": "تم تأكيد تسجيل الدخول. تعذر حفظ الاسم المستعار. يمكنك تغييره هنا.",
  "accountUi.signingIn": "جارٍ تسجيل الدخول…",
  "accountUi.verifyAndSignIn": "التأكيد وتسجيل الدخول",
+ "accountUi.waitServer": "بانتظار رد الخادم. لا حاجة إلى الضغط مرة أخرى.",
  "accountUi.yourAccount": "حسابك",
  "adhkarUi.accountChanged": "تغير الحساب. أعد فتح العداد.",
  "adhkarUi.addAndOpen": "إضافة وفتح",

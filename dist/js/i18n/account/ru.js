@@ -83,6 +83,7 @@ export default Object.freeze({
   "accountUi.verifyAndSignIn": "Подтвердить и войти",
   "accountUi.resend": "Отправить новый код",
   "accountUi.changeEmail": "Изменить почту",
+  "accountUi.waitServer": "Ждём ответа сервера. Повторно нажимать не нужно.",
   "accountUi.resendWait": "Новый код можно отправить через {seconds} с.",
   "accountUi.newEmailSent": "Новое письмо отправлено. Введите код из последнего письма.",
   "accountUi.codeLength": "Введите код из письма: от 6 до 8 цифр.",

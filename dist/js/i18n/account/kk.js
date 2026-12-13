@@ -83,6 +83,7 @@ export default Object.freeze({
   "accountUi.verifyAndSignIn": "Растау және кіру",
   "accountUi.resend": "Жаңа код жіберу",
   "accountUi.changeEmail": "Поштаны өзгерту",
+  "accountUi.waitServer": "Сервердің жауабын күтіп отырмыз. Қайта басудың қажеті жоқ.",
   "accountUi.resendWait": "Жаңа кодты {seconds} с кейін жіберуге болады.",
   "accountUi.newEmailSent": "Жаңа хат жіберілді. Соңғы хаттағы кодты енгізіңіз.",
   "accountUi.codeLength": "Хаттағы кодты енгізіңіз: 6–8 цифр.",

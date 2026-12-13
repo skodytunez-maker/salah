@@ -109,6 +109,7 @@ export default Object.freeze({
  "accountUi.signedInNicknameFailed": "Вход подтверждён. Не удалось сохранить ник. Его можно изменить здесь.",
  "accountUi.signingIn": "Входим…",
  "accountUi.verifyAndSignIn": "Подтвердить и войти",
+ "accountUi.waitServer": "Ждём ответа сервера. Повторно нажимать не нужно.",
  "accountUi.yourAccount": "Ваш аккаунт",
  "adhkarUi.accountChanged": "Аккаунт изменился. Откройте счётчик снова.",
  "adhkarUi.addAndOpen": "Добавить и открыть",

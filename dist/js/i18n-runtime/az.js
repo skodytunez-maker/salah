@@ -109,6 +109,7 @@ export default Object.freeze({
  "accountUi.signedInNicknameFailed": "Giriş təsdiqləndi. Ləqəbi saxlamaq mümkün olmadı. Onu burada dəyişə bilərsiniz.",
  "accountUi.signingIn": "Daxil olunur…",
  "accountUi.verifyAndSignIn": "Təsdiqlə və daxil ol",
+ "accountUi.waitServer": "Serverin cavabını gözləyirik. Yenidən basmağa ehtiyac yoxdur.",
  "accountUi.yourAccount": "Hesabınız",
  "adhkarUi.accountChanged": "Hesab dəyişdi. Sayğacı yenidən açın.",
  "adhkarUi.addAndOpen": "Əlavə et və aç",

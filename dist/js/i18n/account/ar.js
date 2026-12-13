@@ -83,6 +83,7 @@ export default Object.freeze({
   "accountUi.verifyAndSignIn": "التأكيد وتسجيل الدخول",
   "accountUi.resend": "إرسال رمز جديد",
   "accountUi.changeEmail": "تغيير البريد",
+  "accountUi.waitServer": "بانتظار رد الخادم. لا حاجة إلى الضغط مرة أخرى.",
   "accountUi.resendWait": "يمكن إرسال رمز جديد بعد {seconds} ث.",
   "accountUi.newEmailSent": "تم إرسال رسالة جديدة. أدخل رمز آخر رسالة.",
   "accountUi.codeLength": "أدخل رمز الرسالة المكوّن من 6 إلى 8 أرقام.",

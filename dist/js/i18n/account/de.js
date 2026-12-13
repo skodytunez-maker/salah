@@ -83,6 +83,7 @@ export default Object.freeze({
   "accountUi.verifyAndSignIn": "Bestätigen und anmelden",
   "accountUi.resend": "Neuen Code senden",
   "accountUi.changeEmail": "E-Mail ändern",
+  "accountUi.waitServer": "Warte auf Antwort vom Server. Du musst nicht noch einmal tippen.",
   "accountUi.resendWait": "Ein neuer Code kann in {seconds} s gesendet werden.",
   "accountUi.newEmailSent": "Neue E-Mail gesendet. Den Code aus der neuesten Nachricht eingeben.",
   "accountUi.codeLength": "Den E-Mail-Code mit 6 bis 8 Ziffern eingeben.",

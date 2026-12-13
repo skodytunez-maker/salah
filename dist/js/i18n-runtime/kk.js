@@ -109,6 +109,7 @@ export default Object.freeze({
  "accountUi.signedInNicknameFailed": "Кіру расталды. Лақап атты сақтау мүмкін болмады. Оны осында өзгертуге болады.",
  "accountUi.signingIn": "Кіруде…",
  "accountUi.verifyAndSignIn": "Растау және кіру",
+ "accountUi.waitServer": "Сервердің жауабын күтіп отырмыз. Қайта басудың қажеті жоқ.",
  "accountUi.yourAccount": "Сіздің аккаунтыңыз",
  "adhkarUi.accountChanged": "Аккаунт өзгерді. Есептегішті қайта ашыңыз.",
  "adhkarUi.addAndOpen": "Қосу және ашу",

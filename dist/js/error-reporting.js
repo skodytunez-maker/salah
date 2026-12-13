@@ -306,6 +306,8 @@ export function createErrorReporter({
   },
   flush,
   queueTest:()=>record('script','app',true,'settings'),
+  // Account + slow + app identifies an OTP request still pending at eight seconds.
+  queueSlowCodeRequest:()=>record('slow','app',false,'account'),
   queuePlayerNavigationFailure:()=>record('promise','quran-navigation',false,'quran'),
   dispose(){
    disposed=true;stopTimer();active?.controller.abort();memory.clear();subscribers.clear();observer?.disconnect();
