@@ -68,6 +68,24 @@ Deno.serve(async(request:Request)=>{
   }
   if((archive||request.method!=='GET')&&!await isOwner(request))return reply({error:'owner_required'},403);
 
+  // Only the MFA-checked archive may read identities. Public engagement stays aggregate-only.
+  if(params.has('reactorPage')){
+   if(!archive||request.method!=='GET')return reply({error:'owner_required'},403);
+   const page=params.get('reactorPage')||'';
+   if(!id||!/^(0|[1-9]\d{0,5})$/.test(page))return reply({error:'invalid_request'},400);
+   const rows=await sql`select left(u.raw_user_meta_data->>'nickname',40) as nickname,e.liked,e.reaction
+    from salah_video_stories_private.engagement e
+    join salah_video_stories_private.stories s on s.id=e.story_id
+    join auth.users u on u.id=e.user_id
+    where e.story_id=${id}::uuid and s.published_at is not null and s.removed_at is null
+      and (e.liked or e.reaction is not null)
+    order by e.user_id limit 51 offset ${Number(page)*50}`;
+   return reply({reactors:rows.slice(0,50).map(r=>({
+    nickname:(r.nickname||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim(),
+    liked:r.liked===true,reaction:r.reaction
+   })),more:rows.length>50});
+  }
+
   if(request.method==='GET'){
    if(id===null){
     const rows=await sql`select id,published_at,expires_at,highlighted from salah_video_stories_private.stories

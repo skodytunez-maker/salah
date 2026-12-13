@@ -1,101 +1,109 @@
 {
   "schema": 1,
-  "version": 581,
-  "baseCommit": "94b44d7ff449475881e71a8bc4e7a04a650006c8",
-  "note": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged.",
-  "previousReleaseSource": "export const APP_VERSION=580;\nexport const APP_UPDATED_AT='2026-12-04';\nexport const APP_UPDATE_DATE='4 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":523,\"date\":\"2026-11-19\",\"changes\":[\"Темы переписок: восемь тёмных оформлений, свои обои и сохранение темы для каждой переписки на этом устройстве.\"]};\nexport const APP_NEWS_UNTIL='2026-11-26T23:59:59Z';\n",
+  "version": 582,
+  "baseCommit": "22e684d2f2063dfd913dd7bac386eef2ffe315bd",
+  "note": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features.",
+  "previousReleaseSource": "export const APP_VERSION=581;\nexport const APP_UPDATED_AT='2026-12-13';\nexport const APP_UPDATE_DATE='13 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":523,\"date\":\"2026-11-19\",\"changes\":[\"Темы переписок: восемь тёмных оформлений, свои обои и сохранение темы для каждой переписки на этом устройстве.\"]};\nexport const APP_NEWS_UNTIL='2026-11-26T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/quran.css",
-      "reason": "Compact ordinary phone reader. Keep basmala separate in both script editions and fallback, preserve 6236 numbered ayat and verify layout."
+      "path": "supabase/migrations/20261213124500_story_fire_reaction.sql",
+      "reason": "Permit the fire emoji in the existing story reaction check without changing saved responses or permissions."
     },
     {
-      "path": "dist/js/quran-reader-script.js",
-      "reason": "Compact ordinary phone reader. Keep basmala separate in both script editions and fallback, preserve 6236 numbered ayat and verify layout."
+      "path": "supabase/functions/video-stories/core.mjs",
+      "reason": "Accept the fire emoji in the story interaction allowlist."
     },
     {
-      "path": "scripts/check-quran-reader-script.mjs",
-      "reason": "Compact ordinary phone reader. Keep basmala separate in both script editions and fallback, preserve 6236 numbered ayat and verify layout."
+      "path": "supabase/functions/video-stories/index.ts",
+      "reason": "Return paginated nicknames with likes and reactions for a single story after existing owner MFA archive verification only. No vote identities or changes to owner-access."
     },
     {
-      "path": "scripts/check-quran-reader-width.mjs",
-      "reason": "Compact ordinary phone reader. Keep basmala separate in both script editions and fallback, preserve 6236 numbered ayat and verify layout."
+      "path": "dist/js/video-stories.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
     },
     {
-      "path": "dist/js/account-reading-context.js",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "dist/js/quran-reading-progress.js",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "dist/js/quran-mushaf-listening.js",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "dist/js/quran-mushaf.js",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "scripts/check-quran-mushaf.mjs",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "scripts/check-account-reading-context.mjs",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "supabase/migrations/20261213070000_reading_total.sql",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "supabase/functions/account-presence/index.ts",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "dist/js/account-presence.js",
-      "reason": "Separate the latest rendered position from bounded account-scoped visible reading coverage. Owner card receives the highest aggregate only."
-    },
-    {
-      "path": "dist/js/i18n/quran/ru.js",
-      "reason": "Identify the SALAH Russian transcription for following along with the reciter."
-    },
-    {
-      "path": "scripts/check-quran-mushaf-offline.mjs",
-      "reason": "Exercise the real reading coverage module during offline page changes in the isolated DOM."
-    },
-    {
-      "path": "dist/js/quran.js",
-      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
-    },
-    {
-      "path": "scripts/check-quran-library-language.mjs",
-      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
-    },
-    {
-      "path": "scripts/check-quran-reading-progress.mjs",
-      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
-    },
-    {
-      "path": "dist/sw.js",
-      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
+      "path": "dist/css/video-stories.css",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
     },
     {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
-    },
-    {
-      "path": "dist/privacy.html",
-      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
+      "path": "dist/sw.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "SALAH 581: reading layout, separate opening and letter cues, swipe between surahs and account-scoped page counting. Owner API and profile stay unchanged."
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "scripts/check-video-stories.mjs",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/ru.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/en.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/ar.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/de.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/uz.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/az.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/kk.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/tg.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "SALAH 582: Stories only. Multi-clip creation, playback, sharing, owner-only reaction names and animated fire. No changes to owner-access or other features."
     }
   ],
   "generated": [
@@ -2627,11 +2635,11 @@
     },
     {
       "path": "dist/js/account-presence.js",
-      "sha": "4bb91b720b0ed4574c1daba7158bd8dee2102935"
+      "sha": "8af663cbbc2926d7c9c8b2b8b3ec358d83856ab0"
     },
     {
       "path": "dist/js/account-reading-context.js",
-      "sha": "e870b1b44bb3ede8c7fd8c4c820eb165e68c4993"
+      "sha": "ac757823963988172397b2dd134a3cae66530f22"
     },
     {
       "path": "dist/js/account-referrals.js",
@@ -2723,7 +2731,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "1672a25a77da0a540bda3ae2606deb55bc3d030c"
+      "sha": "3f4805ea6b9069390687520ae4de25f46d3d714f"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3063,7 +3071,7 @@
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "9ef5c2b1af0699167e04be037d4575198e5da5bf"
+      "sha": "80c151037d31569a353a1502391a79f5f802a71d"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
@@ -3775,7 +3783,7 @@
     },
     {
       "path": "dist/js/i18n/quran/ru.js",
-      "sha": "e9c68dacf2899c9a03f2f171152d182d557b0f76"
+      "sha": "8c2d6712190955bd8dd537698e36fc0ad6de3367"
     },
     {
       "path": "dist/js/i18n/quran/tg.js",
@@ -4599,7 +4607,7 @@
     },
     {
       "path": "dist/js/quran-mushaf-listening.js",
-      "sha": "a7e4c5a3444f1bf65669f166a5cb651625f92f91"
+      "sha": "cb3ba983a0bb7ddc4015e315d16c361497a4acbe"
     },
     {
       "path": "dist/js/quran-mushaf-offline.js",
@@ -4627,7 +4635,7 @@
     },
     {
       "path": "dist/js/quran-mushaf.js",
-      "sha": "65f0d6a92fc2afada2b3b58e8840e22190bf5bf4"
+      "sha": "c745db367add1a18e242acee199b74a95f03d4c9"
     },
     {
       "path": "dist/js/quran-nature-audio.js",
@@ -4683,11 +4691,11 @@
     },
     {
       "path": "dist/js/quran-reader-script.js",
-      "sha": "77ee4501900bdb70209d6488ac314727452cf470"
+      "sha": "f41d7b96d76db3ba8d7d91bbb24f229712c8747d"
     },
     {
       "path": "dist/js/quran-reading-progress.js",
-      "sha": "3cb71c3664461fbf8db212bd1490d301cc5fe5fd"
+      "sha": "480dcc99007c4588504222571afd268bfe6d4b13"
     },
     {
       "path": "dist/js/quran-reciter-audience.js",
@@ -4771,7 +4779,7 @@
     },
     {
       "path": "dist/js/quran.js",
-      "sha": "30a22a55dd372e8ff9dda82f8065527edbcf3432"
+      "sha": "286705e5df0d56c76cfbe82eb83de58b10b83015"
     },
     {
       "path": "dist/js/radio-candidates.js",
@@ -5247,7 +5255,7 @@
     },
     {
       "path": "dist/privacy.html",
-      "sha": "8554f5e2ba6bb8586b3fa423206ee9413f2e4073"
+      "sha": "e3014cfeb95b276014eb3593c343e027d6912f5e"
     },
     {
       "path": "dist/qibla.css",
@@ -5259,7 +5267,7 @@
     },
     {
       "path": "dist/quran.css",
-      "sha": "3137aa53bc81883bc3ff319e0e62f759168cd5c5"
+      "sha": "8b3f6ca6d18e9074e6e31bae2d92c76a8d7dfd28"
     },
     {
       "path": "dist/reciter-portrait-credits.html",
@@ -5287,7 +5295,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "b195072de9beae09ac9000fee304f68677c0e135"
+      "sha": "a4bd8b7948859a767c5214b03f53fdeaceb5eea2"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5835,7 +5843,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "459438be9addcbc4a60834db08463e46077ce353"
+      "sha": "03535a6768ee02aac664a90856a545b3b591a1d2"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6767,7 +6775,7 @@
     },
     {
       "path": "scripts/check-account-reading-context.mjs",
-      "sha": "0a5aae8a976c07843a2a7a729b573a8da893a011"
+      "sha": "40d98e89ba413153dc89bed39572d55e1eec2fe1"
     },
     {
       "path": "scripts/check-account-referrals.mjs",
@@ -7611,7 +7619,7 @@
     },
     {
       "path": "scripts/check-quran-library-language.mjs",
-      "sha": "a8529ea1bb374cb471fdabdde816945390b49dd5"
+      "sha": "4ef879d1e4f877a81b53e8d809fdf66c1a6f5b8d"
     },
     {
       "path": "scripts/check-quran-listen-share.mjs",
@@ -7631,11 +7639,11 @@
     },
     {
       "path": "scripts/check-quran-mushaf-offline.mjs",
-      "sha": "e11bc6d7504380b41ffe6d77bccd37a93e9c4b61"
+      "sha": "43c4b7a0bbc63d4acac473c688db210e9bf875a1"
     },
     {
       "path": "scripts/check-quran-mushaf.mjs",
-      "sha": "07de08828f2074249d2fe712b57cfcf0987aefab"
+      "sha": "579b4750a2aa79ac30debd711d6a2928ef1407d0"
     },
     {
       "path": "scripts/check-quran-nature-audio.mjs",
@@ -7703,15 +7711,15 @@
     },
     {
       "path": "scripts/check-quran-reader-script.mjs",
-      "sha": "572ab29d0ffc2da3732eb96f32f7f7789126b6ce"
+      "sha": "6708cc5995c641f9a34c65922f9cb7be2e0523fc"
     },
     {
       "path": "scripts/check-quran-reader-width.mjs",
-      "sha": "967fd6d6251ef090a9a642dd0d86d37dce458126"
+      "sha": "9fad183ea9379c94a5425f2f42c38c1a253cba60"
     },
     {
       "path": "scripts/check-quran-reading-progress.mjs",
-      "sha": "db68c2d859972cdc1aa334d3a06fb20f92803771"
+      "sha": "4fad634ae7f7ebd09d1682faa621214c3f30ec96"
     },
     {
       "path": "scripts/check-quran-recognition.mjs",
@@ -8271,7 +8279,7 @@
     },
     {
       "path": "supabase/functions/account-presence/index.ts",
-      "sha": "38fe67af9eaae2f744cb2e908158644163f1515e"
+      "sha": "2eac3ceb9dd703aae6d6dac8fc43c3f18ba4f8db"
     },
     {
       "path": "supabase/functions/account-referrals/ajr-summary.mjs",
@@ -8972,6 +8980,10 @@
     {
       "path": "tests/support/check-unlink.cjs",
       "sha": "3882645ac7dd7b3ec4a2461f022ee742152ecb43"
+    },
+    {
+      "path": "supabase/migrations/20261213070000_reading_total.sql",
+      "sha": "3fa7bcad391c2d2170b91312d927a32bf590b69b"
     }
   ]
 }

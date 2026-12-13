@@ -112,7 +112,25 @@ for(let attempt=0;attempt<2;attempt++){
  assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'like',value:true}})).data.likes,1);
  assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'🤲'}})).data.reaction,'🤲');
 }
+await db.exec('begin;'+await readFile(new URL('../supabase/migrations/20261213124500_story_fire_reaction.sql',import.meta.url),'utf8')+'commit;');
+assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'🔥'}})).data.reactionCounts['🔥'],1);
+assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'❌'}})).status,400);
 assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:null}})).data.reaction,null);
+assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:'🤲'}})).data.reaction,'🤲');
+await db.exec("alter table auth.users add column raw_user_meta_data jsonb");
+await sql`update auth.users set raw_user_meta_data='{"nickname":"Test nickname","private":"hidden"}' where id=${personA}::uuid`;
+const peopleQuery='?archive=1&reactorPage=0&id='+third;
+for(const token of [null,unverified,viewerA]){
+ assert.equal((await request(peopleQuery,{token})).status,403);
+}
+assert.equal((await request('?reactorPage=0&id='+third,{token:verified})).status,403);
+assert.equal((await request(peopleQuery.replace('Page=0','Page=-1'),{token:verified})).status,400);
+assert.deepEqual((await request(peopleQuery,{token:verified})).data,{reactors:[{nickname:'Test nickname',liked:true,reaction:'🤲'}],more:false});
+assert.equal(JSON.stringify((await engagementRequest(third)).data).includes('Test nickname'),false);
+assert.deepEqual((await request(peopleQuery.replace(third,second),{token:verified})).data.reactors,[]);
+assert.equal((await engagementRequest(third,{token:viewerA,change:{action:'react',value:null}})).data.reaction,null);
+assert.equal((await request(peopleQuery,{token:verified})).data.reactors[0].reaction,null);
+console.log('PASS: owner-only reaction names, no voter-only accounts or private metadata, no public or removed-story disclosure.');
 assert.equal((await engagementRequest(third,{token:viewerB})).data.liked,false);
 const comment={action:'comment',text:'Ас-саляму алейкум!',id:commentId,userId:personB};
 for(let attempt=0;attempt<2;attempt++){
@@ -142,12 +160,28 @@ console.log('PASS: owner MFA gate, bounded storage, upload retry, expiration at 
 const window=new Window({url:'https://test.invalid/#more'}),document=window.document;
 let playbackClaims=0;
 const viewSource=await readFile(new URL('../dist/js/video-stories.js',import.meta.url),'utf8');
+let tickCapture,clockOffset=0;
+const clock=class extends Date{static now(){return Date.now()+clockOffset;}};
+const completePart=()=>{clockOffset=55100;try{tickCapture();}finally{clockOffset=0;}};
 const view=vm.runInNewContext(viewSource.replace(/^import .*\n/gm,'').replace(/^export /gm,'')+'\n({videoStoriesMarkup,mountVideoStories,mountHomeVideoStories})',{
- window,document,MutationObserver:window.MutationObserver,AbortController,AbortSignal,crypto,URL,URLSearchParams,Date,Intl,setInterval,clearInterval,
- fetch:async()=>Response.json({items:shared}),esc,uiLeaf,t,getLocale,translateUi:()=>{},subscribeLanguage:()=>()=>{},OWNER_PROJECT_URL:'https://test.invalid',OWNER_PUBLIC_KEY:'local fixture',
+ window,document,MutationObserver:window.MutationObserver,AbortController,AbortSignal,crypto,URL,URLSearchParams,Date:clock,Intl,clearInterval,setTimeout,clearTimeout,
+ setInterval:(fn,delay)=>{if(delay===150){tickCapture=fn;return;}return setInterval(fn,delay);},
+ fetch:async(url,opts)=>String(url).endsWith('.mp4')?new Response(video,{headers:{'content-type':'video/mp4'}}):Response.json({items:shared}),esc,uiLeaf,t,getLocale,translateUi:()=>{},subscribeLanguage:()=>()=>{},OWNER_PROJECT_URL:'https://test.invalid',OWNER_PUBLIC_KEY:'local fixture',
  registerPlayback:()=>()=>{},claimPlayback:()=>{playbackClaims++;},setForegroundAudio:()=>{},createPlayerWindowHistory,
 });
 document.body.innerHTML=view.videoStoriesMarkup();
+const storyStyle=document.createElement('style');
+storyStyle.textContent=await readFile(new URL('../dist/css/video-stories.css',import.meta.url),'utf8');
+document.head.append(storyStyle);
+const storyCss=selector=>window.getComputedStyle(document.querySelector(selector));
+assert.equal(storyCss('.video-story-inputs').display,'grid');
+assert.equal(storyCss('.video-story-actions').display,'flex');
+assert.equal(storyCss('.video-story-stage video').objectFit,'contain');
+assert.equal(document.querySelector('.video-story-stage [data-story-step="1"]').type,'button');
+assert.equal(storyCss('.video-story-form input[name=highlight]').width,'22px');
+assert.equal(storyCss('.video-story-form input[name=highlight]').height,'22px');
+assert.equal(storyCss('.video-story-form .button-row').display,'grid');
+storyStyle.remove();
 const root=document.body.firstElementChild,camera=root.querySelector('[capture]'),form=root.querySelector('form');
 assert.equal(camera.getAttribute('capture'),'user');
 assert.deepEqual([...form.querySelectorAll('option')].map(option=>option.value),['24','48']);
@@ -162,6 +196,10 @@ let viewSocial=newStorySocial();
 let shared=[],attempts=[];
 const unmount=view.mountVideoStories(root,{watchActor:fn=>{onActorChange=actor=>{viewSocial=newStorySocial();fn(actor);};onActorChange('test-account');return ()=>{};},ownerAccess:()=>true,confirmAccess:async()=>true,observeAccess:()=>()=>{},resolveMedia:value=>value,request:async(params,options)=>{
 
+ if(params.reactorPage!==undefined){
+  assert.equal(options.owner,true);assert.equal(params.archive,'1');
+  return {reactors:[{nickname:'<img src=x>',liked:true,reaction:'🤲'}],more:false};
+ }
  if(params.engagement){
   if(options.method==='POST'){
    const change=JSON.parse(options.body);
@@ -210,6 +248,34 @@ assert.equal(viewer.hidden,false);assert.equal(list.hidden,true);assert.equal(wi
 assert.ok(window.history.state.salahStoryViewer);
 assert.equal(player.getAttribute('src'),'https://test.invalid/'+attempts[0]+'.mp4');
 
+const stage=viewer.querySelector('.video-story-stage'),surface=stage.querySelector('[data-story-toggle]');
+const nextTap=stage.querySelector('[data-story-step="1"]'),prevTap=stage.querySelector('[data-story-step="-1"]');
+const press=(target,type,x=142)=>target.dispatchEvent(new window.PointerEvent(type,{bubbles:true,pointerType:'touch',pointerId:29,clientX:x,clientY:120,button:0,isPrimary:true}));
+const tap=target=>target.dispatchEvent(new window.MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+let starts=0,stops=0;
+Object.defineProperty(document,'hidden',{value:false,configurable:true});
+Object.defineProperty(player,'paused',{value:false,writable:true,configurable:true});
+player.pause=()=>{stops++;player.paused=true;player.dispatchEvent(new window.Event('pause'));};
+player.play=async()=>{starts++;player.paused=false;player.dispatchEvent(new window.Event('play'));};
+const waitHold=()=>new Promise(resolve=>setTimeout(resolve,300));
+assert.ok(surface,'A story needs a central play/pause target');
+press(nextTap,'pointerdown');await waitHold();assert.equal(player.paused,true);
+press(nextTap,'pointerup');tap(nextTap);await settle();
+assert.equal(starts,1);assert.equal(stops,1);
+assert.equal(player.getAttribute('src'),'https://test.invalid/'+attempts[0]+'.mp4','Release after holding cannot skip a story');
+surface.click();assert.equal(player.paused,true);
+press(surface,'pointerdown');await waitHold();press(surface,'pointerup');tap(surface);
+assert.equal(starts,1,'A hold on an already paused story cannot resume it');
+surface.click();assert.equal(starts,2);
+press(nextTap,'pointerdown');press(nextTap,'pointermove',76);press(nextTap,'pointerup',76);tap(nextTap);
+assert.equal(player.getAttribute('src'),'https://test.invalid/'+attempts[0]+'.mp4','A drag cannot skip a story');
+press(surface,'pointerdown');await waitHold();
+Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new window.Event('visibilitychange'));
+press(surface,'pointerup');tap(surface);
+Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new window.Event('visibilitychange'));
+await settle();assert.equal(starts,2,'Backgrounding must not restart a held video');
+console.log('PASS: story tap, hold to pause, release on the same clip, manual pause, drag suppression and background cancellation.');
+surface.click();assert.equal(player.paused,false);
 const socialPanel=viewer.querySelector('[data-story-engagement]');
 const responsePanel=viewer.querySelector('[data-story-responses]');
 assert.equal(socialPanel.hidden,false);
@@ -219,27 +285,81 @@ assert.equal(action('like').getAttribute('aria-pressed'),'true');
 action('react').click();
 responsePanel.querySelector('[data-story-reaction="🤲"]').click();await settle();
 assert.equal(action('react').textContent,'🤲');
+const originalAnimation=window.HTMLElement.prototype.animate;
+let flights=0;
+window.HTMLElement.prototype.animate=()=>{flights++;};
+const oldBounds=viewer.getBoundingClientRect;
+viewer.getBoundingClientRect=()=>({left:0,top:0,width:375,height:812});
+const fire=async()=>{if(responsePanel.hidden)action('react').click();responsePanel.querySelector('[data-story-reaction="🔥"]').click();await settle();};
+const originalMotion=window.matchMedia;
+window.matchMedia=()=>({matches:false});
+await fire();assert.equal(action('react').textContent,'🔥');
+assert.equal(flights,36);assert.equal(viewer.querySelector('.story-fire-burst').getAttribute('aria-hidden'),'true');
+await fire();assert.equal(viewer.querySelector('.story-fire-burst'),null);assert.equal(flights,36);
+window.matchMedia=()=>({matches:true});await fire();assert.equal(flights,36);assert.ok(action('react').classList.contains('story-confirmed'));
+window.matchMedia=originalMotion;window.HTMLElement.prototype.animate=originalAnimation;viewer.getBoundingClientRect=oldBounds;
+action('react').click();responsePanel.querySelector('[data-story-reaction="🤲"]').click();await settle();
+console.log('PASS: verified fire reaction, animated burst, remove and reduced motion.');
+responsePanel.querySelector('[data-people-page]').click();await settle();
+assert.ok(responsePanel.querySelector('[data-reactors]').textContent.includes('<img src=x>'));
+assert.equal(responsePanel.querySelector('[data-reactors] img'),null);
+assert.ok(responsePanel.querySelector('[data-reactors]').textContent.includes('🤲'));
+const testFile=window.File;window.File=File;
+let shareArgs;
+window.navigator.canShare=payload=>payload.files?.[0]?.type==='video/mp4';
+window.navigator.share=async payload=>{shareArgs=payload;throw new DOMException('Cancelled','AbortError');};
+action('share').click();await settle();await settle();
+assert.equal(player.paused,true);
+assert.equal(shareArgs,undefined);
+assert.match(responsePanel.querySelector('[data-save-clip]').href,/^blob:/);
+responsePanel.querySelector('[data-share-send]').click();await settle();
+assert.deepEqual(Object.keys(shareArgs),['files']);
+assert.deepEqual(new Uint8Array(await shareArgs.files[0].arrayBuffer()),video);
+assert.ok(responsePanel.querySelector('[data-share-send]'),'Cancellation is not a failure');
+window.navigator.canShare=()=>false;
+action('react').click();action('share').click();await settle();await settle();
+assert.ok(responsePanel.querySelector('[data-save-clip]'));
+assert.equal(responsePanel.querySelector('[data-share-send]'),null);
+window.File=testFile;
+console.log('PASS: safe reaction names, share a real file on tap only, cancel, download fallback.');
 action('poll').click();
+assert.equal(responsePanel.querySelector('.video-story-poll-options progress'),null,'No empty totals before the first vote');
 responsePanel.querySelector('[data-story-vote="1"]').click();await settle();
 assert.equal(responsePanel.querySelector('[data-story-vote="1"]').getAttribute('aria-pressed'),'true');
 assert.equal(responsePanel.querySelector('[data-story-vote="0"]').disabled,true);
+assert.deepEqual([...responsePanel.querySelectorAll('.video-story-poll-options progress')].map(bar=>bar.value),[0,1,0]);
+assert.match(responsePanel.querySelector('[data-story-vote="1"] small').textContent,/100/);
 action('comment').click();
 let textarea=responsePanel.querySelector('textarea');
+assert.equal(document.activeElement,textarea,'Reply opens directly on the private input');
+assert.ok(action('like').querySelector('svg'));assert.ok(action('poll').querySelector('svg'));
 textarea.value='<em>Мой комментарий</em>';
 textarea.dispatchEvent(new window.Event('input',{bubbles:true}));
 textarea.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
 assert.equal(player.getAttribute('src'),'https://test.invalid/'+attempts[0]+'.mp4','Editing a comment must not navigate between stories');
+viewer.querySelector('[data-story-step="1"]').click();
+assert.equal(responsePanel.hidden,true);
+action('comment').click();await settle();
+assert.equal(player.getAttribute('src'),'https://test.invalid/'+attempts[0]+'.mp4','Dismissing a reply must not skip the story');
+assert.equal(responsePanel.querySelector('textarea').value,textarea.value);
 const sendComment=()=>responsePanel.querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
 failNextComment=true;
 sendComment();await settle();assert.equal(responsePanel.querySelector('textarea').value,textarea.value);
+responsePanel.querySelector('[data-story-response-close]').click();
+press(nextTap,'pointerdown');press(nextTap,'pointerup');tap(nextTap);await settle();
+assert.equal(player.getAttribute('src'),'https://test.invalid/'+second+'.mp4');
+action('comment').click();assert.equal(responsePanel.querySelector('textarea').value,'','No draft crossover between stories');
+surface.click();prevTap.click();await settle();action('comment').click();
+assert.equal(responsePanel.querySelector('textarea').value,textarea.value,'Keep failed reply when revisiting a story');
 sendComment();await settle();assert.equal(commentIds.length,2);assert.equal(commentIds[0],commentIds[1]);
 assert.equal(responsePanel.querySelector('li').textContent,'<em>Мой комментарий</em>');
 assert.equal(responsePanel.querySelector('li em'),null);
 assert.equal(responsePanel.querySelector('textarea').value,'');
+const unsent=responsePanel.querySelector('textarea');unsent.value='private';unsent.dispatchEvent(new window.Event('input',{bubbles:true}));
 onActorChange('another-account');
 await settle();
 assert.equal(responsePanel.hidden,true);assert.equal(action('like').getAttribute('aria-pressed'),'false');
-action('comment').click();assert.equal(responsePanel.querySelector('li'),null);
+action('comment').click();assert.equal(responsePanel.querySelector('li'),null);assert.equal(responsePanel.querySelector('textarea').value,'');
 responsePanel.querySelector('[data-story-response-close]').click();
 assert.equal(responsePanel.hidden,true);
 
@@ -247,7 +367,7 @@ assert.equal(window.localStorage.getItem('salah:video-stories-seen'),null);
 player.dispatchEvent(new window.Event('playing'));
 assert.deepEqual(JSON.parse(window.localStorage.getItem('salah:video-stories-seen')),[attempts[0]]);
 assert.equal(homeSlot.firstElementChild.classList.contains('is-unseen'),true);
-Object.defineProperties(player,{duration:{value:30},currentTime:{value:12},paused:{value:false}});
+Object.defineProperties(player,{duration:{value:30},currentTime:{value:12}});player.paused=false;
 player.dispatchEvent(new window.Event('play'));
 assert.equal(player.muted,true);assert.equal(playbackClaims,0,'Muted stories leave ongoing audio alone');
 viewer.querySelector('[data-story-sound]').click();player.dispatchEvent(new window.Event('volumechange'));
@@ -263,8 +383,134 @@ player.dispatchEvent(new window.Event('playing'));
 assert.equal(homeSlot.firstElementChild.classList.contains('is-unseen'),false);
 window.history.replaceState({},'',route);window.dispatchEvent(new window.PopStateEvent('popstate'));
 assert.equal(viewer.hidden,true);assert.equal(list.hidden,false);
+assert.deepEqual([...list.querySelectorAll('.story-series progress')].map(bar=>bar.value),[1,1],'Back updates watched stripes');
 assert.equal(document.activeElement?.getAttribute('data-story-play'),attempts[0],'Back restores focus to the initiating story');
 assert.equal(player.hasAttribute('src'),false);assert.equal(window.location.href,route);
-unmountHome();unmount();await window.happyDOM.close();
+const archiveClip=list.querySelector('[data-archive="1"]');
+archiveClip.click();await settle();
+assert.equal(action('share').hidden,true,'Never export private archive grants');
+action('react').click();await settle();
+assert.ok(responsePanel.querySelector('[data-people-page]'));
+unmountHome();unmount();
+{
+ document.body.innerHTML=view.videoStoriesMarkup();
+ const wrapper=document.body.firstElementChild;
+ for(const el of wrapper.querySelectorAll('video')){el.pause=()=>{};el.load=()=>{};el.play=async()=>{};}
+ let release;
+ const closing=view.mountVideoStories(wrapper,{ownerAccess:()=>false,confirmAccess:async()=>false,
+  observeAccess:()=>()=>{},watchActor:()=>()=>{},resolveMedia:v=>v,openStories:shared,
+  request:async(params,opts)=>{
+   if(params.engagement)return newStorySocial();
+   if(params.id&&!opts.owner)return new Promise(resolve=>{release=resolve;});
+   return params.id?{url:'https://test.invalid/demo.mp4'}:{items:shared};
+  }});
+ await settle();
+ const guestAction=name=>wrapper.querySelector('[data-story-action="'+name+'"]');
+ guestAction('react').click();
+ assert.equal(wrapper.querySelector('[data-people-page]'),null);
+ guestAction('share').click();
+ assert.ok(release);
+ wrapper.querySelector('[data-story-response-close]').click();
+ release({url:'https://test.invalid/demo.mp4'});await settle();
+ assert.equal(wrapper.querySelector('[data-save-clip]'),null);
+ closing();
+ console.log('PASS: archive cannot be exported, guest cannot list identities, closed share ignores late download.');
+}
+// Exercise the real composer with a deterministic MP4 recorder and no physical camera.
+{
+ document.body.innerHTML=view.videoStoriesMarkup();
+ const wrapper=document.body.firstElementChild,editor=wrapper.querySelector('form');
+ const film=wrapper.querySelector('[data-series-start]'),stop=wrapper.querySelector('[data-series-stop]');
+ const media=editor.querySelector('video'),send=editor.querySelector('[type=submit]');
+ for(const el of wrapper.querySelectorAll('video')){el.pause=()=>{};el.load=()=>{};el.play=async()=>{};}
+ Object.defineProperty(media,'duration',{value:25,configurable:true});
+ Object.defineProperty(document,'hidden',{value:false,configurable:true});
+ Object.defineProperty(wrapper.querySelector('[data-series-live] video'),'srcObject',{value:null,writable:true});
+ let grant=0,stopped=0,recorder,fail=true,track,waitForPermission,allowed=true,accessChanged;
+ const remove=editor.querySelector('[data-series-remove]'),earlier=editor.querySelector('[data-series-earlier]'),later=editor.querySelector('[data-series-later]');
+ const partButtons=()=>[...editor.querySelectorAll('.series-parts button')];
+ const cancel=()=>editor.querySelector('[data-story-discard]').click();
+ const metadata=seconds=>{Object.defineProperty(media,'duration',{value:seconds,configurable:true});media.onloadedmetadata();};
+ Object.defineProperty(window,'Blob',{value:Blob,configurable:true});
+ Object.defineProperty(window.navigator,'mediaDevices',{value:{getUserMedia:async()=>{
+  grant++;if(waitForPermission)await waitForPermission;
+  track=new window.EventTarget();track.stop=()=>{stopped++;};
+  return{getTracks:()=>[track]};
+ }},configurable:true});
+ window.MediaRecorder=class{
+  static isTypeSupported(type){return type==='video/mp4';}
+  start(){recorder=this;this.state='recording';}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob([video])});this.onstop();}
+ };
+ const sent=[],published=[];
+ const close=view.mountVideoStories(wrapper,{ownerAccess:()=>allowed,confirmAccess:async()=>true,watchActor:()=>()=>{},observeAccess:fn=>{accessChanged=fn;return()=>{};},request:async(params,options)=>{
+  if(options.method!=='POST')return {items:published.slice().reverse()};
+  sent.push({id:params.id,poll:options.poll});
+  if(sent.length===2&&fail){fail=false;throw Error('offline');}
+  const item={id:params.id,publishedAt:new Date(Date.now()+published.length*1000).toISOString(),expiresAt:new Date(Date.now()+86400000).toISOString(),highlighted:false};
+  published.push(item);return {item};
+ }});
+ assert.equal(grant,0);assert.equal(film.hidden,false);
+ await film.onclick();assert.equal(grant,1);const initial=recorder;
+ assert.equal(wrapper.querySelectorAll('[data-series-live] progress').length,5);
+ completePart();assert.notEqual(initial,recorder);assert.equal(grant,1);assert.equal(stopped,0);
+ stop.onclick();assert.equal(stopped,1);
+ assert.equal(editor.hidden,false);assert.equal(sent.length,0);
+ assert.equal(wrapper.querySelectorAll('.series-parts button').length,2);
+ media.onloadedmetadata();media.onloadedmetadata();media.onloadedmetadata();
+ assert.equal(send.disabled,false);
+ editor.elements.pollQuestion.value='Test?';editor.elements.pollChoice1.value='A';editor.elements.pollChoice2.value='B';
+ const submit=()=>editor.onsubmit({preventDefault(){}});
+ await submit();assert.equal(published.length,1);assert.equal(send.disabled,false);
+ assert.equal(remove.disabled,true);assert.equal(later.disabled,true);
+ remove.click();assert.equal(partButtons().length,2);
+ await submit();await settle();
+ assert.equal(published.length,2);assert.equal(sent.length,3);
+ assert.equal(sent[1].id,sent[2].id);assert.notEqual(sent[0].id,sent[1].id);
+ assert.equal(sent[0].poll.question,'Test?');assert.equal(sent[1].poll,null);
+ assert.equal(wrapper.querySelectorAll('.story-series progress').length,2);
+ assert.equal(wrapper.querySelector('.story-series').dataset.storyPlay,published[0].id);
+ const gallery=wrapper.querySelector('input[multiple]');
+ Object.defineProperty(gallery,'files',{value:[new File([video],'a.mp4'),new File([video],'b.mov')]});
+ gallery.onchange();assert.equal(wrapper.querySelectorAll('.series-parts button').length,2);
+ metadata(61);assert.equal(send.disabled,true);
+ editor.elements.pollQuestion.value='Keep this?';
+ window.confirm=()=>false;remove.click();assert.equal(partButtons().length,2);
+ window.confirm=()=>true;remove.click();metadata(22);
+ assert.equal(send.disabled,false);assert.equal(editor.elements.pollQuestion.value,'Keep this?');
+ assert.equal(editor.querySelector('[data-series-preview]').hidden,true);
+ cancel();gallery.onchange();metadata(12);metadata(23);metadata(12);
+ assert.equal(earlier.disabled,true);const url=media.src;
+ later.click();assert.equal(media.src,url);assert.equal(later.disabled,true);
+ assert.equal(partButtons()[1].getAttribute('aria-pressed'),'true');
+ assert.match(partButtons()[0].textContent,/0:23/);
+ earlier.click();assert.equal(earlier.disabled,true);
+ cancel();
+ await film.onclick();completePart();const interrupted=recorder;
+ track.readyState='ended';track.dispatchEvent(new window.Event('ended'));
+ assert.equal(stopped,2);assert.equal(recorder,interrupted);assert.equal(editor.hidden,false);
+ assert.equal(partButtons().length,2);assert.equal(send.disabled,true);assert.equal(sent.length,3);
+ interrupted.onstop?.();assert.equal(partButtons().length,2);
+ cancel();await film.onclick();completePart();
+ Object.defineProperty(document,'hidden',{value:true,configurable:true});
+ document.dispatchEvent(new window.Event('visibilitychange'));
+ assert.equal(stopped,3);assert.equal(partButtons().length,2);
+ Object.defineProperty(document,'hidden',{value:false,configurable:true});
+ document.dispatchEvent(new window.Event('visibilitychange'));await settle();
+ assert.equal(stopped,3);assert.equal(grant,3);cancel();
+ await film.onclick();completePart();recorder.stop=()=>{throw Error('interrupted');};
+ stop.click();assert.equal(stopped,4);assert.equal(partButtons().length,1);cancel();
+ await film.onclick();allowed=false;accessChanged();assert.equal(stopped,5);assert.equal(editor.hidden,true);
+ allowed=true;accessChanged();await settle();
+ await film.onclick();const unexpected=recorder;recorder.stop();
+ assert.equal(recorder,unexpected,'Only the recording timer may advance to the next part');
+ assert.equal(stopped,6);assert.equal(partButtons().length,1);cancel();
+ let release;waitForPermission=new Promise(resolve=>{release=resolve;});
+ const waiting=film.onclick();close();release();await waiting;
+ assert.equal(stopped,7);assert.equal(sent.length,3);
+ console.log('PASS: interrupted series, denied access, background stop, late permissions, editing, confirmed removal, locked retries and watched stripes.');
+ console.log('PASS: one camera stream, standalone parts, ordered progress, explicit publication, retry from failed part, first poll, gallery selection, duration guard and teardown.');
+}
+await window.happyDOM.close();
 console.log('PASS: interaction controls, text escaping, preserved comment retry, poll editor, no account crossover.');
 console.log('PASS: camera draft, 48-hour publishing and retry, muted opening, speed, playback progress, automatic advance, in-app unread indicator and Back.');
