@@ -138,8 +138,7 @@ export function videoStoriesMarkup(){
   '<img src="./icon-192.png" alt="" width="32" height="32"><div class="video-story-byline"><strong>SALAH</strong><time data-story-date></time></div>'+
   '<button type="button" class="video-story-player-button" data-story-sound data-i18n-aria-label="notifyUi.sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m11 4-5 4H3v8h3l5 4V4Z"/><path class="video-story-sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="video-story-sound-off" d="m16 9 5 6m0-6-5 6"/></svg></button>'+
   '<select class="video-story-rate" data-story-speed data-i18n-aria-label="videoStories.speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>'+
-  '<button type="button" class="video-story-player-button" data-story-close data-i18n-aria-label="common.close">×</button></div>'+
-  '<small data-story-view-notice hidden>'+leaf('viewNotice')+'</small></header>'+
+  '<button type="button" class="video-story-player-button" data-story-close data-i18n-aria-label="common.close">×</button></div></header>'+
   '<button type="button" class="video-story-player-button" data-story-toggle data-i18n-aria-label="player.play" disabled>'+storyIcon('<path fill="currentColor" d="M8 5L19 12 8 19Z"/>')+'</button>'+
   '<button type="button" class="video-story-player-button video-story-prev" data-story-step="-1" data-i18n-aria-label="duaUi.previous">‹</button>'+
   '<button type="button" class="video-story-player-button video-story-next" data-story-step="1" data-i18n-aria-label="duaUi.next">›</button>'+
@@ -302,8 +301,8 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
    }
   }finally{job.pending=false;}
  }
- const viewNotice=get('[data-story-view-notice]'),viewTotal=get('[data-view-total]');
- let selectedClip=0,viewStart=null,choice=null,viewReceipt={};
+ const viewTotal=get('[data-view-total]');
+ let selectedClip=0,viewStart=null,choice=null,viewReceipt={},viewEligible=false;
  const reported=new Set();
  const canIdentify=()=>actor&&!owner&&!ownerAccess()&&viewer&&viewer.collection!=='archive'&&personalDataAllowed()&&
   window.navigator?.doNotTrack!=='1'&&window.doNotTrack!=='1'&&!window.navigator?.globalPrivacyControl;
@@ -329,14 +328,13 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   responseButtons.viewers.hidden=!allowed||!!responsePanel;
   responseButtons.viewers.setAttribute('aria-expanded',String(responsePanel==='viewers'));
   if(!allowed||!viewTotal.textContent)syncCount();
-  syncNotice();
+  syncViewEligibility();
  }
- function syncNotice(){
-  viewNotice.hidden=!canIdentify()||choice!=='yes';
-  if(!viewNotice.hidden)translateUi(viewNotice);
+ function syncViewEligibility(){
+  viewEligible=!!canIdentify()&&choice==='yes';
  }
  function reportView(reconnected=false){
-  if(!alive()||viewNotice.hidden||!canIdentify()||choice!=='yes'||readChoice()!=='yes'||!viewStart||viewStart.actor!==actor||
+  if(!alive()||!viewEligible||!canIdentify()||choice!=='yes'||readChoice()!=='yes'||!viewStart||viewStart.actor!==actor||
      viewStart.step!==playId||!viewStart.played||viewStart.sent||document.hidden)return;
   const params=engagementParams(),key=actor+'/'+params.id,receipt=viewReceipt;
   if(reported.has(key)||receipt.done){viewStart.sent=true;return;}
@@ -459,7 +457,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  }
  function clearEngagement(){
   stopBurst();
-  clearShare();peopleJob=null;viewTotal.textContent='';viewStart=null;viewReceipt={};viewNotice.hidden=true;
+  clearShare();peopleJob=null;viewTotal.textContent='';viewStart=null;viewReceipt={};viewEligible=false;
   social=null;responsePanel=null;reply=null;socialPending=false;resumeAfterPanel=false;
   syncReplyViewport();
   responses.replaceChildren();responses.hidden=true;engagement.hidden=true;engagementStatus.textContent='';
@@ -522,7 +520,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  }
  async function loadEngagement(){
   if(!viewer)return;
-  syncNotice();
+  syncViewEligibility();
   const step=playId,account=actorEpoch,params=engagementParams();
   reply=viewer.replies.get(params.id)||{text:'',attempt:null};
   viewer.replies.set(params.id,reply);
@@ -754,7 +752,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  function syncOwner(){
   const allowed=ownerAccess();if(!alive()||allowed===owner)return;
   owner=allowed;editor.hidden=!owner;
-  if(viewer)syncNotice();
+  if(viewer)syncViewEligibility();
   if(viewer&&social){
    if(!allowed&&responsePanel==='viewers')showResponsePanel(null);
    else if(responsePanel==='react'){peopleJob=null;renderEngagement();}
@@ -1150,7 +1148,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   if(viewStart&&!viewStart.sent&&!player.paused&&!player.seeking&&!document.hidden&&!responsePanel&&
      player.currentTime>viewStart.time&&viewStart.step===playId&&viewStart.actor===actor){
    viewStart.played=true;
-   if(choice==='yes'&&!viewNotice.hidden)reportView();
+   if(choice==='yes'&&viewEligible)reportView();
   }
   if(!player.paused&&player.currentTime!==lastPosition){lastPosition=player.currentTime;arm();}
   if(!scrub.disabled)scrub.value=String(player.currentTime);
