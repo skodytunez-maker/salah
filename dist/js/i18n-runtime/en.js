@@ -436,6 +436,7 @@ export default Object.freeze({
  "cityUi.fullSearchLetter": "Enter one more letter for a full search.",
  "cityUi.locate": "Find my location",
  "cityUi.locating": "Finding your location…",
+ "cityUi.nearbyConfirm": "A nearby city is available in the catalog. Check it before selecting.",
  "cityUi.noCoordinates": "Your phone did not provide coordinates. Check that location is enabled and try again, or choose a city manually.",
  "cityUi.notFound": "City not found. Try a different spelling.",
  "cityUi.offlineSaved": "No connection. Showing saved suggestions.",

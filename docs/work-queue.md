@@ -496,3 +496,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 14 December 2026 · 590. Show the code retry countdown, pending server response after 8 s, preserve verification on a refused resend. Existing consent and DNT gates apply to the aggregate account/slow/app signal. No inbox timing, address or code in diagnostics.
 
 14 December 2026 · 591. Handle a confirmed native end of a whole-surah recording when only the last pause or timeupdate arrives. Recheck the same active track and honor pause, seek, interruption and sleep. Ignore delayed end events from a previous recording.
+
+14 December 2026 · 592. Keep a GPS settlement when its time zone is verified despite a partial outage. Offer nearby local choices for explicit confirmation. No background tracking.

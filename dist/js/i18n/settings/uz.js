@@ -100,6 +100,7 @@ export default Object.freeze({
   "cityUi.locating": "Joylashuv aniqlanmoqda…",
   "cityUi.finding": "Shahar aniqlanmoqda…",
   "cityUi.coordinatesOnly": "Koordinatalar olindi, ammo shahar topilmadi. Internetni tekshiring yoki shahar nomini qo‘lda kiriting.",
+ "cityUi.nearbyConfirm": "Ro‘yxatda yaqin shahar topildi. Tanlashdan oldin shaharni tekshiring.",
   "cityUi.denied": "Telefon sozlamalarida joylashuvga ruxsat bering yoki shaharni qo‘lda tanlang.",
   "cityUi.noCoordinates": "Telefon koordinatalarni uzatmadi. Joylashuv yoqilganini tekshiring va qayta urinib ko‘ring yoki shaharni qo‘lda tanlang.",
   "cityUi.saveFailed": "Shaharni saqlab bo‘lmadi. Qayta tanlang.",

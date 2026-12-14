@@ -436,6 +436,7 @@ export default Object.freeze({
  "cityUi.fullSearchLetter": "Für die vollständige Suche einen weiteren Buchstaben eingeben.",
  "cityUi.locate": "Standort bestimmen",
  "cityUi.locating": "Standort wird bestimmt…",
+ "cityUi.nearbyConfirm": "Eine nahe Stadt ist in der Liste verfügbar. Prüfe sie vor der Auswahl.",
  "cityUi.noCoordinates": "Das Telefon hat keine Koordinaten übermittelt. Prüfen, ob die Standortbestimmung aktiviert ist, und erneut versuchen oder Stadt manuell wählen.",
  "cityUi.notFound": "Stadt nicht gefunden. Eine andere Schreibweise versuchen.",
  "cityUi.offlineSaved": "Keine Verbindung. Gespeicherte Vorschläge werden angezeigt.",

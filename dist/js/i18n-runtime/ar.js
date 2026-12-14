@@ -440,6 +440,7 @@ export default Object.freeze({
  "cityUi.fullSearchLetter": "أدخل حرفًا إضافيًا للبحث الكامل.",
  "cityUi.locate": "تحديد الموقع",
  "cityUi.locating": "جارٍ تحديد الموقع…",
+ "cityUi.nearbyConfirm": "توجد مدينة قريبة في القائمة. تحقّق منها قبل الاختيار.",
  "cityUi.noCoordinates": "لم يرسل الهاتف إحداثيات. تحقق من تفعيل الموقع وحاول مرة أخرى، أو اختر المدينة يدويًا.",
  "cityUi.notFound": "لم يتم العثور على المدينة. جرّب كتابة الاسم بطريقة أخرى.",
  "cityUi.offlineSaved": "لا يوجد اتصال. تُعرض الاقتراحات المحفوظة.",

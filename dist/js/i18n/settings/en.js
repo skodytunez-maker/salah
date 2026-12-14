@@ -93,6 +93,7 @@ export default Object.freeze({
  'cityUi.locating':'Finding your location…',
  'cityUi.finding':'Finding the city…',
  'cityUi.coordinatesOnly':'Coordinates received, but the city was not found. Check your connection or enter the city manually.',
+ "cityUi.nearbyConfirm": "A nearby city is available in the catalog. Check it before selecting.",
  'cityUi.denied':'Allow location access in your phone settings or choose a city manually.',
  'cityUi.noCoordinates':'Your phone did not provide coordinates. Check that location is enabled and try again, or choose a city manually.',
  'cityUi.saveFailed':'Could not save the city. Please select it again.',
