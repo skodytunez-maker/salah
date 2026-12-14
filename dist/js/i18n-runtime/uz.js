@@ -436,6 +436,7 @@ export default Object.freeze({
  "cityUi.fullSearchLetter": "To‘liq qidirish uchun yana bir harf kiriting.",
  "cityUi.locate": "Joylashuvni aniqlash",
  "cityUi.locating": "Joylashuv aniqlanmoqda…",
+ "cityUi.nearbyConfirm": "Ro‘yxatda yaqin shahar topildi. Tanlashdan oldin shaharni tekshiring.",
  "cityUi.noCoordinates": "Telefon koordinatalarni uzatmadi. Joylashuv yoqilganini tekshiring va qayta urinib ko‘ring yoki shaharni qo‘lda tanlang.",
  "cityUi.notFound": "Shahar topilmadi. Boshqacha yozib ko‘ring.",
  "cityUi.offlineSaved": "Aloqa yo‘q. Saqlangan variantlar ko‘rsatilmoqda.",

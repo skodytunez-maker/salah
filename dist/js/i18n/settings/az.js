@@ -100,6 +100,7 @@ export default Object.freeze({
   "cityUi.locating": "Məkan müəyyən edilir…",
   "cityUi.finding": "Şəhər tapılır…",
   "cityUi.coordinatesOnly": "Koordinatlar alındı, amma şəhər tapılmadı. İnterneti yoxlayın və ya şəhərin adını əl ilə daxil edin.",
+ "cityUi.nearbyConfirm": "Siyahıda yaxınlıqdakı şəhər tapıldı. Seçməzdən əvvəl yoxlayın.",
   "cityUi.denied": "Telefon parametrlərində məkana girişə icazə verin və ya şəhəri əl ilə seçin.",
   "cityUi.noCoordinates": "Telefon koordinatları ötürmədi. Məkanın aktiv olduğunu yoxlayın və yenidən cəhd edin, yaxud şəhəri əl ilə seçin.",
   "cityUi.saveFailed": "Şəhəri saxlamaq mümkün olmadı. Yenidən seçin.",

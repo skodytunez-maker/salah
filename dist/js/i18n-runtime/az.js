@@ -436,6 +436,7 @@ export default Object.freeze({
  "cityUi.fullSearchLetter": "Tam axtarış üçün daha bir hərf daxil edin.",
  "cityUi.locate": "Məkanı müəyyən et",
  "cityUi.locating": "Məkan müəyyən edilir…",
+ "cityUi.nearbyConfirm": "Siyahıda yaxınlıqdakı şəhər tapıldı. Seçməzdən əvvəl yoxlayın.",
  "cityUi.noCoordinates": "Telefon koordinatları ötürmədi. Məkanın aktiv olduğunu yoxlayın və yenidən cəhd edin, yaxud şəhəri əl ilə seçin.",
  "cityUi.notFound": "Şəhər tapılmadı. Başqa yazılışı sınayın.",
  "cityUi.offlineSaved": "Bağlantı yoxdur. Saxlanmış variantlar göstərilir.",

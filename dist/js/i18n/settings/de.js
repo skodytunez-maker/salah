@@ -100,6 +100,7 @@ export default Object.freeze({
   "cityUi.locating": "Standort wird bestimmt…",
   "cityUi.finding": "Stadt wird ermittelt…",
   "cityUi.coordinatesOnly": "Koordinaten wurden empfangen, aber die Stadt nicht gefunden. Verbindung prüfen oder Stadt manuell eingeben.",
+ "cityUi.nearbyConfirm": "Eine nahe Stadt ist in der Liste verfügbar. Prüfe sie vor der Auswahl.",
   "cityUi.denied": "Standortzugriff in den Telefoneinstellungen erlauben oder Stadt manuell wählen.",
   "cityUi.noCoordinates": "Das Telefon hat keine Koordinaten übermittelt. Prüfen, ob die Standortbestimmung aktiviert ist, und erneut versuchen oder Stadt manuell wählen.",
   "cityUi.saveFailed": "Stadt konnte nicht gespeichert werden. Bitte erneut auswählen.",
