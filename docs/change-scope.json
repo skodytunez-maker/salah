@@ -1,109 +1,37 @@
 {
   "schema": 1,
-  "version": 592,
-  "baseCommit": "d78fa0c7ba2b84ccc7af148dec7156767eefda86",
-  "note": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations.",
-  "previousReleaseSource": "export const APP_VERSION=591;\nexport const APP_UPDATED_AT='2026-12-14';\nexport const APP_UPDATE_DATE='14 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 593,
+  "baseCommit": "b1ad0f7a64907efbb10b7c59b1c8dd18b7ac066d",
+  "note": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged.",
+  "previousReleaseSource": "export const APP_VERSION=592;\nexport const APP_UPDATED_AT='2026-12-14';\nexport const APP_UPDATE_DATE='14 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
+      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
+      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
+      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
+      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
     },
     {
-      "path": "dist/js/city-data.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
+      "path": "dist/js/video-stories.js",
+      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
     },
     {
-      "path": "dist/js/city-dialog.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
+      "path": "dist/css/video-stories.css",
+      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
     },
     {
-      "path": "scripts/check-city.mjs",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "scripts/check-location-permissions.mjs",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "mobile/scripts/configure-ios.rb",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n/settings/ru.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n/settings/az.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n/settings/de.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n/settings/en.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n/settings/ar.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n/settings/kk.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n/settings/tg.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n/settings/uz.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Explicit city lookup, partial provider fallback and usage description. No background tracking or changes to prayer calculations."
+      "path": "scripts/check-video-stories.mjs",
+      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
     }
   ],
   "generated": [
@@ -2731,7 +2659,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "bbe82759b44d7b3f100c2e2e880a44189b6f8962"
+      "sha": "fb2026f4fd565a7de3809f4bd5384653845a03ad"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2835,11 +2763,11 @@
     },
     {
       "path": "dist/js/city-data.js",
-      "sha": "1c1d4358589171259d58593b62e331f715de075d"
+      "sha": "1e75f6fe4a6b801854860d8d8ee0f524edb63078"
     },
     {
       "path": "dist/js/city-dialog.js",
-      "sha": "9220f212764d07341c756ee171047a9711e07b30"
+      "sha": "5c3480265a6094bbe025cfd77528685d5ec2396e"
     },
     {
       "path": "dist/js/city-location.js",
@@ -3051,35 +2979,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "6afe27571ffe2278b535e28f30f213d285a2e702"
+      "sha": "5462e15cc01c2f8aeef7cee544d9dc0bf2c7037f"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "8732003f300d58907310fb8f7f2241a6b6fb8822"
+      "sha": "ac5a60655d1043476232659a018af7607854ed2f"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "1bcd77a871d146abfbe9dd05eac50e1f00262d0c"
+      "sha": "55b907142d198295f6e7dbfcac4d113d88dbcc29"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "c5d29f2ff2374f8ce033473c2511843c79f122d3"
+      "sha": "056bc05165d976480398dadde3dab8b609631169"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "e6adc68c69e36fa037ca5c77b5b20bc1055757e3"
+      "sha": "2e18665798f00fc3b63e18694b12c111215f2ccc"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "bd5af4d328acf02efa030e3e0ad7e099bdf53c80"
+      "sha": "9158b9e25d30b533d1bc615705d4f2c30585567c"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "6c60b7469ce15cf0a5236bbad5dbf4a03de15e02"
+      "sha": "e8c84914aea4aabecdaba5f609a7bed53cf11366"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "cf4af547779b65af2331ca37f4db46947a401e27"
+      "sha": "d678dd2e788de71578e82013866dc0b1dae1d2ce"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -3879,19 +3807,19 @@
     },
     {
       "path": "dist/js/i18n/settings/ar.js",
-      "sha": "1163ebce58e8055268e0ea00ad8fd94c5ee9e538"
+      "sha": "79ed07260fc699407bab4c828f464868b7463703"
     },
     {
       "path": "dist/js/i18n/settings/az.js",
-      "sha": "c0c27fb7515ca574aec38c27a6b82310ae2b03de"
+      "sha": "ce1838742792994a3d6283347c11dae2491ff680"
     },
     {
       "path": "dist/js/i18n/settings/de.js",
-      "sha": "fe402fe53e61f76271250dfb77f0d9e229c55bf8"
+      "sha": "413c6210a0645ab97763ad66735929eb24001929"
     },
     {
       "path": "dist/js/i18n/settings/en.js",
-      "sha": "189700485dbfc245bf0e88bc3e69bb12f461a3dc"
+      "sha": "f0e1357c5987fbf2a586ccd1c49416929cea0cdb"
     },
     {
       "path": "dist/js/i18n/settings/index.js",
@@ -3899,19 +3827,19 @@
     },
     {
       "path": "dist/js/i18n/settings/kk.js",
-      "sha": "26f82f37539eb283bafc3cf4eadc3a4ba6b22040"
+      "sha": "4931ee5f7ac1e7df249407c2f4faf4b91ee27337"
     },
     {
       "path": "dist/js/i18n/settings/ru.js",
-      "sha": "af4a1b4c900baa61691ef4be2dfdcc974541445e"
+      "sha": "40bab0a0861bdbb26b20b0ff401c0aea458e9430"
     },
     {
       "path": "dist/js/i18n/settings/tg.js",
-      "sha": "1f9699472b489e36607f16c1e8176906679eab4c"
+      "sha": "557776bc7076a0f048ad8a767baf74ae99deed08"
     },
     {
       "path": "dist/js/i18n/settings/uz.js",
-      "sha": "8a3f7adc49b28f91b5aa32a36cf56a2f54bc3410"
+      "sha": "81cc21ade845ebb3c4052fcd8c2995e5c4657898"
     },
     {
       "path": "dist/js/i18n/skyRelease/ar.js",
@@ -5295,7 +5223,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "2f6aa9f38a0aefd3d1e05fbe40a95e40882c4ffd"
+      "sha": "ceeb2f20c3b2e571d3d0bee2cddd193b70d9616f"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5843,7 +5771,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "a234633c5bd841260232e09a181538491621b800"
+      "sha": "b0e286d6a70038332af0282f7b6724a156603fa8"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6387,7 +6315,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "043bde84cc590ef01456649edb44b5185d06c965"
+      "sha": "0837ab0b5ca381535a8253bc480f0221f46dce7e"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6627,7 +6555,7 @@
     },
     {
       "path": "mobile/scripts/configure-ios.rb",
-      "sha": "1e27076a4ef9b2c5a090c6987a6681f263de97f0"
+      "sha": "9306a371a13b2578be0197d3a2d459dfc81906b3"
     },
     {
       "path": "mobile/scripts/configure-play-release.mjs",
@@ -6959,7 +6887,7 @@
     },
     {
       "path": "scripts/check-city.mjs",
-      "sha": "9571275aeaf80a5fdc3be2ac7797b1112cba5e7a"
+      "sha": "67668b4c21c88bec79bbce0296ca916c33f934d7"
     },
     {
       "path": "scripts/check-classroom-database.mjs",
@@ -7279,7 +7207,7 @@
     },
     {
       "path": "scripts/check-location-permissions.mjs",
-      "sha": "41ebc9c3ebb3d3ffa7dbf561635eb35d26e3cf08"
+      "sha": "e09488330cfc0614045fa60b3275aba798228f3d"
     },
     {
       "path": "scripts/check-makkah-isha.mjs",
