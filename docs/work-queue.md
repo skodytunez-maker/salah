@@ -494,3 +494,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 14 December 2026 · 589. Retry one automatic whole-surah start that resolves paused at zero before any play event. Preserve explicit pause, interruptions, timer and rejected playback. Keep mail work separate.
 
 14 December 2026 · 590. Show the code retry countdown, pending server response after 8 s, preserve verification on a refused resend. Existing consent and DNT gates apply to the aggregate account/slow/app signal. No inbox timing, address or code in diagnostics.
+
+14 December 2026 · 591. Handle a confirmed native end of a whole-surah recording when only the last pause or timeupdate arrives. Recheck the same active track and honor pause, seek, interruption and sleep. Ignore delayed end events from a previous recording.
