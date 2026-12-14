@@ -79,7 +79,12 @@ try{
    locked=number!==98;
    const before=playCount;
    silentNextPlay=number===97;
-   track.end();await flush();
+   if(number===96){
+    track.currentTime=track.duration;track.ended=true;track.paused=true;
+    track.ontimeupdate();track.onpause();
+    await new Promise(resolve=>setTimeout(resolve,20));
+   }else track.end();
+   await flush();
    assert.equal(playCount-before,number===97?2:1,'Only a silent start needs one additional play call');
    assert.equal(quranPlayback.state.surah.number,number+1);
    assert.equal(quranPlayback.state.status,'playing');

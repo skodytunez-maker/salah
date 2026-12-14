@@ -124,8 +124,10 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
     }audioSession.notifyPlaying();if(!lockResume)status='playing';watch(id);if(nativeResume){sync(id);prepareNext();startDurations();}emit();}};
    // Only a confirmed end of this track can continue after a native pause.
    // The native pause clock can lag behind; validate the actual final state.
-   const finishTrack=()=>{
+   const finishTrack=event=>{
     if(disposed||id!==token||track!==audio||status==='ended')return;
+    // A queued event can reach the same element after the source changed.
+    if(event?.type==='ended'&&track.ended===false)return;
     clearCompletionPublication();
     const confirmedEnd=track.ended&&!track.seeking&&(!Number.isFinite(track.duration)||track.duration<=0||track.currentTime>=track.duration-.5);
     const finished=playWanted||pendingNativeCompletion&&confirmedEnd&&audioNavigator?.audioSession?.state!=='interrupted';
@@ -134,9 +136,28 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
     if(!whole&&continuous&&current<surah.verses.length-1)void play(current+1,true);
     else{status='ended';emit();if(!disposed)audioSession.setIntent(false);}
    };
+   // A final pause/timeupdate can expose the native end even if the
+   // dedicated event never arrives. Give onended the first turn and
+   // recheck the same source, playback intent and position afterwards.
+   const atFinalSample=()=>whole&&continuous&&playWanted&&status==='playing'&&
+    track.ended&&track.paused&&!track.seeking&&!track.error&&Number.isFinite(track.duration)&&
+    track.duration>0&&Number.isFinite(track.currentTime)&&Math.abs(track.duration-track.currentTime)<=.05;
+   const checkFinalSample=()=>{
+    if(!atFinalSample()||completionPublication!==null)return;
+    if(audioNavigator?.audioSession?.state==='interrupted'){pause();return;}
+    completionPublication=setTimer(()=>{
+     if(disposed||id!==token||track!==audio)return;
+     completionPublication=null;
+     if(!atFinalSample())return;
+     if(audioNavigator?.audioSession?.state==='interrupted'){pause();return;}
+     finishTrack();
+    },0);
+    completionPublication?.unref?.();
+   };
    audio.onpause=()=>{
     const {currentTime,duration}=track;
-    if(disposed||id!==token||!audio?.paused||audio.ended||!['playing','loading'].includes(status))return;
+    if(disposed||id!==token||!audio?.paused||!['playing','loading'].includes(status))return;
+    if(track.ended){checkFinalSample();return;}
     // Resource selection can dispatch the old source's queued Pause. Keep the
     // pending play lease until the new source settles; explicit Pause clears
     // playWanted synchronously and always takes precedence.
@@ -159,11 +180,12 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
    audio.ontimeupdate=()=>{
      if(disposed||id!==token)return;
      if(track.ended&&pendingNativeCompletion){finishTrack();return;}
+     if(track.ended)checkFinalSample();
      if(completionPublication!==null)return;
      if(observeLockResume()||!lockResume&&['loading','playing'].includes(status)&&audio.currentTime>watchedPosition+.01)watch(id);
      sync(id);emit();
     };
-   audio.onseeking=()=>{pendingNativeCompletion=false;};
+   audio.onseeking=()=>{pendingNativeCompletion=false;if(status==='playing')clearCompletionPublication();};
     audio.onseeked=()=>{
      if(lockResume){lockResume.position=audio.currentTime;watch(id);}
      audio.ontimeupdate();

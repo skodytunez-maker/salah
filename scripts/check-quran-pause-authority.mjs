@@ -266,3 +266,51 @@ for(const voice of ['ar.haithamaldukhain','ar.yasseraldossaricontinuous','ar.mah
  }
 }
 console.log('PASS: one silent-start retry at zero, no manual, denied, interrupted, stopped, paused or in-progress retry.');
+
+ // A final media sample may expose ended=true even if no ended callback drains.
+for(const voice of ['ar.haithamaldukhain','ar.yasseraldossaricontinuous','ar.mahermuaiqlycontinuous']){
+ for(const signal of ['pause','timeupdate','both','normal']){
+  const f=fixture();await f.session.start(f.data(2),voice);await flush();
+  if(signal==='timeupdate')f.doc.show();
+  const a=f.tracks[0],before=a.plays,old=a.onended;
+  a.currentTime=a.duration;a.paused=true;a.ended=true;
+  if(signal!=='pause')a.ontimeupdate();
+  if(signal!=='timeupdate')a.onpause();
+  if(signal==='normal')a.onended(new Event('ended'));
+  await new Promise(resolve=>setTimeout(resolve,20));await flush();
+  assert.equal(f.session.state.surah.number,3,voice+' '+signal+' with confirmed end must advance');
+  assert.equal(f.session.state.status,'playing');
+  old();a.onended(new Event('ended'));await flush();
+  assert.equal(f.session.state.surah.number,3,'A delayed end from the previous source cannot skip the new chapter');
+  assert.equal(a.plays,before+1);
+  f.session.stop();
+ }
+}
+for(const action of ['pause','stop','seek','interrupted','sleep','no-end','not-final','seeking','native-seek','unknown-duration','moved']){
+ const f=fixture();await f.session.start(f.data(2),'ar.haithamaldukhain');await flush();
+ const a=f.tracks[0],before=a.plays;
+ if(action==='sleep')f.session.setSleepTimer('end');
+ a.currentTime=action==='not-final'?10:a.duration;a.paused=true;a.ended=action!=='no-end';a.seeking=action==='seeking';
+ if(action==='unknown-duration')a.duration=NaN;
+ if(action==='moved')a.currentTime-=.25;
+ a.ontimeupdate();a.onpause();
+ if(action==='native-seek'){a.seeking=true;a.onseeking();a.ended=false;a.currentTime=20;a.seeking=false;a.onseeked();}
+ if(action==='pause')f.actions.pause();
+ if(action==='stop')f.session.stop();
+ if(action==='seek'){f.session.seek(120);a.ended=false;}
+ if(action==='interrupted')f.native.change('interrupted');
+ await new Promise(resolve=>setTimeout(resolve,20));await flush();
+ assert.equal(a.plays,before,action+' must not start another chapter');
+ if(action!=='stop')assert.equal(f.session.state.surah.number,2);
+ f.session.stop();
+}
+console.log('PASS: confirmed end without a delivered ended event, one handoff only, pause and sleep precedence.');
+
+{
+ const f=fixture();await f.session.start(f.data(114),'ar.yasseraldossaricontinuous');await flush();
+ const a=f.tracks[0],before=a.plays;
+ a.currentTime=a.duration;a.paused=true;a.ended=true;a.ontimeupdate();a.onpause();
+ await new Promise(resolve=>setTimeout(resolve,20));await flush();
+ assert.equal(f.session.state.surah.number,114);assert.equal(f.session.state.status,'ended');
+ assert.equal(a.plays,before);f.session.stop();
+}
