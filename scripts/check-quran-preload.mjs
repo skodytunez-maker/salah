@@ -108,3 +108,11 @@ for(const mode of ['pause','destroy','offline','decode','interruption']){
  queue.stop();
 }
 console.log('PASS: redirect recovery, network retry budget, stale events, original position and offline/pause guards.');
+
+for(const code of [1,2,3,4]){
+ const source=networkPlayer({reciter:'ar.badralturki'});
+ await source.player.play(0,true);
+ source.tracks[0].error={code};source.tracks[0].onerror();await flush();
+ assert.equal(source.tracks.length,code===2||code===4?2:1,'Do not retry abort/decode errors on a redirect host');
+ source.player.destroy();
+}

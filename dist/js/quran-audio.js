@@ -85,12 +85,15 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
  function recover(id,error,stalled=false){
   if(disposed||id!==token||!['loading','playing'].includes(status))return;
   const original=audioUrl(surah.verses[current].number,reciter,surah.number),alternative=alternateStream(surah.verses[current].number,reciter,surah.number);
-  // A direct-only stream gets one new request on transport failure or stall.
-  // Never restart for decode failures, playback policy, interruption or a local file.
+  // Keep the existing provider fallback. A redirect or same-URL retry needs
+  // a transport failure or stall. Some browsers report a failed initial URL
+  // as MEDIA_ERR_SRC_NOT_SUPPORTED before any audio data arrives.
   const networkFailure=stalled||audio?.error?.code===2||error?.name==='NetworkError';
-  const retryDirect=networkFailure&&!objectUrl&&!audio?.ended&&audioNavigator?.onLine!==false;
+  const missingSource=alternative!==original&&(audio?.error?.code===4||error?.name==='NotSupportedError');
+  const existingFallback=alternative!==original&&!directStreams.has(reciterInfo(reciter).server);
+  const retryStream=(networkFailure||missingSource)&&!objectUrl&&!audio?.ended&&audioNavigator?.onLine!==false;
   if(playWanted&&!offlineOnly&&!useFallback&&!retryingSource&&audioNavigator?.audioSession?.state!=='interrupted'&&
-     error?.name!=='NotAllowedError'&&error?.name!=='AbortError'&&(alternative!==original||retryDirect)){
+     error?.name!=='NotAllowedError'&&error?.name!=='AbortError'&&(existingFallback||retryStream)){
    const seconds=Number.isFinite(audio?.currentTime)&&audio.currentTime>0?audio.currentTime:startOffset;
    useFallback=alternative!==original;void play(current,continuous,seconds,true,true);return;
   }
