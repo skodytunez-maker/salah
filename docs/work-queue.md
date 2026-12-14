@@ -500,3 +500,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 14 December 2026 · 592. Keep a GPS settlement when its time zone is verified despite a partial outage. Offer nearby local choices for explicit confirmation. No background tracking.
 
 14 December 2026 · 593. Remove the viewer-name banner from the Stories header. Keep the existing name visibility setting, privacy choices and owner access. The travel pilot remains separate.
+
+14 December 2026 · 594. Quran playback can use the verified MP3Quran redirect destination when the first server fails. Allow a single retry for transient network failures on direct streams. No VPN requirement or claim of operator coverage.

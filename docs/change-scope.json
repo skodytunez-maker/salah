@@ -1,37 +1,33 @@
 {
   "schema": 1,
-  "version": 593,
-  "baseCommit": "b1ad0f7a64907efbb10b7c59b1c8dd18b7ac066d",
-  "note": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged.",
-  "previousReleaseSource": "export const APP_VERSION=592;\nexport const APP_UPDATED_AT='2026-12-14';\nexport const APP_UPDATE_DATE='14 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 594,
+  "baseCommit": "c1d371928cff2b59330ad77d07ecd81ff567b0d7",
+  "note": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved.",
+  "previousReleaseSource": "export const APP_VERSION=593;\nexport const APP_UPDATED_AT='2026-12-14';\nexport const APP_UPDATE_DATE='14 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
+      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
+      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
+      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
+      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
     },
     {
-      "path": "dist/js/video-stories.js",
-      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
+      "path": "dist/js/quran-audio.js",
+      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
     },
     {
-      "path": "dist/css/video-stories.css",
-      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
-    },
-    {
-      "path": "scripts/check-video-stories.mjs",
-      "reason": "Story header only. Keep viewer permissions, playback, privacy controls and access checks unchanged."
+      "path": "scripts/check-quran-preload.mjs",
+      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
     }
   ],
   "generated": [
@@ -1451,7 +1447,7 @@
     },
     {
       "path": "dist/css/video-stories.css",
-      "sha": "c4194331aa9ccfbf465b80f0db45a74b59413352"
+      "sha": "fa67447285ce644b3a19a4454cfe2e8c65ce16d7"
     },
     {
       "path": "dist/daily-dua.css",
@@ -2659,7 +2655,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "fb2026f4fd565a7de3809f4bd5384653845a03ad"
+      "sha": "3eca5d252996d4444a2c470fdc2cd08c5cecf075"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5135,7 +5131,7 @@
     },
     {
       "path": "dist/js/video-stories.js",
-      "sha": "6352d70bc13fdc0b447326cd307765685fd46a87"
+      "sha": "1041bc1cbdd4500a7c18ff69923c5a5a7e97275e"
     },
     {
       "path": "dist/js/wallpaper-layout.js",
@@ -5223,7 +5219,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "ceeb2f20c3b2e571d3d0bee2cddd193b70d9616f"
+      "sha": "664e8a91c83602d298eb1d25a71d0fd22123fa6b"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5771,7 +5767,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "b0e286d6a70038332af0282f7b6724a156603fa8"
+      "sha": "f52b75d649414b1f45433493215d05e5bf2c98a6"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6315,7 +6311,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "0837ab0b5ca381535a8253bc480f0221f46dce7e"
+      "sha": "c3a7f86a8d121dcef18fbe69de20b2699ed82483"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -8123,7 +8119,7 @@
     },
     {
       "path": "scripts/check-video-stories.mjs",
-      "sha": "7b918a7f37705d7e249371be1ef09cabb1d3a1a0"
+      "sha": "beba1581f6b18eab84074a8244f06c187fba5537"
     },
     {
       "path": "scripts/check-wallpapers.mjs",

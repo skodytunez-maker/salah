@@ -5,6 +5,28 @@ import{reciterInfo}from './quran-reciters.js';
 import{audioUrl,downloadAudioUrl}from './quran-data.js';
 import{offlineAudioStore}from './quran-offline-store.js';
 import{loadAyahTimings,ayahAtTime,timingUrl}from './quran-timing.js';
+// Verified MP3Quran redirect destinations (2026-12-14). Keep canonical
+// URLs for saved recordings, downloads and normal playback.
+const directStreams=new Map([
+ ['https://server10.mp3quran.net/bader/Rewayat-Hafs-A-n-Assem/','badr-turki'],
+ ['https://server8.mp3quran.net/lhdan/','muhammad-luhaidan'],
+ ['https://server11.mp3quran.net/sds/','abdulrahman-sudais'],
+ ['https://server7.mp3quran.net/shur/','saud-shuraim'],
+ ['https://server13.mp3quran.net/jhn/','abdullah-juhani'],
+ ['https://server6.mp3quran.net/balilah/','bandar-baleela'],
+ ['https://server6.mp3quran.net/s_bud/','salah-budair'],
+ ['https://server8.mp3quran.net/qasm/','abdulmohsen-qasim'],
+ ['https://server9.mp3quran.net/hthfi/','ali-hudhaifi'],
+ ['https://server6.mp3quran.net/thubti/','abdulbari-thubaiti'],
+ ['https://server8.mp3quran.net/buajan/','abdullah-buaijan'],
+ ['https://server11.mp3quran.net/mohna/','khalid-mohanna'],
+ ['https://server8.mp3quran.net/ahmad_huth/','ahmad-hudhaifi'],
+ ['https://server6.mp3quran.net/abkr/','idrees-abkar'],
+]);
+function alternateStream(number,reciter,chapter){
+ const slug=directStreams.get(reciterInfo(reciter).server);
+ return slug?'https://cdn.mp3quran.net/audio/'+slug+'/r1/'+String(chapter).padStart(3,'0')+'.mp3':downloadAudioUrl(number,reciter,chapter);
+}
 // Whole-surah handoffs reuse one native element. A late play result belongs
 // to its original lease and must never pause a newer chapter using that element.
 const mediaPlayLeases=new WeakMap();
@@ -19,7 +41,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
  const whole=reciterInfo(reciter).format==='surah',timed=!!timingUrl(surah,reciter);
  let startOffset=0,next=null,durationTable=null,durationTask=null,durationStatus=whole?'ready':'loading';const durationController=new AbortController();
  let audio=null,objectUrl=null,token=0,disposed=false,current=0,continuous=false,status='stopped',ayah=null,timings=null,timingController=null,timingStatus=whole?(timed?'loading':'unavailable'):'ready';
- let watchdog=null,watchedPosition=0,useFallback=false,preparedTimings=null,resumeRevision=0,resumeTask=null,playWanted=false,lockResume=null,pendingNativeCompletion=false,completionPublication=null;
+ let watchdog=null,watchedPosition=0,useFallback=false,retryingSource=false,preparedTimings=null,resumeRevision=0,resumeTask=null,playWanted=false,lockResume=null,pendingNativeCompletion=false,completionPublication=null;
  const playOwner={};
  // The Quran queue owns one OS session across chapter players. Standalone
  // players still own and dispose their own controller.
@@ -27,7 +49,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
  const audioSession=sessionOwner.controller??=createPlaybackAudioSession({nav:audioNavigator,doc:audioDocument,win:audioWindow,canResume:()=>sessionOwner.current?.canResume()===true,resume:()=>sessionOwner.current?.resume()});
  function stopObsoletePlay(track,lease){const current=mediaPlayLeases.get(track);if((current===lease||current?.owner===playOwner&&!playWanted)&&!track.paused)track.pause();}
   function resumeInterrupted(){const id=token,track=audio;if(disposed||!playWanted||!track||!track.paused||track.ended||status!=='paused')return;const lease={owner:playOwner};mediaPlayLeases.set(track,lease);status='loading';watch(id);emit();if(disposed||id!==token||!playWanted||status==='paused')return;return requestTrackPlay(track,lease).then(()=>{if(disposed||id!==token||track!==audio||mediaPlayLeases.get(track)!==lease||!playWanted||status==='paused'){stopObsoletePlay(track,lease);return;}if(!track.paused){status='playing';sync(id);prepareNext();emit();}}).catch(()=>{if(!disposed&&id===token&&track===audio&&mediaPlayLeases.get(track)===lease){clearWatchdog();status='paused';emit();}});}
- const sourceUrl=index=>useFallback&&!offlineOnly?downloadAudioUrl(surah.verses[index].number,reciter,surah.number):audioUrl(surah.verses[index].number,reciter,surah.number);
+ const sourceUrl=index=>useFallback&&!offlineOnly?alternateStream(surah.verses[index].number,reciter,surah.number):audioUrl(surah.verses[index].number,reciter,surah.number);
  function trackLockResume(track,{retried=false,remote=false}={}){
   // A buffered iOS Home Screen element can report Play before its clock starts.
   if(retried||audioNavigator?.standalone===true&&(remote||audioDocument?.hidden===true)){
@@ -57,15 +79,23 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
     return;
    }
    if(Number.isFinite(audio?.currentTime)&&audio.currentTime>watchedPosition+.01){watch(id);return;}
-   recover(id);
+   recover(id,undefined,true);
   },lockResume&&audio?.readyState>=3?4000:15000);watchdog?.unref?.();
  }
- function recover(id,error){
+ function recover(id,error,stalled=false){
   if(disposed||id!==token||!['loading','playing'].includes(status))return;
-  const original=audioUrl(surah.verses[current].number,reciter,surah.number),alternative=downloadAudioUrl(surah.verses[current].number,reciter,surah.number);
-  if(!offlineOnly&&!useFallback&&alternative!==original&&error?.name!=='NotAllowedError'){
+  const original=audioUrl(surah.verses[current].number,reciter,surah.number),alternative=alternateStream(surah.verses[current].number,reciter,surah.number);
+  // Keep the existing provider fallback. A redirect or same-URL retry needs
+  // a transport failure or stall. Some browsers report a failed initial URL
+  // as MEDIA_ERR_SRC_NOT_SUPPORTED before any audio data arrives.
+  const networkFailure=stalled||audio?.error?.code===2||error?.name==='NetworkError';
+  const missingSource=alternative!==original&&(audio?.error?.code===4||error?.name==='NotSupportedError');
+  const existingFallback=alternative!==original&&!directStreams.has(reciterInfo(reciter).server);
+  const retryStream=(networkFailure||missingSource)&&!objectUrl&&!audio?.ended&&audioNavigator?.onLine!==false;
+  if(playWanted&&!offlineOnly&&!useFallback&&!retryingSource&&audioNavigator?.audioSession?.state!=='interrupted'&&
+     error?.name!=='NotAllowedError'&&error?.name!=='AbortError'&&(existingFallback||retryStream)){
    const seconds=Number.isFinite(audio?.currentTime)&&audio.currentTime>0?audio.currentTime:startOffset;
-   useFallback=true;void play(current,continuous,seconds,true,true);return;
+   useFallback=alternative!==original;void play(current,continuous,seconds,true,true);return;
   }
   fail(id);
  }
@@ -98,7 +128,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   if(disposed||!Number.isInteger(index)||index<0||index>=surah.verses.length)return;
   if(whole)index=0;
   const startingNext=automaticHandoff&&whole&&autoplay&&!retrying&&seconds===0;
-  automaticHandoff=false;
+  automaticHandoff=false;retryingSource=retrying;
   const prepared=!whole&&all&&next?.index===index?next.resource:null;if(prepared)next.resource=null;clearNext();
   const id=++token;release();playWanted=autoplay;startOffset=Number.isFinite(seconds)&&seconds>=0&&seconds<=86400?seconds:0;current=index;continuous=all;status='loading';ayah=whole?null:surah.verses[index].ayah;timingStatus=whole?(timed?'loading':'unavailable'):'ready';emit();if(!whole)onVerse(ayah);
   if(disposed||id!==token){if(prepared)discardPrepared(prepared);return;}

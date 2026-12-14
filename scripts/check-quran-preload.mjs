@@ -1,3 +1,5 @@
+import {createQuranSession} from '../dist/js/quran-session.js';
+import {reciterRecording} from '../dist/js/quran-reciter-recording.js';
 import assert from 'node:assert/strict';
 import{createQuranPlayer}from '../dist/js/quran-audio.js';
 import{readFile}from 'node:fs/promises';
@@ -41,3 +43,76 @@ const offlineClock=clock(),offline=setup({reciter:'ar.alafasy',offlineOnly:true,
 const healthyClock=clock(),healthy=setup({reciter:'ar.alafasy',...healthyClock});await healthy.player.play(0,false);healthy.tracks[0].currentTime=4;healthyClock.fire();assert.equal(healthy.state.status,'playing','Advancing audio must not be mistaken for a stall when timeupdate is delayed');assert.equal(healthy.tracks.length,1);healthy.player.destroy();
 const baqaraClock=clock(),baqara=setup({surah:{number:2,verses:[{number:27,ayah:20},{number:28,ayah:21}]},reciter:'ar.alafasy',...baqaraClock});await baqara.player.play(0,true);await flush();baqara.tracks[0].onerror();await flush();assert.equal(baqara.tracks.filter(a=>a.playCalls>0).at(-1).original,'https://everyayah.com/data/Alafasy_128kbps/002020.mp3','Global ayah 27 must recover as Al-Baqara ayah 20');assert.equal(baqara.state.ayah,20);baqara.player.destroy();
 console.log('PASS: bounded stalled-source recovery, same ayah/position, canonical offline keys, sticky fallback, pause/stop cleanup, late cache/play guards, no autoplay retry and offline isolation.');
+
+// A provider redirect host may fail while its final HTTPS endpoint is reachable.
+const networkPlayer=(extra={})=>setup({reciter:'ar.haithamaldukhain',loadTimings:async()=>null,loadDurations:async()=>null,...extra});
+const redirected=networkPlayer({reciter:'ar.badralturki',surah:{number:2,verses:[{number:8,ayah:1}]}});
+await redirected.player.play(0,true);
+const firstAttempt=redirected.tracks[0],lateFailure=firstAttempt.onerror;
+firstAttempt.currentTime=63;firstAttempt.error={code:2};lateFailure();await flush();
+assert.equal(redirected.tracks[1]?.src,'https://cdn.mp3quran.net/audio/badr-turki/r1/002.mp3','Recover via the exact destination of the provider redirect');
+assert.equal(redirected.tracks[1].currentTime,63);assert.deepEqual(redirected.reads,[firstAttempt.original]);
+lateFailure();assert.equal(redirected.errors,0);
+redirected.tracks[1].error={code:2};redirected.tracks[1].onerror();await flush();
+assert.equal(redirected.errors,1);assert.equal(redirected.tracks.length,2);redirected.player.destroy();
+
+for(const mode of ['network','stalled','pending-cache']){
+ const timer=clock();let releaseCache;
+ const stream=networkPlayer({...timer,...(mode==='pending-cache'?{getAudio:()=>new Promise(resolve=>releaseCache=resolve)}:{})});
+ void stream.player.play(0,true,17);await flush();
+ if(mode==='network'){stream.tracks[0].error={code:2};stream.tracks[0].onerror();}
+ else timer.fire();
+ await flush();releaseCache?.(null);await flush();
+ const retry=stream.tracks.at(-1);
+ assert.equal(stream.tracks.length,mode==='pending-cache'?1:2,mode);
+ assert.equal(retry.src,'https://cdn.mp3quran.net/audio/haitham-dukhain/r1/001.mp3');
+ assert.equal(retry.currentTime,17);assert.equal(stream.state.status,'playing');
+ retry.error={code:2};retry.onerror();await flush();
+ assert.equal(stream.errors,1);assert.equal(timer.size,0);
+ stream.player.destroy();
+}
+for(const mode of ['pause','destroy','offline','decode','interruption']){
+ const nav={audioSession:{state:'active'}};
+ const f=networkPlayer({audioNavigator:nav,...(mode==='offline'?{offlineOnly:true,initialAudio:new Blob(['local'])}:{})});
+ await f.player.play(0,true);const a=f.tracks[0],late=a.onerror;
+ if(mode==='pause')f.player.pause();
+ if(mode==='destroy')f.player.destroy();
+ if(mode==='interruption')nav.audioSession.state='interrupted';
+ a.error={code:mode==='decode'?3:2};late();await flush();
+ assert.equal(f.tracks.length,1,mode+' must not start a network retry');
+ if(mode==='pause')assert.equal(f.state.status,'paused');
+ f.player.destroy();
+}
+
+{
+ const tracks=[];
+ class SharedTrack {
+  constructor(url){this.src=url;tracks.push(this);}
+  set src(value){this._src=value;this.paused=true;this.currentTime=0;this.readyState=1;this.error=null;}
+  get src(){return this._src;}
+  async play(){this.paused=false;}
+  pause(){this.paused=true;}
+ }
+ const queue=createQuranSession({loadCatalog:async()=>catalogue,createAudio:url=>new SharedTrack(url),getAudio:async()=>null,media:{update(){}},
+  createPlayer:opts=>createQuranPlayer({...opts,getAudio:async()=>null,loadTimings:async()=>null})});
+ await queue.start(reciterRecording(catalogue,1),'ar.haithamaldukhain');await flush();
+ const shared=tracks[0];shared.currentTime=19;shared.error={code:2};
+ const stale=shared.onerror;stale();await flush();
+ assert.equal(shared.currentTime,19);assert.equal(queue.state.status,'playing');
+ shared.onended();await flush();stale();await flush();
+ assert.equal(queue.state.surah.number,2);assert.equal(tracks.length,1);
+ assert.ok(shared.src.endsWith('/002.mp3'));assert.equal(shared.currentTime,0);
+ shared.error={code:2};shared.onerror();await flush();
+ assert.equal(queue.state.status,'playing','Retry budget belongs to each chapter');
+ queue.pause();shared.onerror();await flush();assert.equal(queue.state.status,'paused');
+ queue.stop();
+}
+console.log('PASS: redirect recovery, network retry budget, stale events, original position and offline/pause guards.');
+
+for(const code of [1,2,3,4]){
+ const source=networkPlayer({reciter:'ar.badralturki'});
+ await source.player.play(0,true);
+ source.tracks[0].error={code};source.tracks[0].onerror();await flush();
+ assert.equal(source.tracks.length,code===2||code===4?2:1,'Do not retry abort/decode errors on a redirect host');
+ source.player.destroy();
+}
