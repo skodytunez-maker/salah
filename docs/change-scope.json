@@ -1,33 +1,37 @@
 {
   "schema": 1,
-  "version": 594,
-  "baseCommit": "c1d371928cff2b59330ad77d07ecd81ff567b0d7",
-  "note": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved.",
-  "previousReleaseSource": "export const APP_VERSION=593;\nexport const APP_UPDATED_AT='2026-12-14';\nexport const APP_UPDATE_DATE='14 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 595,
+  "baseCommit": "59dfbf2d2784a6c66f92c674876ccbdfaea442ff",
+  "note": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice.",
+  "previousReleaseSource": "export const APP_VERSION=594;\nexport const APP_UPDATED_AT='2026-12-14';\nexport const APP_UPDATE_DATE='14 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
+      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
+      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
+      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
+      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
     },
     {
       "path": "dist/js/quran-audio.js",
-      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
+      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
     },
     {
-      "path": "scripts/check-quran-preload.mjs",
-      "reason": "Bounded Quran stream recovery for a network error or stall. Original reciter, position, offline keys and pause intent are preserved."
+      "path": "dist/js/quran-reciter-library.js",
+      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
+    },
+    {
+      "path": "scripts/check-quran-saved-library.mjs",
+      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
     }
   ],
   "generated": [
@@ -2655,7 +2659,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "3eca5d252996d4444a2c470fdc2cd08c5cecf075"
+      "sha": "3063378b4e4c3b9ce427aa36f02fecd8a7b8af17"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4467,7 +4471,7 @@
     },
     {
       "path": "dist/js/quran-audio.js",
-      "sha": "3437356c2837ee5c3f0722d67ff1d4933d330c24"
+      "sha": "20ebed19b1bd80cd8089b62aa4b325b64e7afdbb"
     },
     {
       "path": "dist/js/quran-award-history.js",
@@ -5219,7 +5223,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "664e8a91c83602d298eb1d25a71d0fd22123fa6b"
+      "sha": "70630a35b347daca04429cf552af6bc474ed4ab4"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5767,7 +5771,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "f52b75d649414b1f45433493215d05e5bf2c98a6"
+      "sha": "74ec05d01b18a471f997d10bfe35ffad02f21258"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6311,7 +6315,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "c3a7f86a8d121dcef18fbe69de20b2699ed82483"
+      "sha": "6408350811d6cacf5a1687c4aa4cbda7ae04ecbe"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7619,7 +7623,7 @@
     },
     {
       "path": "scripts/check-quran-preload.mjs",
-      "sha": "925d03622f094c8dd19d6d98848775cf046eea8c"
+      "sha": "1dd03f4291eab3c2f58f12527baeb8a84d953a4b"
     },
     {
       "path": "scripts/check-quran-rain-handoff.mjs",
