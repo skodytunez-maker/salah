@@ -202,9 +202,15 @@ html[data-glass-mode="on"] .glass-preview .glass-preview-table{
 @media(orientation:landscape) and (max-height:600px){.home-page .home-listening-now{top:calc(8px + var(--salah-safe-top,0px) + min(24px,var(--salah-safe-top,0px)))}}
 
 /* Separate glyphs share scene-adaptive ink,never a common backing. */
-.home-page .home-listening-now[data-activity-tone="ink"]{color:#101c2d;text-shadow:0 1px 2px rgba(255,255,255,.8)}
-.home-page .home-listening-now[data-activity-tone="overcast"]{color:#fff2d2;text-shadow:0 1px 2px #081220,0 0 4px #081220}
-.home-page .home-listening-now[data-activity-tone="overcast"] svg{filter:drop-shadow(0 1px 1px #081220)}
+.home-page .home-listening-now[data-activity-tone="ink"]{color:#fffaf0;text-shadow:0 1px 4px #23456d}
+.home-page .home-listening-now[data-activity-tone="overcast"]{color:#fff2d2;text-shadow:0 1px 4px #405372}
+/* Keep the same filled silhouettes through twilight. The old release illustration retains its line art. */
+.home-listening-now .activity-default{display:none}
+.home-listening-now .activity-day{display:inline}
+.home-listening-now[data-activity-tone="light"] svg{color:#ffda92;--activity-detail:#f0f7ff;filter:drop-shadow(0 0 2px #ffc56542)}
+.home-listening-now .activity-accent{color:var(--activity-detail,#ffda8b)}
+.home-listening-now:is([data-activity-tone="ink"],[data-activity-tone="overcast"]) svg{filter:drop-shadow(0 1px 2px #254670a6)}
+@media(forced-colors:active){.home-listening-now .activity-accent{color:CanvasText}.home-page .home-listening-now[data-activity-tone] svg{filter:none}}
 .home-listening-now::-webkit-scrollbar{display:none}
 @media(prefers-reduced-motion:reduce){.home-page .home-listening-now{transition:none}}
 body.reduce-motion .home-listening-now,body.no-transitions .home-listening-now{transition:none}
@@ -236,3 +242,21 @@ body.reduce-motion .home-listening-now,body.no-transitions .home-listening-now{t
 .home-listening-now[data-activity-metrics="3"]{gap:4px;font-size:12px}
 .home-listening-now[data-activity-metrics="3"] .home-activity-count{gap:4px}
 .home-listening-now[data-activity-metrics="3"] svg{width:17px;height:17px}
+
+/* Explicit tracks stay in place even when either side is hidden. */
+.home-page .home-status-row{display:grid;grid-template-columns:minmax(0,1fr) 36% minmax(0,1fr);align-items:center;width:100%;min-height:44px;column-gap:4px}
+.home-page .home-status-row>.home-radio-entry,.home-page .home-status-row>.home-listening-now{position:relative;inset:auto;min-width:0;grid-row:1}
+.home-status-row>.home-radio-entry{grid-column:1;justify-self:start;max-width:100%}
+.home-status-row .home-radio-beacon>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-status-row .home-radio-beacon svg{flex:none}
+.home-status-row>.home-location-controls{grid-column:2;grid-row:1}
+.home-page .home-status-row .location{min-width:0;height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The grid track, not the width of the brand above, bounds the scroll area. */
+.home-page .home-status-row>.home-listening-now{grid-column:3;justify-self:end;width:100%;min-width:100%}
+.home-status-row .home-activity-count::before{inset-inline:0}
+.home-status-row [data-activity-metrics="3"] button.home-activity-count{padding-inline:0}
+@media(max-width:380px){
+ .home-status-row .home-listening-now[data-activity-metrics="3"],
+ .home-status-row [data-activity-metrics="3"] .home-activity-count{gap:2px}
+ .home-status-row .home-listening-now[data-activity-metrics="3"] svg{width:16px;height:16px}
+}

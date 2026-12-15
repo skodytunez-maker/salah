@@ -3,6 +3,7 @@ import{lessonAccountReturn}from '../dist/js/lesson-invitation.js';
 import{hasFounderWelcomeSeen}from '../dist/js/founder-welcome-core.js';
 import{accountProfileMarkup}from '../dist/js/account-summary-core.js';
 import{normalizeReferralCode}from '../dist/js/account-referrals.js';
+import{invitationFromHash}from '../dist/js/app-start.js';
 
 import{bindAppSharing,appSharingMarkup}from '../dist/js/app-sharing.js';
 import assert from 'node:assert/strict';
@@ -61,7 +62,7 @@ function browser(){
  const context=createContext({t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,teamPreviewVerified:()=>false,teamPreviewNews:{refresh(){},open(){}},createAdhkarActivityQueue,mountAccountLessonLink:()=>{},lessonAccountReturn,hasFounderWelcomeSeen,accountProfileMarkup,mountQrScanner:(area,options)=>{fixture.scannerOptions=options;},setQrApproval:request=>{fixture.qrApproval=request;},history:{state:{},replaceState(state,title,url){fixture.qrUrl=url;location.hash=url.slice(url.indexOf('#'));}},mountAccountAwards:()=>{},mountAccountAvatar:()=>{},mountAccountDevices:(area,options)=>{fixture.deviceMount=options.mountIn;const panel=new Element('details');panel.innerHTML='<div class="account-device-body"></div>';options.mountIn.append(panel);return panel;},captureQrApproval:()=>false,hasQrApproval:()=>!!fixture.qrApproval,mountQrApproval:async(area,session)=>{fixture.qrMounted=!!session;fixture.qrGate?.resolve();return true;},mountQrLogin:()=>{},stopQrLogin:()=>{},Date:FixtureDate,location,document:{createElement:tag=>new Element(tag),getElementById:id=>app.querySelector('#'+id)},window,navigator,crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},localStorage:storage,URLSearchParams,mountStaffEntry:async container=>{assert.ok(container);container.hidden=true;},mountOwnerAccount:async container=>{assert.ok(container);container.hidden=true;},createCounterSync,accountAuthClient:()=>({auth}),checkAccountSession:createSessionGuard({getAuth:()=>auth,now:()=>fixture.now}),OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture-public-key',Event,AbortSignal,Response,
   fetch:async(url,options)=>{assert.equal(url,'https://fixture.invalid/functions/v1/adhkar-sync');assert.equal(options.cache,'no-store');assert.equal(options.credentials,'omit');fixture.syncRequests++;if(fixture.syncGate)await fixture.syncGate.promise;return Response.json({totals:{}});},
   esc:value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),setTimeout:(fn,delay)=>fixture.arm?.(fn,delay)??0,clearTimeout(id){fixture.cancel?.(id);},setInterval:()=>0});
- Object.assign(context,{normalizeReferralCode});
+ Object.assign(context,{normalizeReferralCode,invitationFromHash});
  return{app,location,window,navigator,fixture,select:selector=>app.querySelector(selector),...new Script(executable).runInContext(context)};
 }
 function menu(b){const app=new Element(),context=createContext({t,teamPreviewVerified:()=>false,teamPreviewNews:{refresh(){},open(){}},releaseHighlightMarkup:()=>'',bindReleaseHighlight(){},mountMenuAvatar(){},syncAvatarSession(){},app,window:b.window,currentRoute:'more',counterSyncStatus:b.counterSyncStatus,esc:value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),ownerVerified:()=>false,settingsIcon:()=>'<svg aria-hidden="true"></svg>',ownerReleaseCard:{refresh(){}},title:()=>'',bindAppSharing,appSharingMarkup,mountAccountReferrals(_area,{userId,title}){b.fixture.referralUserId=userId;b.fixture.referralTitle=title;}});const screen=new Script(menuExecutable).runInContext(context);context.render=()=>screen.more();screen.more();return{app,...screen};}
@@ -94,7 +95,42 @@ assert.equal(editing.fixture.mail[1].options.data.nickname,'Fixture Nick');
 await confirm(editing);
 assert.equal(editing.fixture.codes.at(-1).email,nextAddress,'The confirmation is bound to the new address');
 assert.equal(editing.counterSyncStatus().nickname,'Fixture Nick');
-const referral=browser();await open(referral);
+const scan=browser();
+scan.location.hash='#account?ref=SALAH-12AB34CD';
+await open(scan);
+assert.equal(scan.location.hash,'#account');
+assert.equal(scan.select('#counter-account-invite').value,'SALAH-12AB34CD');
+assert.equal(scan.fixture.mail.length,0);
+scan.select('#counter-account-invite').value='SALAH-DDEEFF00';
+scan.location.hash='#account?ref=SALAH-12AB34CD';
+await scan.showCounterAccount(scan.app);
+assert.equal(scan.location.hash,'#account');
+await requestCode(scan);
+assert.equal(scan.fixture.mail[0].options.data.salah_invite_code,'SALAH-DDEEFF00');
+await confirm(scan);
+scan.location.hash='#account?ref=SALAH-ABCDABCD';
+await scan.showCounterAccount(scan.app);
+assert.equal(scan.location.hash,'#account');
+assert.equal(scan.select('#counter-account-invite'),null);
+assert.equal(scan.fixture.mail.length,1);
+const noCode=browser();
+noCode.location.hash='#account?ref=SALAH-1234ABCD';
+await open(noCode);
+noCode.select('#counter-account-invite').value='';
+await requestCode(noCode);
+assert.equal(noCode.fixture.mail[0].options.data.salah_invite_code,undefined,'An invitee can decline');
+const otherPhone=browser();
+await open(otherPhone);
+assert.ok(!otherPhone.select('#counter-account-invite').value);
+otherPhone.location.hash='#account?ref=SALAH-1234ABCD';
+await otherPhone.showCounterAccount(otherPhone.app);
+await requestCode(otherPhone);
+assert.equal(otherPhone.fixture.mail[0].options.data.salah_invite_code,'SALAH-1234ABCD');
+for(const query of ['ref=SALAH-AB','ref=SALAH-12AB34CD&ref=SALAH-22334455','ref=SALAH-12AB34CD&owner=1','ref=SALAH-12AB34CD&qr=x']){
+ const invalid=browser();invalid.location.hash='#account?'+query;await open(invalid);
+ assert.ok(!invalid.select('#counter-account-invite').value);
+}
+const referral=browser();referral.location.hash='#account?ref=SALAH-12AB34CD';await open(referral);
 referral.select('#counter-account-invite').value='wrong';
 await requestCode(referral);
 assert.equal(referral.fixture.mail.length,0);

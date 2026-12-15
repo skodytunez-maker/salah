@@ -12,6 +12,21 @@ function run({hash, standalone=true, pathname='/salah/', search=''}) {
   return {result,calls};
 }
 const installedSettings=run({hash:'#settings'});
+const invitationHash='#account?ref=SALAH-1234ABCD';
+assert.equal(run({hash:invitationHash}).result,false);
+assert.equal(run({hash:'#account?ref=invalid'}).result,true);
+assert.equal(run({hash:'#account'}).result,true);
+assert.equal(normalizeStandaloneLaunch({locationObject:{hash:invitationHash},isNative:true,
+ historyObject:{replaceState(){assert.fail('Invitation should open registration');}}}),false);
+{
+ let hide,stored=false;
+ rememberStandaloneResume({isStandalone:true,locationObject:{hash:invitationHash},
+  documentObject:{hidden:true,addEventListener(_,fn){hide=fn;}},
+  storageObject:{setItem(){stored=true;}}});
+ assert.equal(typeof hide,'function');
+ hide();
+ assert.equal(stored,false,'Do not store an invitation for the next launch');
+}
 assert.equal(installedSettings.result,true);
 assert.deepEqual(installedSettings.calls,[{state:null,title:'',url:'/salah/#home'}]);
 assert.equal(run({hash:'#settings',standalone:false}).result,false);

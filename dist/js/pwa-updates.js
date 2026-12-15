@@ -28,10 +28,37 @@ export function validatedRelease(value){
 }
 function acknowledge(release=APP_ANNOUNCEMENT){try{localStorage.setItem(SEEN_KEY,String(Math.max(Number(localStorage.getItem(SEEN_KEY))||0,release.version)));}catch{}}
 export function hasSeenAnnouncement(release=APP_ANNOUNCEMENT){try{return Math.max(Number(localStorage.getItem(SEEN_KEY))||0,Number(localStorage.getItem(LEGACY_SEEN_KEY))||0)>=release.version;}catch{return true;}}
-export function showAppRelease(release=currentRelease.changes.length?currentRelease:APP_ANNOUNCEMENT,{available=false,acknowledgeAnnouncement=release?.version===APP_ANNOUNCEMENT.version,onClose=null}={}){
+export function showAppRelease(release=currentRelease.changes.length?currentRelease:APP_ANNOUNCEMENT,{available=false,acknowledgeAnnouncement=release?.version===APP_ANNOUNCEMENT.version,onClose=null,loadStories=()=>import('./video-stories.js')}={}){
  const safe=validatedRelease(release)||(available?{version:0,date:'',changes:[t('pwaUi.fallback')]}:currentRelease);
  modal('<div class="release-dialog"><span class="eyebrow">SALAH'+(safe.version?' · '+esc(String(safe.version)):'')+' · <time data-release-date datetime="'+esc(safe.date)+'">'+esc(releaseDate(safe.date))+'</time></span><h2 tabindex="-1" autofocus data-i18n="'+(available?'pwaUi.willChange':'pwaUi.whatsNew')+'">'+esc(t(available?'pwaUi.willChange':'pwaUi.whatsNew'))+'</h2>'+(illustratedReleaseMarkup(safe.version,safe.changes)||'<ul>'+safe.changes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')+'<button class="button secondary" type="button" data-close data-i18n="pwaUi.understood">'+esc(t('pwaUi.understood'))+'</button></div>');
  bindIllustratedRelease(document.querySelector('.release-dialog'));
+ const openStories=document.querySelector('.release-dialog [data-story-open]');
+ if(openStories&&!available){
+  const dialog=document.getElementById('modal');
+  openStories.hidden=false;
+  openStories.onclick=async()=>{
+   if(openStories.disabled||!dialog.open)return;
+   openStories.disabled=true;
+   try{
+    const {showVideoStories}=await loadStories();
+    if(!dialog.open||!openStories.isConnected||openStories.closest('[aria-hidden="true"]'))return;
+    // Let the release dialog finish closing before the story list takes its place.
+    dialog.addEventListener('close',()=>{
+     if(!dialog.open&&openStories.isConnected)showVideoStories();
+    },{once:true});
+    dialog.querySelector('.release-dialog [data-close]').click();
+   }catch{
+    if(dialog.open&&openStories.isConnected){
+     const note=openStories.parentElement.querySelector('.release-feature-note');
+     if(!note.querySelector('[role=status]')){
+      const error=document.createElement('span');error.setAttribute('role','status');
+      error.dataset.i18n='videoStories.loadFailed';error.textContent=t('videoStories.loadFailed');
+      note.prepend(error,document.createElement('br'));
+     }
+    }
+   }finally{openStories.disabled=false;}
+  };
+ }
  const releaseTime=document.querySelector('.release-dialog [data-release-date]'),offDate=subscribeLanguage(()=>{if(releaseTime?.isConnected)releaseTime.textContent=releaseDate(safe.date);});document.getElementById('modal').addEventListener('close',offDate,{once:true});
  if(typeof onClose==='function'){const dialog=document.getElementById('modal'),closed=()=>onClose();dialog.addEventListener('close',closed,{once:true});}
  if(!available&&acknowledgeAnnouncement)document.querySelector('.release-dialog [data-close]')?.addEventListener('click',()=>{acknowledge(safe);window.dispatchEvent(new Event('salah:release-dismissed'));},{once:true});

@@ -6,7 +6,10 @@ import {createReferralHandler} from '../supabase/functions/account-referrals/cor
 import {readAccountAdjr,SALAH_OWNER_ID} from '../supabase/functions/account-referrals/ajr-summary.mjs';
 import {combinedPublicBoard} from '../supabase/functions/reciter-competition/guest-board.mjs';
 import {mountAccountReferrals,normalizeReferralCode} from '../dist/js/account-referrals.js';
-import {PUBLIC_SHARE_URL} from '../dist/js/app-sharing.js';
+import {PUBLIC_APP_URL} from '../dist/js/app-sharing.js';
+import vm from 'node:vm';
+import {parseSalahQr} from '../dist/js/qr-scanner.js';
+import {invitationFromHash} from '../dist/js/app-start.js';
 import {t,setInterfaceLanguage,translateUi} from '../dist/js/i18n.js';
 
 const owner='11111111-1111-4111-8111-111111111111';
@@ -320,7 +323,29 @@ try{
  assert.equal(share.hidden,false);
  assert.deepEqual(requested,[['summary',owner]]);
  await share.onclick();
- assert.deepEqual(shared,[{title:'SALAH',text:t('referralUi.shareMessage',{code}),url:PUBLIC_SHARE_URL}]);
+ const invitation=PUBLIC_APP_URL+'#account?ref='+code;
+ assert.deepEqual(shared,[{title:'SALAH',text:t('referralUi.shareMessage',{code}),url:invitation}]);
+ assert.equal(parseSalahQr(invitation),null,'Registration never approves a device');
+ const qrToggle=ajr.querySelector('.ajr-personal-qr');
+ assert.equal(qrToggle.querySelector('svg'),null);
+ qrToggle.open=true;
+ await qrToggle.ontoggle();
+ // Rasterize the actual generated SVG cells and read them with the independent scanner.
+ const svg=qrToggle.querySelector('svg');
+ assert.ok(svg);
+ const size=Number(svg.getAttribute('viewBox').split(' ')[2]);
+ const pixels=new Uint8ClampedArray(size*size*4).fill(255);
+ for(const [,x,y,n] of svg.querySelector('path').getAttribute('d').matchAll(/M(\d+),(\d+)l(\d+),0/g)){
+  for(let i=0;i<Number(n);i++)for(let j=0;j<Number(n);j++){
+   const offset=((Number(y)+i)*size+Number(x)+j)*4;
+   pixels.fill(0,offset,offset+3);
+  }
+ }
+ const scanner=vm.createContext({Uint8ClampedArray});
+ vm.runInContext(await read('dist/js/vendor/jsQR.js'),scanner);
+ const decoded=scanner.jsQR(pixels,size,size)?.data;
+ assert.equal(decoded,invitation);
+ assert.equal(invitationFromHash(new URL(decoded).hash),code);
  assert.deepEqual(copied,[]);
  await copy.onclick();
  assert.deepEqual(copied,[code]);
@@ -329,11 +354,13 @@ try{
  assert.deepEqual(copied,[code],'Closing the share sheet does not copy anything');
  delete device.share;
  await share.onclick();
- assert.deepEqual(copied,[code,t('referralUi.shareMessage',{code})+'\n'+PUBLIC_SHARE_URL]);
+ assert.deepEqual(copied,[code,t('referralUi.shareMessage',{code})+'\n'+invitation]);
  assert.equal(ajr.querySelector('[data-referral-copy-status]').textContent,t('referralUi.inviteCopied'));
  for(const locale of ['ar','en','az','de','kk','tg','uz','ru']){
   setInterfaceLanguage(locale);translateUi(ajr);
   assert.equal(share.textContent,t('referralUi.share'));
+  assert.ok(qrToggle.querySelector('svg'),'A language change preserves the QR');
+  assert.equal(qrToggle.querySelector('summary').textContent,t('shareExtra.qrTitle')+' · '+t('referralUi.code'));
   assert.equal(ajr.querySelector('[data-referral-invitees] summary').textContent,t('referralUi.whoInvited'));
   assert.match(ajr.querySelector('[data-referral-invitees] ul').textContent,new RegExp(t('referralUi.hiddenInvitee')));
   assert.equal(ajr.querySelector('#account-referral-code').value,code);
@@ -344,8 +371,10 @@ try{
  assert.equal(body.hidden,false);
  assert.equal(ajr.querySelector('#account-referral-code').value,code);
  ajr.remove();
+ assert.ok(qrToggle.querySelector('svg'),'Same account keeps its QR across menu updates');
  const nextAccount=mountAccountReferrals(area,{...options,userId:other,previous:ajr});
  assert.notEqual(nextAccount,ajr);
+ assert.equal(nextAccount.querySelector('[data-referral-qr] svg'),null);
  assert.equal(nextAccount.querySelector('#account-referral-code').value,'','A different account never inherits the previous invitation');
 }finally{await win.happyDOM.close();delete globalThis.document;}
 console.log('PASS: lazy Adjr button, invitation sharing and clipboard fallback, account isolation, retries, code creation and credited time.');
