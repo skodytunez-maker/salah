@@ -254,7 +254,7 @@ self.addEventListener('notificationclick',event=>{
  }));
 });
 
-const RELEASE={"version":604,"date":"2026-12-15","changes":[],"announcement":{"version":600,"date":"2026-12-15","changes":["Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.","Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически."]}};
+const RELEASE={"version":605,"date":"2026-12-16","changes":[],"announcement":{"version":600,"date":"2026-12-15","changes":["Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.","Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически."]}};
 self.addEventListener('message',event=>{if(event.data?.type==='SALAH_LESSON_ACCOUNT'){event.waitUntil(lessonAccountMessage(event));return;}if(event.data?.type==='SALAH_STAFF_ACCOUNT'){event.waitUntil(staffAccountMessage(event));return;}if(event.data?.type==='SALAH_UPDATE_PROGRESS_REQUEST'){if(updateClient(event.source))event.ports?.[0]?.postMessage(updateProgress);return;}if(event.data?.type==='SALAH_RELEASE_INFO')event.ports?.[0]?.postMessage(RELEASE);else if(event.data?.type==='SALAH_APPLY_UPDATE')event.waitUntil(self.skipWaiting())});
 
 

@@ -316,6 +316,10 @@
     {
       "path": "mobile/scripts/sync-web.mjs",
       "reason": "Native builds load only the new radio presenter clips on demand from the SALAH release."
+    },
+    {
+      "path": "mobile/tests/licenses.mjs",
+      "reason": "Test native on-demand presenter media, scoped media source and archive exclusion alongside existing licensing checks."
     }
   ],
   "generated": [
