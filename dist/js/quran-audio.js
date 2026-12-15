@@ -127,6 +127,9 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
  async function play(index=current,all=continuous,seconds=0,autoplay=true,retrying=false){
   if(disposed||!Number.isInteger(index)||index<0||index>=surah.verses.length)return;
   if(whole)index=0;
+  // A manual retry starts a new attempt. A failed alternate must not
+  // permanently pin playback to a server that is no longer reachable.
+  if(!retrying&&status==='error')useFallback=false;
   const startingNext=automaticHandoff&&whole&&autoplay&&!retrying&&seconds===0;
   automaticHandoff=false;retryingSource=retrying;
   const prepared=!whole&&all&&next?.index===index?next.resource:null;if(prepared)next.resource=null;clearNext();
