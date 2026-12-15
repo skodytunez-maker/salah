@@ -448,7 +448,10 @@ function paintSky(scene,sky,now,render=true){
  // Keep the solar light on the disc without changing astronomical data or photo geometry.
  const {width,height}=skyProjectionContext||{};
  const phone=width<600&&height>width;
- const extra=phone?Math.min(.08,Math.max(0,(sky.sunY-25)*.0032))*height:0;
+ // Use visible height, since the Medina and default photographs have
+ // different horizons. Compress the lowest part of the arc a little more.
+ const y=phone&&skyProjectionPlane?(skyProjectionPlane.top+sky.sunY*skyProjectionPlane.height/100)/height:0;
+ const extra=phone?Math.min(.11,Math.max(0,(y-.25)*.32)+Math.max(0,y-.5)*.48)*height:0;
  scene.style.setProperty('--sky-sun-offset',-extra+'px');
  const lift=phone?extra+Math.min(72,Math.max(24,height*.07)):0;
  skyProjected={...sky,sunLift:lift};

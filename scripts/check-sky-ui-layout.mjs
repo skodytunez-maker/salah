@@ -30,11 +30,19 @@ for(const viewport of [{width:393,height:853},{width:844,height:390},{width:768,
  if(!portrait)assert.equal(offset,0);
  if(portrait){
   ctx.skyProjectionContext={width:390,height:844,wallpaper:'mosque'};
+  ctx.skyProjectionPlane=skyProjectionFrame(ctx.skyProjectionContext);
   const winter=Date.parse('2026-12-15T07:09:00Z');
   ctx.paintSky(scene,skyObjects(winter,null,'auto',null,city),winter,false);
   const center=ctx.skyProjected.sunY-100*ctx.skyProjected.sunLift/844;
   assert.ok(center>34&&center<36,'Tyumen low winter sun clears the focus countdown');
+  ctx.skyProjectionContext={width:390,height:844,wallpaper:'landmark',landmark:'madinah'};
+  ctx.skyProjectionPlane=skyProjectionFrame(ctx.skyProjectionContext);
+  const later=Date.parse('2026-12-15T07:29:00Z');
+  ctx.paintSky(scene,skyObjects(later,null,'auto',null,city),later,false);
+  const medina=ctx.skyProjected.sunY-100*ctx.skyProjected.sunLift/844;
+  assert.ok(medina>34&&medina<36.5,'12:29 in Tyumen on the Medina photo clears the next prayer label');
   ctx.skyProjectionContext=projectionContext;
+  ctx.skyProjectionPlane=skyProjectionFrame(projectionContext);
  }
  for(const mode of ['timetable','focus','transparent-timetable','opaque-timetable']){table.className='central-prayer '+(mode==='focus'?'focus':'timetable');table.style.background=mode==='transparent-timetable'?'transparent':'#101c2d';doc.documentElement.dataset.glassMode=mode==='transparent-timetable'?'on':'off';ctx.paintSky(scene,raw,instant);for(const key of ['sunX','sunY','sun','moonX','moonY','moon']){assert.equal(ctx.skyProjected[key],projected[key],key+' remains the projected astronomical value in '+mode);assert.equal(Number(scene.style.getPropertyValue('--sky-'+key)),projected[key]);}assert.equal(ctx.skyProjected.horizonY,projected.horizonY);assert.equal(moonAppearance(instant,city).fraction,appearance.fraction);assert.equal(doc.activeElement,timer);assert.equal(timer.textContent,'00:21:41');}
 }
