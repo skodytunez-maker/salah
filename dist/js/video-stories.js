@@ -291,15 +291,30 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
  async function shareFile(){
   const job=shareJob;
   if(!job?.native||job.pending||!canExport())return;
+  const current=()=>alive()&&job===shareJob&&responsePanel==='share';
+  if(!current())return;
+  // Keep the clip paused while the native sheet owns the screen.
   job.pending=true;
+  syncResponseVisibility();
   try{
-   // Invoke directly during the second tap, while user activation is live on iOS.
+   // Keep the share call within the tap for iOS user activation.
    await window.navigator.share({files:[job.file]});
+   if(current())showResponsePanel(null);
   }catch(error){
-   if(job===shareJob&&error.name!=='AbortError'){
+   if(!current())return;
+   if(!canExport()){showResponsePanel(null);return;}
+   if(error?.name!=='AbortError'){
     job.native=false;renderShare();engagementStatus.textContent=word('saveVideo');
    }
-  }finally{job.pending=false;}
+   job.pending=false;
+   syncResponseVisibility();
+   responses.querySelector('[data-share-send],[data-save-clip]')?.focus({preventScroll:true});
+  }
+ }
+ function syncResponseVisibility(){
+  const sharing=responsePanel==='share';
+  responses.hidden=!responsePanel||Boolean(sharing&&shareJob?.pending);
+  responseButtons.share.setAttribute('aria-expanded',String(sharing&&!responses.hidden));
  }
  const viewTotal=get('[data-view-total]');
  let selectedClip=0,viewStart=null,choice=null,viewReceipt={},viewEligible=false;
@@ -467,7 +482,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   const isArchive=viewer.collection==='archive';
   engagement.hidden=false;syncAudience();
   responseButtons.share.hidden=!canExport();
-  responseButtons.share.setAttribute('aria-expanded',String(responsePanel==='share'));
+  syncResponseVisibility();
   responseButtons.like.hidden=isArchive||!!social.offline;
   responseButtons.react.hidden=responseButtons.comment.hidden=!!social.offline;
   responseButtons.poll.hidden=!social.poll;
@@ -480,7 +495,6 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   if(social.reaction)responseButtons.react.textContent=social.reaction;
   else responseButtons.react.innerHTML=smileIcon;
   syncReplyViewport();
-  responses.hidden=!responsePanel;
   if(!responsePanel){responses.replaceChildren();return;}
   const close='<button type="button" class="video-story-responses-close" data-story-response-close data-i18n-aria-label="common.close">×</button>';
   if(responsePanel==='viewers'&&owner&&ownerAccess()){
