@@ -1,41 +1,113 @@
 {
   "schema": 1,
-  "version": 596,
-  "baseCommit": "a88f0677f910a3311a3415c2c94d870c863b847c",
-  "note": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window.",
-  "previousReleaseSource": "export const APP_VERSION=595;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 597,
+  "baseCommit": "2e9791b4db7f0ee6d96f314ba3a9ae49e1a84f0a",
+  "note": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent.",
+  "previousReleaseSource": "export const APP_VERSION=596;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
     },
     {
-      "path": "dist/js/quran-session.js",
-      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+      "path": "dist/js/quran-audio.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
     },
     {
-      "path": "dist/js/quran-offline-store.js",
-      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+      "path": "scripts/check-quran-preload.mjs",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
     },
     {
-      "path": "scripts/check-competition-fast-progress.mjs",
-      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+      "path": "dist/js/listening-credit.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
     },
     {
-      "path": "scripts/check-quran-saved-library.mjs",
-      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+      "path": "dist/js/listening-credit-core.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "scripts/check-listening-credit.mjs",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "scripts/check-listening-credit-client.mjs",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n/ranking/ru.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n/ranking/en.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n/ranking/ar.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n/ranking/az.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n/ranking/de.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n/ranking/kk.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n/ranking/tg.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n/ranking/uz.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "Resume the currently streamed track locally after loss of connectivity. Require interaction for Top credit after 07:00 in the prayer city and localize the notice. Keep audio and personal history independent."
     }
   ],
   "generated": [
@@ -2663,7 +2735,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "2247f1d6c1179ddf9e4ac93def8d3100c573f56a"
+      "sha": "07a6ef45ad82d81a67767f89e13345765dcb033a"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4591,7 +4663,7 @@
     },
     {
       "path": "dist/js/quran-offline-store.js",
-      "sha": "a6d6ea6cc680bf1e3f5c856ff9035427622f4e63"
+      "sha": "481abaa378262fe5b1dae772ea7e8d11cf906be4"
     },
     {
       "path": "dist/js/quran-player-bar.js",
@@ -4679,7 +4751,7 @@
     },
     {
       "path": "dist/js/quran-session.js",
-      "sha": "b807bc9b00107782956b7bb1f1d6eaafeceeb7d0"
+      "sha": "133cb979ddc7ec0c4ccb41f70f503f4d4c404710"
     },
     {
       "path": "dist/js/quran-sleep-timer.js",
@@ -5227,7 +5299,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "2a0ca43e34492732d4d5df2120dcf03a09da10fe"
+      "sha": "fe1d975f43949fd71eebe44ecec95de151341020"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5775,7 +5847,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "d7f80ba2ad5b60c95eed6f123f6fcaeae90488e6"
+      "sha": "780e4238c6ed7eda505a824318b38f7288f24d75"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6319,7 +6391,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "58d51e0a7a1840e41b2f55e8944feae10bc7c5cf"
+      "sha": "4c30e077558186c5d38dd85d5fe46a554e4aa838"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6927,7 +6999,7 @@
     },
     {
       "path": "scripts/check-competition-fast-progress.mjs",
-      "sha": "b607ce6fb05247edd867fd558237198822e262f0"
+      "sha": "7c87ca7886d7de7a7bb948f2633fdadc846a6103"
     },
     {
       "path": "scripts/check-competition-live.mjs",
@@ -7663,7 +7735,7 @@
     },
     {
       "path": "scripts/check-quran-saved-library.mjs",
-      "sha": "e7586b27d6758d479a5d72e3c559e266b6369d94"
+      "sha": "e0e4716cf09fb6d5f85fbf70304f0c22b094f1f4"
     },
     {
       "path": "scripts/check-quran-session-recovery.mjs",

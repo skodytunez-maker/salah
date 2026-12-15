@@ -19,6 +19,17 @@ const createBridge=vm.runInContext(bridgeSource.replace(/^import.*\n/gm,'').repl
 const bridge=createBridge({getAccount:()=>({signedIn:false}),now:()=>clock,beforeAction:()=>settles++,doc,win:w});bridge.tick(true);clock+=3600000;bridge.tick(true);const notice=doc.querySelector('.listening-credit-notice');assert.equal(notice.hidden,false);assert.match(notice.textContent,/Ночью 60 минут не было действий/);assert.match(notice.textContent,/Чтение и личная история продолжаются/);
 const fire=(type,{trusted=false,...values}={})=>{const event=new w.Event(type,{bubbles:true});for(const[key,value]of Object.entries({isTrusted:trusted,...values}))Object.defineProperty(event,key,{value});doc.dispatchEvent(event);};
 fire('pointerdown');assert.equal(bridge.paused(),true,'Synthetic DOM events never refresh the activity clock');hidden=true;fire('pointerdown',{trusted:true,button:0});assert.equal(bridge.paused(),true,'Hidden events never confirm listening');hidden=false;fire('keydown',{trusted:true,repeat:true});assert.equal(bridge.paused(),true,'A held key cannot continuously acknowledge listening');
+clock=Date.parse('2026-11-15T07:03:00+05:00');bridge.tick(true);
+assert.equal(bridge.paused(),true);assert.equal(notice.hidden,false);
+doc.dispatchEvent(new w.Event('visibilitychange'));fire('pointerdown');fire('keydown',{trusted:true,repeat:true});
+assert.match(notice.textContent,/07:00/);
+for(const code of ['ar','az','de','en','kk','tg','uz','ru']){
+ bridgeContext.setInterfaceLanguage(code);assert.equal(notice.hidden,false);
+ assert.equal(notice.querySelector('button').textContent,bridgeContext.t('rankingUi.creditResume'));
+ assert.match(notice.textContent,/07:00/);
+ if(code!=='ru')assert.doesNotMatch(notice.textContent,/Я слушаю|личная история/);
+}
+assert.equal(bridge.paused(),true,'Screen wake, synthetic events and repeated keys do not resume morning credit');
 fire('pointerdown',{trusted:true,button:0,isPrimary:true});assert.equal(bridge.paused(),false);assert.equal(notice.hidden,true);
 bridge.receive('guest:'+device,{creditPaused:true,creditPauseToken:token});assert.equal(bridge.resumeToken('guest:'+device),null);bridge.tick(true);assert.equal(notice.hidden,false);assert.doesNotMatch(notice.textContent,/спите|заснули/,'The explanation never claims that the user fell asleep');
 const dialog=doc.createElement('dialog');dialog.className='quran-player-dialog';doc.body.append(dialog);dialog.showModal();bridge.tick(true);assert.equal(notice.parentNode,dialog,'The notice remains visible inside the native modal top layer');

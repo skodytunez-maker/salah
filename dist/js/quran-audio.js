@@ -92,10 +92,13 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   const missingSource=alternative!==original&&(audio?.error?.code===4||error?.name==='NotSupportedError');
   const existingFallback=alternative!==original&&!directStreams.has(reciterInfo(reciter).server);
   const retryStream=(networkFailure||missingSource)&&!objectUrl&&!audio?.ended&&audioNavigator?.onLine!==false;
+  // A download of this exact track may have committed since playback began.
+  // Recheck local storage once after losing connectivity, never open a URL on a miss.
+  const retryLocal=audioNavigator?.onLine===false&&audio&&!objectUrl&&!audio.ended&&(networkFailure||missingSource);
   if(playWanted&&!offlineOnly&&!useFallback&&!retryingSource&&audioNavigator?.audioSession?.state!=='interrupted'&&
-     error?.name!=='NotAllowedError'&&error?.name!=='AbortError'&&(existingFallback||retryStream)){
+     error?.name!=='NotAllowedError'&&error?.name!=='AbortError'&&(retryLocal||retryStream||existingFallback&&audioNavigator?.onLine!==false)){
    const seconds=Number.isFinite(audio?.currentTime)&&audio.currentTime>0?audio.currentTime:startOffset;
-   useFallback=alternative!==original;void play(current,continuous,seconds,true,true);return;
+   useFallback=!retryLocal&&alternative!==original;void play(current,continuous,seconds,true,true,!!retryLocal);return;
   }
   fail(id);
  }
@@ -124,7 +127,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   const n=ayahAtTime(timings,audio.currentTime);
   if(n!==ayah||force){ayah=n;if(n){current=n-1;onVerse(n)}emit()}
  }
- async function play(index=current,all=continuous,seconds=0,autoplay=true,retrying=false){
+ async function play(index=current,all=continuous,seconds=0,autoplay=true,retrying=false,localRecovery=false){
   if(disposed||!Number.isInteger(index)||index<0||index>=surah.verses.length)return;
   if(whole)index=0;
   // A manual retry starts a new attempt. A failed alternate must not
@@ -140,11 +143,12 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   try{
    if(prepared){audio=prepared.audio;objectUrl=prepared.objectUrl;}else{
     const remoteUrl=sourceUrl(index),cacheUrl=audioUrl(surah.verses[index].number,reciter,surah.number);let url=remoteUrl,blob=null;
-    if(!retrying){if(initialAudio!==undefined){blob=initialAudio;initialAudio=undefined;}else try{blob=await getAudio(cacheUrl);}catch{}}
+    if(localRecovery)blob=await getAudio(cacheUrl);
+    else if(!retrying){if(initialAudio!==undefined){blob=initialAudio;initialAudio=undefined;}else try{blob=await getAudio(cacheUrl);}catch{}}
     if(blob){if(disposed||id!==token)return;objectUrl=URL.createObjectURL(blob);url=objectUrl}
     if(disposed||id!==token)return;
-    if(offlineOnly&&!blob)throw Error('Сура не скачана');
-    audio=createAudio(url);prepareMediaOutput(audio,remoteUrl,{networkAllowed:!offlineOnly});
+    if((offlineOnly||localRecovery)&&!blob)throw Error('Сура не скачана');
+    audio=createAudio(url);prepareMediaOutput(audio,remoteUrl,{networkAllowed:!offlineOnly&&!localRecovery});
    }
    const track=audio,lease={owner:playOwner};playTrack=track;playLease=lease;mediaPlayLeases.set(track,lease);
    audio.onerror=()=>recover(id);

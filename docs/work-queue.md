@@ -506,3 +506,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 15 December 2026 · 595. Retry a failed stream from the reciter profile at the last playback position. Preserve manual pause and recheck saved audio before switching offline.
 
 15 December 2026 · 596. Refresh prepared audio when a matching download commits during playback. Cover stale misses, synchronous offline handoff and per-minute test isolation.
+
+15 December 2026 · 597. Check for an exact local recording on mid-stream connection loss. Require visible activity to resume Top credit after 07:00 in the selected city. Preserve personal history and audio.
