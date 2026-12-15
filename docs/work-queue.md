@@ -509,3 +509,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 
 15 December 2026 · 597. Check for an exact local recording on mid-stream connection loss. Require visible activity to resume Top credit after 07:00 in the selected city. Preserve personal history and audio.
 The original Obaida-muafaq redirect was unreachable on the test connection. Retry the identical archive item on its storage mirror, keeping canonical recording keys.
+
+15 December 2026 · 598. Lift the winter Sun above the phone timer, keep its light aligned and soften the first opt-in sky frame with a bounded fallback. Preserve private access, photo alignment and the public default.

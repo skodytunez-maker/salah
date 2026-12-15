@@ -196,5 +196,11 @@ body[data-wallpaper="new-york"] #weather-layer[data-scene-layout="phone-landscap
  #home-scene[data-live-sky=on] .scene-sun,#home-scene[data-live-sky=on] .scene-moon{transform:translate(-50%,-50%) translateY(clamp(-72px,-7svh,-24px))}
 }
 
+/* On a low winter arc the old 7svh offset still put the Sun on the timer.
+   Keep the shared path and taper just the extra solar lift to zero for a high Sun. */
+@media(max-width:599px) and (orientation:portrait){
+ #home-scene[data-live-sky="on"] .scene-sky-plane>.scene-sun{margin-top:var(--sky-sun-offset,0px)}
+}
+
 /* The previous phone photograph stays beneath the shade while the verified preview appears. */
 #home-scene>.scene-clock-fade>.scene-night,#home-scene>.scene-clock-fade>.scene-day{position:absolute;inset:0;pointer-events:none}

@@ -43,7 +43,11 @@ const tick=(elapsed=0)=>{mono+=elapsed;wall+=elapsed;context.atmosphere(wall,nul
 const route=(name)=>{w.location.hash='#'+name;doc.body.className=name==='home'?'home-page':name+'-page';tick();};
 const frame=()=>paints.at(-1);
 const sample=()=>JSON.parse(vm.runInContext('JSON.stringify(sampleSkyWeather(performance.now()))',context));
-tick();await turns();tick();
+tick();
+assert.equal(doc.getElementById('home-scene').dataset.skyOpening,'waiting');
+await turns();tick();
+assert.equal(doc.getElementById('home-scene').dataset.skyOpening,undefined);
+
 const scene=doc.getElementById('home-scene'),surface=vm.runInContext('skySurface',context),painter=vm.runInContext('skyRenderer',context),originalLoads=loads;
 assert.equal(scene.dataset.unifiedSky,'ready');
 assert.equal(frame().clouds,1);assert.equal(raf.size,1);
@@ -83,3 +87,18 @@ assert.equal(disposals,0);assert.equal(doc.getElementById('countdown').textConte
 assert.equal(settings.liveSky,true);assert.equal(settings.weather,true);assert.equal(vm.runInContext('previewActive()',context),false);
 await w.happyDOM.close();
 console.log('PASS: Home returns retain current clouds/fog, canvas and decoded images; off-route/hidden motion stops, real weather transitions keep their original clock, disabled/stale/reduced-motion policies and unrelated UI remain intact.');
+
+const opening=source.slice(source.indexOf('let openingStarted='),source.indexOf('function sceneLayer()'));
+for(const [enabled,reduced]of [[true,false],[true,true],[false,false]]){
+ let expire=null,animations=0;
+ const layer={animate:()=>animations++},scene={dataset:{},querySelector:()=>layer,querySelectorAll:()=>[layer]};
+ const ctx=vm.createContext({previewActive:()=>false,weatherPreview:null,settings:{liveSky:enabled},window:{setTimeout:(fn,delay)=>{assert.equal(delay,1800);expire=fn;return 7;},matchMedia:()=>({matches:reduced})}});
+ vm.runInContext(opening,ctx);
+ ctx.beginSkyOpening(scene,false);assert.equal(expire,null);
+ ctx.beginSkyOpening(scene,true);
+ if(!enabled){assert.equal(expire,null);assert.equal(scene.dataset.skyOpening,undefined);continue;}
+ assert.equal(scene.dataset.skyOpening,'waiting');expire();assert.equal(scene.dataset.skyOpening,'fallback');
+ ctx.endSkyOpening(scene,true);assert.equal(animations,reduced?0:2);
+ ctx.beginSkyOpening(scene,true);assert.equal(scene.dataset.skyOpening,undefined);
+}
+console.log('PASS: bounded opt-in opening, delayed sky, reduced motion and first Home only.');
