@@ -4,33 +4,31 @@
     {
       "id": "tyumen",
       "name": "Тюмень",
-      "landmark": "Мост влюблённых",
+      "landmark": "Соборная мечеть имени Умара ибн аль-Хаттаба",
       "latitude": 57.1553,
       "longitude": 65.5306,
       "radius": 35,
-      "day": "wallpapers/tyumen/day-v1.webp",
-      "night": "wallpapers/tyumen/night-tablet-v2.webp",
-      "mask": "wallpapers/tyumen/sky-v1.svg",
-      "tablet": {
-        "day": "wallpapers/tyumen/day-tablet-v1.webp",
-        "night": "wallpapers/tyumen/night-tablet-v2.webp",
-        "mask": "wallpapers/tyumen/sky-tablet-v1.svg",
-        "focalX": 0.75
+      "day": "wallpapers/tyumen/day-mosque-v1.webp",
+      "night": "wallpapers/tyumen/night-mosque-v1.webp",
+      "mask": "wallpapers/tyumen/sky-mosque-v1.svg",
+      "tabletFocus": {
+        "x": 0.5,
+        "y": 0.735
       }
     },
     {
       "id": "omsk",
       "name": "Омск",
-      "landmark": "Иртыш и Ленинградский мост",
+      "landmark": "Сибирская соборная мечеть",
       "latitude": 54.9914,
       "longitude": 73.3645,
       "radius": 30,
-      "day": "wallpapers/omsk/day-v1.webp",
-      "night": "wallpapers/omsk/night-v1.webp",
-      "mask": "wallpapers/omsk/sky-v1.svg",
+      "day": "wallpapers/omsk/day-mosque-v1.webp",
+      "night": "wallpapers/omsk/night-mosque-v1.webp",
+      "mask": "wallpapers/omsk/sky-mosque-v1.svg",
       "tabletFocus": {
         "x": 0.5,
-        "y": 0.6
+        "y": 0.735
       }
     },
     {

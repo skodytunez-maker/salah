@@ -105,7 +105,7 @@ export function moonAppearance(now,city){
 }
 
 // Visual projection follows each artwork's skyline; astronomy above remains unchanged.
-const artworkHorizons={tyumen:[.535,.50],omsk:[.59],moscow:[.70],khujand:[.49,.40],dushanbe:[.65],almaty:[.60],astana:[.58],tashkent:[.65],grozny:[.67],makhachkala:[.607],derbent:[.543],pamir:[.445],afghanistan:[.32],badakhshan:[.30],istanbul:[.596],cairo:[.586],'kuala-lumpur':[.557],makkah:[.596,.598],madinah:[.586,.596],uhud:[.56,.58],'al-aqsa':[.561,.518],kaspiysk:[.488],kazan:[.342]};
+const artworkHorizons={tyumen:[.705,.50],omsk:[.685],moscow:[.70],khujand:[.49,.40],dushanbe:[.65],almaty:[.60],astana:[.58],tashkent:[.65],grozny:[.67],makhachkala:[.607],derbent:[.543],pamir:[.445],afghanistan:[.32],badakhshan:[.30],istanbul:[.596],cairo:[.586],'kuala-lumpur':[.557],makkah:[.596,.598],madinah:[.586,.596],uhud:[.56,.58],'al-aqsa':[.561,.518],kaspiysk:[.488],kazan:[.342]};
 export function skyProjectionFrame({width,height,wallpaper='mosque',geometry=null,layout=null}={}){
  if(!Number.isFinite(width)||width<=0||!Number.isFinite(height)||height<=0)return null;
  if(layout)return{left:layout.left,top:layout.top,width:layout.width,height:layout.height,planeLeft:0,planeTop:0};

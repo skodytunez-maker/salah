@@ -156,8 +156,8 @@ body[data-wallpaper="new-york"] #weather-layer[data-scene-layout="phone-artwork"
 #weather-layer[data-scene-layout="phone-landscape"]{inset:auto;left:var(--scene-photo-left);top:var(--scene-photo-top);width:var(--scene-photo-width);height:var(--scene-photo-height)}
 body[data-wallpaper="new-york"] #weather-layer[data-scene-layout="phone-landscape"]{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-position:0 0;mask-position:0 0}
 
-/* Use the same Tyumen night photograph in every orientation, centred on the bridge. */
-#home-scene[data-wallpaper="landmark"][data-landmark-city="tyumen"] .scene-night{background-size:cover;background-position:75% center}
+/* Keep the mosque aligned between day and night. */
+#home-scene[data-wallpaper="landmark"][data-landmark-city="tyumen"] .scene-night{background-size:cover;background-position:center}
 
 
 /* All celestial planes share the photograph/mask source rectangle. Keep paths

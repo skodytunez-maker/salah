@@ -1,57 +1,93 @@
 {
   "schema": 1,
-  "version": 603,
-  "baseCommit": "d6fcb1d134cd8f7ad39c5e59f3714226bd2d181d",
-  "note": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement.",
-  "previousReleaseSource": "export const APP_VERSION=602;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 604,
+  "baseCommit": "ae26b5c3e5cf4c3f4decdfe7490e2b2108482d05",
+  "note": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments.",
+  "previousReleaseSource": "export const APP_VERSION=603;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/js/sky-atmosphere.js",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "path": "dist/js/sky-city-matte-data.js",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
-      "path": "dist/js/weather.js",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "path": "dist/wallpapers/catalog.json",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "dist/wallpapers/credits.json",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "scripts/check-city-mosques.mjs",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "dist/wallpapers/omsk/day-mosque-v1.webp",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "dist/wallpapers/omsk/night-mosque-v1.webp",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "dist/wallpapers/omsk/sky-mosque-v1.svg",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "dist/wallpapers/tyumen/day-mosque-v1.webp",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "dist/wallpapers/tyumen/night-mosque-v1.webp",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "dist/wallpapers/tyumen/sky-mosque-v1.svg",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "dist/js/sky-matte.js",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
       "path": "dist/day-night.css",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
-      "path": "dist/weather.css",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "path": "dist/js/weather.js",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
-      "path": "dist/iphone.css",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "path": "dist/js/wallpapers.js",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
-      "path": "scripts/check-sky-atmosphere.mjs",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
-    },
-    {
-      "path": "scripts/check-glass-style.mjs",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "path": "scripts/check-sky-matte.mjs",
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
       "path": "scripts/check-scene-load.mjs",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement."
+      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "docs/media-rights-register.json",
+      "reason": "Register six new wallpaper files and preserve references for older city scenes."
     }
   ],
   "generated": [
@@ -2587,7 +2623,7 @@
     },
     {
       "path": "dist/day-night.css",
-      "sha": "364caf4272d5da9820f5f0aaebfcddbe8249e598"
+      "sha": "6cd5ac3503de50cea6c3c05c09c90b05c77f686d"
     },
     {
       "path": "dist/delete-account.html",
@@ -2623,7 +2659,7 @@
     },
     {
       "path": "dist/iphone.css",
-      "sha": "2f12b2e0644144d6e993d35268ab7c371fa0ec60"
+      "sha": "a71de49672913bc9a43b09e7c349959ea2657347"
     },
     {
       "path": "dist/js/account-avatar-core.js",
@@ -2747,7 +2783,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "e0b5284aa79b1010ce1fc855fc9712ccb2f01018"
+      "sha": "6ea8a033b4d0b93355c9ae34b573192f6379b8ef"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4899,7 +4935,7 @@
     },
     {
       "path": "dist/js/sky-atmosphere.js",
-      "sha": "c7c4c23c4f2bc92916372bc0c895bc2ab37f5a57"
+      "sha": "e9a3490b0b7a7f9079565b2a85b5d3bb52d536f2"
     },
     {
       "path": "dist/js/sky-clock-matte-data.js",
@@ -5239,7 +5275,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "031745e9af10553e467489d9f493278899dbb47e"
+      "sha": "7c1f182835608cbbd25c9453006f862e372573d3"
     },
     {
       "path": "dist/knowledge.css",
@@ -5311,7 +5347,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "05624552398188b234f7876140cce4eac3f11ffd"
+      "sha": "3f1fac4c8535213ba25b45656d0cb3639626f74a"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5779,7 +5815,7 @@
     },
     {
       "path": "dist/weather.css",
-      "sha": "48ce2e3f2c291a29a9662bfe03f20cd968c20490"
+      "sha": "14cee725245e09db718b8472b2c7d376e3e3ab48"
     },
     {
       "path": "docs/about-layout-evidence.md",
@@ -5859,7 +5895,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "7ce3d9a7f502a64ce836c2a066aa503b2348b4e7"
+      "sha": "299daefd6b1e143bc3e3a30d5c7ec6d33739c007"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6403,7 +6439,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "574c3ef63faaaf8572068643b8e2634fb950400f"
+      "sha": "0a2b13919b38bce762a27a1023bb9265eb7f47bf"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7111,7 +7147,7 @@
     },
     {
       "path": "scripts/check-glass-style.mjs",
-      "sha": "05a1134b64ae6da10d828284322b3e6004958140"
+      "sha": "79870458efe1124e5dd9cf4a5c879909092b6882"
     },
     {
       "path": "scripts/check-google-play.mjs",
@@ -7867,7 +7903,7 @@
     },
     {
       "path": "scripts/check-scene-load.mjs",
-      "sha": "c3c32888fd86179fa584a9b860d0deba3370833a"
+      "sha": "2521e6f38a7c04c9d10e20fb2b4fa944435add59"
     },
     {
       "path": "scripts/check-security.mjs",
@@ -7911,7 +7947,7 @@
     },
     {
       "path": "scripts/check-sky-atmosphere.mjs",
-      "sha": "3cc8456c2e20ccbc4c4603131414093f24345410"
+      "sha": "0cc35a8b0ae4b8da30eb285f4e4192bd5fd62078"
     },
     {
       "path": "scripts/check-sky-matte-repair.mjs",

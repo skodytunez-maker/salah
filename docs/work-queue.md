@@ -522,3 +522,10 @@ Preserve saved sign-in on transient renewal errors and retry unavailable cold st
 15 December 2026 · 602 local draft. Group the Ajr invitation actions, show the duration separately, and keep the original private, community and account scopes. Hide the in-app share panel while native sharing is pending, close after success and restore download on failure. Animate only deliberate prayer view changes. Keep the same account’s inactive Radio entry during a failed check, retry Home once and retain the current grant expiry and explicit denial checks. No rollout.
 
 15 December 2026 · 603. Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement.
+
+
+### 2026-12-15 · Обои Тюмени и Омска
+В отдельную сборку 604 входят только дневные и ночные иллюстрации мечетей для существующих вариантов Тюмени и Омска. У тюменской мечети асфальт. Сохранены идентификаторы обоев, правила выбора и границы доступа к живому небу.
+
+### Будущая разработка · Сцены на площади
+Владелец отложил движение людей в Мекке и Медине, таваф, раскрытие и закрытие зонтов, сценарий сбора на намаз и ухода после него. В 604 не включать. В Медине сохранить отдельный проход и ограждённое место для женщин. Перед возвращением к проекту уточнить механику складок, походку, пересечения людей и скорость на устройстве. Все остальные эксперименты с обоями оставить отдельно.
