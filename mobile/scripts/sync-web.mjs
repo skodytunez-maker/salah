@@ -35,11 +35,20 @@ for(const notice of platformNotices)await fs.writeFile(path.join(target,'third-p
 await saveMobileLicenseReport(mobileRoot,licenseEvidence);
 
 const entry='<script type="module" src="./js/app.js"></script>';
+// Only native shells omit the presenter clips. Keep the web app same-origin.
+const voiceRoot='https://skodytunez-maker.github.io/salah/assets/radio-host/';
+for (const moduleName of ['radio-host','radio-station']){
+ const modulePath=path.join(target,'js',moduleName+'.js');
+ const source=await fs.readFile(modulePath,'utf8');
+ const relative='./assets/radio-host/';
+ if(source.split(relative).length!==2)throw Error('Missing or ambiguous radio voice path: '+moduleName);
+ await fs.writeFile(modulePath,source.replace(relative,voiceRoot));
+}
 const html=await fs.readFile(path.join(target,'index.html'),'utf8');
 if(!html.includes(entry))throw new Error('Unknown SALAH entry point: refusing to create an unregistered native bridge.');
 await fs.writeFile(
   path.join(target,'index.html'),
-  html.replace(entry,'<script type="module" src="./js/native-entry.js"></script>')
+  html.replace('media-src ','media-src '+voiceRoot+' ').replace(entry,'<script type="module" src="./js/native-entry.js"></script>')
 );
 
 console.log('SALAH native bundle copied to mobile/www; explicit Capacitor plugin registration installed.');

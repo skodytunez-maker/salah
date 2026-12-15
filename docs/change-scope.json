@@ -304,6 +304,18 @@
     {
       "path": "dist/assets/radio-host/warm-station.mp3",
       "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "scripts/check-settings-resume.mjs",
+      "reason": "Include the live quiz disposer in the isolated router fixture."
+    },
+    {
+      "path": "mobile/scripts/build-web-update.mjs",
+      "reason": "Keep the new presenter audio on Pages, outside the 100 MiB native archive."
+    },
+    {
+      "path": "mobile/scripts/sync-web.mjs",
+      "reason": "Native builds load only the new radio presenter clips on demand from the SALAH release."
     }
   ],
   "generated": [
