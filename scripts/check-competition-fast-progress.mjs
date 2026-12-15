@@ -63,7 +63,25 @@ const guestHandler=createGuestRankHandler(guest),guestRequest=body=>new Request(
 await ready();assert.equal((await guestHandler(guestRequest(guestPoint))).status,200);assert.equal((await guestHandler(guestRequest({...guestPoint,secret:'b'.repeat(64)}))).status,403);assert.equal((await guestHandler(guestRequest({...guestPoint,resumeCredit:token}))).status,400);
 const envelope=items=>({items,listening_total:0,revision:Date.now()*1000}),record={id:device,guest:false,mode:'initial',reciter:a,seconds:1,place:1,total_seconds:1,reciters:[],active_for_seconds:0};
 for(const items of[Array.from({length:1001},()=>record),[{...record,reciters:Array.from({length:129},()=>({reciter:a,seconds:1}))}],Array.from({length:1000},()=>({...record,reciter:'x'.repeat(800)}))]){const oversizedSql=async()=>[envelope(items)];await assert.rejects(()=>createLiveBoardLoader()(oversizedSql,'all',day,'total'),/live_resource_limit/);}
-await pg.exec("update salah_competition_private.progress_request_limits set attempts=90,last_at=clock_timestamp()-interval '2 seconds'");assert.equal((await account.apply(user,compact(3600))).retry,true);
-await pg.exec('update salah_competition_private.progress_request_windows set hits=12000');assert.equal((await guest.apply(guestPacket('progress',65,{secret:'b'.repeat(64)}))).retry,true,'The dedicated global window bounds even invalid guest capabilities before lookup');await pg.exec('update salah_competition_private.progress_request_windows set hits=0;update salah_competition_private.progress_request_days set hits=1200000');assert.equal((await sql`select salah_competition_private.allow_progress_window()allowed`)[0].allowed,false);
+// Only seed the window actually used by the server clock. If a minute boundary
+// falls between seeding and probing, repeat the setup once for the new window.
+async function probeWindow(setup,probe){
+ const minute=async()=>(await pg.query("select date_trunc('minute',clock_timestamp())::text as bucket")).rows[0].bucket;
+ for(let attempt=0;attempt<2;attempt++){
+  const before=await minute();
+  await pg.exec(setup);
+  const result=await probe();
+  if(before===await minute())return result;
+ }
+ throw Error('Clock crossed both rate-limit probe windows');
+}
+await pg.exec("update salah_competition_private.progress_request_limits set attempts=90,minute=date_trunc('minute',clock_timestamp())-interval '1 minute',last_at=clock_timestamp()-interval '2 seconds'");
+assert.equal((await account.apply(user,compact(3600))).accepted,true,'A full previous minute must not throttle this minute');
+const accountLimit=await probeWindow("update salah_competition_private.progress_request_limits set attempts=90,minute=date_trunc('minute',clock_timestamp()),last_at=clock_timestamp()-interval '2 seconds'",()=>account.apply(user,compact(3600)));
+assert.equal(accountLimit.retry,true);
+const guestLimit=await probeWindow("insert into salah_competition_private.progress_request_windows(bucket,hits) values(date_trunc('minute',clock_timestamp()),12000) on conflict(bucket) do update set hits=excluded.hits",()=>guest.apply(guestPacket('progress',65,{secret:'b'.repeat(64)})));
+assert.equal(guestLimit.retry,true,'The dedicated global window bounds even invalid guest capabilities before lookup');
+const dayLimit=await probeWindow("update salah_competition_private.progress_request_windows set hits=0;insert into salah_competition_private.progress_request_days(day,hits) values((clock_timestamp() at time zone 'UTC')::date,1200000) on conflict(day) do update set hits=excluded.hits",()=>pg.query('select salah_competition_private.allow_progress_window() allowed'));
+assert.equal(dayLimit.rows[0].allowed,false);
 await pg.exec('set role anon');await assert.rejects(()=>pg.query('select * from salah_competition_private.sync_budgets'),error=>error.code==='42501');await pg.exec('reset role');
 await pg.close();console.log('PASS: actual compact account/guest cumulative ledgers, shared fast/full server-time budget, offline recovery, no per-tick slack, full-clock independence, held/changed guest offsets and revisions, secret-free same-SQL thin/full revisions, privacy changes, bounded cache/dedupe and isolated request budgets.');
