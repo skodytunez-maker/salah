@@ -60,6 +60,36 @@ const local=[];for(let x=8;x<320;x+=8)local.push(render({sun:{...base.sun,x,y:20
 assert.ok(Math.max(...local)-Math.min(...local)>.45,'The same weather occludes a disc differently under photographic clouds and gaps');
 assert.equal(render({clouds:0}).discVisibility,1);assert.equal(cloudCanvas.context.pixels,null,'Clear sky has no synthetic cloud overlay');
 assert.equal(render({clouds:0}).skyVisibility,1);
+// Tyumen 15 Dec 2026, 19:34. Area coverage is not a lunar blackout.
+const winter={instant:Date.parse('2026-12-15T19:34:00+05:00'),latitude:57.15222,longitude:65.52722,day:0,sun:{...base.sun,altitude:-24}};
+for(const clouds of [.93,.94,.95,.96,.98,.99]){
+ const night=render({...winter,clouds});
+ assert.ok(night.moonGate>0,'A broken cloud deck permits some moonlight');
+ if(clouds>=.94)assert.equal(night.skyVisibility,0,'The solar cutoff is unchanged');
+ const alpha=cloudCanvas.context.pixels.filter((_,i)=>i%4===3);
+ assert.ok(alpha.some(a=>a<255)&&alpha.some(a=>a>215),'The clouds still vary in optical density');
+}
+assert.equal(render({...winter,clouds:1}).moonGate,0);
+assert.equal(render({...winter,clouds:.96,fog:1}).moonGate,0);
+assert.equal(render({...winter,clouds:.96,day:1}).moonGate,0);
+assert.equal(render({...winter,clouds:0}).moonGate,1);
+// Local night scattering must not turn into a general change in cloud cover.
+const patch=(light,altitude=18,clouds=.96,fog=0)=>{
+ render({...winter,clouds,fog,moon:{x:130,y:180,radius:10,light,altitude}});
+ return cloudCanvas.context.pixels.slice();
+};
+const darkPatch=patch(0),litPatch=patch(1);
+assert.deepEqual(patch(1,-1),darkPatch);
+assert.deepEqual(patch(1,18,1),patch(0,18,1));
+assert.deepEqual(patch(1,18,.96,1),patch(0,18,.96,1));
+let brighter=0;
+const {width:fieldWidth,height:fieldHeight}=cloudCanvas.context.source;
+for(let i=3;i<litPatch.length;i+=4){
+ const x=(i>>2)%fieldWidth/(fieldWidth-1)*base.width,y=Math.floor((i>>2)/fieldWidth)/(fieldHeight-1)*base.horizonY;
+ if(Math.hypot(x-130,y-180)>24)assert.equal(litPatch[i],darkPatch[i]);
+ else if(litPatch[i]<darkPatch[i])brighter++;
+}
+assert.ok(brighter>0,'Broken clouds pass more light near the illuminated Moon');
 assert.equal(render({clouds:1}).skyVisibility,0,'Dense overcast never forces a decorative Sun through a texture gap');
 assert.equal(render({clouds:1}).discVisibility,0);assert.equal(render({clouds:0,fog:1}).moonVisibility,0);assert.equal(render({clouds:0,fog:1}).skyVisibility,0,'Actual dense fog hides both bodies');
 const fogVeil=cloudCanvas.context.calls.at(-1).fill;

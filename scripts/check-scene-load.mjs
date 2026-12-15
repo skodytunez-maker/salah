@@ -21,6 +21,22 @@ context.settings.motion=false;context.settings.weatherAnimation=false;context.at
 context.settings.weatherAnimation=true;systemReduced=true;context.atmosphere(t+27000,null,null);assert.equal(effect.dataset.motion,'off','System reduced motion remains respected');systemReduced=false;context.atmosphere(t+28000,null,null);assert.equal(effect.dataset.motion,'on');
 const css=await readFile(new URL('../dist/weather.css',import.meta.url),'utf8');assert.ok(css.includes('[data-motion=off][data-kind=rain] .weather-rain::after'));assert.ok(css.includes('body.no-transitions'));
 console.log('PASS: independent UI transitions, weather movement controls, system reduced motion and static precipitation visibility.');
+{
+ const layer={dataset:{}};
+ context.weatherLayer(layer);
+ const spans=Array.from(layer.innerHTML.matchAll(/<span style="([^"]+)"/g),m=>Object.fromEntries(m[1].split(';').map(pair=>{const [key,value]=pair.split(':');return [key,parseFloat(value)];})));
+ assert.equal(spans.length,74,'Keep the existing particle budget');
+ const rain=spans.slice(0,38),snow=spans.slice(38);
+ assert.ok(rain.every(p=>p['--length']>=15&&p['--length']<=31&&p['--width']>=1));
+ assert.ok(snow.every(p=>p['--size']>=1.9&&p['--size']<=4.25));
+ assert.ok(snow.some(p=>p['--sway']<0)&&snow.some(p=>p['--sway']>0));
+ for(const group of [rain,snow]){
+  assert.ok(group.every(p=>p['--delay']<=0&&-p['--delay']<=p['--speed']&&p['--alpha']>0&&p['--alpha']<=1));
+  assert.ok(new Set(group.map(p=>p['--speed'])).size>24);
+ }
+ layer.innerHTML='retained';context.weatherLayer(layer);
+ assert.equal(layer.innerHTML,'retained','Weather ticks must not restart particles');
+}
 
 // The timer and animation frames must paint the same celestial mode in previews.
 let previewNow=0,previewDraw=null;const previewModes=[];const previousElement=document.getElementById;document.getElementById=id=>id==='scene-preview-controls'?{remove(){}}:previousElement(id);context.performance.now=()=>previewNow;context.previewClock=now=>now;context.skyObjects=(now,times,mode)=>{previewModes.push(mode);return{sunX:25,sunY:30,sun:1,moonX:65,moonY:22,moon:.42}};context.requestAnimationFrame=fn=>{previewDraw=fn;return 1};context.settings.motion=false;context.settings.transitions=true;home=true;hidden=false;systemReduced=false;

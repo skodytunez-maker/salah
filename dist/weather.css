@@ -16,11 +16,22 @@
 .weather-rain{opacity:var(--weather-rain);transition:opacity 2s ease}
 .weather-snow{opacity:var(--weather-snow);transition:opacity 2s ease}
 .weather-rain span,.weather-snow span{position:absolute;top:-15vh;left:var(--x);animation-delay:var(--delay);animation-duration:var(--speed);animation-iteration-count:infinite;animation-timing-function:linear;will-change:transform}
-.weather-rain span{width:1px;height:clamp(14px,2.8vh,27px);background:linear-gradient(transparent,rgba(208,222,240,.6));animation-name:weather-rain-fall;transform:rotate(12deg)}
-.weather-snow span{width:var(--size);height:var(--size);border-radius:50%;background:rgba(239,246,252,.75);box-shadow:0 0 3px rgba(211,233,251,.25);animation-name:weather-snow-fall}
+.weather-rain span{width:var(--width);height:var(--length);opacity:var(--alpha);border-radius:100%;background:linear-gradient(transparent,rgba(202,225,249,.42) 48%,rgba(228,242,255,.82) 90%,rgba(221,238,255,.3));animation-name:weather-rain-fall}
+.weather-snow span{width:var(--size);height:var(--size);opacity:var(--alpha);border-radius:50%;background:radial-gradient(circle at 44% 42%,#fff 10%,#e6f4ff 46%,rgba(221,237,255,.16) 74%);box-shadow:0 0 3px rgba(215,234,255,.32);animation-name:weather-snow-fall}
 #weather-layer[data-motion=off] *,#weather-layer[data-kind=none] *{animation-play-state:paused!important}
-@keyframes weather-rain-fall{from{transform:translate3d(8vw,-5vh,0) rotate(12deg)}to{transform:translate3d(-8vw,135vh,0) rotate(12deg)}}
-@keyframes weather-snow-fall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(5vw,65vh,0)}100%{transform:translate3d(-2vw,135vh,0)}}
+/* Keep the streak aligned with its path on both wide and tall displays. */
+@keyframes weather-rain-fall{from{transform:translate3d(8.6vh,-5vh,0) rotate(7deg)}to{transform:translate3d(-8.6vh,135vh,0) rotate(7deg)}}
+@keyframes weather-snow-fall{
+ 0%{transform:translate3d(0,-5vh,0)}
+ 12.5%{transform:translate3d(calc(.72 * var(--sway)),12.5vh,0)}
+ 25%{transform:translate3d(var(--sway),30vh,0)}
+ 37.5%{transform:translate3d(calc(.64 * var(--sway)),47.5vh,0)}
+ 50%{transform:translate3d(0,65vh,0)}
+ 62.5%{transform:translate3d(calc(-.52 * var(--sway)),82.5vh,0)}
+ 75%{transform:translate3d(calc(-.71 * var(--sway)),100vh,0)}
+ 87.5%{transform:translate3d(calc(-.46 * var(--sway)),117.5vh,0)}
+ 100%{transform:translate3d(0,135vh,0)}
+}
 .weather-settings-status{display:block;text-align:left;color:var(--muted);font-size:13px;line-height:1.7;padding:12px 0;width:100%}
 .weather-settings-status[hidden]{display:none}
 .weather-preview-controls span{padding:0 5px;font-size:10px;white-space:nowrap}
@@ -39,10 +50,6 @@ body.reduce-motion .weather-rain,body.reduce-motion .weather-snow{animation:none
 #weather-layer .weather-mist{transition:opacity 6s ease}
 #weather-layer[data-rain=on] .weather-rain span,#weather-layer[data-snow=on] .weather-snow span{animation-play-state:running!important;will-change:transform}
 #weather-layer[data-motion=off] .weather-rain span,#weather-layer[data-motion=off] .weather-snow span{animation-play-state:paused!important;will-change:auto}
-.weather-rain span:nth-child(3n){opacity:.4;width:.7px;height:18px}
-.weather-rain span:nth-child(3n+1){opacity:.7}
-.weather-snow span:nth-child(3n){opacity:.4;filter:blur(.4px)}
-.weather-snow span:nth-child(3n+1){opacity:.8}
 
 /* Weather remains readable with motion disabled, without falling particles. */
 #weather-layer[data-motion=off] .weather-rain span,#weather-layer[data-motion=off] .weather-snow span{display:none}
