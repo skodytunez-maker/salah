@@ -40,6 +40,10 @@
     {
       "path": "scripts/check-sky-ui-layout.mjs",
       "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+    },
+    {
+      "path": "scripts/check-scene-load.mjs",
+      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
     }
   ],
   "generated": [

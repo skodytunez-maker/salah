@@ -92,7 +92,7 @@ const opening=source.slice(source.indexOf('let openingStarted='),source.indexOf(
 for(const [enabled,reduced]of [[true,false],[true,true],[false,false]]){
  let expire=null,animations=0;
  const layer={animate:()=>animations++},scene={dataset:{},querySelector:()=>layer,querySelectorAll:()=>[layer]};
- const ctx=vm.createContext({settings:{liveSky:enabled},window:{setTimeout:(fn,delay)=>{assert.equal(delay,1800);expire=fn;return 7;},matchMedia:()=>({matches:reduced})}});
+ const ctx=vm.createContext({previewActive:()=>false,weatherPreview:null,settings:{liveSky:enabled},window:{setTimeout:(fn,delay)=>{assert.equal(delay,1800);expire=fn;return 7;},matchMedia:()=>({matches:reduced})}});
  vm.runInContext(opening,ctx);
  ctx.beginSkyOpening(scene,false);assert.equal(expire,null);
  ctx.beginSkyOpening(scene,true);

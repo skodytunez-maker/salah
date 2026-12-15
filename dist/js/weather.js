@@ -275,7 +275,7 @@ let openingStarted=false,openingTimeout=null;
 function beginSkyOpening(scene,home){
  if(openingStarted||!home)return;
  openingStarted=true;
- if(settings.liveSky!==true)return;
+ if(settings.liveSky!==true||previewActive()||weatherPreview!==null)return;
  scene.dataset.skyOpening='waiting';
  openingTimeout=window.setTimeout(()=>{
   openingTimeout=null;
