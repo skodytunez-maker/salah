@@ -23,6 +23,19 @@ const city={latitude:57.153,longitude:65.5343};let renders=0,foundSun=false,foun
 for(const viewport of [{width:393,height:853},{width:844,height:390},{width:768,height:1024}])for(const stamp of ['2026-11-17T12:53:00Z','2026-11-19T06:00:00Z']){
  const instant=Date.parse(stamp),raw=skyObjects(instant,null,'auto',null,city),appearance=moonAppearance(instant,city),projectionContext={...viewport,wallpaper:'landmark',landmark:'al-aqsa'},projected=projectSkyObjects(raw,projectionContext);foundSun ||=raw.sun>0;foundMoon ||=raw.moon>0;
  const ctx=vm.createContext({liveSkyActive:()=>true,document:doc,window:w,settings:{wallpaper:'landmark',landmarkCity:'al-aqsa',backgroundMode:'auto',city},skyProjectionContext:projectionContext,skyProjectionPlane:skyProjectionFrame(projectionContext),skyProjectionKey:'fixture',projectSkyObjects,layoutSkyObjects:()=>{throw Error('No obsolete UI solver');},landmarkEntry:{id:'al-aqsa'},lastSkySample:null,lastSkyStamp:null,skyProjected:null,previousSkyContext:null,previousSkyTime:null,previousSky:null,previewOverride:null,previewStarted:null,lastSkyHorizon:58,renderUnifiedSky:()=>renders++});vm.runInContext(paintSource,ctx);
+ ctx.paintSky(scene,raw,instant,false);
+ const portrait=viewport.width<600&&viewport.height>viewport.width;
+ const offset=parseFloat(scene.style.getPropertyValue('--sky-sun-offset'));
+ assert.equal(ctx.skyProjected.sunLift,portrait?.07*viewport.height-offset:0);
+ if(!portrait)assert.equal(offset,0);
+ if(portrait){
+  ctx.skyProjectionContext={width:390,height:844,wallpaper:'mosque'};
+  const winter=Date.parse('2026-12-15T07:09:00Z');
+  ctx.paintSky(scene,skyObjects(winter,null,'auto',null,city),winter,false);
+  const center=ctx.skyProjected.sunY-100*ctx.skyProjected.sunLift/844;
+  assert.ok(center>34&&center<36,'Tyumen low winter sun clears the focus countdown');
+  ctx.skyProjectionContext=projectionContext;
+ }
  for(const mode of ['timetable','focus','transparent-timetable','opaque-timetable']){table.className='central-prayer '+(mode==='focus'?'focus':'timetable');table.style.background=mode==='transparent-timetable'?'transparent':'#101c2d';doc.documentElement.dataset.glassMode=mode==='transparent-timetable'?'on':'off';ctx.paintSky(scene,raw,instant);for(const key of ['sunX','sunY','sun','moonX','moonY','moon']){assert.equal(ctx.skyProjected[key],projected[key],key+' remains the projected astronomical value in '+mode);assert.equal(Number(scene.style.getPropertyValue('--sky-'+key)),projected[key]);}assert.equal(ctx.skyProjected.horizonY,projected.horizonY);assert.equal(moonAppearance(instant,city).fraction,appearance.fraction);assert.equal(doc.activeElement,timer);assert.equal(timer.textContent,'00:21:41');}
 }
 assert.equal(foundSun,true);assert.equal(foundMoon,true);assert.equal(renders,24);await w.happyDOM.close();console.log('PASS: real Sun/Moon projection stays unchanged behind timetable/focus/glass/player UI;no geometry reads or obstacle solver,phase/horizon/visibility/source crop/timer/focus retained across phone/landscape/tablet. Owner/public gating is checked separately. No physical phone claim.');
