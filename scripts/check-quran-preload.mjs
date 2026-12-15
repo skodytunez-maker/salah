@@ -116,3 +116,59 @@ for(const code of [1,2,3,4]){
  assert.equal(source.tracks.length,code===2||code===4?2:1,'Do not retry abort/decode errors on a redirect host');
  source.player.destroy();
 }
+
+// The current recording can be saved after streaming started. A connection
+// loss must use that exact local file, without another network attempt.
+for(const mode of ['saved','stall','missing','paused','stopped','blocked']){
+ const timer=clock(),nav={onLine:true},reads=[];
+ let finish;
+ const f=networkPlayer({...timer,audioNavigator:nav,getAudio:async url=>{
+  reads.push(url);
+  if(reads.length===1)return null;
+  if(mode==='blocked')throw Error('Storage unavailable');
+  if(mode==='missing')return null;
+  if(['paused','stopped'].includes(mode))return new Promise(resolve=>{finish=resolve;});
+  return new Blob(['saved'],{type:'audio/mpeg'});
+ }});
+ await f.player.play(0,true);
+ const track=f.tracks[0],error=track.onerror;
+ track.currentTime=63;
+ nav.onLine=false;
+ if(mode==='stall'){timer.fire();timer.fire();}
+ else{track.error={code:2};error();}
+ await flush();
+ assert.deepEqual(reads,[track.original,track.original],mode);
+ if(finish){
+  if(mode==='paused')f.player.pause();else f.player.destroy();
+  finish(new Blob(['late'],{type:'audio/mpeg'}));await flush();
+  assert.equal(f.tracks.length,1,mode);assert.equal(f.errors,0,mode);
+  if(mode==='paused')assert.equal(f.state.status,'paused');
+ }else if(['missing','blocked'].includes(mode)){
+  assert.equal(f.tracks.length,1,mode);assert.equal(f.errors,1,mode);assert.equal(f.player.state.trackPositionSeconds,63);
+ }else{
+  assert.equal(f.tracks.length,2,mode);assert.match(f.tracks[1].src,/^blob:/);
+  assert.equal(f.tracks[1].currentTime,63);assert.equal(f.state.status,'playing');
+  error();assert.equal(f.errors,0);
+  f.tracks[1].error={code:2};f.tracks[1].onerror();await flush();
+  assert.equal(f.errors,1);assert.equal(f.tracks.length,2);assert.equal(reads.length,2);
+ }
+ f.player.destroy();assert.equal(timer.size,0);
+}
+console.log('PASS: offline recovery of current stream uses only its local file, retains time and respects pause, stop and read failures.');
+
+// This archive redirects to a host that may be unreachable. Keep working
+// streams untouched and fall back at most once to the identical item path.
+for(let number=1;number<=114;number++){
+ const f=networkPlayer({reciter:'ar.obaidamuafaq',surah:reciterRecording(catalogue,number)});
+ await f.player.play(0,true);
+ const primary=f.tracks[0],file=String(number).padStart(3,'0')+'.mp3';
+ assert.equal(primary.original,'https://archive.org/download/Obaida-muafaq/'+file);
+ primary.currentTime=5;primary.error={code:number%2?2:4};primary.onerror();await flush();
+ assert.deepEqual(f.reads,[primary.original]);assert.equal(f.tracks.length,2);
+ const mirror=f.tracks[1];
+ assert.equal(mirror.src,'https://ia600103.us.archive.org/17/items/Obaida-muafaq/'+file);
+ assert.equal(mirror.currentTime,5);
+ mirror.error={code:2};mirror.onerror();await flush();
+ assert.equal(f.errors,1);assert.equal(f.tracks.length,2);f.player.destroy();
+}
+console.log('PASS: bounded archive mirror for 114 chapter paths, original cache keys and retained offset.');

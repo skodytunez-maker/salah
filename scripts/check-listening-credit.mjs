@@ -12,8 +12,19 @@ clock=time('2026-11-15T01:00:00+05:00');assert.equal(policy.status().night,true)
 assert.equal(sum(policy.segments(1800,clock)),0,'Blocked night seconds never become delayed credit');
 const persisted=structuredClone(saved);policy=create();assert.equal(policy.status().paused,true,'Reloading does not grant another night window');assert.deepEqual(saved,persisted);
 policy.action(clock);assert.equal(policy.status().paused,false);clock+=10000;assert.equal(sum(policy.segments(10,clock)),10,'New activity resumes only newly measured advancement');
-clock=time('2026-11-15T07:00:00+05:00');assert.equal(policy.status().paused,false,'The documented night policy ends at 07:00');assert.equal(sum(policy.segments(3600,clock)),0,'A callback at 07:00 cannot backfill the preceding blocked hour');
-clock+=3600000;assert.equal(sum(policy.segments(3600,clock)),3600,'Daytime listening is not limited by inactivity');
+clock=time('2026-11-15T07:00:00+05:00');assert.equal(policy.status().paused,true,'07:00 alone cannot resume a sleeping listener');assert.equal(sum(policy.segments(3600,clock)),0);
+clock+=3600000;policy=create();assert.equal(sum(policy.segments(7200,clock)),0,'No morning credit on a delayed callback or reload');
+policy.action(clock);clock+=10000;assert.equal(sum(policy.segments(3610,clock)),10,'No morning backfill on first interaction');
+clock+=3600000;assert.equal(sum(policy.segments(3600,clock)),3600,'After the morning action ordinary daytime listening continues');
+{
+ let at=time('2026-11-15T06:55:00+03:00');
+ const sa=createListeningCreditPolicy({now:()=>at,timeZone:()=>'Asia/Riyadh'});
+ sa.action();at+=600000;
+ assert.equal(sum(sa.segments(600)),300,'Count only the pre-07:00 portion in the selected city');
+ assert.equal(sa.status().paused,true);
+ sa.action();at+=30000;assert.equal(sum(sa.segments(330)),30);
+ at+=86400000;assert.equal(sa.status().paused,true,'A new day requires its own interaction');
+}
 assert.equal(listeningCreditNight(clock,'invalid/zone'),null);
 for(const [start,end,hours]of [['2026-10-31T23:00:00-04:00','2026-11-01T07:00:00-05:00',9],['2027-03-13T23:00:00-05:00','2027-03-14T07:00:00-04:00',7]]){
  let now=time(start);const ny=createListeningCreditPolicy({now:()=>now,timeZone:()=> 'America/New_York'}),night=listeningCreditNight(now,'America/New_York');assert.equal((night.end-night.start)/3600000,hours);now=time(end);assert.equal(sum(ny.segments(hours*3600,now)),3600,'DST keeps a real 60-minute window instead of extending night credit');

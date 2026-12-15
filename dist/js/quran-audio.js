@@ -23,7 +23,11 @@ const directStreams=new Map([
  ['https://server8.mp3quran.net/ahmad_huth/','ahmad-hudhaifi'],
  ['https://server6.mp3quran.net/abkr/','idrees-abkar'],
 ]);
+// Same item and filenames on the Internet Archive storage mirror
+// (metadata/Obaida-muafaq, 2026-12-15). Keep original keys for offline audio.
+const archiveSource='https://archive.org/download/Obaida-muafaq/';
 function alternateStream(number,reciter,chapter){
+ if(reciterInfo(reciter).server===archiveSource)return 'https://ia600103.us.archive.org/17/items/Obaida-muafaq/'+String(chapter).padStart(3,'0')+'.mp3';
  const slug=directStreams.get(reciterInfo(reciter).server);
  return slug?'https://cdn.mp3quran.net/audio/'+slug+'/r1/'+String(chapter).padStart(3,'0')+'.mp3':downloadAudioUrl(number,reciter,chapter);
 }
@@ -90,12 +94,16 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   // as MEDIA_ERR_SRC_NOT_SUPPORTED before any audio data arrives.
   const networkFailure=stalled||audio?.error?.code===2||error?.name==='NetworkError';
   const missingSource=alternative!==original&&(audio?.error?.code===4||error?.name==='NotSupportedError');
-  const existingFallback=alternative!==original&&!directStreams.has(reciterInfo(reciter).server);
+  const base=reciterInfo(reciter).server;
+  const existingFallback=alternative!==original&&base!==archiveSource&&!directStreams.has(base);
   const retryStream=(networkFailure||missingSource)&&!objectUrl&&!audio?.ended&&audioNavigator?.onLine!==false;
+  // A download of this exact track may have committed since playback began.
+  // Recheck local storage once after losing connectivity, never open a URL on a miss.
+  const retryLocal=audioNavigator?.onLine===false&&audio&&!objectUrl&&!audio.ended&&(networkFailure||missingSource);
   if(playWanted&&!offlineOnly&&!useFallback&&!retryingSource&&audioNavigator?.audioSession?.state!=='interrupted'&&
-     error?.name!=='NotAllowedError'&&error?.name!=='AbortError'&&(existingFallback||retryStream)){
+     error?.name!=='NotAllowedError'&&error?.name!=='AbortError'&&(retryLocal||retryStream||existingFallback&&audioNavigator?.onLine!==false)){
    const seconds=Number.isFinite(audio?.currentTime)&&audio.currentTime>0?audio.currentTime:startOffset;
-   useFallback=alternative!==original;void play(current,continuous,seconds,true,true);return;
+   useFallback=!retryLocal&&alternative!==original;void play(current,continuous,seconds,true,true,!!retryLocal);return;
   }
   fail(id);
  }
@@ -124,7 +132,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   const n=ayahAtTime(timings,audio.currentTime);
   if(n!==ayah||force){ayah=n;if(n){current=n-1;onVerse(n)}emit()}
  }
- async function play(index=current,all=continuous,seconds=0,autoplay=true,retrying=false){
+ async function play(index=current,all=continuous,seconds=0,autoplay=true,retrying=false,localRecovery=false){
   if(disposed||!Number.isInteger(index)||index<0||index>=surah.verses.length)return;
   if(whole)index=0;
   // A manual retry starts a new attempt. A failed alternate must not
@@ -140,11 +148,12 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   try{
    if(prepared){audio=prepared.audio;objectUrl=prepared.objectUrl;}else{
     const remoteUrl=sourceUrl(index),cacheUrl=audioUrl(surah.verses[index].number,reciter,surah.number);let url=remoteUrl,blob=null;
-    if(!retrying){if(initialAudio!==undefined){blob=initialAudio;initialAudio=undefined;}else try{blob=await getAudio(cacheUrl);}catch{}}
+    if(localRecovery)blob=await getAudio(cacheUrl);
+    else if(!retrying){if(initialAudio!==undefined){blob=initialAudio;initialAudio=undefined;}else try{blob=await getAudio(cacheUrl);}catch{}}
     if(blob){if(disposed||id!==token)return;objectUrl=URL.createObjectURL(blob);url=objectUrl}
     if(disposed||id!==token)return;
-    if(offlineOnly&&!blob)throw Error('Сура не скачана');
-    audio=createAudio(url);prepareMediaOutput(audio,remoteUrl,{networkAllowed:!offlineOnly});
+    if((offlineOnly||localRecovery)&&!blob)throw Error('Сура не скачана');
+    audio=createAudio(url);prepareMediaOutput(audio,remoteUrl,{networkAllowed:!offlineOnly&&!localRecovery});
    }
    const track=audio,lease={owner:playOwner};playTrack=track;playLease=lease;mediaPlayLeases.set(track,lease);
    audio.onerror=()=>recover(id);
