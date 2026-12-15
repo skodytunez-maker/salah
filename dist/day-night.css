@@ -204,3 +204,9 @@ body[data-wallpaper="new-york"] #weather-layer[data-scene-layout="phone-landscap
 
 /* The previous phone photograph stays beneath the shade while the verified preview appears. */
 #home-scene>.scene-clock-fade>.scene-night,#home-scene>.scene-clock-fade>.scene-day{position:absolute;inset:0;pointer-events:none}
+
+/* Diffuse daylight washes out the lunar texture. Only the clipped image
+   changes, leaving the phase, horizon, cloud cover and night glow intact. */
+#home-scene[data-live-sky="on"] .scene-moon-phase img{
+ filter:brightness(.94) saturate(.25) contrast(calc(1 - .8 * var(--scene-day,0))) brightness(calc(1 + .97 * var(--scene-day,0))) opacity(calc(1 - .36 * var(--scene-day,0)))
+}

@@ -1,49 +1,109 @@
 {
   "schema": 1,
-  "version": 598,
-  "baseCommit": "5afffdebc06367ae404b17f67e0813a22eac0e69",
-  "note": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access.",
-  "previousReleaseSource": "export const APP_VERSION=597;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 599,
+  "baseCommit": "cdd9f646c0f217491e2293a1bb36f42f52a35799",
+  "note": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings.",
+  "previousReleaseSource": "export const APP_VERSION=598;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
-    },
-    {
-      "path": "dist/js/weather.js",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     },
     {
       "path": "dist/day-night.css",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     },
     {
-      "path": "dist/weather.css",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "path": "dist/js/quran-reciters.js",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     },
     {
-      "path": "scripts/check-home-weather-continuity.mjs",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "path": "docs/media-rights-register.json",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     },
     {
-      "path": "scripts/check-sky-ui-layout.mjs",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "path": "scripts/check-reciter-favorites.mjs",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     },
     {
-      "path": "scripts/check-scene-load.mjs",
-      "reason": "Lift the low portrait sun and soften the owner live sky startup without changing photo geometry, defaults or access."
+      "path": "dist/js/owner-user-card.js",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "scripts/check-owner-user-profile.mjs",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/tawfeeqalsayegh.webp",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/khalifaaltunaiji.webp",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/ahmadamer.jpg",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/abdulhadikanakeri.webp",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/abdullahkhayyat.jpg",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/abdulwadoodhaneef.webp",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/zainmuhammadahmad.jpg",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/muhammadalmuhaisni.jpg",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/nabilalrifai.jpg",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/yahyahawwa.webp",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/muhammadrashidalsharif.jpg",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/abdullahalkhalaf.webp",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/hasansaleh.jpg",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "dist/assets/reciters/abdurrahmanalshahhat.webp",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "scripts/check-owner-user-list.mjs",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     }
   ],
   "generated": [
@@ -2511,7 +2571,7 @@
     },
     {
       "path": "dist/day-night.css",
-      "sha": "f8447e9ab5e15dc0612714e79b89cb0e37242db0"
+      "sha": "3e7e611e14d992eb80bae2c93ca0d9b96b8c28f6"
     },
     {
       "path": "dist/delete-account.html",
@@ -2671,7 +2731,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "a8250812bbc45b33eb724cb4ddf580d616241a16"
+      "sha": "1d7855bb79b9510f523e0da2a76b3771203f17cb"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5163,7 +5223,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "6e8e6c7f1a51d79d9cc5c12971fccdeeea3c275c"
+      "sha": "031745e9af10553e467489d9f493278899dbb47e"
     },
     {
       "path": "dist/knowledge.css",
@@ -5235,7 +5295,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "425245ffa49458149155b765d015a22d20231fed"
+      "sha": "8680245b1b0b899a3757a15247ea25a98b7deaf5"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5703,7 +5763,7 @@
     },
     {
       "path": "dist/weather.css",
-      "sha": "90814d2c3e15803e661a6bb34709f39ad2d2cb47"
+      "sha": "48ce2e3f2c291a29a9662bfe03f20cd968c20490"
     },
     {
       "path": "docs/about-layout-evidence.md",
@@ -5783,7 +5843,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "5972b5902351e5bf33efa0f0ceac00e6e78abfdd"
+      "sha": "007d55673a41c9e1644251f13d48d66b025a01b7"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6327,7 +6387,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "1561021af325a00317cf1f7746472893072f5b5a"
+      "sha": "6b2c1c31163bc80aeafe0f6bf6a31799d49aa8f3"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7087,7 +7147,7 @@
     },
     {
       "path": "scripts/check-home-weather-continuity.mjs",
-      "sha": "327c56927f14caaca0458fa6ed7ab8000ee6c3db"
+      "sha": "4c1d1bbe262f9fd8c314429258fa8f2aa3ef2032"
     },
     {
       "path": "scripts/check-homework-exchange.mjs",
@@ -7795,7 +7855,7 @@
     },
     {
       "path": "scripts/check-scene-load.mjs",
-      "sha": "88110cc2a3518b20c8ebaaba0d9ce794b618a1ba"
+      "sha": "c3c32888fd86179fa584a9b860d0deba3370833a"
     },
     {
       "path": "scripts/check-security.mjs",
@@ -7855,7 +7915,7 @@
     },
     {
       "path": "scripts/check-sky-ui-layout.mjs",
-      "sha": "ed854fb9912d827ce5e3eb219db9f3670f50129a"
+      "sha": "41901250e0aa9642308067d1a0f06e004858e61a"
     },
     {
       "path": "scripts/check-staff-cabinet.mjs",

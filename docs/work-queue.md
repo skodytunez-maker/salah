@@ -511,3 +511,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 The original Obaida-muafaq redirect was unreachable on the test connection. Retry the identical archive item on its storage mirror, keeping canonical recording keys.
 
 15 December 2026 · 598. Lift the winter Sun above the phone timer, keep its light aligned and soften the first opt-in sky frame with a bounded fallback. Preserve private access, photo alignment and the public default.
+
+15 December 2026 · 599. Add the remaining reader portraits from named profiles, soften daylight Moon texture, and show unavailable Adjr separately from zero. Preserve playback, rollout and access.
