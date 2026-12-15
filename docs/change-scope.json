@@ -84,6 +84,10 @@
     {
       "path": "docs/change-scope.json",
       "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+    },
+    {
+      "path": "docs/media-rights-register.json",
+      "reason": "Register six new wallpaper files and preserve references for older city scenes."
     }
   ],
   "generated": [

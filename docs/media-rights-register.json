@@ -4091,6 +4091,66 @@
       "sourceUrl": "https://way2quran.com/_next/image?url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fabdul-rahman-al-shahat.jpg&w=750&q=70",
       "sourcePage": "https://way2quran.com/en/reciters/abdul-rahman-al-shahat",
       "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/wallpapers/omsk/day-mosque-v1.webp",
+      "gitBlobSha": "db0db64aa707131aa8c359ea5f0a530be8c6e2ff",
+      "bytes": 143184,
+      "kind": "raster",
+      "wallpaperSet": "omsk",
+      "role": "day",
+      "rightsReviewStatus": "needs-review",
+      "note": "Illustrated mosque for release 604. See the architectural reference in dist/wallpapers/credits.json."
+    },
+    {
+      "path": "dist/wallpapers/omsk/night-mosque-v1.webp",
+      "gitBlobSha": "c444e7d23a6a288e01f9b00ee23937094eafd13c",
+      "bytes": 101586,
+      "kind": "raster",
+      "wallpaperSet": "omsk",
+      "role": "night",
+      "rightsReviewStatus": "needs-review",
+      "note": "Illustrated mosque for release 604. See the architectural reference in dist/wallpapers/credits.json."
+    },
+    {
+      "path": "dist/wallpapers/omsk/sky-mosque-v1.svg",
+      "gitBlobSha": "0b6cff6b6d2c106e4adbd5f81b37e19fcd59fc5c",
+      "bytes": 922,
+      "kind": "vector",
+      "wallpaperSet": "omsk",
+      "role": "mask",
+      "rightsReviewStatus": "needs-review",
+      "note": "Custom skyline mask aligned to the mosque illustration for release 604."
+    },
+    {
+      "path": "dist/wallpapers/tyumen/day-mosque-v1.webp",
+      "gitBlobSha": "4f88776128d0fe8460f9666cd8f93d740db3d1ef",
+      "bytes": 142912,
+      "kind": "raster",
+      "wallpaperSet": "tyumen",
+      "role": "day",
+      "rightsReviewStatus": "needs-review",
+      "note": "Illustrated mosque for release 604. See the architectural reference in dist/wallpapers/credits.json."
+    },
+    {
+      "path": "dist/wallpapers/tyumen/night-mosque-v1.webp",
+      "gitBlobSha": "5a5601d0a30a42d66b4592ae1f6c3f0fb3e65153",
+      "bytes": 95418,
+      "kind": "raster",
+      "wallpaperSet": "tyumen",
+      "role": "night",
+      "rightsReviewStatus": "needs-review",
+      "note": "Illustrated mosque for release 604. See the architectural reference in dist/wallpapers/credits.json."
+    },
+    {
+      "path": "dist/wallpapers/tyumen/sky-mosque-v1.svg",
+      "gitBlobSha": "08a80fccd40215e5ba2e18bb0ad56d67ca772081",
+      "bytes": 867,
+      "kind": "vector",
+      "wallpaperSet": "tyumen",
+      "role": "mask",
+      "rightsReviewStatus": "needs-review",
+      "note": "Custom skyline mask aligned to the mosque illustration for release 604."
     }
   ],
   "wallpaperSets": [
@@ -4098,41 +4158,83 @@
       "id": "tyumen",
       "name": "Тюмень",
       "paths": [
-        "dist/wallpapers/tyumen/day-v1.webp",
-        "dist/wallpapers/tyumen/night-tablet-v2.webp",
-        "dist/wallpapers/tyumen/sky-v1.svg"
+        "dist/wallpapers/tyumen/day-mosque-v1.webp",
+        "dist/wallpapers/tyumen/night-mosque-v1.webp",
+        "dist/wallpapers/tyumen/sky-mosque-v1.svg"
       ],
       "rightsReviewStatus": "needs-review",
-      "creation": "No creation record for this set in current credits.json.",
+      "creation": "Художественная визуализация мечети по фотографии. Двор, окружение и освещение условные.",
       "reference": {
-        "url": null,
+        "url": "https://commons.wikimedia.org/wiki/File:Тюменская_соборная_мечеть.jpg",
         "author": null,
-        "claimedLicense": null,
+        "claimedLicense": "Фотографический ориентир",
         "licenseUrl": null
       },
-      "rightsEvidence": [],
-      "nextAction": "Record generation session and original reference provenance; the active catalogue has no credits entry for Tyumen."
+      "rightsEvidence": [
+        "dist/wallpapers/credits.json"
+      ],
+      "nextAction": "Review the architectural reference separately from the illustrated scene. No third-party clearance asserted.",
+      "previousArtwork": {
+        "id": "tyumen",
+        "name": "Тюмень",
+        "paths": [
+          "dist/wallpapers/tyumen/day-v1.webp",
+          "dist/wallpapers/tyumen/night-tablet-v2.webp",
+          "dist/wallpapers/tyumen/sky-v1.svg"
+        ],
+        "rightsReviewStatus": "needs-review",
+        "creation": "No creation record for this set in current credits.json.",
+        "reference": {
+          "url": null,
+          "author": null,
+          "claimedLicense": null,
+          "licenseUrl": null
+        },
+        "rightsEvidence": [],
+        "nextAction": "Record generation session and original reference provenance; the active catalogue has no credits entry for Tyumen."
+      }
     },
     {
       "id": "omsk",
       "name": "Омск",
       "paths": [
-        "dist/wallpapers/omsk/day-v1.webp",
-        "dist/wallpapers/omsk/night-v1.webp",
-        "dist/wallpapers/omsk/sky-v1.svg"
+        "dist/wallpapers/omsk/day-mosque-v1.webp",
+        "dist/wallpapers/omsk/night-mosque-v1.webp",
+        "dist/wallpapers/omsk/sky-mosque-v1.svg"
       ],
       "rightsReviewStatus": "needs-review",
-      "creation": "Художественные обои созданы встроенным image_gen по архитектурным фотоориентирам; день и ночь — отдельные изображения.",
+      "creation": "Художественная визуализация мечети по фотографии. Двор, окружение и освещение условные.",
       "reference": {
-        "url": "https://pikabu.ru/story/vecherniy_omsk_7982361",
-        "author": "Сергей Брун (Petzel / @tamuro_roof)",
+        "url": "https://www.tripadvisor.es/Attraction_Review-g298530-d6493509-Reviews-Siberian_Great_Mosque-Omsk_Omsk_Oblast_Siberian_District.html",
+        "author": null,
         "claimedLicense": "Фотографический ориентир",
         "licenseUrl": null
       },
       "rightsEvidence": [
-        "docs/wallpaper-provenance-evidence.json"
+        "dist/wallpapers/credits.json"
       ],
-      "nextAction": "Creation files matched. Verify photo-reference permission and attribution/derivative conditions before clearing artwork."
+      "nextAction": "Review the architectural reference separately from the illustrated scene. No third-party clearance asserted.",
+      "previousArtwork": {
+        "id": "omsk",
+        "name": "Омск",
+        "paths": [
+          "dist/wallpapers/omsk/day-v1.webp",
+          "dist/wallpapers/omsk/night-v1.webp",
+          "dist/wallpapers/omsk/sky-v1.svg"
+        ],
+        "rightsReviewStatus": "needs-review",
+        "creation": "Художественные обои созданы встроенным image_gen по архитектурным фотоориентирам; день и ночь — отдельные изображения.",
+        "reference": {
+          "url": "https://pikabu.ru/story/vecherniy_omsk_7982361",
+          "author": "Сергей Брун (Petzel / @tamuro_roof)",
+          "claimedLicense": "Фотографический ориентир",
+          "licenseUrl": null
+        },
+        "rightsEvidence": [
+          "docs/wallpaper-provenance-evidence.json"
+        ],
+        "nextAction": "Creation files matched. Verify photo-reference permission and attribution/derivative conditions before clearing artwork."
+      }
     },
     {
       "id": "moscow",
