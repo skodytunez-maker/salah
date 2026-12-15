@@ -16,7 +16,7 @@ import{uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute}from '../dist/js
 setInterfaceLanguage('ru');
 
 const source=await readFile(new URL('../dist/js/counter-account.js',import.meta.url),'utf8');
-const executable=source.replace(/^import[^\n]*\n/gm,'').replace(/\bexport /g,'')+'\n;({showCounterAccount,counterSyncStatus,synchronizeCounters,listen:fn=>{slowMailNotice=fn;}});';
+const executable=source.replace(/^import[^\n]*\n/gm,'').replace(/\bexport /g,'')+'\n;({initCounterAccounts,showCounterAccount,counterSyncStatus,synchronizeCounters,listen:fn=>{slowMailNotice=fn;}});';
 const appSource=await readFile(new URL('../dist/js/app.js',import.meta.url),'utf8');
 const menuExecutable=appSource.slice(appSource.indexOf('function more(){'),appSource.indexOf('\nfunction render('))+'\n;({more});';
 const decode=value=>String(value).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
@@ -47,7 +47,7 @@ function browser(){
  const listeners=new Map(),window={addEventListener(type,callback){if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push(callback);},dispatchEvent(event){for(const callback of listeners.get(event.type)||[])callback(event);}};
  const fixture={now:0,session:null,otpError:null,verifyError:null,passwordError:null,verifySession:true,otpGate:null,verifyGate:null,passwordGate:null,sessionGate:null,mail:[],codes:[],passwords:[],updates:[],updateError:null,updateGate:null,factors:[],factorError:null,levelError:null,level:{currentLevel:"aal1",nextLevel:"aal1"},syncGate:null,syncRequests:0,userChecks:0,refreshes:0,refreshError:null,refreshGate:null,signOuts:[]};
  const confirmed=(email,nickname='Fixture')=>({access_token:'fixture-token',user:{id:'11111111-1111-4111-8111-111111111111',email,email_confirmed_at:'2026-10-02T01:00:00Z',user_metadata:{nickname}}});
- const auth={
+ const auth={onAuthStateChange(){},
   getSession:async()=>{if(fixture.sessionGate)await fixture.sessionGate.promise;return{data:{session:fixture.session},error:null};},
   getUser:async token=>{fixture.userChecks++;assert.equal(token,fixture.session?.access_token);const user=fixture.session?.user;if(fixture.refreshGate)await fixture.refreshGate.promise;return{data:{user},error:fixture.refreshError};},
   refreshSession:async()=>{fixture.refreshes++;if(fixture.refreshGate)await fixture.refreshGate.promise;return{data:{session:fixture.session},error:fixture.refreshError};},
@@ -59,9 +59,9 @@ function browser(){
   signOut:async options=>{fixture.signOuts.push(options);fixture.session=null;return{error:null};}
  };
  const navigator={onLine:true};class FixtureDate extends Date{static now(){return fixture.now;}}
- const context=createContext({t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,teamPreviewVerified:()=>false,teamPreviewNews:{refresh(){},open(){}},createAdhkarActivityQueue,mountAccountLessonLink:()=>{},lessonAccountReturn,hasFounderWelcomeSeen,accountProfileMarkup,mountQrScanner:(area,options)=>{fixture.scannerOptions=options;},setQrApproval:request=>{fixture.qrApproval=request;},history:{state:{},replaceState(state,title,url){fixture.qrUrl=url;location.hash=url.slice(url.indexOf('#'));}},mountAccountAwards:()=>{},mountAccountAvatar:()=>{},mountAccountDevices:(area,options)=>{fixture.deviceMount=options.mountIn;const panel=new Element('details');panel.innerHTML='<div class="account-device-body"></div>';options.mountIn.append(panel);return panel;},captureQrApproval:()=>false,hasQrApproval:()=>!!fixture.qrApproval,mountQrApproval:async(area,session)=>{fixture.qrMounted=!!session;fixture.qrGate?.resolve();return true;},mountQrLogin:()=>{},stopQrLogin:()=>{},Date:FixtureDate,location,document:{createElement:tag=>new Element(tag),getElementById:id=>app.querySelector('#'+id)},window,navigator,crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},localStorage:storage,URLSearchParams,mountStaffEntry:async container=>{assert.ok(container);container.hidden=true;},mountOwnerAccount:async container=>{assert.ok(container);container.hidden=true;},createCounterSync,accountAuthClient:()=>({auth}),checkAccountSession:createSessionGuard({getAuth:()=>auth,now:()=>fixture.now}),OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture-public-key',Event,AbortSignal,Response,
+ const context=createContext({t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,teamPreviewVerified:()=>false,teamPreviewNews:{refresh(){},open(){}},createAdhkarActivityQueue,mountAccountLessonLink:()=>{},lessonAccountReturn,hasFounderWelcomeSeen,accountProfileMarkup,mountQrScanner:(area,options)=>{fixture.scannerOptions=options;},setQrApproval:request=>{fixture.qrApproval=request;},history:{state:{},replaceState(state,title,url){fixture.qrUrl=url;location.hash=url.slice(url.indexOf('#'));}},mountAccountAwards:()=>{},mountAccountAvatar:()=>{},mountAccountDevices:(area,options)=>{fixture.deviceMount=options.mountIn;const panel=new Element('details');panel.innerHTML='<div class="account-device-body"></div>';options.mountIn.append(panel);return panel;},captureQrApproval:()=>false,hasQrApproval:()=>!!fixture.qrApproval,mountQrApproval:async(area,session)=>{fixture.qrMounted=!!session;fixture.qrGate?.resolve();return true;},mountQrLogin:()=>{},stopQrLogin:()=>{},Date:FixtureDate,location,document:{addEventListener(){},get hidden(){return !!fixture.hidden;},createElement:tag=>new Element(tag),getElementById:id=>app.querySelector('#'+id)},window,navigator,crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},localStorage:storage,URLSearchParams,mountStaffEntry:async container=>{assert.ok(container);container.hidden=true;},mountOwnerAccount:async container=>{assert.ok(container);container.hidden=true;},createCounterSync,accountAuthClient:()=>({auth}),checkAccountSession:createSessionGuard({getAuth:()=>auth,now:()=>fixture.now}),OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture-public-key',Event,AbortSignal,Response,
   fetch:async(url,options)=>{assert.equal(url,'https://fixture.invalid/functions/v1/adhkar-sync');assert.equal(options.cache,'no-store');assert.equal(options.credentials,'omit');fixture.syncRequests++;if(fixture.syncGate)await fixture.syncGate.promise;return Response.json({totals:{}});},
-  esc:value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),setTimeout:(fn,delay)=>fixture.arm?.(fn,delay)??0,clearTimeout(id){fixture.cancel?.(id);},setInterval:()=>0});
+  esc:value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),setTimeout:(fn,delay)=>fixture.arm?.(fn,delay)??0,clearTimeout(id){fixture.cancel?.(id);},setInterval:(fn,delay)=>{if(delay===30000)fixture.periodic=fn;return 0;}});
  Object.assign(context,{normalizeReferralCode,invitationFromHash});
  return{app,location,window,navigator,fixture,select:selector=>app.querySelector(selector),...new Script(executable).runInContext(context)};
 }
@@ -387,3 +387,17 @@ await unavailableIdentity.synchronizeCounters({verifySession:true});assert.equal
 assert.equal(unavailableIdentity.fixture.signOuts.length,0);
 unavailableIdentity.fixture.refreshError=null;await unavailableIdentity.synchronizeCounters({verifySession:true});assert.equal(unavailableIdentity.counterSyncStatus().identityKnown,true);assert.equal(unavailableIdentity.counterSyncStatus().signedIn,true);
 console.log('PASS: actual account restoration publishes unresolved/resolved identity for guest analytics without token rotation or sign-out on outages.');
+
+{
+ const b=browser();b.initCounterAccounts();
+ b.fixture.session=structuredClone(cold.fixture.session);b.fixture.refreshError={status:503};
+ await b.showCounterAccount(b.app);assert.ok(b.select('#account-session-retry'));
+ b.fixture.refreshError=null;
+ const checks=b.fixture.userChecks;
+ b.fixture.hidden=true;await b.fixture.periodic();assert.equal(b.fixture.userChecks,checks);
+ b.fixture.hidden=false;b.navigator.onLine=false;await b.fixture.periodic();assert.equal(b.fixture.userChecks,checks);
+ b.navigator.onLine=true;await b.fixture.periodic();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(b.counterSyncStatus().signedIn,true,'Retry the failed initial verification even before session is populated');
+ assert.equal(b.select('#account-session-retry'),null);assert.equal(b.fixture.signOuts.length,0);
+ console.log('PASS: automatic cold-start recovery after a temporary outage, without a new code.');
+}

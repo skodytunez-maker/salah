@@ -1,12 +1,36 @@
 // Bound Auth requests without logging credentials or abandoning an uncancelled request.
-export function createAuthTransport({request=(...args)=>fetch(...args),timeout=15000}={}){
+export function createAuthTransport({request=(...args)=>fetch(...args),timeout=15000,now=Date.now}={}){
+ let refreshAfter=0;
+ // The bundled client treats HTTP 503 as retryable. Never turn a temporary
+ // refusal into a successful login or replace an explicit Auth revocation.
+ const unavailable=()=>Response.json({message:'Session refresh unavailable'},{status:503});
  return async(input,options={})=>{
+  let renewal=false;
+  if((options.method||input?.method||'').toUpperCase()==='POST'){
+   const url=new URL(input?.url||input,'https://local.invalid');
+   renewal=url.pathname==='/auth/v1/token'&&url.searchParams.get('grant_type')==='refresh_token';
+  }
+  if(renewal&&now()<refreshAfter)return unavailable();
   const controller=new AbortController();
   const upstream=options.signal||(typeof Request!=='undefined'&&input instanceof Request?input.signal:null);
   const cancel=()=>controller.abort(upstream.reason);
   if(upstream?.aborted)cancel();else upstream?.addEventListener('abort',cancel,{once:true});
   const timer=setTimeout(()=>controller.abort(new DOMException('Auth request timed out','TimeoutError')),timeout);
-  try{return await request(input,{...options,signal:controller.signal});}
+  try{
+   const response=await request(input,{...options,signal:controller.signal});
+   if(!renewal)return response;
+   if(response.status===429){
+    const retry=response.headers.get('retry-after')?.trim(),at=now();
+    const delay=retry&&/^\d+$/.test(retry)?Number(retry)*1000:Date.parse(retry)-at;
+    refreshAfter=at+(Number.isFinite(delay)&&delay>0?delay:60000);
+   }
+   if(response.status===429||response.status===408||response.status>=500||
+      (response.ok&&/^text\/html\b/i.test(response.headers.get('content-type')||''))){
+    void response.body?.cancel().catch(()=>{});
+    return unavailable();
+   }
+   return response;
+  }
   finally{clearTimeout(timer);upstream?.removeEventListener('abort',cancel);}
  };
 }

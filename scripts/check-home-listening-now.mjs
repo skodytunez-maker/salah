@@ -75,6 +75,8 @@ const news=releaseIllustrations(APP_ANNOUNCEMENT.version,['Главная: се�
 assert.match(news,/home-listening-478.svg/);assert.match(news,/data-release-motion-part="element"/);assert.match(news,/release-home-listening-track/);
 const app=await fs.readFile(new URL('../dist/js/app.js',import.meta.url),'utf8');assert.match(app,/homeListeningNow.mount\(null\)/);assert.match(app,/homeListeningNow.mount\(document.getElementById\('home-listening-now'\)\)/);
 const css=await fs.readFile(new URL('../dist/home-selected.css',import.meta.url),'utf8');assert.match(css,/home-listening-now\[hidden\]\{display:none!important/);
+const topSpacer=css.match(/\.app-home-shell:has\(\.central-prayer\.timetable\):has\(\.home-video-stories\)::before\{([^}]+)\}/)?.[1];
+assert.match(topSpacer,/flex:1 0 6px;min-height:6px;max-height:60px/,'Share spare room above and below the timetable while preserving short-screen access');
 for(const mode of ['focus','timetable']){doc.querySelector('.central-prayer').className='central-prayer '+mode;host.hidden=true;const before=layoutSnapshot();host.hidden=false;assert.deepEqual(layoutSnapshot(),before,'The activity badge cannot shift '+mode+' geometry');assert.equal(w.getComputedStyle(host).position,'absolute','The async status is outside the prayer layout');}
 await w.happyDOM.close();
 console.log('PASS: read-only private aggregate, distinct/anonymous/hidden/paused/stale/revoked sessions; zero and failure hiding; Top digit animation both ways; route cleanup, stale requests, hidden documents, restricted mode and looping feature news.');
@@ -133,7 +135,10 @@ for(const [i,name] of ['home-radio-entry','home-location-controls','home-listeni
 const brandHeight=Number(storyCss.match(/\.app-home-brand\{min-height:(\d+)px/)[1]);
 const rowGap=Number(storyCss.match(/\.app-home-top:has\(>\.home-video-stories\)\{margin-block:0;[^}]*gap:(\d+)px/)[1]);
 const iconTop=Number(storyCss.match(/\.home-video-stories\{[^}]*inset-block-start:(-?\d+)px/)[1]);
-assert.ok(brandHeight+rowGap-(iconTop+44)>=16,'Allow at least 16px between the story and activity touch areas');
+const railStart=brandHeight+rowGap;
+assert.ok(railStart>=iconTop+44,'Touch targets cannot overlap');
+assert.ok(railStart+(44-19)/2-(iconTop+(44+36)/2)>=16,'Keep the visible story and headphones separated');
+assert.ok(railStart+22-brandHeight/2<=46,'Keep the city close to SALAH');
 assert.equal(activityTone(1,.56,'overcast'),'overcast');assert.equal(activityTone(1,.5,'overcast'),'ink');
 assert.equal(activityTone(0,1,'overcast'),'light');
 assert.equal(activityTone(0,0,'ink'),'light');assert.equal(activityTone(.44,0,'ink'),'ink');assert.equal(activityTone(.44,0,'light'),'light','Dusk hysteresis prevents flicker');assert.equal(activityTone(NaN,0),'light');
