@@ -3951,6 +3951,146 @@
       "rightsReviewStatus": "needs-review",
       "rightsEvidence": "docs/omar-portrait-provenance.json",
       "note": "Already delivered in SALAH 575. Source and unchanged watermark are documented. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/tawfeeqalsayegh.webp",
+      "gitBlobSha": "d12275e5aa4373ad4bbf931a3e9f405b5d4e3698",
+      "bytes": 21562,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://way2quran.com/_next/image?url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Ftawfiq-al-sayegh.jpg&w=750&q=70",
+      "sourcePage": "https://way2quran.com/en/reciters/tawfiq-al-sayegh",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/khalifaaltunaiji.webp",
+      "gitBlobSha": "088df68f5134399c21c78e8395522467a4c4676f",
+      "bytes": 19242,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://way2quran.com/_next/image?url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fkhalifa-al-taniji.jpg%3Fv%3D1784213324327&w=750&q=70",
+      "sourcePage": "https://way2quran.com/en/reciters/khalifa-al-taniji",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/ahmadamer.jpg",
+      "gitBlobSha": "29c2d7b65716fbce05d497c4d31e10125eda4b6d",
+      "bytes": 72213,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://media.way2quran.com/imgs/ahmed-amer.jpg?v=1782709547123",
+      "sourcePage": "https://way2quran.com/en/reciters/ahmed-amer",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/abdulhadikanakeri.webp",
+      "gitBlobSha": "0b73e55a6edee64eed54115b5fc2e8273aa31a3b",
+      "bytes": 62746,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://way2quran.com/_next/image?url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fabdul-hadi-al-kanakri.jpeg%3Fv%3D1797179481161&w=750&q=70",
+      "sourcePage": "https://way2quran.com/en/reciters/abdul-hadi-al-kanakri",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/abdullahkhayyat.jpg",
+      "gitBlobSha": "f2cf555520b5ccc681addd2281b4adc202c339f6",
+      "bytes": 34496,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://media.way2quran.com/imgs/abdullah-al-khayyat.jpg?v=1782563566813",
+      "sourcePage": "https://way2quran.com/en/reciters/abdullah-al-khayyat",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/abdulwadoodhaneef.webp",
+      "gitBlobSha": "fdc10801755cd15b7a22526f8999f68a1bbb781b",
+      "bytes": 38716,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://way2quran.com/_next/image?url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fabdul-wadud-hanif.jpg%3Fv%3D1777730474668&w=750&q=70",
+      "sourcePage": "https://way2quran.com/en/reciters/abdul-wadud-hanif",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/zainmuhammadahmad.jpg",
+      "gitBlobSha": "bf48b924c34b2c7d92b15e7c45ffa5103ddf4e4f",
+      "bytes": 60830,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://media.way2quran.com/imgs/al-zein-muhammad-ahmed.jpg",
+      "sourcePage": "https://way2quran.com/en/reciters/al-zein-muhammad-ahmed",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/muhammadalmuhaisni.jpg",
+      "gitBlobSha": "c48111b48a9e042c2af91758d71603db7182c18c",
+      "bytes": 39542,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://media.way2quran.com/imgs/muhammad-al-muhaisni.jpg?v=1780521285938",
+      "sourcePage": "https://way2quran.com/en/reciters/muhammad-al-muhaisni",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/nabilalrifai.jpg",
+      "gitBlobSha": "8960c5a73782cf5ae767004c3e5da03af0b82337",
+      "bytes": 12958,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://media.way2quran.com/imgs/nabil-al-rifai.jpg?v=1780770024487",
+      "sourcePage": "https://way2quran.com/en/reciters/nabil-al-rifai",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/yahyahawwa.webp",
+      "gitBlobSha": "b9bd845b93fcb56db07f45fc3da6b5ea20d5ac9a",
+      "bytes": 13556,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://way2quran.com/_next/image?url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fyahya-hawa.jpg%3Fv%3D1784214138398&w=750&q=70",
+      "sourcePage": "https://way2quran.com/en/reciters/yahya-hawa",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/muhammadrashidalsharif.jpg",
+      "gitBlobSha": "1b1f663039958a2df3d72bdd78aeab8e35c003ee",
+      "bytes": 17249,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://media.way2quran.com/imgs/muhammad-rashad-al-sharif.jpg?v=1780005003505",
+      "sourcePage": "https://way2quran.com/en/reciters/muhammad-rashad-al-sharif",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/abdullahalkhalaf.webp",
+      "gitBlobSha": "efefea757a2d5f9b32c23f1b989dd95283f60ba8",
+      "bytes": 17722,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://way2quran.com/_next/image?url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fabdullah-al-khalaf.jpg%3Fv%3D1777825067887&w=750&q=70",
+      "sourcePage": "https://way2quran.com/en/reciters/abdullah-al-khalaf",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/hasansaleh.jpg",
+      "gitBlobSha": "86a5005a1882a9c0b56fa27fec1a6af25e98439e",
+      "bytes": 38816,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://media.way2quran.com/imgs/hassan-saleh.jpg?v=1780947379384",
+      "sourcePage": "https://way2quran.com/en/reciters/hassan-saleh",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
+    },
+    {
+      "path": "dist/assets/reciters/abdurrahmanalshahhat.webp",
+      "gitBlobSha": "320dcbff0de8e86c23f74ba0b312aa9cb5e08f33",
+      "bytes": 32418,
+      "kind": "raster",
+      "rightsReviewStatus": "needs-review",
+      "sourceUrl": "https://way2quran.com/_next/image?url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fabdul-rahman-al-shahat.jpg&w=750&q=70",
+      "sourcePage": "https://way2quran.com/en/reciters/abdul-rahman-al-shahat",
+      "note": "Portrait from the named Way2Quran reciter profile. Original provider bytes retained. Reuse permission not independently established."
     }
   ],
   "wallpaperSets": [

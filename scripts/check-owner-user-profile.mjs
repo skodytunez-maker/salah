@@ -116,3 +116,15 @@ const html=ownerUserCard({nickname:'<script>private</script>',id:first},{details
 console.log('PASS: profile navigation discards stale results, clears private photos, escapes nicknames, displays actual earned award art and distinguishes missing data.');
 
 assert.match(html,/Город для намаза/);assert.match(html,/Тюмень/);assert.match(html,/Стр. 127 \/ 604/);assert.match(ownerUserCard({nickname:'Empty'},{details:{connected:false}}),/Пока нет данных/);console.log('PASS: prayer city label, bounded last mushaf page and unknown states.');
+
+for(const extra of [{},{adjrSeconds:null},{adjrSeconds:0},{adjrSeconds:912,referrals:{count:1,invitees:['Test invitee']}}]){
+ const card=ownerUserCard({nickname:'Test'},{details:{...sample,...extra}});
+ const start=card.indexOf('class="owner-profile-panel owner-profile-adjr"');
+ assert.ok(start>card.indexOf('owner-profile-listening')&&start<card.indexOf('owner-profile-reading'),'Adjr between listening and reading');
+ const part=card.slice(start,card.indexOf('</section>',start));
+ assert.match(part,/Аджр/);
+ if(extra.adjrSeconds==null){assert.match(part,/Нет данных/);assert.doesNotMatch(part,/data-owner-ui-listening-seconds/);}
+ else assert.ok(part.includes('data-owner-ui-listening-seconds="'+extra.adjrSeconds+'"'));
+ if(extra.referrals)assert.match(part,/Test invitee/);
+}
+console.log('PASS: user Adjr remains visible on legacy replies without substituting a zero or another account.');
