@@ -1,14 +1,20 @@
 import assert from 'node:assert/strict';
 import{readFile}from 'node:fs/promises';
 import{createHash}from 'node:crypto';
-import{SKY_MATTE_ATLAS,SKY_MATTE_VERSION}from '../dist/js/sky-matte-data.js';
+import{SKY_CITY_MATTE_ATLAS}from '../dist/js/sky-city-matte-data.js';
+import{SKY_MATTE_ATLAS as legacy,SKY_MATTE_VERSION}from '../dist/js/sky-matte-data.js';
 import{skyMatteEntry,decodeForegroundAlpha,loadSkyMattes}from '../dist/js/sky-matte.js';
 
+const SKY_MATTE_ATLAS={...legacy,...SKY_CITY_MATTE_ATLAS};
 const hash=value=>createHash('sha256').update(value).digest('hex'),dist=new URL('../dist/',import.meta.url);
 const catalog=JSON.parse(await readFile(new URL('wallpapers/catalog.json',dist),'utf8')),expected=new Set();
 for(const city of catalog.cities)for(const entry of[city,city.tablet].filter(Boolean))for(const phase of['day','night'])expected.add(entry[phase]);
 for(const key of['assets/day-mosque.webp','assets/night-mosque.webp','assets/window-new-york-day.webp','assets/window-new-york-night.webp','assets/window-new-york-day-tablet-v1.webp','assets/window-new-york-night-tablet-v1.webp'])expected.add(key);
-assert.equal(SKY_MATTE_VERSION,1);assert.equal(expected.size,63);assert.deepEqual(Object.keys(SKY_MATTE_ATLAS).sort(),[...expected].sort(),'Every offered source, including wide variants, has its own reviewed matte');
+assert.equal(Object.keys(legacy).length,63);
+assert.equal(Object.keys(SKY_CITY_MATTE_ATLAS).length,4);
+for(const key of Object.keys(SKY_CITY_MATTE_ATLAS))assert.ok(expected.has(key));
+for(const key of ['tyumen/day-v1','tyumen/day-tablet-v1','tyumen/night-tablet-v2','omsk/day-v1','omsk/night-v1'])expected.add('wallpapers/'+key+'.webp');
+assert.equal(SKY_MATTE_VERSION,1);assert.equal(expected.size,67);assert.deepEqual(Object.keys(SKY_MATTE_ATLAS).sort(),[...expected].sort(),'Every offered source, including wide variants, has its own reviewed matte');
 function webpSize(bytes){
  assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
  for(let offset=12;offset+8<=bytes.length;){const tag=bytes.toString('ascii',offset,offset+4),size=bytes.readUInt32LE(offset+4),p=offset+8;
@@ -29,6 +35,13 @@ for(const[key,entry]of Object.entries(SKY_MATTE_ATLAS)){
  assert.equal(skyMatteEntry('./'+key).key,key);assert.equal(skyMatteEntry(new URL(key,dist).href).key,key);
 }
 const pixel=(key,x,y)=>masks.get(key)[y*SKY_MATTE_ATLAS[key].width+x];
+for(const phase of ['day','night']){
+ const ty='wallpapers/tyumen/'+phase+'-mosque-v1.webp',om='wallpapers/omsk/'+phase+'-mosque-v1.webp';
+ for(const key of [ty,om]){assert.equal(pixel(key,435,750),0);assert.equal(pixel(key,420,1400),255)}
+ assert.equal(pixel(ty,195,1020),255);
+ for(const x of [209,553])assert.equal(pixel(om,x,1030),255);
+ assert.equal(pixel(om,387,1230),255);
+}
 // These are independently inspected ORIGINAL-source coordinates, not rectangle
 // bounds inferred from the old body masks. They reproduce v3's actual losses.
 for(const phase of['day','night']){

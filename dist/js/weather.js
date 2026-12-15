@@ -126,7 +126,7 @@ function foregroundPhotoPlan(image,frame,phase='day'){
  const sw=Number(image?.naturalWidth||image?.width),sh=Number(image?.naturalHeight||image?.height),width=frame?.width,height=frame?.height;
  if(![sw,sh,width,height].every(value=>Number.isFinite(value)&&value>0))return null;
  const box=frame.layout||{left:0,top:0,width,height},extension=!frame.layout&&frame.wallpaper==='mosque'&&width<=600,stretch=frame.layout?.mode==='phone-landscape';
- const x=extension?.85:frame.wallpaper==='landmark'&&frame.landmark==='tyumen'&&phase==='night'?.75:.5,dy=frame.wallpaper==='landmark'&&frame.landmark==='khujand'?-2:0;
+ const x=extension?.85:frame.wallpaper==='landmark'&&frame.landmark==='tyumen'&&sw>sh&&phase==='night'?.75:.5,dy=frame.wallpaper==='landmark'&&frame.landmark==='khujand'?-2:0;
  const rect=fraction=>{const scale=extension?box.height*fraction/sh:Math.max(box.width/sw,box.height/sh),w=stretch?box.width:sw*scale,h=stretch?box.height:sh*scale;return{left:box.left+(box.width-w)*x,top:box.top+(box.height-h)*.5+dy,width:w,height:h};};
  return{box:{left:box.left,top:box.top,width:box.width,height:box.height},main:rect(1),extension:extension?rect(.9):null,sourceWidth:sw,sourceHeight:sh};
 }

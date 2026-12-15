@@ -2,12 +2,18 @@
   {
     "id": "omsk",
     "city": "Омск",
-    "landmark": "Иртыш и Ленинградский мост",
-    "source": "https://pikabu.ru/story/vecherniy_omsk_7982361",
-    "referenceAuthor": "Сергей Брун (Petzel / @tamuro_roof)",
+    "landmark": "Сибирская соборная мечеть",
+    "source": "https://www.tripadvisor.es/Attraction_Review-g298530-d6493509-Reviews-Siberian_Great_Mosque-Omsk_Omsk_Oblast_Siberian_District.html",
     "referenceLicense": "Фотографический ориентир",
-    "referenceLicenseUrl": null,
-    "creation": "Художественные обои созданы встроенным image_gen по архитектурным фотоориентирам; день и ночь — отдельные изображения."
+    "creation": "Художественная визуализация мечети по фотографии. Двор, окружение и освещение условные."
+  },
+  {
+    "id": "tyumen",
+    "city": "Тюмень",
+    "landmark": "Соборная мечеть имени Умара ибн аль-Хаттаба",
+    "source": "https://commons.wikimedia.org/wiki/File:Тюменская_соборная_мечеть.jpg",
+    "referenceLicense": "Фотографический ориентир",
+    "creation": "Художественная визуализация мечети по фотографии. Двор, окружение и освещение условные."
   },
   {
     "id": "moscow",

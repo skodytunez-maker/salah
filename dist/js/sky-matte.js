@@ -1,3 +1,4 @@
+import{SKY_CITY_MATTE_ATLAS}from './sky-city-matte-data.js';
 import{SKY_MATTE_ATLAS}from './sky-matte-data.js';
 import{SKY_CLOCK_MATTE_ATLAS}from './sky-clock-matte-data.js';
 
@@ -13,6 +14,7 @@ export function skyMatteEntry(source){
   const url=new URL(source,assetRoot);
   if(url.protocol!==assetRoot.protocol||url.host!==assetRoot.host||!url.pathname.startsWith(assetRoot.pathname))return null;
   const key=url.pathname.slice(assetRoot.pathname.length);
+  if(Object.hasOwn(SKY_CITY_MATTE_ATLAS,key))return{key,entry:SKY_CITY_MATTE_ATLAS[key]};
   return Object.hasOwn(SKY_MATTE_ATLAS,key)?{key,entry:SKY_MATTE_ATLAS[key]}:Object.hasOwn(SKY_CLOCK_MATTE_ATLAS,key)?{key,entry:SKY_CLOCK_MATTE_ATLAS[key]}:null;
  }catch{return null;}
 }
