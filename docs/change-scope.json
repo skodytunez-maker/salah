@@ -100,6 +100,10 @@
     {
       "path": "dist/assets/reciters/abdurrahmanalshahhat.webp",
       "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
+    },
+    {
+      "path": "scripts/check-owner-user-list.mjs",
+      "reason": "Soften only the daylight lunar texture, fill missing reciter photos and retain the Adjr section on legacy owner responses. Keep access controls, release schedule and playback settings."
     }
   ],
   "generated": [
