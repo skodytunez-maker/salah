@@ -37,7 +37,7 @@ if(process.argv.includes('--real-audio')){
 }
 async function save(number,reciter){
  const first=reciterRecording(index,number).verses[0],url=audioUrl(first.number,reciter,number),actual=actualBytes.get(url);
- const bytes=await downloadAudioFiles({urls:[url],store,fetcher:async()=>new Response(actual?.bytes||new Uint8Array([1,2,3,4]),{headers:{'Content-Type':actual?.type||'audio/mpeg'}})});
+ const bytes=await downloadAudioFiles({urls:[url],store,fetcher:async()=>new Response(actual?.bytes||new Uint8Array([1,2,3,number]),{headers:{'Content-Type':actual?.type||'audio/mpeg'}})});
  await store.saveRecording({id:reciter+':'+number,reciter,surah:number,urls:[url],bytes,savedAt:1});
  return bytes;
 }
@@ -47,7 +47,8 @@ const previous={document:globalThis.document,window:globalThis.window,fetch:glob
 let providerRequests=0;globalThis.fetch=async()=>{providerRequests++;throw Error('Provider blocked');};Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:false}});
 const tracks=[],mediaUpdates=[];
 class Audio{constructor(src){this.src=src;this.paused=true;this.currentTime=0;this.duration=20;tracks.push(this);}async play(){this.paused=false;}pause(){this.paused=true;}}
-const playback=createQuranSession({loadCatalog:async()=>index,load:async number=>reciterRecording(index,number),loadSaved:reciter=>store.listRecordings(reciter),getAudio:url=>store.getAudio(url),createAudio:url=>new Audio(url),media:{update:value=>mediaUpdates.push(value)},createPlayer:options=>createQuranPlayer({...options,getAudio:url=>store.getAudio(url),loadTimings:async()=>null,loadDurations:async()=>null})});
+let delayRead=null;
+const playback=createQuranSession({loadCatalog:async()=>index,load:async number=>reciterRecording(index,number),loadSaved:reciter=>store.listRecordings(reciter),getAudio:url=>delayRead?delayRead(url):store.getAudio(url),watchAudio:store.watchAudio,createAudio:url=>new Audio(url),media:{update:value=>mediaUpdates.push(value)},createPlayer:options=>createQuranPlayer({...options,getAudio:url=>store.getAudio(url),loadTimings:async()=>null,loadDurations:async()=>null})});
 const storage=new Map(),toasts=[],queueSaves=[];let releaseSave=null;
 const context=vm.createContext({createImagePresenter,watchDecodedImages,...language,...labels,esc,actionIcon,actionLabel,RECITERS,reciterInfo,reciterHasSurah,reciterOptions,RECITER_FAVORITES_KEY:'favorites',offlineAudioStore:store,createQuranDownloadQueue,loadSurah:async number=>reciterRecording(index,number),saveSurahAudio:async(surah,reciter,progress,signal)=>{if(releaseSave)await releaseSave(signal);if(signal.aborted)throw new DOMException('Paused','AbortError');queueSaves.push(surah.number);const bytes=await save(surah.number,reciter);progress(1,bytes);return bytes;},read:(key,fallback)=>storage.has(key)?storage.get(key):fallback,write:(key,value)=>{storage.set(key,value);return true;},toast:message=>toasts.push(message),closeModal:()=>doc.querySelector('#modal').open=false,quranModal:html=>{doc.querySelector('#modal-content').innerHTML=html;doc.querySelector('#modal').open=true;for(const button of doc.querySelectorAll('[data-close]'))button.onclick=()=>doc.querySelector('#modal').open=false;},quranPlayback:playback,reciterRecording,document:doc,window:w,navigator:{onLine:false,storage:{persist:async()=>true}},Intl,Date,AbortController,DOMException,console});
 const source=await fs.readFile(new URL('../dist/js/quran-downloads.js',import.meta.url),'utf8'),api=vm.runInContext(source.replace(/^import.*\n/gm,'').replace(/export /g,'')+';({mountSavedQuranAudio,quranDownloadQueue})',context),turns=async()=>{for(let i=0;i<12;i++)await new Promise(resolve=>setImmediate(resolve));};
@@ -209,6 +210,39 @@ assert.equal(playback.state.status,'playing');
 assert.equal(host.querySelector('#reciter-listen-status').textContent,'');
 console.log('PASS: retry from the failed surah row restores position, renews source choice and rechecks offline availability.');
 playback.stop();
+// The next recording is downloaded after a negative prefetch. A network
+// change at the chapter boundary cannot make the cached recording disappear.
+globalThis.navigator.onLine=true;
+await playback.start(reciterRecording(index,3),r2);await turns();
+const playingNow=tracks.at(-1),nextUrl=audioUrl(reciterRecording(index,4).verses[0].number,r2,4);
+assert.equal(await store.getAudio(nextUrl),null);
+await save(4,r2);
+await save(5,r2); // a different chapter cannot replace the prepared one
+const expectedBlob=await store.getAudio(nextUrl);
+globalThis.navigator.onLine=false;
+playingNow.onended();
+assert.equal(playback.state.surah.number,4);
+assert.equal(tracks.at(-1),playingNow);
+assert.match(playingNow.src,/^blob:/,'A late download must be ready synchronously before control returns from ended');
+assert.deepEqual(await nativeFetch(playingNow.src).then(r=>r.arrayBuffer()),await expectedBlob.arrayBuffer());
+playback.pause();await turns();assert.equal(playback.state.status,'paused');
+playback.stop();
+// A pending lookup can resolve with an older miss after the write commits.
+globalThis.navigator.onLine=true;
+const sixth=audioUrl(reciterRecording(index,6).verses[0].number,r2,6);
+let finishRead;
+delayRead=url=>url===sixth?new Promise(resolve=>{finishRead=resolve;}):store.getAudio(url);
+await playback.start(reciterRecording(index,5),r2);await turns();
+assert.equal(typeof finishRead,'function');
+await save(6,r2);finishRead(null);delayRead=null;await turns();
+globalThis.navigator.onLine=false;
+const fifthTrack=tracks.at(-1);
+fifthTrack.onended();assert.equal(playback.state.surah.number,6);
+assert.match(fifthTrack.src,/^blob:/);
+assert.deepEqual(await nativeFetch(fifthTrack.src).then(r=>r.arrayBuffer()),await (await store.getAudio(sixth)).arrayBuffer());
+await turns();playback.stop();
+await save(7,r2);await turns();assert.equal(playback.state.status,'stopped');
+console.log('PASS: offline handoff after a late download, stale cache miss, unrelated write and stop.');
 dispose();
 for(const code of ['ru','en','az','tg','uz','kk','de','ar']){assert.deepEqual(Object.keys(offlineCopy[code]).sort(),Object.keys(offlineCopy.ru).sort());for(const key of Object.keys(offlineCopy.ru)){const placeholders=value=>new Set(Object.values(typeof value==='string'?{value}:value).flatMap(text=>[...text.matchAll(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g)].map(match=>match[1])));assert.deepEqual([...placeholders(offlineCopy[code][key])].sort(),[...placeholders(offlineCopy.ru[key])].sort());}}
 language.setInterfaceLanguage('ru');globalThis.document=previous.document;globalThis.window=previous.window;globalThis.fetch=previous.fetch;if(previous.navigator)Object.defineProperty(globalThis,'navigator',previous.navigator);else delete globalThis.navigator;await w.happyDOM.close();

@@ -3,6 +3,7 @@ export const AUDIO_DATABASE='salah-quran-offline-v1';
 const goodBlob=blob=>blob&&blob.size>0&&typeof blob.type==='string'&&blob.type.startsWith('audio/');
 export function completeAudioResponse(response){return response?.status===200&&response.type!=='opaque'&&!response.headers.has('Content-Range')&&response.headers.get('Content-Type')?.toLowerCase().startsWith('audio/');}
 export function createOfflineAudioStore({idb=typeof indexedDB==='undefined'?null:indexedDB,cacheStorage=typeof caches==='undefined'?null:caches,baseUrl=typeof location==='undefined'?'https://salah.invalid/':location.href}={}){
+ const listeners=new Set();
  let connection=null,databaseFailure=null;
  const metadataUrl=new URL('./__quran_offline_recordings__.json',baseUrl).href;
  async function database(){
@@ -23,14 +24,21 @@ export function createOfflineAudioStore({idb=typeof indexedDB==='undefined'?null
  const validRecord=value=>value&&typeof value.id==='string'&&typeof value.reciter==='string'&&Number.isInteger(value.surah)&&value.surah>=1&&value.surah<=114&&Array.isArray(value.urls)&&value.urls.length>0&&value.urls.length<=286&&value.urls.every(url=>typeof url==='string')&&Number.isFinite(value.bytes)&&value.bytes>0;
  async function audioKeys(){const db=await database(),keys=db?await readRequest(db,'audio','getAllKeys'):[];const c=await cache();if(c)for(const request of await c.keys())if(request.url!==metadataUrl)keys.push(request.url);return new Set(keys);}
  return {
+  watchAudio(url,onStored){
+   const listener=(key,blob)=>{if(key===url)onStored(blob);};
+   listeners.add(listener);
+   return ()=>listeners.delete(listener);
+  },
   async getAudio(url){
    const db=await database();if(db){const saved=await readRequest(db,'audio','get',url);if(goodBlob(saved?.blob))return saved.blob;}
    const c=await cache();if(!c)return null;const response=await c.match(url);if(!completeAudioResponse(response))return null;const blob=await response.blob();return goodBlob(blob)?blob:null;
   },
   async putAudio(url,blob){
    if(!goodBlob(blob))throw Error('Неполная аудиозапись');
-   const db=await database();if(db){await writeTransaction(db,['audio'],tx=>tx.objectStore('audio').put({url,blob}));return;}
-   const c=await cache();if(!c)throw Error('Офлайн-хранилище недоступно');await c.put(url,new Response(blob,{headers:{'Content-Type':blob.type}}));
+   const db=await database();if(db)await writeTransaction(db,['audio'],tx=>tx.objectStore('audio').put({url,blob}));
+   else{const c=await cache();if(!c)throw Error('Офлайн-хранилище недоступно');await c.put(url,new Response(blob,{headers:{'Content-Type':blob.type}}));}
+   // Notify only after the write commits. Playback cannot invalidate a saved file.
+   for(const listener of listeners)try{listener(url,blob);}catch{}
   },
   async saveRecording(value){
    if(!validRecord(value))throw Error('Неполная запись суры');

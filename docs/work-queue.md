@@ -504,3 +504,5 @@ After the owner saw a Back swipe from the reciter's surah list reveal Home, the 
 14 December 2026 · 594. Quran playback can use the verified MP3Quran redirect destination when the first server fails. Allow a single retry for transient network failures on direct streams. No VPN requirement or claim of operator coverage.
 
 15 December 2026 · 595. Retry a failed stream from the reciter profile at the last playback position. Preserve manual pause and recheck saved audio before switching offline.
+
+15 December 2026 · 596. Refresh prepared audio when a matching download commits during playback. Cover stale misses, synchronous offline handoff and per-minute test isolation.

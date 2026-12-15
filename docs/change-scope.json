@@ -1,37 +1,41 @@
 {
   "schema": 1,
-  "version": 595,
-  "baseCommit": "59dfbf2d2784a6c66f92c674876ccbdfaea442ff",
-  "note": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice.",
-  "previousReleaseSource": "export const APP_VERSION=594;\nexport const APP_UPDATED_AT='2026-12-14';\nexport const APP_UPDATE_DATE='14 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 596,
+  "baseCommit": "a88f0677f910a3311a3415c2c94d870c863b847c",
+  "note": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window.",
+  "previousReleaseSource": "export const APP_VERSION=595;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
+      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
+      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
+      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
+      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
     },
     {
-      "path": "dist/js/quran-audio.js",
-      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
+      "path": "dist/js/quran-session.js",
+      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
     },
     {
-      "path": "dist/js/quran-reciter-library.js",
-      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
+      "path": "dist/js/quran-offline-store.js",
+      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
+    },
+    {
+      "path": "scripts/check-competition-fast-progress.mjs",
+      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
     },
     {
       "path": "scripts/check-quran-saved-library.mjs",
-      "reason": "Retry the failed recording from the reciter profile without losing its position. Preserve healthy playback, pause, offline restrictions and the existing update notice."
+      "reason": "Use a matching download committed during playback at the next chapter boundary. Keep handoff synchronous. Seed isolated competition checks in the current request window."
     }
   ],
   "generated": [
@@ -2659,7 +2663,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "3063378b4e4c3b9ce427aa36f02fecd8a7b8af17"
+      "sha": "2247f1d6c1179ddf9e4ac93def8d3100c573f56a"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4471,7 +4475,7 @@
     },
     {
       "path": "dist/js/quran-audio.js",
-      "sha": "20ebed19b1bd80cd8089b62aa4b325b64e7afdbb"
+      "sha": "808d70f298aacc337ccaf69d2e9e33deea1eec04"
     },
     {
       "path": "dist/js/quran-award-history.js",
@@ -4639,7 +4643,7 @@
     },
     {
       "path": "dist/js/quran-reciter-library.js",
-      "sha": "8ddddd4426d47802f046885801536808de812e87"
+      "sha": "47f32ec296bdb1faa15187fbe8e183d8b47804f5"
     },
     {
       "path": "dist/js/quran-reciter-recording.js",
@@ -5223,7 +5227,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "70630a35b347daca04429cf552af6bc474ed4ab4"
+      "sha": "2a0ca43e34492732d4d5df2120dcf03a09da10fe"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5771,7 +5775,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "74ec05d01b18a471f997d10bfe35ffad02f21258"
+      "sha": "d7f80ba2ad5b60c95eed6f123f6fcaeae90488e6"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6315,7 +6319,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "6408350811d6cacf5a1687c4aa4cbda7ae04ecbe"
+      "sha": "58d51e0a7a1840e41b2f55e8944feae10bc7c5cf"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7659,7 +7663,7 @@
     },
     {
       "path": "scripts/check-quran-saved-library.mjs",
-      "sha": "f96fcb12f559811264ca3422527efab9cc071861"
+      "sha": "e7586b27d6758d479a5d72e3c559e266b6369d94"
     },
     {
       "path": "scripts/check-quran-session-recovery.mjs",
