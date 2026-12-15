@@ -23,7 +23,11 @@ const directStreams=new Map([
  ['https://server8.mp3quran.net/ahmad_huth/','ahmad-hudhaifi'],
  ['https://server6.mp3quran.net/abkr/','idrees-abkar'],
 ]);
+// Same item and filenames on the Internet Archive storage mirror
+// (metadata/Obaida-muafaq, 2026-12-15). Keep original keys for offline audio.
+const archiveSource='https://archive.org/download/Obaida-muafaq/';
 function alternateStream(number,reciter,chapter){
+ if(reciterInfo(reciter).server===archiveSource)return 'https://ia600103.us.archive.org/17/items/Obaida-muafaq/'+String(chapter).padStart(3,'0')+'.mp3';
  const slug=directStreams.get(reciterInfo(reciter).server);
  return slug?'https://cdn.mp3quran.net/audio/'+slug+'/r1/'+String(chapter).padStart(3,'0')+'.mp3':downloadAudioUrl(number,reciter,chapter);
 }
@@ -90,7 +94,8 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   // as MEDIA_ERR_SRC_NOT_SUPPORTED before any audio data arrives.
   const networkFailure=stalled||audio?.error?.code===2||error?.name==='NetworkError';
   const missingSource=alternative!==original&&(audio?.error?.code===4||error?.name==='NotSupportedError');
-  const existingFallback=alternative!==original&&!directStreams.has(reciterInfo(reciter).server);
+  const base=reciterInfo(reciter).server;
+  const existingFallback=alternative!==original&&base!==archiveSource&&!directStreams.has(base);
   const retryStream=(networkFailure||missingSource)&&!objectUrl&&!audio?.ended&&audioNavigator?.onLine!==false;
   // A download of this exact track may have committed since playback began.
   // Recheck local storage once after losing connectivity, never open a URL on a miss.

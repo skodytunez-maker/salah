@@ -155,3 +155,20 @@ for(const mode of ['saved','stall','missing','paused','stopped','blocked']){
  f.player.destroy();assert.equal(timer.size,0);
 }
 console.log('PASS: offline recovery of current stream uses only its local file, retains time and respects pause, stop and read failures.');
+
+// This archive redirects to a host that may be unreachable. Keep working
+// streams untouched and fall back at most once to the identical item path.
+for(let number=1;number<=114;number++){
+ const f=networkPlayer({reciter:'ar.obaidamuafaq',surah:reciterRecording(catalogue,number)});
+ await f.player.play(0,true);
+ const primary=f.tracks[0],file=String(number).padStart(3,'0')+'.mp3';
+ assert.equal(primary.original,'https://archive.org/download/Obaida-muafaq/'+file);
+ primary.currentTime=5;primary.error={code:number%2?2:4};primary.onerror();await flush();
+ assert.deepEqual(f.reads,[primary.original]);assert.equal(f.tracks.length,2);
+ const mirror=f.tracks[1];
+ assert.equal(mirror.src,'https://ia600103.us.archive.org/17/items/Obaida-muafaq/'+file);
+ assert.equal(mirror.currentTime,5);
+ mirror.error={code:2};mirror.onerror();await flush();
+ assert.equal(f.errors,1);assert.equal(f.tracks.length,2);f.player.destroy();
+}
+console.log('PASS: bounded archive mirror for 114 chapter paths, original cache keys and retained offset.');
