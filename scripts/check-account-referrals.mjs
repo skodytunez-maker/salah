@@ -322,6 +322,12 @@ try{
  assert.equal(share.textContent,'Поделиться кодом');
  assert.equal(share.hidden,false);
  assert.deepEqual(requested,[['summary',owner]]);
+ const stat=ajr.querySelector('[data-referral-total]');
+ assert.ok(stat.querySelector('[data-referral-refresh] svg'));
+ assert.equal(copy.textContent,t('referralUi.copy'));
+ assert.ok(copy.querySelector('svg[aria-hidden="true"]'));
+ assert.equal(stat.querySelector('[data-referral-duration] span').textContent,t('referralUi.invitedListening'));
+ assert.match(stat.querySelector('[data-referral-duration] strong').textContent,/^2\u00a0ч/);
  await share.onclick();
  const invitation=PUBLIC_APP_URL+'#account?ref='+code;
  assert.deepEqual(shared,[{title:'SALAH',text:t('referralUi.shareMessage',{code}),url:invitation}]);
@@ -360,7 +366,7 @@ try{
   setInterfaceLanguage(locale);translateUi(ajr);
   assert.equal(share.textContent,t('referralUi.share'));
   assert.ok(qrToggle.querySelector('svg'),'A language change preserves the QR');
-  assert.equal(qrToggle.querySelector('summary').textContent,t('shareExtra.qrTitle')+' · '+t('referralUi.code'));
+  assert.equal(qrToggle.querySelector('summary').textContent,t('shareExtra.qrTitle'));
   assert.equal(ajr.querySelector('[data-referral-invitees] summary').textContent,t('referralUi.whoInvited'));
   assert.match(ajr.querySelector('[data-referral-invitees] ul').textContent,new RegExp(t('referralUi.hiddenInvitee')));
   assert.equal(ajr.querySelector('#account-referral-code').value,code);

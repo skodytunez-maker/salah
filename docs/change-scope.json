@@ -1,61 +1,61 @@
 {
   "schema": 1,
-  "version": 601,
-  "baseCommit": "701b58ad2773f160a0c40c7bef654daa9caa6974",
-  "note": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact. Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact.",
-  "previousReleaseSource": "export const APP_VERSION=600;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 602,
+  "baseCommit": "48d02a183cebed63674fd9709902910e3ebcf8f5",
+  "note": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes.",
+  "previousReleaseSource": "export const APP_VERSION=601;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
+      "path": "dist/js/account-referrals.js",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
+    },
+    {
+      "path": "dist/css/quran-awards.css",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
+    },
+    {
+      "path": "scripts/check-account-referrals.mjs",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
+    },
+    {
+      "path": "dist/js/team-preview-access.js",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
+    },
+    {
+      "path": "scripts/check-team-preview-access.mjs",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
+    },
+    {
       "path": "dist/js/app.js",
-      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
-    },
-    {
-      "path": "dist/home-selected.css",
-      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
-    },
-    {
-      "path": "dist/js/app-release.js",
-      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
-    },
-    {
-      "path": "dist/sw.js",
-      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
-    },
-    {
-      "path": "scripts/check-release-version-notes.mjs",
-      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
-    },
-    {
-      "path": "docs/change-scope.json",
-      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
-    },
-    {
-      "path": "docs/work-queue.md",
-      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
-    },
-    {
-      "path": "dist/css/video-stories.css",
-      "reason": "Bring city, radio and counters closer to SALAH while keeping the story button separate and accessible."
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
     },
     {
       "path": "scripts/check-home-listening-now.mjs",
-      "reason": "Bring city, radio and counters closer to SALAH while keeping the story button separate and accessible."
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
     },
     {
-      "path": "dist/js/auth-transport.js",
-      "reason": "Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact."
+      "path": "dist/js/video-stories.js",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
     },
     {
-      "path": "dist/js/counter-account.js",
-      "reason": "Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact."
+      "path": "scripts/check-video-stories.mjs",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
     },
     {
-      "path": "scripts/check-auth-refresh-stale.mjs",
-      "reason": "Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact."
+      "path": "docs/change-scope.json",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
     },
     {
-      "path": "scripts/check-counter-account.mjs",
-      "reason": "Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact."
+      "path": "docs/work-queue.md",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
+    },
+    {
+      "path": "dist/js/app-release.js",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
+    },
+    {
+      "path": "dist/sw.js",
+      "reason": "Isolated local Ajr menu presentation plus story sharing and smoother prayer view transitions. Keep the inactive Radio hint across temporary failures and retry once on Home. No grant or MFA changes."
     }
   ],
   "generated": [
@@ -1543,7 +1543,7 @@
     },
     {
       "path": "dist/css/video-stories.css",
-      "sha": "b34a11374de36d4731b36858618e0a25049874e4"
+      "sha": "a7ff85cb2c29c3e8ce70c864e61d46a9ade53f26"
     },
     {
       "path": "dist/daily-dua.css",
@@ -2603,7 +2603,7 @@
     },
     {
       "path": "dist/home-selected.css",
-      "sha": "f891b823190229047c45cc4416c3476d2bd9d7aa"
+      "sha": "384583b1603af5d6727bc3d74c900a5ab715945a"
     },
     {
       "path": "dist/icon-180.png",
@@ -2751,7 +2751,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "c5c7d99008ee68a7c6d6ff19368959851e693e42"
+      "sha": "1ef3522203986c322e66e94ae8132f49a116a597"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2771,7 +2771,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "ba5c3fe0fa82955959eda13e138171933cbc5ffb"
+      "sha": "bd0c1b653a46f34aa4e1d1d3b613736ba3991399"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -2819,7 +2819,7 @@
     },
     {
       "path": "dist/js/auth-transport.js",
-      "sha": "e26cfc712a674a09b8696b0a25e6021b771a5268"
+      "sha": "e68239b4641ca9b13535a32486d2c5169ff75daa"
     },
     {
       "path": "dist/js/award-celebration-core.js",
@@ -2907,7 +2907,7 @@
     },
     {
       "path": "dist/js/counter-account.js",
-      "sha": "c71529f6adb827eaf14f41db45c6c417e9cca93f"
+      "sha": "b39ae578598a79befa32a26a43d464f387deede9"
     },
     {
       "path": "dist/js/counter-sync-core.js",
@@ -5315,7 +5315,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "395b0af7cc48466cf9d59ca8385b79ca834bfcb4"
+      "sha": "c7d33ee4279b937045003644728d83b38843f097"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5863,7 +5863,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "a81b2ca646d7c903ee3af2d6adc3abb95b44ab1e"
+      "sha": "47304537fad31ee8006e12ff074c215c226b8346"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6407,7 +6407,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "9a0b0f9fd3696023895f243932f19bf5a184dac7"
+      "sha": "cbb1766b161fd24a1d8be5b0e6432e9616cdbd6b"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6911,7 +6911,7 @@
     },
     {
       "path": "scripts/check-auth-refresh-stale.mjs",
-      "sha": "6e1609b13ea2080149c4990654e9f058bc8ac9dd"
+      "sha": "2daf1411f7123a5a68483eb54a3d7505c59a235e"
     },
     {
       "path": "scripts/check-auth-session.mjs",
@@ -7035,7 +7035,7 @@
     },
     {
       "path": "scripts/check-counter-account.mjs",
-      "sha": "c0feac0d9f449a35e6e21dce8be2ddfc2e09f21d"
+      "sha": "0c82f4afa3ada164089a29c22ef1cd990dabed93"
     },
     {
       "path": "scripts/check-counter-sync.mjs",
@@ -7155,7 +7155,7 @@
     },
     {
       "path": "scripts/check-home-listening-now.mjs",
-      "sha": "fbe30aee78929d58022f43c21a29012f2cf06c0f"
+      "sha": "592bf2816c77773f2f2a489334b79120c3d5d68f"
     },
     {
       "path": "scripts/check-home-reading.mjs",
@@ -7859,7 +7859,7 @@
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "sha": "93f167fc6d1b840fbe1ec4650c420fa3d37d423c"
+      "sha": "a53d7fc52f6a3acec15718ebf3701d3ea08ed215"
     },
     {
       "path": "scripts/check-rights-register.mjs",

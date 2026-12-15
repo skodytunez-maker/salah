@@ -40,7 +40,13 @@ assert.equal(radioGate.actor(),null);
 assert.equal(radioGate.radioHint(),true,'Previously verified account keeps only the inactive Radio label during a brief failure');
 await assert.rejects(radioGate.accessToken(),/offline/);
 radioAccount={state:'unavailable'};assert.equal(await radioGate.verify({force:true}),false);assert.equal(radioGate.radioHint(),true);
-radioNow=75000;assert.equal(radioGate.radioHint(),false);
+for(const elapsed of [75000,90000,180000]){
+ radioNow=elapsed;
+ assert.equal(radioGate.radioHint(),true,'The same signed-in account retains only the disabled Radio label over a missed refresh');
+ assert.equal(radioGate.verified(),false);
+ assert.equal(radioGate.actor(),null);
+ await assert.rejects(radioGate.accessToken());
+}
 radioAccount={state:'valid',session};radioReply=responseActor;assert.equal(await radioGate.verify({force:true}),true);assert.equal(radioGate.verified(),true);
 radioReply=null;assert.equal(await radioGate.verify({force:true}),false);assert.equal(radioGate.radioHint(),false,'Explicit denial removes the Radio label immediately');
 radioReply=responseActor;assert.equal(await radioGate.verify({force:true}),true);radioAccount={state:'signed-out'};assert.equal(await radioGate.verify({force:true}),false);assert.equal(radioGate.radioHint(),false);
@@ -85,6 +91,32 @@ globalThis.fetch=async(url)=>{
  return gateStatus===200?Response.json({data:responseActor}):new Response('',{status:gateStatus});
 };
 try{
+ begin('#home');
+ await settle();
+ assert.equal(gateRequests,1);
+ assert.equal(teamPreviewVerified(),false);
+ gateStatus=200;
+ await retry();
+ assert.equal(teamPreviewVerified(),true,'Home recovers after a transient first probe without navigation');
+ assert.equal(retryCallbacks.size,0);
+ gateStatus=503;
+ retryWindow.dispatchEvent(new Event('online'));
+ await settle();
+ assert.equal(teamPreviewVerified(),false);
+ await retry();
+ assert.equal(retryCallbacks.size,0,'No rapid repeat while the network is down');
+ gateStatus=403;
+ begin('#home');
+ await settle();
+ assert.equal(retryCallbacks.size,0,'No Home retry on explicit denial');
+ gateStatus=503;
+ begin('#home');
+ await settle();
+ assert.equal(retryCallbacks.size,1);
+ signedIn=false;retryWindow.dispatchEvent(new Event('salah:counter-status'));
+ await settle();
+ assert.equal(retryCallbacks.size,0,'A pending Home retry cannot cross sign-out');
+ signedIn=true;
  begin('#home');
  await settle();
  assert.equal(gateRequests,1);

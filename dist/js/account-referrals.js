@@ -83,7 +83,7 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
   '<div class="ajr-code-actions"><button class="button" type="button" data-referral-share hidden>'+
   uiLeaf('referralUi.share')+'</button><button class="button secondary" type="button" data-referral-copy hidden>'+
   uiLeaf('referralUi.copy')+'</button></div><p data-referral-copy-status role="status"></p>'+
-  '<details class="ajr-personal-qr"><summary>'+uiLeaf('shareExtra.qrTitle')+' · '+uiLeaf('referralUi.code')+'</summary>'+
+  '<details class="ajr-personal-qr"><summary>'+uiLeaf('shareExtra.qrTitle')+(inMenu?'':' · '+uiLeaf('referralUi.code'))+'</summary>'+
   '<div data-referral-qr></div><p class="muted">'+uiLeaf('shareExtra.scanHint')+'</p></details></div>'+
   '<button class="button secondary" type="button" data-referral-create hidden>'+uiLeaf('referralUi.create')+'</button>'+
   '<section class="account-referral-total" data-referral-total hidden aria-labelledby="account-referral-ajr">'+
@@ -97,6 +97,14 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
  const total=panel.querySelector('[data-referral-total]'),totalDuration=panel.querySelector('[data-referral-duration]');
  const create=panel.querySelector('[data-referral-create]'),copy=panel.querySelector('[data-referral-copy]'),share=panel.querySelector('[data-referral-share]');
  const refresh=panel.querySelector('[data-referral-refresh]');
+ const actions=refresh.parentElement;
+ if(inMenu){
+  for(const [button,shape] of [
+   [copy,'<rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/>'],
+   [share,'<path d="M12 15V3m-5 5 5-5 5 5M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>'],
+   [refresh,'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>']
+  ])button.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>');
+ }
  const live=()=>panel.isConnected&&isActive();
  const qrToggle=panel.querySelector('.ajr-personal-qr'),qrBox=panel.querySelector('[data-referral-qr]');
  qrToggle.ontoggle=async()=>{
@@ -114,13 +122,18 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
    qrBox.innerHTML=qr.createSvgTag({cellSize:6,margin:24,scalable:true});
   }catch{if(current())setUiMessage(qrBox,uiMessage('referralUi.unavailable'));}
  };
- let busy=false;
+ let busy=false,feedbackTimer;
+ function feedback(message){
+  clearTimeout(feedbackTimer);
+  setUiMessage(copyStatus,message?uiMessage(message):'');
+  if(inMenu&&message)feedbackTimer=setTimeout(()=>setUiMessage(copyStatus,''),2400);
+ }
  async function load(action){
   if(!live()||busy)return;
   busy=true;
   create.disabled=refresh.disabled=true;
-  setUiMessage(copyStatus,'');
-  setUiMessage(status,uiMessage('referralUi.loading'));
+  feedback();
+  if(!inMenu||total.hidden)setUiMessage(status,uiMessage('referralUi.loading'));
   try{
    const {code,seconds,referrals,scope,recommendations}=await request(action,userId);
    if(!live())return;
@@ -134,7 +147,14 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
    total.hidden=!code&&!community&&!reciterRows;
    totalDuration.hidden=!code&&!community;
    const totalKey=community?'referralUi.communityTotal':'referralUi.total';
-   setUiMessage(totalDuration,code||community?uiMessage(totalKey,{duration:duration(seconds)}):'');
+   if(inMenu){
+    if(total.hidden)actions.append(refresh);
+    else if(refresh.parentElement!==total)total.insertBefore(refresh,totalDuration);
+    actions.hidden=!total.hidden;
+    totalDuration.innerHTML=code||community?
+     uiLeaf(community?'referralUi.communityListening':'referralUi.invitedListening')+
+     '<strong>'+esc(duration(seconds).replace(/(\p{N})\s+(?=\p{L})/gu,'$1\u00a0'))+'</strong>':'';
+   }else setUiMessage(totalDuration,code||community?uiMessage(totalKey,{duration:duration(seconds)}):'');
    const invited=panel.querySelector('[data-referral-invitees]');
    const opened=invited.querySelector('details')?.open;
    invited.innerHTML=referralInviteesMarkup(referrals);
@@ -165,7 +185,7 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
  async function copyText(text,message){
   try{
    await device.clipboard.writeText(text);
-   if(live())setUiMessage(copyStatus,uiMessage(message));
+   if(live())feedback(message);
   }catch{
    if(live()){codeField.focus();codeField.select();}
   }
@@ -175,7 +195,7 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
   const code=codeField.value;
   if(!live()||share.disabled||!codeFormat.test(code))return;
   share.disabled=true;
-  setUiMessage(copyStatus,'');
+  feedback();
   const text=t('referralUi.shareMessage',{code}),url=invitationUrl(code);
   try{
    if(typeof device?.share==='function'){

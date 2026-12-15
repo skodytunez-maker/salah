@@ -13,7 +13,9 @@ export function createTeamPreviewAccess({checkSession=checkAccountSession,reques
  const listeners=new Set(),emit=()=>{for(const fn of listeners)fn();};
  const clear=()=>{revision++;pending?.controller.abort();pending=null;const changed=Boolean(actor);actor=null;token=null;at=0;unavailable=false;if(changed)emit();};
  const verified=()=>Boolean(actor&&!unavailable&&now()>=at&&now()-at<ttl);
- const radioHint=()=>Boolean(actor&&now()>=at&&now()-at<ttl+15000);
+ // Navigation only. Keep the last confirmed identity in memory until clear()
+ // (sign-out, changed account, denial or teardown). Never extend verified().
+ const radioHint=()=>Boolean(actor&&now()>=at);
  const temporarilyUnavailable=()=>{if(unavailable)return;unavailable=true;if(actor)emit();};
  async function verify({force=false}={}){
   const began=revision,checked=await checkSession({force});
@@ -71,14 +73,15 @@ export function initTeamPreviewAccess({getAccount,onChange=()=>{},doc=document,w
  };
  function retryPrivateRoute(){
   const hash=win.location?.hash||'';
-  if(!active()||!userId||!shared.unavailable()||!privateKnowledgeRoute(hash)||routeRetry?.hash===hash)return;
+  const home=(hash||'#home').split('?')[0]==='#home';
+  if(!active()||!userId||!shared.unavailable()||(!home&&!privateKnowledgeRoute(hash))||routeRetry?.hash===hash)return;
   const attempt={hash,userId,timer:null};
   routeRetry=attempt;
   attempt.timer=scheduleRetry(()=>{
    attempt.timer=null;
    const account=getAccount();
-   if(routeRetry===attempt&&account.signedIn&&account.userId===attempt.userId&&win.location?.hash===hash&&shared.unavailable())void refresh(true);
-  },750);
+   if(routeRetry===attempt&&account.signedIn&&account.userId===attempt.userId&&(win.location?.hash||'')===hash&&shared.unavailable())void refresh(true);
+  },home?2000:750);
  }
  async function refresh(force=false){
   const state=getAccount(),id=state.signedIn?state.userId:null;

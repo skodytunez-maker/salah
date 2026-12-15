@@ -167,3 +167,37 @@ for(const[width,height,safeTop]of [[390,844,47],[393,852,59],[375,667,20],[844,3
 }
 const activityRule=css.match(/\.home-page \.home-listening-now\{([^}]+)\}/)[1];assert.match(activityRule,/background:none/);assert.match(activityRule,/box-shadow:none/);assert.match(activityRule,/flex-wrap:nowrap/);assert.match(activityRule,/overflow-x:auto/);assert.doesNotMatch(css,/home-listening-now\{background:(?:#080f1a|Canvas)/);assert.match(css,/data-activity-metrics="3"/);
 console.log('PASS: fixed Radio-height activity rail across table modes;bounded brand-side width,all exact counts/three-metric compact spacing,no common backing,adaptive ink,scene replacement/hidden/disposal and no prayer geometry writes. Controlled CSS/DOM,not phone rendering.');
+
+{
+ const handler=app.slice(app.indexOf('function togglePrayerView('),app.indexOf('function bindMarks('));
+ assert.ok(handler.includes('function togglePrayerView'), 'Only an explicit tap should animate the prayer view');
+ const w=new Window(),root=w.document.createElement('main');
+ w.document.body.append(root);
+ let motions=[],systemReduced=false,renders=0;
+ const draw=mode=>{
+  renders++;
+  root.innerHTML='<header class="app-home-top"></header><button class="central-prayer '+mode+'" data-time-toggle></button>'+(mode==='timetable'?'<div id="home-adhkar-suggestion"></div>':'');
+  root.querySelector('header').getBoundingClientRect=()=>({top:mode==='timetable'?88:162});
+  for(const node of root.children)node.animate=(_frames,{duration})=>{
+   motions.push(duration);return {finished:Promise.resolve()};
+  };
+ };
+ const ctx=vm.createContext({app:root,document:w.document,window:{matchMedia:()=>({matches:systemReduced})},prayerDisplay:'timetable',render:()=>draw(ctx.prayerDisplay)});
+ vm.runInContext(handler,ctx);draw(ctx.prayerDisplay);
+ const tap=()=>ctx.togglePrayerView({detail:0,currentTarget:root.querySelector('button')});
+ tap();tap();assert.equal(root.querySelectorAll('.central-prayer').length,1);await Promise.resolve();
+ assert.equal(ctx.prayerDisplay,'focus');assert.equal(renders,2);
+ assert.equal(w.document.activeElement,root.querySelector('button'));
+ assert.deepEqual(motions,[320,320]);
+ motions=[];tap();await Promise.resolve();
+ assert.equal(ctx.prayerDisplay,'timetable');assert.deepEqual(motions,[320,320,320]);
+ motions=[];
+ for(const setting of ['reduce-motion','no-transitions']){
+  w.document.body.className=setting;tap();w.document.body.className='';
+ }
+ systemReduced=true;tap();assert.deepEqual(motions,[]);assert.equal(ctx.prayerDisplay,'focus');
+ systemReduced=false;tap();root.replaceChildren();await Promise.resolve();
+ assert.equal(root.childElementCount,0,'A stale animation cannot overwrite a new route');
+ await w.happyDOM.close();
+ console.log('PASS: prayer toggle, rapid taps, keyboard focus, reduced motion and navigation during fade.');
+}
