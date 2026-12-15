@@ -83,7 +83,14 @@ export function initCounterAccounts({onSlowCodeRequest}={}){
  window.addEventListener('salah:counter-changed',schedule);
  window.addEventListener('salah:adhkar-counted',event=>{const state=counterSyncStatus();if(!state.signedIn||event.detail?.account!==state.userId)return;try{if(localStorage.getItem('salah:counter-active-account')!==state.userId)return;if(getActivityQueue().mark(state.userId,event.detail.day))schedule();}catch{}});
  window.addEventListener('storage',e=>{if(e.key==='salah:adhkar-progress-v2')schedule();});
- window.addEventListener('online',()=>schedule(true));window.addEventListener('pageshow',()=>schedule(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(true);});setInterval(()=>{if(session&&!document.hidden)synchronizeCounters({verifySession:true});},30000);schedule(true);
+ window.addEventListener('online',()=>schedule(true));window.addEventListener('pageshow',()=>schedule(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(true);});
+ // A cold start can fail before the first session reaches memory. Retry it on
+ // the existing timer, without polling signed-out users or queuing extra work.
+ setInterval(()=>{
+  if(document.hidden||navigator.onLine===false||busy)return;
+  if(session||reason==='auth_unavailable')return synchronizeCounters({verifySession:true});
+ },30000);
+ schedule(true);
 }
 function statusText(){return status==='saved'?'':status==='saving'?uiMessage('accountUi.savingCount'):reason==='mfa_required'?uiMessage('accountUi.confirmMfa'):status==='pending'?(navigator.onLine===false?uiMessage('accountUi.countOffline'):reason==='try_later'?uiMessage('accountUi.countRetry'):['local_data_invalid','invalid_counts','invalid_component','device_changed'].includes(reason)?uiMessage('accountUi.countInvalid'):uiMessage('accountUi.countUnavailable')):uiMessage('accountUi.countLocal');}
 function updateStatus(){const el=document.getElementById('account-sync-status');if(el&&counterSyncStatus().signedIn&&el.getAttribute('data-account-notice')!=='1'){setUiMessage(el,statusText());el.hidden=status==='saved';el.setAttribute('data-sync-reason',['local_data_invalid','invalid_counts','invalid_component','device_changed','account_changed','auth_unavailable','invalid_session','sign_in_required','try_later','storage_unavailable','mfa_required'].includes(reason)?reason:reason?'unavailable':'');}const mfa=document.getElementById('account-mfa');if(mfa)mfa.hidden=reason!=='mfa_required';}

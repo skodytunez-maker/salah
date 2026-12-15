@@ -1,161 +1,61 @@
 {
   "schema": 1,
-  "version": 600,
-  "baseCommit": "95b8cf705825d8f08316a4b7cd1f737f354bb5a2",
-  "note": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes.",
-  "previousReleaseSource": "export const APP_VERSION=599;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":583,\"date\":\"2026-12-13\",\"changes\":[\"Сторис SALAH. Нажмите на смайлик и выберите 🔥. Чтобы отправить видео друзьям или добавить в статус, нажмите на самолётик.\"]};\nexport const APP_NEWS_UNTIL='2026-12-20T23:59:59Z';\n",
+  "version": 601,
+  "baseCommit": "701b58ad2773f160a0c40c7bef654daa9caa6974",
+  "note": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact. Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact.",
+  "previousReleaseSource": "export const APP_VERSION=600;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/quran-awards.css",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/css/video-stories.css",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/account-referrals.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/app-release.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/app-start.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/counter-account.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/pwa-updates.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/release-illustrations.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/sw.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "path": "dist/js/app.js",
+      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
     },
     {
       "path": "dist/home-selected.css",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
     },
     {
-      "path": "dist/js/home-activity-icons.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "path": "dist/js/app-release.js",
+      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
     },
     {
-      "path": "scripts/check-home-listening-now.mjs",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "scripts/check-account-language.mjs",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "scripts/check-account-referrals.mjs",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "scripts/check-app-start.mjs",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "scripts/check-counter-account.mjs",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "scripts/check-release-illustrations.mjs",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "path": "dist/sw.js",
+      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "scripts/check-video-stories.mjs",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "reason": "Keep the prayer table and adhkar together above the mini-player. Compact the owner notice and leave the 600 announcement intact."
     },
     {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "path": "dist/css/video-stories.css",
+      "reason": "Bring city, radio and counters closer to SALAH while keeping the story button separate and accessible."
     },
     {
-      "path": "dist/js/i18n/video-stories/ar.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "path": "scripts/check-home-listening-now.mjs",
+      "reason": "Bring city, radio and counters closer to SALAH while keeping the story button separate and accessible."
     },
     {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "path": "dist/js/auth-transport.js",
+      "reason": "Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact."
     },
     {
-      "path": "dist/js/i18n/video-stories/az.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "path": "dist/js/counter-account.js",
+      "reason": "Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact."
     },
     {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
+      "path": "scripts/check-auth-refresh-stale.mjs",
+      "reason": "Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact."
     },
     {
-      "path": "dist/js/i18n/video-stories/de.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/en.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/kk.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/ru.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/tg.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/uz.js",
-      "reason": "Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home story spacing and daytime and nighttime activity artwork. No owner-access, playback, release audience or storage policy changes."
-    },
-    {
-      "path": "dist/js/app.js",
-      "reason": "Group existing radio, location and activity nodes in one Home header grid, preserving their IDs and event handlers."
+      "path": "scripts/check-counter-account.mjs",
+      "reason": "Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact."
     }
   ],
   "generated": [
@@ -1615,7 +1515,7 @@
     },
     {
       "path": "dist/css/quran-awards.css",
-      "sha": "1106bd85c64b5facfd4597cf56506b652c9287e5"
+      "sha": "9714875ab9196580960bbe1a7f412529f566d036"
     },
     {
       "path": "dist/css/radio-preview.css",
@@ -1643,7 +1543,7 @@
     },
     {
       "path": "dist/css/video-stories.css",
-      "sha": "fa67447285ce644b3a19a4454cfe2e8c65ce16d7"
+      "sha": "b34a11374de36d4731b36858618e0a25049874e4"
     },
     {
       "path": "dist/daily-dua.css",
@@ -2703,7 +2603,7 @@
     },
     {
       "path": "dist/home-selected.css",
-      "sha": "61ff2ecd37cd2ab0068a44d1249f4ed6b6116283"
+      "sha": "f891b823190229047c45cc4416c3476d2bd9d7aa"
     },
     {
       "path": "dist/icon-180.png",
@@ -2763,7 +2663,7 @@
     },
     {
       "path": "dist/js/account-referrals.js",
-      "sha": "a791bdabcfa5080f97fe0f34d199867edbd5c950"
+      "sha": "48835a6930f55b103a4b7eb063fc713a2d57644c"
     },
     {
       "path": "dist/js/account-summary-core.js",
@@ -2851,7 +2751,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "9764e1a65c2c0dcf055ee2a4bb46a9e88a460a90"
+      "sha": "c5c7d99008ee68a7c6d6ff19368959851e693e42"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2859,7 +2759,7 @@
     },
     {
       "path": "dist/js/app-start.js",
-      "sha": "60f913eb91ca102448ab7acf01285ae8416837bf"
+      "sha": "0458d9c6c5a55ad6001ccc4f14009a1966749f4f"
     },
     {
       "path": "dist/js/app-state-core.js",
@@ -2871,7 +2771,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "79bd435650f5ee711eb633be271f580f42630457"
+      "sha": "ba5c3fe0fa82955959eda13e138171933cbc5ffb"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3007,7 +2907,7 @@
     },
     {
       "path": "dist/js/counter-account.js",
-      "sha": "8a8c4a85fc4515c9b35d314111859bcbcf964c76"
+      "sha": "c71529f6adb827eaf14f41db45c6c417e9cca93f"
     },
     {
       "path": "dist/js/counter-sync-core.js",
@@ -3131,7 +3031,7 @@
     },
     {
       "path": "dist/js/home-activity-icons.js",
-      "sha": "7db0f0b7cff17cceeafeb107618ee15345dc6aac"
+      "sha": "06d84a22fc41a15176e2fd2ee2ccb6ac7b2ac07a"
     },
     {
       "path": "dist/js/home-activity-members.js",
@@ -3171,35 +3071,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "160296dd2db88101064417be1967315e7444b860"
+      "sha": "494ae8cd91cbdb01446db604924119e05396b054"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "f604452f3facab50f2f564a7afaf6a37c3b798dd"
+      "sha": "5409a804e35fc7025e8ea311f6f37fcbff81a8ab"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "9092b67bfdfd509966b56da15ac81b427f0e61e4"
+      "sha": "d6e1ccb483e0a9364181c29920b3051f0b95fdee"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "605ff9cbe7cb93966e241fb45be87a17ff52d157"
+      "sha": "95224d651d9e77057bc8b6e8f9c61b2440978a54"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "d25423ae64aa6c1bdf75038d5d3eed573433a3f2"
+      "sha": "be357340d6e8ebbba25537a6f1508bb07fca51c7"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "8847dda2397762917b8fd14c5d7fb28f0df15b34"
+      "sha": "7ccce3cbae288a16ded443a1f71a96cd91a90907"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "88b73c135b605e5e9b1eb7d1ce77177ef1aa3699"
+      "sha": "34c09845526f1252a3a6f338a8e73cab490e09a7"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "9dfad47e40c5d4e1565da1c07e72d6108a283637"
+      "sha": "8fc56f9b165ddc5fde42ac0fab4f958e8a978186"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4227,19 +4127,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/ar.js",
-      "sha": "73e2545f36224b672c9e60f23adafe7f45a65a56"
+      "sha": "f1986fd034e14d37e3545efe4d2e4f21d1538bec"
     },
     {
       "path": "dist/js/i18n/video-stories/az.js",
-      "sha": "25abeab160d2c6fa4b4ccb38fbe65a9d3eaf8bb1"
+      "sha": "9ac56f3b5e3520c4c92d61712b725cec004a00aa"
     },
     {
       "path": "dist/js/i18n/video-stories/de.js",
-      "sha": "f6d1d685cb9a35b871905ea0dbe86ef405aaf1bb"
+      "sha": "e3ac17ea89cb12f23330b1c136ef0e8843236179"
     },
     {
       "path": "dist/js/i18n/video-stories/en.js",
-      "sha": "0396baeab0602ede87313380ddb5e07ffecd368a"
+      "sha": "4b038132c0882ed4d38e3a43ba9fa3cf773a5fa7"
     },
     {
       "path": "dist/js/i18n/video-stories/index.js",
@@ -4247,19 +4147,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/kk.js",
-      "sha": "7b85d6afbd1d8129683a2307157c1f48efab1e91"
+      "sha": "03ace48adc725f0ab582b17784f990af5fc6bbe6"
     },
     {
       "path": "dist/js/i18n/video-stories/ru.js",
-      "sha": "60c20be0ebc081fa0d3215399efe5ce9789c5e7c"
+      "sha": "e2f0b2cdb5a1c7ff6c453667d91b295091ff0b5a"
     },
     {
       "path": "dist/js/i18n/video-stories/tg.js",
-      "sha": "490ca4516a6bbb104d4c601d1ffba3f815ba2252"
+      "sha": "a90392a131099184bdde9edaf53422acb2024354"
     },
     {
       "path": "dist/js/i18n/video-stories/uz.js",
-      "sha": "497ce244acc296da7508ff510c67ecc346f8fda0"
+      "sha": "fec7f67b4407df1a92965e9227bdd9243371381f"
     },
     {
       "path": "dist/js/image-presentation.js",
@@ -4615,7 +4515,7 @@
     },
     {
       "path": "dist/js/pwa-updates.js",
-      "sha": "643faeef3098ff4ecfacee9644084d2cdaed2d4e"
+      "sha": "d4b549134b3a32415f14b7fa1ff0305a36c41742"
     },
     {
       "path": "dist/js/qibla-access.js",
@@ -4959,7 +4859,7 @@
     },
     {
       "path": "dist/js/release-illustrations.js",
-      "sha": "b62aacdfb54a42f75855cf5d735122456bf3e51d"
+      "sha": "217e198cf3dbf131518345efc3615803967cf00c"
     },
     {
       "path": "dist/js/reminder-before.js",
@@ -5415,7 +5315,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "3b8a034b76237d6ce2f9a2ac185322d067527e21"
+      "sha": "395b0af7cc48466cf9d59ca8385b79ca834bfcb4"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5963,7 +5863,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "1ad487a63f151e02987bc9941bab73d08a18a983"
+      "sha": "a81b2ca646d7c903ee3af2d6adc3abb95b44ab1e"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6507,7 +6407,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "559ce7b8b527602cbfd49a0c8b0c52df96dc1911"
+      "sha": "9a0b0f9fd3696023895f243932f19bf5a184dac7"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6879,7 +6779,7 @@
     },
     {
       "path": "scripts/check-account-language.mjs",
-      "sha": "5e64642fba60a4e3ab2834cf382ee728e1107912"
+      "sha": "680be837787a121870e7a8ae294e44afa8fd9638"
     },
     {
       "path": "scripts/check-account-learning-links.mjs",
@@ -6895,7 +6795,7 @@
     },
     {
       "path": "scripts/check-account-referrals.mjs",
-      "sha": "4f043752645647b9ace09c90a9889a804d4a4973"
+      "sha": "10181ed422713ed5f6a572296cc422a57d8f284e"
     },
     {
       "path": "scripts/check-activity-presence.mjs",
@@ -6979,7 +6879,7 @@
     },
     {
       "path": "scripts/check-app-start.mjs",
-      "sha": "7e50b661c72857fedf4723b24b0b90af3572fb86"
+      "sha": "3be09a1b1d7cf5f97e0878e8c39fca7357279800"
     },
     {
       "path": "scripts/check-app-state-sql.mjs",
@@ -7135,7 +7035,7 @@
     },
     {
       "path": "scripts/check-counter-account.mjs",
-      "sha": "c33368a1750ed82bd486fd88e928ce54e7fb0f59"
+      "sha": "c0feac0d9f449a35e6e21dce8be2ddfc2e09f21d"
     },
     {
       "path": "scripts/check-counter-sync.mjs",
@@ -7255,7 +7155,7 @@
     },
     {
       "path": "scripts/check-home-listening-now.mjs",
-      "sha": "87efe9681da569315edbde685438dbcf6217c4bf"
+      "sha": "fbe30aee78929d58022f43c21a29012f2cf06c0f"
     },
     {
       "path": "scripts/check-home-reading.mjs",
@@ -7955,11 +7855,11 @@
     },
     {
       "path": "scripts/check-release-illustrations.mjs",
-      "sha": "edaf8eac1fcf2ad53e17cd4d6e41e908174e49df"
+      "sha": "b0823e30a653a7e10cec83b2ed3ed9d97879169f"
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "sha": "957fa9e35d91496a225bf05f8ce674f197c0eca1"
+      "sha": "93f167fc6d1b840fbe1ec4650c420fa3d37d423c"
     },
     {
       "path": "scripts/check-rights-register.mjs",
@@ -8311,7 +8211,7 @@
     },
     {
       "path": "scripts/check-video-stories.mjs",
-      "sha": "beba1581f6b18eab84074a8244f06c187fba5537"
+      "sha": "da22e94d5c1d8d9278491797853349b0482f7257"
     },
     {
       "path": "scripts/check-wallpapers.mjs",

@@ -104,7 +104,7 @@ body.reduce-motion .dhikr-passage{animation:none!important}
 .owner-home-update span{display:block;color:var(--muted);font-size:12px;line-height:1.6}
 .owner-home-update [data-release-open]{display:block;color:var(--gold);font-size:13px;min-height:34px;padding:5px 0}
 .owner-home-update-close{flex:0 0 44px;min-width:44px;min-height:44px;color:var(--muted);font-size:24px;line-height:1}
-.home-page .app-home-shell:has(#home-owner-update:not([hidden])){height:auto;min-height:100svh}
+.home-page .app-home-shell:has(:where(#home-owner-update):not([hidden])){height:auto;min-height:100svh}
 .home-page .app-home-shell:has(#home-owner-update:not([hidden])) .app-home-top{margin-top:0;margin-bottom:0}
 
 /* Tablet content grows and scrolls instead of shrinking the invitation below the viewport. */
@@ -231,11 +231,30 @@ body.reduce-motion .home-listening-now,body.no-transitions .home-listening-now{t
 
 .home-listening-now>.home-activity-count:first-child{margin-inline-start:auto}
 
-/* Use spare lower room for timetable/Adhkar,leaving brand/city and fixed player in place.
-   Independent of activity visibility;short screens,focus mode and landscape keep their layout. */
-@media(max-width:599px) and (min-height:800px) and (orientation:portrait){
- .home-page .home-prayer-center:has(.central-prayer.timetable) > .prayer-stage,
- .home-page .home-prayer-center:has(.central-prayer.timetable) > .prayer-stage ~ *{position:relative;top:20px}
+/* Keep the timetable and its action in normal flow. The player owns the dock offset. */
+.home-page .app-home-shell .home-prayer-center:has(.central-prayer.timetable){gap:10px}
+.home-page #home-adhkar-suggestion:empty{display:none}
+.home-page .app-home-shell .owner-home-update{align-items:center;padding:3px 4px 3px 14px;gap:4px;text-align:start}
+.owner-home-update>div{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:5px;overflow-wrap:anywhere}
+.owner-home-update>div>span{grid-column:1;font-size:11px}
+.owner-home-update>div>[data-release-open]{grid-column:2;grid-row:1/3;min-height:44px;padding:4px 6px;max-width:108px}
+@media(max-width:599px) and (orientation:portrait){
+ .home-page .app-home-shell:has(.central-prayer.timetable)>.home-prayer-center{justify-content:flex-start}
+ /* Share spare room with the spacer below the notice. Short screens keep the minimum gap. */
+ .home-page .app-home-shell:has(.central-prayer.timetable):has(.home-video-stories)::before{flex:1 0 6px;min-height:6px;max-height:60px}
+}
+body.home-page.has-quran-audio .app-home-shell:has(.central-prayer.timetable){
+ height:calc(100svh - var(--quran-audio-reserve,184px) + 8px);min-height:0;padding-bottom:0;
+ overflow-y:auto;scrollbar-width:none;scroll-padding-bottom:6px
+}
+body.home-page.has-quran-audio .app-home-shell .home-prayer-center:has(.central-prayer.timetable){min-height:auto;flex:none}
+@media(max-height:860px) and (orientation:portrait){
+ body.home-page.has-quran-audio .app-home-shell:has(#home-owner-update:not([hidden])) .central-prayer.timetable .central-table{padding-block:8px}
+ body.home-page.has-quran-audio .app-home-shell:has(#home-owner-update:not([hidden])) .central-prayer.timetable .central-row{min-height:42px;padding-block:5px}
+ body.home-page.has-quran-audio .app-home-shell:has(#home-owner-update:not([hidden])) .central-prayer.timetable .central-row.next{min-height:60px;margin-block:3px}
+}
+@media(max-height:820px){
+ body.home-page.has-quran-audio .central-prayer.timetable{touch-action:pan-x pan-y pinch-zoom}
 }
 
 /* Three real metrics fit the bounded side rail;large exact counts remain scrollable. */
