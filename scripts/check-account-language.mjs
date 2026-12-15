@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import{Window}from '../tests/staff/node_modules/happy-dom/lib/index.js';
 
-const win=new Window({url:'https://fixture.invalid/#account'}),doc=win.document;
+const win=new Window({url:'https://fixture.invalid/#account?ref=SALAH-12AB34CD'}),doc=win.document;
 Object.assign(globalThis,{window:win,document:doc,location:win.location,history:win.history,localStorage:win.localStorage,sessionStorage:win.sessionStorage,Event:win.Event,CustomEvent:win.CustomEvent});
 globalThis.fetch=async()=>{throw Error('Network is forbidden in account language checks');};
 doc.body.innerHTML='<main id="app"></main><dialog id="modal"><div id="modal-content"></div></dialog><div id="toast" hidden></div>';
@@ -15,7 +15,9 @@ const uid='11111111-1111-4111-8111-111111111111';let current=null,sendCalls=0,ve
 const auth={getSession:async()=>({data:{session:current}}),signInWithOtp:()=>{sendCalls++;return new Promise(resolve=>finishMail=resolve);},verifyOtp:async()=>{verifyCalls++;return{data:{session:current}};},signInWithPassword:async()=>{passwordCalls++;return{error:{code:'invalid_credentials'}};},updateUser:async()=>({error:null})};
 const source=await fs.readFile(new URL('../dist/js/counter-account.js',import.meta.url),'utf8');
 const {normalizeReferralCode}=await import('../dist/js/account-referrals.js');
+const {invitationFromHash}=await import('../dist/js/app-start.js');
 const account=vm.runInNewContext(source.replace(/^import.*\r?\n/gm,'').replace(/export /g,'')+';({showCounterAccount});',{
+ invitationFromHash,
  ...ui,t,document:doc,window:win,location:win.location,history:win.history,navigator:{onLine:true},localStorage:win.localStorage,URLSearchParams,Event:win.Event,crypto:globalThis.crypto,
  createCounterSync:()=>({activate:async()=>{},sync:async()=>({ok:true})}),createAdhkarActivityQueue:()=>({pending:()=>[]}),checkAccountSession:async()=>({state:'valid',session:current}),accountAuthClient:()=>({auth}),
  normalizeReferralCode,mountAccountReferrals(){},
@@ -23,7 +25,9 @@ const account=vm.runInNewContext(source.replace(/^import.*\r?\n/gm,'').replace(/
 });
 await account.showCounterAccount(app);
 const mail=app.querySelector('#counter-account-email-form'),email=app.querySelector('#counter-account-email'),nick=app.querySelector('#counter-account-nickname');email.value='draft@example.test';nick.value='Мой аккаунт';
-const invite=app.querySelector('#counter-account-invite');invite.value='SALAH-12AB34CD';
+const invite=app.querySelector('#counter-account-invite');
+assert.equal(invite.value,'SALAH-12AB34CD');
+assert.equal(win.location.hash,'#account');
 setInterfaceLanguage('en');assert.equal(app.querySelector('#counter-account-email-form'),mail);assert.equal(email.value,'draft@example.test');assert.equal(nick.value,'Мой аккаунт');assert.equal(app.querySelector('h1').textContent,t('accountUi.signInRegistration'));assert.equal(sendCalls,0);
 assert.equal(invite.value,'SALAH-12AB34CD');
 assert.equal(app.querySelector('label[for="counter-account-invite"]').textContent,t('referralUi.optional'));

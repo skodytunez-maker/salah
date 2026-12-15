@@ -116,7 +116,24 @@ try{
  assert.equal(hasSeenAnnouncement(),false,'Showing news does not acknowledge it');
  releaseModal.close();assert.equal(hasSeenAnnouncement(),false,'Closing without the confirmation leaves the news unacknowledged');
  showAppRelease(APP_ANNOUNCEMENT);assert.equal(releaseModal.open,true);
- if(APP_ANNOUNCEMENT.version===583){
+ if(APP_ANNOUNCEMENT.version===600){
+  const story=releaseModal.querySelector('[data-story-news]'),qr=releaseModal.querySelector('[data-qr-news]');
+  assert.equal(releaseModal.querySelectorAll('.release-feature').length,2);
+  assert.equal(story.getAttribute('aria-hidden'),'false');
+  assert.equal(story.querySelector('.guide-story-icon img').getAttribute('src'),'./icon-192.png');
+  assert.equal(story.querySelector('[data-story-open]').hidden,false);
+  assert.equal(releaseModal.querySelectorAll('[data-release-motion-part]').length,2);
+  releaseModal.querySelector('[data-release-next]').click();
+  for(const lang of ['en','az','tg','uz','kk','de','ar','ru']){
+   setInterfaceLanguage(lang);
+   assert.equal(story.querySelector('h3').textContent,t('videoStories.guideTitle'));
+   assert.equal(story.querySelector('[data-story-open]').textContent,t('videoStories.guideOpen'));
+   assert.equal(qr.getAttribute('aria-hidden'),'false');
+   assert.equal(qr.querySelector('h3').textContent,t('videoStories.inviteTitle'));
+   assert.ok(qr.textContent.includes(t('referralUi.ajr')));
+   assert.equal(hasSeenAnnouncement(),false);
+  }
+ }else if(APP_ANNOUNCEMENT.version===583){
   assert.equal(releaseModal.querySelectorAll('.release-feature').length,1);
   const selected=releaseModal.querySelector('[data-story-news]'),picture=selected.querySelector('img');
   assert.equal(selected.querySelectorAll('.release-motion-preview [data-release-motion-part]').length,5);

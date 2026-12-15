@@ -1,10 +1,14 @@
 import {getLocale,t} from './i18n.js';
-import {PUBLIC_SHARE_URL} from './app-sharing.js';
+import {PUBLIC_APP_URL} from './app-sharing.js';
 import {accountAuthClient,OWNER_PROJECT_URL,OWNER_PUBLIC_KEY} from './owner-auth.js';
 import {esc,uiLeaf,uiMessage,setUiMessage} from './ui.js';
 import {reciterInfo} from './quran-reciters.js';
 
 const codeFormat=/^SALAH-[0-9A-F]{8}$/;
+function invitationUrl(code){
+ if(!codeFormat.test(code))throw Error('invalid_invitation');
+ return PUBLIC_APP_URL+'#account?ref='+code;
+}
 const menuReferrals=new WeakMap();
 export function normalizeReferralCode(value){
  const code=value.trim().toUpperCase();
@@ -78,7 +82,9 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
   uiLeaf('referralUi.code')+'</label><input id="account-referral-code" type="text" dir="ltr" readonly>'+
   '<div class="ajr-code-actions"><button class="button" type="button" data-referral-share hidden>'+
   uiLeaf('referralUi.share')+'</button><button class="button secondary" type="button" data-referral-copy hidden>'+
-  uiLeaf('referralUi.copy')+'</button></div><p data-referral-copy-status role="status"></p></div>'+
+  uiLeaf('referralUi.copy')+'</button></div><p data-referral-copy-status role="status"></p>'+
+  '<details class="ajr-personal-qr"><summary>'+uiLeaf('shareExtra.qrTitle')+' · '+uiLeaf('referralUi.code')+'</summary>'+
+  '<div data-referral-qr></div><p class="muted">'+uiLeaf('shareExtra.scanHint')+'</p></details></div>'+
   '<button class="button secondary" type="button" data-referral-create hidden>'+uiLeaf('referralUi.create')+'</button>'+
   '<section class="account-referral-total" data-referral-total hidden aria-labelledby="account-referral-ajr">'+
   '<h3 id="account-referral-ajr"'+(title==='referralUi.ajr'?' hidden':'')+'>'+uiLeaf('referralUi.ajr')+'</h3><p data-referral-duration aria-live="polite"></p><div data-referral-invitees></div>'+
@@ -92,6 +98,22 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
  const create=panel.querySelector('[data-referral-create]'),copy=panel.querySelector('[data-referral-copy]'),share=panel.querySelector('[data-referral-share]');
  const refresh=panel.querySelector('[data-referral-refresh]');
  const live=()=>panel.isConnected&&isActive();
+ const qrToggle=panel.querySelector('.ajr-personal-qr'),qrBox=panel.querySelector('[data-referral-qr]');
+ qrToggle.ontoggle=async()=>{
+  const code=codeField.value;
+  if(!live()||!qrToggle.open||!codeFormat.test(code)||qrBox.querySelector('svg'))return;
+  const current=()=>live()&&qrToggle.open&&codeField.value===code;
+  setUiMessage(qrBox,uiMessage('referralUi.loading'));
+  try{
+   const {default:qrcode}=await import('./vendor/qrcode-generator.js');
+   if(!current())return;
+   const qr=qrcode(0,'M');
+   qr.addData(invitationUrl(code));
+   qr.make();
+   setUiMessage(qrBox,'');
+   qrBox.innerHTML=qr.createSvgTag({cellSize:6,margin:24,scalable:true});
+  }catch{if(current())setUiMessage(qrBox,uiMessage('referralUi.unavailable'));}
+ };
  let busy=false;
  async function load(action){
   if(!live()||busy)return;
@@ -104,6 +126,7 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
    if(!live())return;
    const community=scope==='community';
    const reciterRows=community?'':referralRecommendationsMarkup(recommendations);
+   if(codeField.value!==code){qrToggle.open=false;qrBox.replaceChildren();}
    codeField.value=code||'';
    codeGroup.hidden=copy.hidden=share.hidden=!code;
    refresh.hidden=!code&&!community&&!reciterRows;
@@ -153,13 +176,13 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
   if(!live()||share.disabled||!codeFormat.test(code))return;
   share.disabled=true;
   setUiMessage(copyStatus,'');
-  const text=t('referralUi.shareMessage',{code});
+  const text=t('referralUi.shareMessage',{code}),url=invitationUrl(code);
   try{
    if(typeof device?.share==='function'){
-    try{await device.share({title:'SALAH',text,url:PUBLIC_SHARE_URL});return;}
+    try{await device.share({title:'SALAH',text,url});return;}
     catch(error){if(error?.name==='AbortError')return;}
    }
-   if(live()&&codeField.value===code)await copyText(text+'\n'+PUBLIC_SHARE_URL,'referralUi.inviteCopied');
+   if(live()&&codeField.value===code)await copyText(text+'\n'+url,'referralUi.inviteCopied');
   }finally{share.disabled=false;}
  };
  return panel;

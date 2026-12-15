@@ -513,3 +513,5 @@ The original Obaida-muafaq redirect was unreachable on the test connection. Retr
 15 December 2026 · 598. Lift the winter Sun above the phone timer, keep its light aligned and soften the first opt-in sky frame with a bounded fallback. Preserve private access, photo alignment and the public default.
 
 15 December 2026 · 599. Add the remaining reader portraits from named profiles, soften daylight Moon texture, and show unavailable Adjr separately from zero. Preserve playback, rollout and access.
+
+15 December 2026 · 600. Personal invitation QR and registration prefill, localized Stories and Ajr guide, viewer progress row, Home header alignment and day/night activity artwork. No owner-access, playback, release audience or storage policy changes. Web release authorized by owner.

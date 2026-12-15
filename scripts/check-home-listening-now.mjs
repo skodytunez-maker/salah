@@ -115,6 +115,25 @@ console.log('PASS: six-row notched portrait heading clears decorative lift;total
 
 // Current scene light drives glyph/count ink only; no new sky work or polling.
 assert.equal(activityTone(1,0),'ink');assert.equal(activityTone(1,1),'overcast');
+for(const kind of ['count','readers','dhikr']){
+ const icon=homeActivityIcon(kind);
+ assert.match(icon,/class="activity-default"/);
+ assert.match(icon,/class="activity-day" display="none"/);
+ assert.match(icon,/class="activity-accent"/);
+}
+assert.doesNotMatch(css,/data-activity-tone="(?:ink|overcast)"\][^{]*\{[^}]*(#101c2d|#081220)/);
+const storyCss=await fs.readFile(new URL('../dist/css/video-stories.css',import.meta.url),'utf8');
+assert.doesNotMatch(storyCss,/:has\([^)]*home-video-stories[^)]*hidden/,'Story loading and expiry must not move the header');
+assert.match(app,/class="home-status-row"><span id="home-radio-entry"[^>]*><\/span><div id="home-location-controls"[^>]*><\/div><span id="home-listening-now"/);
+assert.match(css,/\.home-status-row\{display:grid;grid-template-columns:minmax\(0,1fr\) 36% minmax\(0,1fr\);align-items:center/);
+assert.match(css,/\.home-status-row>\.home-listening-now\{position:relative;inset:auto/);
+for(const [i,name] of ['home-radio-entry','home-location-controls','home-listening-now'].entries()){
+ assert.ok(css.includes('.home-status-row>.'+name+'{grid-column:'+(i+1)),'Hidden siblings must not shift '+name);
+}
+const brandHeight=Number(storyCss.match(/\.app-home-brand\{min-height:(\d+)px/)[1]);
+const rowGap=Number(storyCss.match(/\.app-home-top:has\(>\.home-video-stories\)\{margin-block:0;[^}]*gap:(\d+)px/)[1]);
+const iconTop=Number(storyCss.match(/\.home-video-stories\{[^}]*inset-block-start:(-?\d+)px/)[1]);
+assert.ok(brandHeight+rowGap-(iconTop+44)>=16,'Allow at least 16px between the story and activity touch areas');
 assert.equal(activityTone(1,.56,'overcast'),'overcast');assert.equal(activityTone(1,.5,'overcast'),'ink');
 assert.equal(activityTone(0,1,'overcast'),'light');
 assert.equal(activityTone(0,0,'ink'),'light');assert.equal(activityTone(.44,0,'ink'),'ink');assert.equal(activityTone(.44,0,'light'),'light','Dusk hysteresis prevents flicker');assert.equal(activityTone(NaN,0),'light');

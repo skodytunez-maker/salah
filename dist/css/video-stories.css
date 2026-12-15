@@ -11,12 +11,31 @@
 .video-story-menu-icon{width:31px;height:31px;font-size:.9rem}
 .menu-video-stories{width:100%;text-align:start}
 .home-page .app-home-top:has(>.home-video-stories){position:relative}
-.home-video-stories{position:absolute;inset-inline-end:0;inset-block-start:-5px;z-index:22}
+/* Keep the title and story above the shared row, independent of loaded counts. */
+.home-page .app-home-shell:has(.home-video-stories){height:auto;min-height:100svh}
+.home-page .app-home-shell:has(.home-video-stories)>.home-prayer-center{flex:0 0 auto;min-height:auto}
+.home-page .app-home-shell:has(.home-video-stories)::before,
+.home-page .app-home-shell:has(.home-video-stories)::after{content:"";flex:1 0 0}
+.home-page .app-home-shell:has(.home-video-stories)::before{min-height:calc(6px + min(24px,var(--salah-safe-top,0px)))}
+.home-page .app-home-shell .home-prayer-center .app-home-top:has(>.home-video-stories){margin-block:0;flex-direction:column;justify-content:center;gap:21px;max-width:100%}
+.app-home-top:has(>.home-status-row)>.app-home-brand{min-height:34px;display:grid;align-items:center}
+@media(min-width:600px){
+ .home-page .app-home-shell:has(.home-video-stories)::before,.home-page .app-home-shell:has(.home-video-stories)::after{flex-grow:0}
+}
+.home-video-stories{position:absolute;inset-inline-end:max(0px,50% - 141px);inset-block-start:-5px;z-index:22}
 .home-video-stories[hidden]{display:none}
 .home-video-stories button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%}
 .home-video-stories img{display:block;box-sizing:content-box;width:28px;height:28px;padding:2px;background:#101a2d;border:2px solid #aab4c8;border-radius:50%;filter:saturate(.65)}
 .home-video-stories .is-unseen img{border-color:#f4cf81;box-shadow:0 0 0 2px #192337;filter:none}
+.home-video-stories button{position:relative}
+.home-video-stories button::after,.guide-story-icon::after{content:"";position:absolute;inset-inline-end:0;bottom:2px;width:14px;height:14px;border:1.5px solid #142035;border-radius:50%;background:#aab4c8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23111c30' d='M5 3.2v7.6L11 7z'/%3E%3C/svg%3E") center/14px no-repeat;pointer-events:none}
+.home-video-stories button.is-unseen::after,.guide-story-icon::after{background-color:#f4cf81}
+@media(prefers-reduced-motion:no-preference){
+ .home-video-stories button.is-unseen::before{content:"";position:absolute;inset:4px;border:1px solid #ffd78a;border-radius:50%;opacity:0;pointer-events:none;animation:story-entry-ring 1.8s ease-out 2}
+ @keyframes story-entry-ring{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.46)}}
+}
 .home-video-stories button:focus-visible{outline:2px solid #f4cf81;outline-offset:2px}
+body.reduce-motion .home-video-stories button::before,body.no-transitions .home-video-stories button::before{animation:none}
 .video-stories [data-story-list]:not([hidden]){grid-template-columns:minmax(0,1fr)}
 .video-stories [data-story-list] .modal-head{align-items:center;gap:10px;margin:0}
 .video-stories .modal-head h2{margin:0;line-height:1.2;overflow-wrap:anywhere;font-size:clamp(1.1rem,5.75vw,1.5rem)}
@@ -65,7 +84,7 @@ dialog:has(.video-story-player:not([hidden])){inset:0;width:100%;height:100%;max
 }
 @media (orientation:landscape){.video-story-stage{max-width:none}}
 .video-story-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.video-story-player-head{position:relative;z-index:1;padding:9px 10px 24px;background:linear-gradient(#030712cc,transparent);pointer-events:none}
+.video-story-player-head{display:block;height:auto;border:0;position:relative;z-index:1;padding:9px 10px 24px;background:linear-gradient(#030712cc,transparent);pointer-events:none}
 .video-story-progress{display:flex;gap:4px}
 .video-story-progress progress{display:block;flex:1;min-width:0;height:3px;border:0;border-radius:3px;overflow:hidden;appearance:none;background:#f4f0e54d;color:#e3c68c}
 .video-story-progress progress::-webkit-progress-bar{background:#f4f0e54d}

@@ -217,6 +217,13 @@ const storyCss=selector=>window.getComputedStyle(document.querySelector(selector
 assert.equal(storyCss('.video-story-inputs').display,'grid');
 assert.equal(storyCss('.video-story-actions').display,'flex');
 assert.equal(storyCss('.video-story-stage video').objectFit,'contain');
+// The app-wide header is a fixed-height flex row. The viewer needs a separate row for progress.
+const generalHeader=document.createElement('style');
+generalHeader.textContent='header{display:flex;height:84px;border-bottom:1px solid}';
+document.head.insertBefore(generalHeader,storyStyle);
+assert.equal(storyCss('.video-story-player-head').display,'block');
+assert.equal(storyCss('.video-story-player-head').height,'auto');
+generalHeader.remove();
 assert.equal(document.querySelector('.video-story-stage [data-story-step="1"]').type,'button');
 assert.equal(storyCss('.video-story-form input[name=highlight]').width,'22px');
 assert.equal(storyCss('.video-story-form input[name=highlight]').height,'22px');

@@ -21,10 +21,36 @@ if(APP_CHANGES.length){
 showAppRelease();assert.equal(dialog.querySelectorAll('.release-feature').length,APP_CHANGES.length);assert.equal(dialog.querySelector('[data-theme-news]'),null,'Manual What’s new must show current notes,not the523tour');assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_VERSION)));assert.equal(hasSeenAnnouncement(),true);
 const first=dialog.querySelector('.release-feature'),picture=first.querySelector('img');for(const code of ['en','az','tg','uz','kk','de','ar','ru']){setInterfaceLanguage(code);assert.equal(first.querySelector('img'),picture);for(const leaf of dialog.querySelectorAll('[data-i18n]'))assert.equal(leaf.textContent,t(leaf.getAttribute('data-i18n')),'Current release leaves translate without pinning future notes to a past feature');}
 
-}else{showAppRelease();assert.equal(dialog.querySelectorAll(APP_ANNOUNCEMENT.version===583?'[data-story-news]':'[data-theme-news]').length,1,'Quiet release manual news retains the last substantive announcement');assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));assert.equal(hasSeenAnnouncement(),true);}
+}else{showAppRelease();assert.equal(dialog.querySelectorAll([583,600].includes(APP_ANNOUNCEMENT.version)?'[data-story-news]':'[data-theme-news]').length,1,'Quiet release manual news retains the last substantive announcement');assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));assert.equal(hasSeenAnnouncement(),true);}
 dialog.querySelector('[data-close]').click();assert.equal(localStorage.getItem('salah:update-announcement-seen-v2'),String(APP_ANNOUNCEMENT.version),'Closing current notes preserves the old receipt instead of advancing it to a maintenance version');assert.equal(localStorage.getItem('salah:update-last-seen-v1'),'515');assert.equal(localStorage.getItem('salah:settings'),'{"school":0}');
-showAppRelease(APP_ANNOUNCEMENT);assert.equal(dialog.querySelectorAll(APP_ANNOUNCEMENT.version===583?'[data-story-news]':'[data-theme-news]').length,1,'The explicit historical feature announcement still has its own artwork and receipt');assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));dialog.querySelector('[data-close]').click();
+showAppRelease(APP_ANNOUNCEMENT);assert.equal(dialog.querySelectorAll([583,600].includes(APP_ANNOUNCEMENT.version)?'[data-story-news]':'[data-theme-news]').length,1,'The explicit historical feature announcement still has its own artwork and receipt');assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));dialog.querySelector('[data-close]').click();
 localStorage.removeItem('salah:update-announcement-seen-v2');localStorage.removeItem('salah:update-last-seen-v1');showAppRelease(APP_ANNOUNCEMENT,{available:true});dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),false,'An available,not installed,release cannot be acknowledged');showAppRelease(APP_ANNOUNCEMENT);dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),true);
+if(APP_ANNOUNCEMENT.version===600){
+ localStorage.setItem('salah:update-announcement-seen-v2','583');
+ assert.equal(hasSeenAnnouncement(),false);
+ let opens=0,loads=0;
+ const showVideoStories=(...args)=>{assert.equal(dialog.open,false);assert.equal(args.length,0);opens++;};
+ const loadStories=async()=>{loads++;if(loads===1)throw Error('offline');return{showVideoStories};};
+ showAppRelease(APP_ANNOUNCEMENT,{available:true,loadStories});
+ assert.equal(dialog.querySelector('[data-story-open]').hidden,true);
+ dialog.querySelector('[data-close]').click();
+ showAppRelease(APP_ANNOUNCEMENT,{loadStories});
+ const button=dialog.querySelector('[data-story-open]');
+ assert.equal(loads,0);
+ await button.onclick();
+ assert.ok(dialog.open&&dialog.querySelector('[role=status]'));
+ assert.equal(hasSeenAnnouncement(),false);
+ await Promise.all([button.onclick(),button.onclick()]);
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.equal(loads,2);
+ assert.equal(opens,1);
+ assert.equal(hasSeenAnnouncement(),true);
+ showAppRelease(APP_ANNOUNCEMENT,{loadStories});
+ const late=dialog.querySelector('[data-story-open]').onclick();
+ dialog.close();
+ await late;
+ assert.equal(opens,1,'Late module cannot reopen a dismissed notice');
+}
 await w.happyDOM.close();
 // Actual CSS cascade with explicit media flattening;no browser/layout-engine claim.
 const css=await fs.readFile(new URL('../dist/home-selected.css',import.meta.url),'utf8');
