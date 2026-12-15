@@ -38,7 +38,10 @@ export function skyAtmosphereStyle(frame={}){
  // A daily gold/rose family spreads gently through the same continuous sky
  // field; its stronger light remains directional around the low Sun.
  zenith=rgbMix(zenith,warmColor,warmStrength*.012);middle=rgbMix(middle,warmColor,warmStrength*.045);horizon=rgbMix(horizon,warmColor,warmStrength*.065);
- return {styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,
+ // Coverage is an area fraction. Thin parts of a broken night cloud deck
+ // still transmit light. Keep the existing daylight, fog and full cover.
+ const nightGaps=smooth((-altitude-3)/6)*(1-smooth(skyLight/.16))*smooth((clouds-.72)/.215)*(1-smooth((clouds-.96)/.04))*(1-smooth(fog/.78));
+ return {styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
   cropX:seed(1)*1.6,cropY:seed(2)*.5,scale:mix(.88,1.25,seed(3)),
   layerMix:mix(.22,.40,seed(4)),phase:seed(5)*TAU,
   // Positive base advection is continuous. The daily wind perturbation has
@@ -112,10 +115,11 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
   // A continuous optical-depth field keeps photographic cloud wisps. Hard
   // thresholding a photograph would create flat cut-out islands and rims.
   const exponent=clamp((1-style.clouds)/Math.max(.001,style.clouds),.01,32);
-  return{alpha:style.clouds===1?1:Math.pow(clamp(f.rank),exponent),light:f.light,gx:f.gx,gy:f.gy};
+  const opacity=style.clouds===1?1:Math.pow(clamp(f.rank),exponent);
+  return{alpha:opacity*(1-style.nightGaps*.58*(1-f.rank)),light:f.light,gx:f.gx,gy:f.gy};
  }
- function visibility(body,style,motion,width,skyHeight){
-  if(style.fog>=.78||style.clouds>=.94)return 0;
+ function visibility(body,style,motion,width,skyHeight,lunar=false){
+  if(style.fog>=.78||style.clouds>=.94&&(!lunar||!style.nightGaps))return 0;
   const fogVisibility=1-smooth((style.fog-.08)/.70);
   if(!body||!Number.isFinite(body.x)||!Number.isFinite(body.y)||!map)return fogVisibility;
   // Average a small disc neighbourhood: crossing a photographed cloud edge
@@ -152,6 +156,11 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
    fieldCanvas??=canvasFactory(nextW,nextH);
    if(nextW!==fw||nextH!==fh){fw=nextW;fh=nextH;fieldCanvas.width=fw;fieldCanvas.height=fh;fieldImage=fieldCanvas.getContext('2d').createImageData(fw,fh);}
    const data=fieldImage.data,aspect=width/skyHeight;
+   // Preserve the cloud texture outside the disc. Moonlight diffuses through
+   // thin patches only, never through an opaque layer or below the horizon.
+   const moon=frame.moon;
+   const moonlight=style.nightGaps&&moon?.radius>0&&moon.altitude>0&&Number.isFinite(moon.x)&&Number.isFinite(moon.y)
+    ?style.nightGaps*clamp(finite(moon.light)):0;
    // A little diffuse blue night ambient keeps opaque clouds readable. This
    // vanishes before ordinary twilight/daylight and never changes body gates.
    const nightRelief=1-smooth(style.skyLight/.16),light=clamp(style.skyLight*.88+.075+nightRelief*.04);
@@ -170,7 +179,13 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
     const warm=clamp(afterglow*litShape*style.edgeWarmth*style.lightStrength*(1-style.fog)*(1-style.clouds*.40)*denseShade);
     const luminance=(45+f.light*200)*light+edge*face*style.skyLight*18+afterglow*litShape*46*style.lightStrength*(1-style.fog)*(1-style.clouds*.55)*denseShade;
     data[i]=clamp(luminance*mix(.96,warmRGB[0],warm)+nightRelief*2,0,255);data[i+1]=clamp(luminance*mix(.99,warmRGB[1],warm)+nightRelief*5,0,255);data[i+2]=clamp(luminance*mix(1.045,warmRGB[2],warm)+nightRelief*10,0,255);
-    data[i+3]=Math.round(f.alpha*255*(1-style.fog*.3));
+    let alpha=f.alpha;
+    if(moonlight&&Math.abs(v*skyHeight-moon.y)<moon.radius*2.4){
+     const distance2=((u*width-moon.x)**2+(v*skyHeight-moon.y)**2)/(moon.radius**2);
+     const scatter=moonlight*(1-smooth((distance2-.9)/4.86))*smooth((1-alpha)/.32);
+     alpha*=1-.68*scatter;
+    }
+    data[i+3]=Math.round(alpha*255*(1-style.fog*.3));
    }
    fieldCanvas.getContext('2d').putImageData(fieldImage,0,0);cloud.imageSmoothingEnabled=true;cloud.drawImage(fieldCanvas,0,0,width,skyHeight);
   }
@@ -179,8 +194,9 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
   if(style.fog>0){cloud.fillStyle='rgba('+rgbMix([22,29,41],[165,174,183],style.day).map(Math.round).join(',')+','+style.fog*.42+')';cloud.fillRect(0,0,width,skyHeight);}
   // discVisibility/moonVisibility are diagnostic local transmissions. Do not
   // multiply them into a body that is already drawn below this alpha layer.
-  // skyVisibility is the sole global policy gate for those layered consumers.
-  return{sourceReady,skyVisibility:style.fog>=.78||style.clouds>=.94?0:1,discVisibility:visibility(sun,style,motion,width,skyHeight),moonVisibility:visibility(frame.moon,style,motion,width,skyHeight),
+  // The actual moving cloud layer attenuates the Moon only once.
+  const skyVisibility=style.fog>=.78||style.clouds>=.94?0:1;
+  return{sourceReady,skyVisibility,moonGate:skyVisibility||style.nightGaps,discVisibility:visibility(sun,style,motion,width,skyHeight),moonVisibility:visibility(frame.moon,style,motion,width,skyHeight,true),
    styleKey:style.styleKey,cloudDensity:style.clouds,style,width,height,skyHeight,solarAltitude:altitude};
  }
  function dispose(){disposed=true;textureReference=null;map=null;fieldImage=null;sourceReady=false;if(sourceCanvas){sourceCanvas.width=0;sourceCanvas.height=0;}if(fieldCanvas){fieldCanvas.width=0;fieldCanvas.height=0;}sourceCanvas=null;fieldCanvas=null;}

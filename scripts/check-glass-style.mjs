@@ -10,6 +10,21 @@ const relevant=new Set(['style.css','home-selected.css','day-night.css','quran.c
 const paths=[...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\.\/([^\"]+)"[^>]*>/g)].map(x=>x[1]).filter(x=>relevant.has(x));
 assert.equal(paths.length,relevant.size,'Exercise the actual stylesheet order of both approved surfaces');
 const css=(await Promise.all(paths.map(p=>fs.readFile(new URL('../dist/'+p,import.meta.url),'utf8')))).join('\n').replaceAll('@media(','@media (');
+// Check the viewport policy in installed-app dimensions. Native bounce needs device QA.
+for(const page of ['', 'menu-page', 'settings-page', 'home-page']){
+ const w=new Window({width:402,height:874}),d=w.document;
+ d.body.className=page;
+ const style=d.createElement('style');style.textContent=css;d.head.append(style);
+ for(const root of [d.documentElement,d.body]){
+  const c=w.getComputedStyle(root),where=(page||'regular tab')+' '+root.tagName;
+  assert.equal(c.getPropertyValue('overscroll-behavior-y'),'none',where+' stays at vertical boundaries');
+  if(page!=='home-page'){
+   assert.doesNotMatch(c.overflowY,/^(hidden|clip)$/,where+' allows long content');
+   assert.notEqual(c.getPropertyValue('touch-action'),'none',where+' preserves gestures');
+  }
+ }
+ await w.happyDOM.close();
+}
 const bar=await fs.readFile(new URL('../dist/js/quran-player-bar.js',import.meta.url),'utf8'),expression=bar.match(/^\s*panel\.innerHTML=(.*);$/m)?.[1];assert.ok(expression);
 const playerMarkup=vm.runInNewContext(expression,{t,icon:()=>'',actionIcon:()=>'',previous:'',next:'',play:''});
 const surfaces=['.central-prayer.timetable','#quran-global-player'];

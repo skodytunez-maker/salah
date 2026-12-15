@@ -520,3 +520,5 @@ The original Obaida-muafaq redirect was unreachable on the test connection. Retr
 Preserve saved sign-in on transient renewal errors and retry unavailable cold starts for all accounts. Keep confirmed revocation, sign-out and MFA intact.
 
 15 December 2026 · 602 local draft. Group the Ajr invitation actions, show the duration separately, and keep the original private, community and account scopes. Hide the in-app share panel while native sharing is pending, close after success and restore download on failure. Animate only deliberate prayer view changes. Keep the same account’s inactive Radio entry during a failed check, retry Home once and retain the current grant expiry and explicit denial checks. No rollout.
+
+15 December 2026 · 603. Steady vertical scroll boundaries on all tabs. Refine rain and snow motion and night cloud transmission around the Moon. Preserve live sky access, solar path, lunar phase, motion preferences and the current announcement.
