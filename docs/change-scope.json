@@ -1,93 +1,309 @@
 {
   "schema": 1,
-  "version": 604,
-  "baseCommit": "ae26b5c3e5cf4c3f4decdfe7490e2b2108482d05",
-  "note": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments.",
-  "previousReleaseSource": "export const APP_VERSION=603;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 605,
+  "baseCommit": "99a1a050b53f3a7de896a6414b10f6285da199a7",
+  "note": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged.",
+  "previousReleaseSource": "export const APP_VERSION=604;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/js/sky-city-matte-data.js",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "dist/js/radio-live.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/wallpapers/catalog.json",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "scripts/check-radio-live.mjs",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/wallpapers/credits.json",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "supabase/config.toml",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "scripts/check-city-mosques.mjs",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "supabase/migrations/20261215205510_radio_listener_quiz.sql",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/wallpapers/omsk/day-mosque-v1.webp",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "supabase/functions/radio-quiz/core.mjs",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/wallpapers/omsk/night-mosque-v1.webp",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "supabase/functions/radio-quiz/index.ts",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/wallpapers/omsk/sky-mosque-v1.svg",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "dist/js/app.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/wallpapers/tyumen/day-mosque-v1.webp",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "dist/js/radio-station.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/wallpapers/tyumen/night-mosque-v1.webp",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "scripts/check-radio-station.mjs",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/wallpapers/tyumen/sky-mosque-v1.svg",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "dist/js/radio-host.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/js/sky-matte.js",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "dist/js/radio-preview.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/day-night.css",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "dist/css/radio-preview.css",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/js/weather.js",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "scripts/check-radio-preview.mjs",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
-      "path": "dist/js/wallpapers.js",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
-    },
-    {
-      "path": "scripts/check-sky-matte.mjs",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
-    },
-    {
-      "path": "scripts/check-scene-load.mjs",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
-    },
-    {
-      "path": "dist/js/app-release.js",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
-    },
-    {
-      "path": "dist/sw.js",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
-    },
-    {
-      "path": "docs/work-queue.md",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
-    },
-    {
-      "path": "docs/change-scope.json",
-      "reason": "Replace Tyumen and Omsk day and night backgrounds with mosque illustrations and matching sky masks. Preserve existing city selection, the current announcement and sky access. No crowd, umbrellas or precipitation experiments."
+      "path": "scripts/check-team-language.mjs",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     },
     {
       "path": "docs/media-rights-register.json",
-      "reason": "Register six new wallpaper files and preserve references for older city scenes."
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "docs/work-queue.md",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "docs/change-scope.json",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/app-release.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/sw.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n/team/ru.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n/team/en.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n/team/ar.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n/team/de.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n/team/uz.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n/team/kk.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n/team/tg.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n/team/az.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a1.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a2.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a3.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a4.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a5.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-asr.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-dhuhr.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-fajr.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-isha.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-maghrib.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-evening.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-friday.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-intro.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-morning.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q1.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q2.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q3.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q4.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q5.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a1.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a2.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a3.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a4.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a5.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-asr.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-dhuhr.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-fajr.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-isha.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-maghrib.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-evening.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-friday.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-intro.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-morning.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q1.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q2.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q3.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q4.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q5.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station.mp3",
+      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
     }
   ],
   "generated": [
@@ -2623,7 +2839,7 @@
     },
     {
       "path": "dist/day-night.css",
-      "sha": "6cd5ac3503de50cea6c3c05c09c90b05c77f686d"
+      "sha": "8bb091ae2554373fd1dcd39bf01e60e4daa8c8e1"
     },
     {
       "path": "dist/delete-account.html",
@@ -2783,7 +2999,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "6ea8a033b4d0b93355c9ae34b573192f6379b8ef"
+      "sha": "cbb069076efa01e2a3f4e451c3f453786a2f243d"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4938,6 +5154,10 @@
       "sha": "e9a3490b0b7a7f9079565b2a85b5d3bb52d536f2"
     },
     {
+      "path": "dist/js/sky-city-matte-data.js",
+      "sha": "fcdcb42770678b63b87c7488a5d13d80fe6b769e"
+    },
+    {
       "path": "dist/js/sky-clock-matte-data.js",
       "sha": "901e73639fcb423646c2a2cbb5cc738f1a89ca51"
     },
@@ -4951,7 +5171,7 @@
     },
     {
       "path": "dist/js/sky-matte.js",
-      "sha": "2e00a7f97fa27737d01e109190d0dfbcb4bcfae0"
+      "sha": "abe5f94465823743c177f165e64ddc5fc79b3871"
     },
     {
       "path": "dist/js/sky-release-news.js",
@@ -5267,7 +5487,7 @@
     },
     {
       "path": "dist/js/wallpapers.js",
-      "sha": "2010ceaaf5b70a2eaa2bd05aa2c3bafb0a5ac564"
+      "sha": "1a5ce7576e22beb57ae82c74c3f8886bfb13a4eb"
     },
     {
       "path": "dist/js/weather-data.js",
@@ -5275,7 +5495,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "7c1f182835608cbbd25c9453006f862e372573d3"
+      "sha": "0547b6526bf897eeb6f247ab5c738298853beb49"
     },
     {
       "path": "dist/knowledge.css",
@@ -5347,7 +5567,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "3f1fac4c8535213ba25b45656d0cb3639626f74a"
+      "sha": "8e1e2b0e5db01a13ab829313ac35c5fcd378d2c6"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5519,11 +5739,11 @@
     },
     {
       "path": "dist/wallpapers/catalog.json",
-      "sha": "f699541877bc310dd3500cc05e855939bee0e249"
+      "sha": "1a04e5463473e4d8f694af0f3aaf23e9d80dedad"
     },
     {
       "path": "dist/wallpapers/credits.json",
-      "sha": "a0ba96900a6b0baabc1ad83627253295e80a6179"
+      "sha": "decf654c1fca3e7ecb8a5b35eac8d7e43c1d6d1a"
     },
     {
       "path": "dist/wallpapers/derbent/day-v1.webp",
@@ -5722,12 +5942,24 @@
       "sha": "19e2045e4f98407486b9c5d4d9239e14eb19c5da"
     },
     {
+      "path": "dist/wallpapers/omsk/day-mosque-v1.webp",
+      "sha": "db0db64aa707131aa8c359ea5f0a530be8c6e2ff"
+    },
+    {
       "path": "dist/wallpapers/omsk/day-v1.webp",
       "sha": "c9c2da73091aacf8481f1bccff8bb637fae9eba0"
     },
     {
+      "path": "dist/wallpapers/omsk/night-mosque-v1.webp",
+      "sha": "c444e7d23a6a288e01f9b00ee23937094eafd13c"
+    },
+    {
       "path": "dist/wallpapers/omsk/night-v1.webp",
       "sha": "7ec5051b5a12b90097a05fc549c2f817f6c8afc3"
+    },
+    {
+      "path": "dist/wallpapers/omsk/sky-mosque-v1.svg",
+      "sha": "0b6cff6b6d2c106e4adbd5f81b37e19fcd59fc5c"
     },
     {
       "path": "dist/wallpapers/omsk/sky-v1.svg",
@@ -5762,12 +5994,20 @@
       "sha": "f3870733c6f7738ef5742c9cb002f99b9981717b"
     },
     {
+      "path": "dist/wallpapers/tyumen/day-mosque-v1.webp",
+      "sha": "4f88776128d0fe8460f9666cd8f93d740db3d1ef"
+    },
+    {
       "path": "dist/wallpapers/tyumen/day-tablet-v1.webp",
       "sha": "76664f7e506c7e13b73621e675f7952b8391f12d"
     },
     {
       "path": "dist/wallpapers/tyumen/day-v1.webp",
       "sha": "08ad31e3d57154c0a6ba4a6a96fc80873aa5c8dd"
+    },
+    {
+      "path": "dist/wallpapers/tyumen/night-mosque-v1.webp",
+      "sha": "5a5601d0a30a42d66b4592ae1f6c3f0fb3e65153"
     },
     {
       "path": "dist/wallpapers/tyumen/night-tablet-v1.webp",
@@ -5780,6 +6020,10 @@
     {
       "path": "dist/wallpapers/tyumen/night-v1.webp",
       "sha": "f49c24dd4bda6019a90d81f698b0ddf870600a83"
+    },
+    {
+      "path": "dist/wallpapers/tyumen/sky-mosque-v1.svg",
+      "sha": "08a80fccd40215e5ba2e18bb0ad56d67ca772081"
     },
     {
       "path": "dist/wallpapers/tyumen/sky-tablet-v1.svg",
@@ -5895,7 +6139,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "299daefd6b1e143bc3e3a30d5c7ec6d33739c007"
+      "sha": "96c29bb3a8d087cac667933ebab832d14ca4c7f4"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6079,7 +6323,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "7a5f717e963099921cdfadee81cf3e1a51f89f9d"
+      "sha": "07bf107253d85ded25f5e0638042153310ded37f"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6439,7 +6683,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "0a2b13919b38bce762a27a1023bb9265eb7f47bf"
+      "sha": "a68b8d399df3d19985a236cf204042f23cd94d2f"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7004,6 +7248,10 @@
     {
       "path": "scripts/check-city-lookup-lifecycle.mjs",
       "sha": "bf443db9ec5de39927e1ee7828e26e3efc90aa83"
+    },
+    {
+      "path": "scripts/check-city-mosques.mjs",
+      "sha": "6035df7c39d4f34e830f5a0e480b5e280376d1aa"
     },
     {
       "path": "scripts/check-city.mjs",
@@ -7903,7 +8151,7 @@
     },
     {
       "path": "scripts/check-scene-load.mjs",
-      "sha": "2521e6f38a7c04c9d10e20fb2b4fa944435add59"
+      "sha": "94ffc8b5835cd4c96a72e491677b2aacfecfbfae"
     },
     {
       "path": "scripts/check-security.mjs",
@@ -7955,7 +8203,7 @@
     },
     {
       "path": "scripts/check-sky-matte.mjs",
-      "sha": "f6f8fc84652f13e0829ea43791f820379894a0b6"
+      "sha": "8c737a1f3bdddcc5eb469c0ca12f29d558eb8636"
     },
     {
       "path": "scripts/check-sky-release-news.mjs",

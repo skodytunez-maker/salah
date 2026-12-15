@@ -102,3 +102,114 @@
 @keyframes radio-button-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.radio-button-spinner{animation:none}}
 .radio-voice-tools{display:grid;gap:9px;margin:8px 0 14px}.radio-voice-tools>input{width:100%;min-height:44px;padding:10px 13px;border:1px solid #43516a;border-radius:12px;background:#0c1729;color:#e6ebf2;font-size:16px}.radio-voice-tools>div{display:flex;gap:10px}.radio-voice-tools button{min-height:40px;padding:7px 12px;border:1px solid #43516a;border-radius:10px;color:#d9c398;background:#18263b;font-size:12px}.radio-program .radio-voices{max-height:310px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}.radio-program .radio-voice[hidden]{display:none}.radio-voice-tools button:focus-visible,.radio-voice-tools input:focus-visible{outline:2px solid #d9c398;outline-offset:2px}
+
+.radio-host{margin:0 0 16px;padding:14px 15px;border:1px solid #c9ab714f;border-radius:20px;background:linear-gradient(116deg,#b99a5916,#13213c 80%);color:#f6f2e8}
+.radio-host-heading{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.radio-host button{min-height:44px;background:transparent;box-shadow:none;border:0;border-radius:13px;font:inherit;font-size:14px;color:#d9e3f6;padding:6px;overflow-wrap:anywhere;cursor:pointer}
+.radio-host button[data-host-play]{color:#f4d49b;font-weight:600}
+.radio-host button[data-host-play] [aria-hidden]{font-size:11px;margin-inline-end:4px}
+.radio-host button:disabled{opacity:.55;cursor:default}
+.radio-host-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#060f20a8;padding:4px;border-radius:16px;margin:6px 0 10px}
+.radio-host-options button[aria-pressed=true]{color:#ffdfa8;background:#283750;box-shadow:inset 0 0 0 1px #eac68570;font-weight:600}
+.radio-host button:focus-visible{outline:2px solid #f4d49b;outline-offset:1px}
+.radio-host small{display:block;color:#bbc7db;font-size:13px;line-height:1.45}
+
+/* Radio day dial */
+.radio-preview>.radio-header{margin:4px 0 16px}
+.radio-preview .radio-subtitle{display:none}
+.radio-preview .radio-tabs{margin-bottom:14px}
+.radio-station{--rs:#f6d69d;color:#eef3fc;display:grid;gap:14px;margin-bottom:16px;min-width:0}
+.radio-station [hidden],.radio-station[hidden]{display:none!important}
+.radio-station :is(button,label){border:0;background:none;color:inherit;box-shadow:none;padding:0;cursor:pointer;min-height:44px;font:inherit;touch-action:manipulation}
+.radio-station :is(button,label):active{opacity:.78}
+.rs-dial,.rs-controls,.rs-file{background:#121e33;border:1px solid #ffffff20;border-radius:24px;min-width:0;overflow:hidden}
+.rs-sky{background:linear-gradient(90deg,#06162ae0,transparent 95%),linear-gradient(0deg,#121e33,transparent 38%),url('../wallpapers/madinah/night-phone-v1.webp') center 62%/cover;padding:22px 20px 8px}
+.rs-caption,.rs-hero,.rs-controls [data-auto]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.rs-caption{font-size:13px;font-weight:550;color:var(--rs)}
+.rs-caption bdi{color:#fff;overflow-wrap:anywhere;max-width:65%;border-radius:16px;padding:4px 11px;background:#06122194;border:1px solid #fff3}
+.rs-hero{margin:10px 0 14px;text-shadow:0 2px 6px #0008}
+.rs-hero strong{font:400 clamp(25px,7vw,34px)/1.15 Georgia,serif;color:#fff;overflow-wrap:anywhere}
+.rs-hero time{font:500 clamp(31px,9vw,44px)/1.15 system-ui;letter-spacing:-.04em;color:var(--rs)}
+.rs-meter{height:20px;display:flex;gap:3px;align-items:center;justify-content:space-between;color:var(--rs);opacity:.74}
+.rs-meter i{width:2px;height:var(--h);border-radius:4px;background:currentColor}
+@media(prefers-reduced-motion:no-preference){
+ .is-playing .rs-meter i{animation:rs-sound 1s ease-in-out var(--delay) infinite alternate}
+ .rs-controls [data-auto] i:before{transition:transform .2s}
+}
+@keyframes rs-sound{from{transform:scaleY(.28)}to{transform:scaleY(1.3)}}
+.rs-list{padding:5px 10px 11px}
+.rs-list button{display:grid;grid-template-columns:52px minmax(0,1fr) 36px;gap:10px;align-items:center;text-align:start;width:100%;padding:8px 10px;min-height:59px;border-radius:14px;line-height:1.28}
+.rs-list button>span{display:grid;gap:3px;font-size:16px;font-weight:550;overflow-wrap:anywhere}
+.rs-list time{font-variant-numeric:tabular-nums;color:#c5d2e6;font-size:15px}
+.radio-station small{color:#b6c4db;font:400 13px/1.45 system-ui;display:block}
+.rs-list [data-ru],.rs-list [data-ar],:lang(ru) .rs-list [data-en],:lang(ar) .rs-list [data-en]{display:none}
+:lang(ru) .rs-list [data-ru],:lang(ar) .rs-list [data-ar]{display:inline}
+.rs-list button.is-next{background:linear-gradient(96deg,#dfba7626,#dfba760a);box-shadow:inset 0 0 0 1px #eac5783d}
+.rs-list .is-next :is(time,span),.rs-controls [data-auto][aria-checked=true]{color:var(--rs)}
+.rs-play{width:34px;height:34px;border-radius:50%;background:#21324c;border:1px solid #ffffff1f;color:var(--rs);display:grid;place-items:center;flex:none}
+.rs-play svg{width:19px;height:19px;fill:currentColor}
+.rs-list .is-next .rs-play,.radio-station [aria-pressed=true] .rs-play{background:var(--rs);color:#152139}
+.rs-controls,.rs-file{padding:14px 18px 17px}
+.rs-controls [data-auto]{width:100%;font-weight:600;flex-wrap:nowrap;text-align:start}
+.rs-controls [data-auto] i{border-radius:20px;background:#3e506a;padding:3px;width:44px;flex:none}
+.rs-controls [data-auto] i:before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0004}
+.rs-controls [aria-checked=true] i{background:#e8c58c}
+.rs-controls [aria-checked=true] i:before{transform:translateX(18px);background:#102039}
+[dir=rtl] .rs-controls [aria-checked=true] i:before{transform:translateX(-18px)}
+.rs-controls strong{display:block;margin:14px 0 9px}
+.rs-reminders{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rs-reminders button,.rs-file :is(label,button){display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;background:#1f304b;padding:6px;color:#ffe0a9;font-size:14px;overflow-wrap:anywhere}
+.rs-reminders i{width:24px;height:24px;border:0}
+.rs-file small{margin:6px 0 12px}
+.rs-file label{position:relative;overflow:hidden}
+.rs-file label:focus-within{outline:2px solid #efcd97}
+.rs-file input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.rs-file button{width:100%;margin-top:8px}
+.rs-status:empty{display:none}
+.rs-status:not(:empty){position:sticky;bottom:15vh;background:#203454;color:white;padding:14px;border-radius:14px;z-index:2}
+.radio-preview .radio-station .radio-host{margin:0}.radio-station [data-auto]:disabled{opacity:.6;cursor:default}
+
+
+.rs-stream{background:linear-gradient(125deg,#20324d,#121d33 78%);border:1px solid #e6ca8c44;border-radius:22px;padding:16px;min-width:0}
+.rs-station-brand,.rs-song{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rs-station-brand [data-index]{color:var(--rs);font:500 13px system-ui;flex:none}
+.rs-song{margin:12px 0}
+.rs-song>div{min-width:0;text-align:center;overflow-wrap:anywhere}
+.rs-song [data-title]{font-size:21px;line-height:1.55}
+.rs-song [data-artist]{font-size:12px}
+.rs-song [data-ru],.rs-song [data-ar],:lang(ru) .rs-song [data-en],:lang(ar) .rs-song [data-en],.rs-stream progress[hidden]{display:none}
+:lang(ru) .rs-song [data-ru],:lang(ar) .rs-song [data-ar]{display:inline}
+.rs-song button{display:grid;justify-items:center;align-content:center;gap:4px;font-size:12px;color:var(--rs);max-width:28%}
+.rs-song .rs-play{width:46px;height:46px;color:#10203a;background:var(--rs)}
+.rs-song [data-skip]{min-width:46px}
+.rs-song [data-skip] svg{width:46px;height:46px;padding:12px;border:1px solid #dfbf8050;border-radius:50%;fill:var(--rs)}
+.rs-song button:disabled{opacity:.5}
+.rs-stream progress{width:100%;height:4px;display:block;margin:10px 0 12px;appearance:none;background:#ffffff25;color:var(--rs);border:0;border-radius:4px;overflow:hidden}
+.rs-stream progress::-webkit-progress-bar{background:transparent}
+.rs-stream progress::-webkit-progress-value{background:var(--rs)}
+.rs-stream progress::-moz-progress-bar{background:var(--rs)}
+.rs-preview{margin-top:12px}
+.rs-file small{margin-top:0}
+
+.rq-live{max-width:520px;margin:auto;color:#f5f7fb;padding-bottom:24px}
+.rq-live .radio-pages{display:grid;gap:14px;margin-bottom:14px}
+.rq-brand,.rq-bar,.rq-live [data-options] button{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rq-brand{padding:14px 0;font:24px Georgia,serif}
+.rq-brand span,.rq-bar{font:500 14px system-ui;color:#ecd299}
+.rq-card{border:1px solid #e8c78844;background:radial-gradient(ellipse at 92% -12%,#36557777,transparent 70%),#121f35;border-radius:24px;padding:20px}
+.rq-card progress{accent-color:#e5c688;width:100%;height:5px;margin:12px auto 0}
+.rq-card time{font-variant-numeric:tabular-nums}
+.rq-card h2{font:normal 25px/1.26 Georgia,serif;margin:20px 0}
+.rq-card p,.rq-error{color:#c8d6ea;font-size:14px;line-height:1.55}
+.rq-error:empty{display:none}
+.rq-live [data-options]{display:grid;gap:9px}
+.rq-live [data-options] button{font:inherit;text-align:start;padding:13px 15px;min-height:50px;border-radius:15px;background:#1e304b;color:#fff;border:1px solid #7990b055}
+.rq-live [data-options] button:disabled{opacity:1}
+.rq-live [data-options] button[aria-pressed=true]{color:#ffdc97;border-color:#e6c997;background:#433c32}
+.rq-live [data-options] button.rq-correct{border-color:#76dcb4;color:#bbffe7;background:#143b36}
+.rq-live [hidden]{display:none!important}
+.rq-live .button,.rq-entry{width:100%}
+.rq-entry{display:block;text-align:center;text-decoration:none;padding:14px;color:#f7dca3;background:#1b2b42;border:1px solid #d5ba7b77;border-radius:16px;margin-block:12px}
+
+.radio-station .rs-stream[hidden]{display:none}
+.radio-station [data-title]{overflow-wrap:anywhere}

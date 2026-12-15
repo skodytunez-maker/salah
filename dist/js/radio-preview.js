@@ -1,3 +1,5 @@
+import{mountRadioStation}from './radio-station.js';
+import{mountRadioHost}from './radio-host.js';
 import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack}from './radio-candidates.js';
 import{teamPreviewVerified as ownerVerified,teamPreviewRadioHint,verifyTeamPreviewAccess as verifyOwner,onTeamPreviewChange as onOwnerChange}from './team-preview-access.js';
 import{loadIndex,audioUrl}from './quran-data.js';
@@ -12,10 +14,18 @@ import{shuffleRadio,selectRadioProgram,measureRadioCandidates,probeRadioDuration
 import{radioQuizQuestions,initialRadioQuiz,stepRadioQuiz}from './radio-quiz-core.js';
 const TABS=[['air',teamLeaf('air')],['program',teamLeaf('program')],['quiz',teamLeaf('quiz')]];
 export const radioBeacon=()=>'<svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="14" cy="14" r="2.5" fill="currentColor" stroke="none"/><path d="M8.5 8.5a7.8 7.8 0 0 0 0 11m11-11a7.8 7.8 0 0 1 0 11M5 5a12.7 12.7 0 0 0 0 18M23 5a12.7 12.7 0 0 1 0 18"/></svg>';
-export function mountHomeRadioEntry(host){
+export function mountHomeRadioEntry(host,{publicQuiz=false}={}){
  if(!host)return()=>{};
  const draw=()=>{
   const verified=ownerVerified(),visible=verified||teamPreviewRadioHint();
+  if(publicQuiz&&!visible){
+   if(!host.querySelector('[data-listener-quiz]')){
+    host.innerHTML='<a class="home-radio-beacon" data-listener-quiz href="#radio?quiz=live">'+radioBeacon()+'<span>'+teamLeaf('quiz')+'</span></a>';
+    translateUi(host);
+   }
+   host.hidden=false;return;
+  }
+  if(host.querySelector('[data-listener-quiz]'))host.replaceChildren();
   host.hidden=!visible;
   if(!visible){host.replaceChildren();return;}
   if(!host.firstElementChild)host.innerHTML='<a class="home-radio-beacon" '+teamAttr('radioTitle',{},'aria-label')+'>'+radioBeacon()+'<span>'+teamLeaf('radio')+'</span></a>';
@@ -28,14 +38,14 @@ export function mountHomeRadioEntry(host){
 }
 let activeDispose=null;
 export function stopRadioPreview(){activeDispose?.();activeDispose=null;}
-export async function showRadioPreview(host,{verify=()=>verifyOwner({verifySession:true}),isOwner=ownerVerified,subscribe=onOwnerChange,load=loadIndex,probe=probeRadioDuration,play=(catalog,track)=>quranPlayback.start(reciterRecording(catalog,track.surah),track.reciter)}={}){
+export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verifyOwner({verifySession:true}),isOwner=ownerVerified,subscribe=onOwnerChange,load=loadIndex,probe=probeRadioDuration,play=(catalog,track)=>quranPlayback.start(reciterRecording(catalog,track.surah),track.reciter)}={}){
  stopRadioPreview();
  let alive=true,guard=null,controller=null,tab='air',catalog=null,questions=[],quiz=initialRadioQuiz(),program=null,busy=false,measured=0,total=0,notice='',root=null,voiceQuery='';
- let off=null;
+ let off=null,station=null,hostVoice=null;
  const selected=new Set(),durations=new Map(),dirty=new Set(['air','program','quiz']);
  const current=()=>alive&&host.isConnected;
  const stopLocale=subscribeLanguage(()=>{if(current())translateUi(host);});
- const dispose=()=>{stopLocale();alive=false;clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);};
+ const dispose=()=>{stopLocale();alive=false;station?.dispose();hostVoice?.dispose();clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);};
  activeDispose=dispose;
  const denied=message=>{controller?.abort();host.innerHTML='<section class="panel radio-private"><h1>'+teamLeaf('radioTitle')+'</h1><p>'+teamMarkup(message)+'</p><a href="#staff">'+teamLeaf('teamLogin')+'</a></section>';};
  host.innerHTML='<section class="panel radio-private"><p role="status">'+teamLeaf('opening')+'</p></section>';
@@ -82,14 +92,14 @@ export async function showRadioPreview(host,{verify=()=>verifyOwner({verifySessi
   }
   // Keep the header, tabs and visited panes mounted. No reveal animation or
   // re-parsing the whole page on a tab tap; form choices and focus survive.
-  for(const[key]of TABS){const active=tab===key,button=root.querySelector('[data-radio-tab="'+key+'"]'),pane=root.querySelector('#radio-pane-'+key);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;pane.hidden=!active;if(active&&dirty.has(key)){pane.innerHTML=key==='air'?airMarkup():key==='program'?programMarkup():quizMarkup();dirty.delete(key);}}
+  for(const[key]of TABS){const active=tab===key,button=root.querySelector('[data-radio-tab="'+key+'"]'),pane=root.querySelector('#radio-pane-'+key);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;pane.hidden=!active;if(active&&dirty.has(key)){pane.innerHTML=key==='air'?airMarkup():key==='program'?programMarkup():'<a class="rq-entry" href="#radio?quiz=live">Викторина для всех слушателей →</a><h3>Репетиция на этом устройстве</h3>'+quizMarkup();dirty.delete(key);}}
   if(tab==='program'&&busy)updateProgress();translateUi(host);
  }
  function updateProgress(){
   if(!current()||!root)return;const status=root.querySelector('.radio-progress'),bar=root.querySelector('[data-radio-progress]');
   if(status)setUiMessage(status,progressText());if(bar){bar.max=Math.max(1,total);bar.value=measured;}
  }
- function switchTab(next){if(!TABS.some(([key])=>key===next)||tab===next)return;tab=next;draw();}
+ function switchTab(next){if(!TABS.some(([key])=>key===next)||tab===next)return;hostVoice.stop();station.tab(next);tab=next;draw();}
  function reflectVoices(){const count=root.querySelector('[data-voice-count]');if(count)setUiMessage(count,teamMessage('voiceCount',{count:selected.size,total:VOICES.length}));for(const input of root.querySelectorAll('[name="radio-voice"]'))input.checked=selected.has(input.value);}
  function onVoiceSearch(event){if(!event.target.matches('[data-voice-search]'))return;voiceQuery=event.target.value.trim().toLocaleLowerCase();for(const row of root.querySelectorAll('.radio-voice'))row.hidden=!!voiceQuery&&!row.textContent.toLocaleLowerCase().includes(voiceQuery);}
  function onChange(event){const input=event.target;if(!busy&&input?.matches('[name="radio-voice"]')&&VOICES.includes(input.value)){if(input.checked)selected.add(input.value);else selected.delete(input.value);reflectVoices();}}
@@ -106,12 +116,20 @@ export async function showRadioPreview(host,{verify=()=>verifyOwner({verifySessi
   if(button.hasAttribute('data-quiz'))action={type:button.dataset.quiz};
   if(button.hasAttribute('data-buzz'))action={type:'buzz',player:Number(button.dataset.buzz)};
   if(button.hasAttribute('data-judge'))action={type:'judge',correct:button.dataset.judge==='yes'};
-  if(action){quiz=stepRadioQuiz(quiz,action);dirty.add('quiz');draw();return;}
+  if(action){
+   // The tab itself is not a start command. Recheck access on every quiz action.
+   if(!current()||tab!=='quiz'||!root.querySelector('#radio-pane-quiz')?.contains(button))return;
+   if(!isOwner()){dispose();denied(teamMessage('verifyAgain'));return;}
+   const next=stepRadioQuiz(quiz,action);if(next===quiz)return;
+   hostVoice.stop();quiz=next;dirty.add('quiz');draw();
+   if(quiz.phase==='question'||quiz.phase==='review')hostVoice.play();
+   return;
+  }
   if(button.hasAttribute('data-audition'))void audition(button);
  }
  async function audition(button){
   if(!isOwner()){draw();return;}const track=program?.tracks[Number(button.dataset.audition)];if(!track)return;
-  button.disabled=true;try{await play(catalog,track);}catch{if(current()){notice=teamMessage('auditionFailed');dirty.add('program');draw();}}finally{if(button.isConnected)button.disabled=false;}
+  hostVoice.stop();button.disabled=true;try{await play(catalog,track);}catch{if(current()){notice=teamMessage('auditionFailed');dirty.add('program');draw();}}finally{if(button.isConnected)button.disabled=false;}
  }
  async function build(){
   if(busy)return;if(!isOwner()){draw();return;}
@@ -129,5 +147,9 @@ export async function showRadioPreview(host,{verify=()=>verifyOwner({verifySessi
   }catch(error){if(current())notice=error.name==='AbortError'?teamMessage('cancelled'):teamMessage('prepareFailed');}
   finally{busy=false;dirty.add('program');if(current())draw();}
  }
- draw();return dispose;
+ draw();
+ hostVoice=mountRadioHost(root,{allowed:()=>current()&&isOwner(),readState:()=>({tab,quiz})});
+ station=mountRadioStation(root,{readClock,host:hostVoice,allowed:()=>current()&&isOwner()});
+ translateUi(host);
+ return dispose;
 }

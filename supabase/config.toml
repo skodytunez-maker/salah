@@ -68,3 +68,7 @@ verify_jwt = false
 [functions.background-reminders]
 # Existing scheduler authenticates its server runner secret; no public dispatch.
 verify_jwt = false
+
+[functions.radio-quiz]
+# Public quiz state and device votes. Start and stop require staff-cabinet role and MFA verification.
+verify_jwt = false
