@@ -1,85 +1,49 @@
 {
   "schema": 1,
-  "version": 620,
-  "baseCommit": "2d19d86e8b52889c6c2e323b055d048684f7c795",
-  "note": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available.",
-  "previousReleaseSource": "export const APP_VERSION=619;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 621,
+  "baseCommit": "b0d91ece2f77cbe04eaaab8416e1dcaa9eacc5d2",
+  "note": "Studio duration in one row and compact adhkar list cards.",
+  "previousReleaseSource": "export const APP_VERSION=620;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
+      "path": "dist/css/adhkar-hub.css",
+      "reason": "Studio duration in one row and compact adhkar list cards."
+    },
+    {
       "path": "dist/css/radio-preview.css",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+      "reason": "Studio duration in one row and compact adhkar list cards."
+    },
+    {
+      "path": "dist/js/adhkar.js",
+      "reason": "Studio duration in one row and compact adhkar list cards."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+      "reason": "Studio duration in one row and compact adhkar list cards."
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "dist/js/radio-candidates.js",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "dist/js/radio-preview.js",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "dist/js/radio-rotation.js",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+      "reason": "Studio duration in one row and compact adhkar list cards."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+      "reason": "Studio duration in one row and compact adhkar list cards."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+      "reason": "Studio duration in one row and compact adhkar list cards."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+      "reason": "Studio duration in one row and compact adhkar list cards."
     },
     {
-      "path": "scripts/build-radio-continuous.mjs",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+      "path": "scripts/check-practice-content-i18n.mjs",
+      "reason": "Studio duration in one row and compact adhkar list cards."
     },
     {
       "path": "scripts/check-radio-continuous.mjs",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "scripts/check-radio-preview.mjs",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "scripts/check-radio-windows.mjs",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "scripts/check-team-language.mjs",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "supabase/functions/radio-program/day.mjs",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
-    },
-    {
-      "path": "supabase/migrations/20261216200000_radio_continuous.sql",
-      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+      "reason": "Studio duration in one row and compact adhkar list cards."
     }
   ],
   "generated": [
@@ -1543,7 +1507,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "9c29ab2d87d0fe1ce368174011ce7d07a6219a0f"
+      "sha": "9e6e25c2ba793db598650f8b8da5a150665a719e"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2775,7 +2739,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "cfc8eb3e11cc1b0399ca1a43f49f677abd83834c"
+      "sha": "b36d98c568af5b2a37d8a4b7566d009e09a20fa5"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4827,11 +4791,11 @@
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "1022d17480f7883ab71aa54e43d335a1d70c61a0"
+      "sha": "36e9b73d29e14f9ab29b77156ef79283b0ad3f96"
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "be19352bd12ac570c0e431b5e62520c6b14ed11d"
+      "sha": "0194a538c160b3f04e05de129a686e71abcae9b4"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5343,7 +5307,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "6dadc58f00f2d58b8c9e6472a1c560fb3e042058"
+      "sha": "f890909cb42a8bb86ae1aa02c6d9eda8d7107b79"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5915,7 +5879,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "21629f7ea1453d1fc5b3d9f53a2047729420b64b"
+      "sha": "6e59b05f5ecd28526512efb9749bc72577586926"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6459,7 +6423,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "a19064c5b1c25038a1139a4782a16db660f17e07"
+      "sha": "e9c37190a4789a05731e674fb2425fb7fa60a3ea"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7855,7 +7819,7 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "11e9798edf2e6213958a450abff4660f473fe5be"
+      "sha": "ac3d2fc9cfe9873b01cd6bc8fa7f67cf10be3c54"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -8191,7 +8155,7 @@
     },
     {
       "path": "scripts/check-team-language.mjs",
-      "sha": "d1b387bc1e0f0697247d0194ed2f66bd82e19257"
+      "sha": "492abded255e5731f06ee872c5da6914536de1a6"
     },
     {
       "path": "scripts/check-team-news-placement.mjs",
@@ -9087,7 +9051,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "435f6db981491ef19064d16178984ea8d052cafc"
+      "sha": "045aa6bd5eefb81553f6247040140b7c559d91b3"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9267,7 +9231,7 @@
     },
     {
       "path": "dist/js/radio-rotation.js",
-      "sha": "c472a3e4c672825de06761ffd0d37d51ea8a98fe"
+      "sha": "55ecf3d603ab810d42c5a405153e5a9a001d24a9"
     },
     {
       "path": "docs/radio-nasheed-credits.md",
@@ -9291,7 +9255,7 @@
     },
     {
       "path": "scripts/check-radio-windows.mjs",
-      "sha": "b5d1c1cdb99575e4334bf6275afca111323d4465"
+      "sha": "3bb9df9beb9dbfb5dfad37ee817578491d4fe4f9"
     },
     {
       "path": "dist/assets/radio-host/opening.mp3",
@@ -9299,7 +9263,7 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "61308854aaa4508e9f3cb79ba2eda47af82fb489"
+      "sha": "ab713e2c11e084f91cbe04baca4f19f13b427d31"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -9327,7 +9291,7 @@
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "5c0e91e62632c3bcf79a12c15d318926876e568f"
+      "sha": "b115499b3f0dd5d3b7976e16c645bafe13dde08b"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
@@ -9367,7 +9331,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "67fff41d3a20746532650a5ec865e129bfc94edd"
+      "sha": "1fa29cb83dfc8ad8d7c68b98930b5297ec904f9d"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9392,6 +9356,22 @@
     {
       "path": "scripts/check-radio-day.mjs",
       "sha": "31b257cb7ea86ebcf0845fc888a3ec94f5f20038"
+    },
+    {
+      "path": "scripts/build-radio-continuous.mjs",
+      "sha": "6faa71f31ad73ff30ca4dfcbcb450978cb3fc2a8"
+    },
+    {
+      "path": "scripts/check-radio-continuous.mjs",
+      "sha": "ef227a26762e93e2c74fca1ea52d76fe2248a6d8"
+    },
+    {
+      "path": "supabase/functions/radio-program/day.mjs",
+      "sha": "99fc1442b294213e1e17c043462cc1b82e51e111"
+    },
+    {
+      "path": "supabase/migrations/20261216200000_radio_continuous.sql",
+      "sha": "cf382b2ab0810d542d177b4bc80274ba3053f1e5"
     }
   ]
 }

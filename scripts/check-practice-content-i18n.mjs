@@ -51,7 +51,14 @@ for(const language of['ru','en','az','tg','uz','kk','de','ar']){
  }
  assert.equal(fetches,hubRequests);assert.equal(stored(),hubProgress,'Changing labels must not alter dhikr progress or preferences');
 }
-await click('#all-dhikr');assert.equal(host.querySelectorAll('.dhikr-list-card').length,adhkar.items.length,'The all-adhkar button keeps its original action');await click('#dhikr-back');await click('#favorite-dhikr');assert.equal(host.querySelectorAll('.dhikr-list-card').length,0);assert.ok(host.querySelector('[data-i18n="adhkarUi.favoriteHint"]'),'The favorites button keeps its empty-state action');
+await click('#all-dhikr');
+for(const card of host.querySelectorAll('.dhikr-list-card')){
+ assert.ok(card.querySelector('.dhikr-meter[aria-hidden=true]'));
+ assert.ok(card.querySelector('.dhikr-today').textContent.includes('/'));
+ assert.ok(card.querySelector('.dhikr-list-total').textContent.trim());
+ assert.ok(card.querySelector('.dhikr-open + .dhikr-favorite'));
+}
+assert.equal(host.querySelectorAll('.dhikr-list-card').length,adhkar.items.length,'The all-adhkar button keeps its original action');await click('#dhikr-back');await click('#favorite-dhikr');assert.equal(host.querySelectorAll('.dhikr-list-card').length,0);assert.ok(host.querySelector('[data-i18n="adhkarUi.favoriteHint"]'),'The favorites button keeps its empty-state action');
 stopAdhkar();hubStyle.remove();
 console.log('PASS: actual Adhkar hub and shipped CSS keep one unboxed label plus one numeric badge in all 8 languages, including RTL; locale updates preserve nodes, progress, requests and both library navigation actions.');
 

@@ -92,8 +92,12 @@ const control=mountBroadcast(root,{station:{vocals:()=>[],setBroadcast:show=>{sh
 const find=s=>root.querySelector(s);
 await new Promise(r=>setTimeout(r,5));
 find('[data-hours="0"]').click();assert.equal(control.draftHours(),0);
+assert.deepEqual(Array.from(root.querySelectorAll('[data-hours]'),b=>Number(b.dataset.hours)),[3,6,12,24,0]);
+assert.equal(find('[data-draft-length]').textContent,'24/7');
+assert.equal(find('[data-draft-length]').hidden,false);
+assert.equal(find('.rb-hours [aria-pressed=true]').dataset.hours,'0');
 find('[data-broadcast]').click();await sent;await new Promise(r=>setTimeout(r,5));
-assert.deepEqual(action,start);assert.ok(shown.continuous);
+assert.deepEqual(action,start);assert.ok(shown.continuous);assert.ok(find('[data-draft-length]').hidden);
 assert.equal(find('[data-continuous]').hidden,false);
 assert.ok(find('[data-left]').hidden&&find('[data-end]').hidden);
 assert.equal(shown.roll(shown).startedAt,shown.dayUntil);

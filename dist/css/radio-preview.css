@@ -299,11 +299,14 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 .rs-broadcast .rb-head strong{font-size:18px}
 .rs-broadcast [data-end]{font-size:13px;color:#99ebce}
 .rs-broadcast.on-air .rb-head strong:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#79edbe;box-shadow:0 0 12px #79edbe80;margin-inline-end:8px}
-.rb-hours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;background:#091322;border-radius:15px}
-.rb-hours [data-hours="0"]{grid-column:1/-1;min-height:44px;letter-spacing:.04em}
+.rs-studio .rb-hours{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px;background:#080f1f;border:1px solid #96b1dc24;border-radius:16px;min-width:0;align-items:stretch}
+.rs-studio .rb-hours [data-hours="0"]{letter-spacing:.02em;font-weight:700}
 .rb-head [data-continuous]:not([hidden]){color:var(--rs);font-weight:700;font-variant-numeric:tabular-nums}
-.rb-hours button{border-radius:12px;font-size:14px;color:#c6d4e5;overflow-wrap:anywhere}
-.rb-hours button[aria-pressed=true]{background:#35445d;box-shadow:inset 0 0 0 1px #e6c99380;color:var(--rs)}
+.rs-studio .rb-hours button{display:flex;justify-content:center;align-items:center;gap:.22em;padding:0 1px;min-width:0;min-height:44px;line-height:1.2;white-space:nowrap;letter-spacing:0;border:0;border-radius:12px;font-size:clamp(12px,3.55vw,15px);font-weight:550;font-variant-numeric:tabular-nums;color:#c6d4e5;background:none}
+.rs-studio .rb-hours button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.rs-studio .rb-hours button:lang(de),.rs-studio .rb-hours button:lang(kk){font-size:clamp(11px,3.15vw,14px)}
+.rs-studio .rb-hours button[aria-pressed=true]:disabled{opacity:1}
+.rs-studio .rb-hours button[aria-pressed=true]{background:linear-gradient(145deg,#fae5b7,#dec08b);box-shadow:inset 0 1px #fff5,0 2px 6px #0004;color:#101c30;font-weight:700}
 .rb-song button{text-align:start}
 .rb-song bdi{font-size:19px}
 .rb-song label{color:var(--rs);font-size:14px}
@@ -516,3 +519,21 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 
 .radio-draw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 6px 6px;padding:0 0 12px;border-bottom:1px solid #334059;color:#bdc9dc;font-size:13px}
 .radio-draw strong{font-weight:600;color:#f1d59f;font-variant-numeric:tabular-nums}
+
+/* Studio controls share one duration row, also in compact layouts. */
+.rs-studio .rb-deck .rb-head [data-draft-length]:not([hidden]),.rs-studio .rb-head [data-continuous]:not([hidden]){display:inline-flex;align-items:center;gap:.24em;line-height:1.2;min-height:27px;padding:4px 11px;background:#e8c58512;color:#efd7a7;border:1px solid #e8c58540;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
+.rs-studio .rb-deck .rb-head [data-continuous]:not([hidden]){background:#80e6c114;border-color:#80e6c147;color:#98ebce}
+.rs-studio .rs-broadcast:not(.on-air) .rb-timing,.rs-studio .rs-broadcast:not(.on-air) .rb-options>small:first-child,.rs-studio .rb-song label[hidden]{display:none}
+.rs-studio .rb-deck:has([data-draft-length]:not([hidden])){background:linear-gradient(115deg,#20324b,#101c32);border-color:#b8cdec38}
+.rs-studio .rb-plan{border-radius:20px;background:linear-gradient(135deg,#16243a,#0d182c 80%);box-shadow:inset 0 1px #ffffff08}
+.rs-studio .rb-plan>summary{font-weight:600;padding:15px 16px}
+.rs-studio .rb-options{gap:12px;padding:0 12px 9px}
+.rs-studio .rb-song{padding:0 3px}
+.rs-studio .rb-song button{flex:1;padding:0;min-height:44px}
+.rs-studio .rb-song button>span{display:flex;flex:1;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.rs-studio .rb-song small{font-size:13px;color:#c7d4e7}
+.rs-studio .rb-options .rs-credit{border-block-start:1px solid #a1b9dd25;padding:0 4px;color:#aabdd4}
+.rs-studio .rs-broadcast:not(.on-air) .rb-action{display:flex;align-items:center;justify-content:center;gap:11px;box-shadow:inset 0 1px #fff6,0 5px 16px #02071142}
+.rs-studio .rs-broadcast:not(.on-air) .rb-action:before{content:'';border-inline-start:10px solid currentColor;border-block:6px solid transparent}
+@media(max-width:360px){.rs-studio .rb-options{padding-inline:7px}.rs-studio .rb-hours{gap:1px;padding:3px}}
+

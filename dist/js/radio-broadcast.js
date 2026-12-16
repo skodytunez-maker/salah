@@ -41,7 +41,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
  const selected=new Set(items.map(t=>t.id).filter(id=>!Array.isArray(draft?.vocals)||draft.vocals.includes(id)));
  const get=s=>panel.querySelector(s);
  panel.className='rs-broadcast';
- panel.innerHTML='<div class="rb-head"><strong data-heading></strong><span data-end hidden>'+teamLeaf('rbUntil')+' <time></time></span><bdi data-continuous dir="ltr" hidden>24/7</bdi></div>'+
+ panel.innerHTML='<div class="rb-head"><strong data-heading></strong><span data-end hidden>'+teamLeaf('rbUntil')+' <time></time></span><bdi data-continuous dir="ltr" hidden>24/7</bdi><span data-draft-length hidden></span></div>'+
   (staff?'<div class="rb-timing"><span data-left hidden>'+teamLeaf('rbLeft')+' <bdi dir="ltr"></bdi></span></div>'+
   '<details class="rb-plan" open><summary>'+teamLeaf('rbSettings')+'</summary><div class="rb-options"><small>'+teamLeaf('rbDuration')+'</small><div class="rb-hours" role="group" '+teamAttr('rbDuration')+'>'+hours.map(h=>'<button type="button" data-hours="'+h+'">'+(h?h+' '+teamLeaf('rbHours'):'<bdi dir="ltr">24/7</bdi>')+'</button>').join('')+'</div>'+
   items.map((item,i)=>'<div class="rb-song"><button type="button" data-rs-preview="'+i+'" aria-pressed="false" '+teamAttr('rbPreview')+'><i class="rs-play"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5L20 12 8 19Z"/></svg></i><span><bdi dir="rtl" lang="ar"></bdi><small>'+teamLeaf('rbPreview')+'</small></span></button>'+
@@ -76,6 +76,12 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
  const snapshot=()=>({hours:duration,vocals:[...selected]});
  function showTiming(){
   if(!staff||closed)return;
+  const length=get('[data-draft-length]');
+  length.hidden=!!live;
+  if(!live&&length.dataset.draftHours!==String(duration)){
+   length.dataset.draftHours=String(duration);
+   length.innerHTML=duration?duration+' '+teamLeaf('rbHours'):'<bdi dir="ltr">24/7</bdi>';
+  }
   get('[data-left]').hidden=!live||!!live.continuous;
   const msLeft=live?Math.max(0,deadline-Date.now()):0;
   if(live&&!live.continuous){
@@ -115,6 +121,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
    box.checked=live?live.vocals.includes(item.id):!vocalsPaused&&selected.has(item.id);
    preview.disabled=pending||!!live;
    box.disabled=preview.disabled||vocalsPaused;
+   box.closest('label').hidden=vocalsPaused;
   });
  }
  function expire(){
