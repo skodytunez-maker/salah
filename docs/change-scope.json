@@ -6,6 +6,10 @@
   "previousReleaseSource": "export const APP_VERSION=618;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
+      "path": "docs/media-rights-register.json",
+      "reason": "Register the existing radio Tahajjud cue and its verified local voice source."
+    },
+    {
       "path": "dist/css/radio-preview.css",
       "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
     },
