@@ -1,3 +1,4 @@
+import {readReferralInvitees} from '../supabase/functions/account-referrals/invitees.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '../tests/staff/node_modules/@electric-sql/pglite/dist/index.js';
@@ -29,7 +30,7 @@ try{
  await db.exec(`
   create role anon; create role authenticated; create role service_role;
   create schema auth; create schema storage; create schema salah_visits_private;
-  create table auth.users(id uuid primary key,raw_user_meta_data jsonb,email_confirmed_at timestamptz,is_anonymous boolean,banned_until timestamptz);
+  create table auth.users(id uuid primary key,created_at timestamptz default now(),raw_user_meta_data jsonb,email_confirmed_at timestamptz,is_anonymous boolean,banned_until timestamptz);
   create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
   create table storage.objects(bucket_id text,name text);
   create table salah_visits_private.guest_activity_presence(device_hash text,kind text,active boolean,reported_at timestamptz);
@@ -63,6 +64,7 @@ try{
  assert.equal(duplicate,code);
  const otherCode=await codeFor(other);
  assert.notEqual(otherCode,code);
+ const sql=async(parts,...params)=>(await db.query(parts.reduce((query,part,index)=>query+(index?'$'+index:'')+part,''),params)).rows;
  await user(listener,code);
  await user(pending,code,{confirmed:false});
  const unused=['SALAH-00000000','SALAH-00000001','SALAH-00000002'].find(value=>value!==code&&value!==otherCode);
@@ -113,7 +115,11 @@ try{
   assert.equal(total.querySelector('p').textContent,'По твоим приглашениям прослушали 2 ч');
   assert.equal(area.querySelector('#account-referral-code').value,code);
  }finally{await profileWindow.happyDOM.close();delete globalThis.document;}
+ await db.query("update auth.users set raw_user_meta_data=raw_user_meta_data||jsonb_build_object('nickname','Fixture') where id=$1",[listener]);
+ assert.deepEqual(await readReferralInvitees(sql,owner),{count:1,invitees:['F']});
+ assert.deepEqual(await readReferralInvitees(sql,other),{count:0,invitees:[]});
  await db.query('update auth.users set email_confirmed_at=now() where id=$1',[pending]);
+ assert.deepEqual(await readReferralInvitees(sql,owner),{count:2,invitees:['F',null]});
  assert.deepEqual(await summary(owner),{code,seconds:9000});
  await db.query("update public.reciter_listener_visibility set mode='hidden' where user_id=$1",[pending]);
  assert.deepEqual(await summary(owner),{code,seconds:7200});
@@ -155,7 +161,7 @@ try{
  assert.deepEqual(await summary(owner),{code:firstCode,seconds:180});
  assert.deepEqual(await summary(listener),{code:secondCode,seconds:60});
 
- const sql=async(parts,...params)=>(await db.query(parts.reduce((query,part,index)=>query+(index?'$'+index:'')+part,''),params)).rows;
+
  await db.query('insert into salah_referrals_private.reciter_recommendations(reciter,recommender_id) values($1,$2),($3,$4)',[luhaidan,owner,talib,plain]);
  await db.query("update auth.users set raw_user_meta_data=raw_user_meta_data||jsonb_build_object('nickname','Renamed profile') where id=$1",[plain]);
  await db.query("update auth.users set raw_user_meta_data=raw_user_meta_data||'{\"nickname\":\"Gulshan\"}'::jsonb where id=$1",[listener]);
@@ -298,7 +304,7 @@ try{
   else assert.match(area.querySelector('[data-referral-recommendations]').textContent,/Ахмад Талиб бин Хумайд.*1 мин 30 с/);
  }
 
- area.innerHTML='<div class="app-share-row"></div><button id="menu-next"></button>';
+ area.innerHTML='<a class="account"></a><button id="menu-next"></button>';
  const menuNext=area.querySelector('#menu-next'),shared=[],copied=[],requested=[];
  const device={share:async message=>{shared.push(message);},clipboard:{writeText:async value=>{copied.push(value);}}};
  const options={title:'referralUi.ajr',userId:owner,isActive:()=>true,before:menuNext,device,request:async(action,id)=>{
@@ -307,9 +313,9 @@ try{
  const ajr=mountAccountReferrals(area,options);
  const toggle=ajr.querySelector('[data-ajr-toggle]'),body=ajr.querySelector('#ajr-menu-content');
  const share=ajr.querySelector('[data-referral-share]'),copy=ajr.querySelector('[data-referral-copy]');
- assert.equal(ajr.previousElementSibling.className,'app-share-row');
+ assert.equal(ajr.previousElementSibling.className,'account');
  assert.equal(toggle.tagName,'BUTTON');
- assert.equal(toggle.textContent,'Аджр');
+ assert.equal(toggle.querySelector('strong').textContent,'Аджр');assert.equal(toggle.querySelector('small').textContent,t('shareExtra.inviteFriends'));
  assert.equal(toggle.getAttribute('aria-controls'),body.id);
  assert.equal(body.hidden,true);
  assert.deepEqual(requested,[]);
@@ -319,7 +325,7 @@ try{
  assert.equal(ajr.querySelector('#account-referral-code').value,code);
  const visibleSections=[...body.children];
  assert.ok(visibleSections.indexOf(ajr.querySelector('[data-referral-code]'))<visibleSections.indexOf(ajr.querySelector('[data-referral-total]')));
- assert.equal(share.textContent,'Поделиться кодом');
+ assert.equal(share.textContent,'Пригласить друзей');
  assert.equal(share.hidden,false);
  assert.deepEqual(requested,[['summary',owner]]);
  const stat=ajr.querySelector('[data-referral-total]');
@@ -330,7 +336,7 @@ try{
  assert.match(stat.querySelector('[data-referral-duration] strong').textContent,/^2\u00a0ч/);
  await share.onclick();
  const invitation=PUBLIC_APP_URL+'#account?ref='+code;
- assert.deepEqual(shared,[{title:'SALAH',text:t('referralUi.shareMessage',{code}),url:invitation}]);
+ assert.deepEqual(shared,[{title:'SALAH',text:t('shareExtra.invite'),url:invitation}]);
  assert.equal(parseSalahQr(invitation),null,'Registration never approves a device');
  const qrToggle=ajr.querySelector('.ajr-personal-qr');
  assert.equal(qrToggle.querySelector('svg'),null);
@@ -360,11 +366,15 @@ try{
  assert.deepEqual(copied,[code],'Closing the share sheet does not copy anything');
  delete device.share;
  await share.onclick();
- assert.deepEqual(copied,[code,t('referralUi.shareMessage',{code})+'\n'+invitation]);
- assert.equal(ajr.querySelector('[data-referral-copy-status]').textContent,t('referralUi.inviteCopied'));
+ assert.deepEqual(copied,[code,invitation]);
+ const link=ajr.querySelector('[data-referral-link]');await link.onclick();assert.deepEqual(copied,[code,invitation,invitation]);
+ assert.equal(ajr.querySelector('[data-referral-copy-status]').textContent,t('shareExtra.copied'));
+ delete device.clipboard;await link.onclick();
+ assert.equal(ajr.querySelector('[data-manual-link]').value,invitation);
+ assert.equal(ajr.querySelector('#account-referral-code').value,code);
  for(const locale of ['ar','en','az','de','kk','tg','uz','ru']){
   setInterfaceLanguage(locale);translateUi(ajr);
-  assert.equal(share.textContent,t('referralUi.share'));
+  assert.equal(share.textContent,t('shareExtra.inviteFriends'));assert.equal(link.textContent,t('shareExtra.copy'));
   assert.ok(qrToggle.querySelector('svg'),'A language change preserves the QR');
   assert.equal(qrToggle.querySelector('summary').textContent,t('shareExtra.qrTitle'));
   assert.equal(ajr.querySelector('[data-referral-invitees] summary').textContent,t('referralUi.whoInvited'));

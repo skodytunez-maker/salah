@@ -101,7 +101,17 @@ owner=true;app.updateSkyAccess();assert.equal(liveSwitch.closest('label').hidden
 liveSwitch.checked=true;form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true}));assert.equal(settings.liveSky,true);assert.equal(JSON.parse(localStorage.getItem('salah:settings')).liveSky,true,'Submitting an unavailable field preserves the stored choice while the runtime capability remains closed');assert.equal(doc.getElementById('settings-form'),form);assert.equal(audio.currentTime,37);assert.equal(audioActions,0);
 assert.equal(Number(doc.documentElement.style.getPropertyValue('--glass-table-alpha')),.18,'Saving other Settings does not erase the live glass preview');ctx.stopGlassSettings();assert.equal(Number(doc.documentElement.style.getPropertyValue('--glass-table-alpha')),.344,'Disposing the old Settings mount restores the acknowledged level');ctx.stopLanguageSettings();ctx.stopSettingsScreens();stopSettingsCopy();
 
-ctx.currentRoute='more';ctx.more();
+ctx.currentRoute='more';
+account.signedIn=false;ctx.more();
+assert.equal(app.querySelectorAll('.app-share-row').length,1);
+ctx.mountAccountReferrals=(parent,{before,userId,isActive})=>{
+ assert.equal(userId,'fixture');assert.ok(isActive());
+ const entry=app.querySelector('.account-entry');
+ assert.equal(parent,entry.parentElement);assert.equal(before,app.querySelector('a[href="#qibla"]'));
+ assert.equal(entry.nextElementSibling,before);
+};
+account.signedIn=true;account.userId='fixture';ctx.more();
+assert.equal(app.querySelector('.app-share-row'),null);
 assert.equal(app.querySelector('.menu-account-name').textContent,'Мой аккаунт');assert.equal(app.querySelector('.menu-account-name').getAttribute('data-i18n'),'menu.account');
 setInterfaceLanguage('en');assert.equal(app.querySelector('.menu-account-name').textContent,'My account');assert.equal(app.querySelector('[data-i18n="menu.supportUser"]').textContent,t('menu.supportUser'));
 account.nickname='Настройки';ctx.more();setInterfaceLanguage('de');assert.equal(app.querySelector('.menu-account-name').textContent,'Настройки');assert.equal(app.querySelector('.menu-account-name').hasAttribute('data-i18n'),false);

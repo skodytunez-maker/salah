@@ -1,6 +1,8 @@
+import{makeRotation,fitTrack}from './radio-rotation.js';
 import{registerPlayback}from './media-playback-focus.js';
 import{foregroundAudioBusy,setForegroundAudio,subscribeAudioOwners,foregroundAudioBusyExcept}from './audio-focus.js';
-import{teamLeaf}from './team-ui.js';
+import{personalAlbum,unpackAlbum,paintPersonalList}from './radio-personal.js';
+import{teamLeaf,teamMessage,teamText}from './team-ui.js';
 import{uiLeaf}from './ui.js';
 import{normalizeReminders}from './reminder-events.js';
 
@@ -12,19 +14,161 @@ export const calls=[
  ['Isha','saad','Мухаммад Рамадан Саад','محمد رمضان سعد','Muhammad Ramadan Saad']
 ];
 // Pinned unmodified recordings for Islamic app use. No copies in the app archive.
+const extra=[
+ [
+  "basit-fajr",
+  "Абдуль-Басит Абдус-Самад",
+  "عبد الباسط عبد الصمد",
+  "Abdulbasit Abdusamad"
+ ],
+ [
+  "nawaf-fajr",
+  "Ахмад Наваф аль-Миджлад",
+  "أحمد نواف المجلد",
+  "Ahmad Nawaf Al Mejlad"
+ ],
+ [
+  "toubar-fajr",
+  "Насруддин Тубар",
+  "نصر الدين طوبار",
+  "Nasreddine Toubar"
+ ],
+ [
+  "mishary-fajr",
+  "Мишари Рашид аль-Афаси",
+  "مشاري راشد العفاسي",
+  "Mishary Rashid Alafasy"
+ ],
+ [
+  "basit",
+  "Абдуль-Басит Абдус-Самад",
+  "عبد الباسط عبد الصمد",
+  "Abdulbasit Abdusamad"
+ ],
+ [
+  "hijazi",
+  "Махмуд Хиджази",
+  "محمود حجازي",
+  "Mahmoud Hijazi"
+ ],
+ [
+  "zamel",
+  "Маджид аз-Замиль",
+  "ماجد الزامل",
+  "Majid Al Zamel"
+ ],
+ [
+  "junayd",
+  "Таха аль-Джунайд",
+  "طه الجنيد",
+  "Taha Al Junayd"
+ ],
+ [
+  "dosari",
+  "Ясир ад-Даусари",
+  "ياسر الدوسري",
+  "Yasser Al-Dosari"
+ ],
+ [
+  "filkawi",
+  "Ясир аль-Филькави",
+  "ياسر الفيلكاوي",
+  "Yasser Al Filkawi"
+ ],
+ [
+  "mansour",
+  "Мансур аз-Захрани",
+  "منصور الزهراني",
+  "Mansour Al-Zahrani"
+ ],
+ [
+  "mishary",
+  "Мишари Рашид аль-Афаси",
+  "مشاري راشد العفاسي",
+  "Mishary Rashid Alafasy"
+ ]
+];
+const pref='salah:radio-muezzin:';
+export function voicesFor(key){
+ const base=calls.find(c=>c[0]===key);
+ if(!base)return [];
+ return [base.slice(1),...calls.filter(c=>c!==base).map(c=>c.slice(1)),...extra].filter(([id])=>id.endsWith('-fajr')===(key==='Fajr'));
+}
+function chosen(key,choices){
+ const list=voicesFor(key);
+ return list.find(([id])=>id===choices?.[key])||list[0];
+}
+function readChoices(win){
+ const result={};
+ for(const [key] of calls)try{result[key]=win.localStorage.getItem(pref+key);}catch{}
+ return result;
+}
+const names=([id,ru,ar,en])=>'<bdi data-ru>'+ru+'</bdi><bdi data-ar>'+ar+'</bdi><bdi data-en>'+en+'</bdi>';
+function pickers(panel,choices,update){
+ const doc=panel.ownerDocument,win=doc.defaultView;
+ let lang;
+ function render(){
+  const next=doc.documentElement.lang.split('-')[0];
+  if(next===lang)return;
+  lang=next;
+  const col=lang==='ru'?1:lang==='ar'?2:3;
+  const label=lang==='ru'?'Муадзин':lang==='ar'?'المؤذن':'Muezzin';
+  const labels=lang==='ru'?['Фаджр','Зухр','Аср','Магриб','Иша']:lang==='ar'?['الفجر','الظهر','العصر','المغرب','العشاء']:null;
+  const notice=lang==='ru'?'Выбор сохранится только до закрытия раздела':lang==='ar'?'لن يتم حفظ الاختيار بعد إغلاق القسم':'Selection is temporary on this device';
+  for(const [key] of calls){
+   const b=panel.querySelector('[data-track="'+key+'"]');
+   let select=panel.querySelector('[data-muezzin="'+key+'"]');
+   if(!select){
+    select=doc.createElement('select');select.dataset.muezzin=key;
+    b.after(select);
+    select.addEventListener('change',()=>{
+     const [id]=chosen(key,{[key]:select.value});
+     choices[key]=id;
+     select.value=id;
+     const small=b.querySelector('small');
+     if(small)small.innerHTML=names(chosen(key,choices));
+     update(key);
+     try{win.localStorage.setItem(pref+key,id);}
+     catch{panel.querySelector('[role=status]').textContent=notice;}
+    });
+   }
+   select.setAttribute('aria-label',label+' · '+(labels?.[calls.findIndex(c=>c[0]===key)]||key));
+   select.replaceChildren();
+   for(const v of voicesFor(key)){
+    const o=doc.createElement('option');o.value=v[0];o.textContent=v[col];select.append(o);
+   }
+   select.value=chosen(key,choices)[0];
+  }
+ }
+ render();
+ const observer=new win.MutationObserver(render);
+ observer.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
+ return ()=>observer.disconnect();
+}
 const sources=Object.freeze({
+
+  "basit-fajr": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Abdulbasit_Abdusamad_7_-_Fajr_Egypt_(%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%A8%D8%A7%D8%B3%D8%B7_%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%B5%D9%85%D8%AF_-_%D9%81%D8%AC%D8%B1_%D9%85%D8%B5%D8%B1).mp3",
+  "nawaf-fajr": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Ahmad_Nawaf_Al_Mejlad_2_-_Fajr_(%D8%A3%D8%AD%D9%85%D8%AF_%D9%86%D9%88%D8%A7%D9%81_%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%AF_-_%D8%A7%D9%84%D9%81%D8%AC%D8%B1).mp3",
+  "toubar-fajr": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Fajr_Adhan_by_Nasreddine_Toubar_(%D8%A7%D8%B0%D8%A7%D9%86_%D8%A7%D9%84%D9%81%D8%AC%D8%B1_%D8%A8%D8%B5%D9%88%D8%AA_%D9%86%D8%B5%D8%B1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86_%D8%B7%D9%88%D8%A8%D8%A7%D8%B1).mp3",
+  "mishary-fajr": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Mishary_Rashid_Alafasy_3_-_Fajr_Kuwait_(%D9%85%D8%B4%D8%A7%D8%B1%D9%8A_%D8%B1%D8%A7%D8%B4%D8%AF_%D8%A7%D9%84%D8%B9%D9%81%D8%A7%D8%B3%D9%8A_-_%D9%81%D8%AC%D8%B1_%D8%A7%D9%84%D9%83%D9%88%D9%8A%D8%AA).mp3",
+  "basit": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Abdulbasit_Abdusamad_3_-_Egypt_(%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%A8%D8%A7%D8%B3%D8%B7_%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%B5%D9%85%D8%AF_-_%D9%85%D8%B5%D8%B1).mp3",
+  "hijazi": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Mahmoud_Hijazi_(%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%AD%D8%AC%D8%A7%D8%B2%D9%8A).mp3",
+  "zamel": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Majid_Al_Zamel_(%D9%85%D8%A7%D8%AC%D8%AF_%D8%A7%D9%84%D8%B2%D8%A7%D9%85%D9%84).mp3",
+  "junayd": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Taha_Al_Junayd_(%D8%B7%D9%87_%D8%A7%D9%84%D8%AC%D9%86%D9%8A%D8%AF).mp3",
+  "dosari": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Yasser_Al-Dosari_-_Saudi_Arabia_(%D9%8A%D8%A7%D8%B3%D8%B1_%D8%A7%D9%84%D8%AF%D9%88%D8%B3%D8%B1%D9%8A_-_%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9).mp3",
+  "filkawi": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Yasser_Al_Filkawi_(%D9%8A%D8%A7%D8%B3%D8%B1_%D8%A7%D9%84%D9%81%D9%8A%D9%84%D9%83%D8%A7%D9%88%D9%8A).mp3",
   "saad": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Muhammad_Ramadan_Saad_-_Al_Haram_Al_Maki_(%D9%85%D8%AD%D9%85%D8%AF_%D8%B1%D9%85%D8%B6%D8%A7%D9%86_%D8%B3%D8%B9%D8%AF_-_%D8%A7%D9%84%D8%AD%D8%B1%D9%85_%D8%A7%D9%84%D9%85%D9%83%D9%8A).mp3",
   "nafees": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Ahmad_Al_Nafees_(%D8%A3%D8%AD%D9%85%D8%AF_%D8%A7%D9%84%D9%86%D9%81%D9%8A%D8%B3).mp3",
   "mulla": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Ali_Ibn_Ahmad_Mala_HQ.mp3",
   "qatami": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Nasser_Al_Qatami_1_-_Saudi_Arabia_(%D9%86%D8%A7%D8%B5%D8%B1_%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D9%85%D9%8A_-_%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9).mp3"
 });
-export function radioDay({times,tomorrow,reminders}={}){
+export function radioDay({times,tomorrow,reminders}={},choices={}){
  const p=normalizeReminders(reminders);
- const rows=calls.map(([key,id,ru,ar,en])=>({
+ const rows=calls.map(([key])=>{const [id,ru,ar,en]=chosen(key,choices);return {
   key,id,ru,ar,en,at:times?.[key],next:tomorrow?.[key],
   regular:p.enabled&&p.prayers[key].adhan,
   src:sources[id]||'./assets/audio/adhan-'+id+'.mp3'
- }));
+ };});
  return rows;
 }
 const minute=60000;
@@ -47,25 +191,31 @@ export function radioEvents(rows,date){
   add(maghrib-60*minute,'friday',1);
  return events;
 }
-export function dueEvent(clock,prev,now){
- if(!Number.isFinite(prev)||now<=prev||now-prev>15000)return;
+function scheduledEvents(clock){
  const events=[];
  for(const [date,times] of [[clock.yesterdayDate,clock.yesterday],[clock.date,clock.times],[clock.tomorrowDate,clock.tomorrow]]){
-  if(!times)continue;
-  for(const e of radioEvents(radioDay({times,reminders:clock.reminders}),date))
-   if(prev<e.at&&e.at<=now)events.push(e);
+  if(times)events.push(...radioEvents(radioDay({times,reminders:clock.reminders}),date));
  }
- return events.sort((a,b)=>b.priority-a.priority||a.at-b.at)[0];
+ return events;
+}
+export function dueEvent(clock,prev,now){
+ if(!Number.isFinite(prev)||now<=prev||now-prev>15000)return;
+ return scheduledEvents(clock).filter(e=>prev<e.at&&e.at<=now)
+  .sort((a,b)=>b.priority-a.priority||a.at-b.at)[0];
+}
+export function nextRadioEvent(clock,now,voice){
+ return scheduledEvents(clock).filter(e=>e.at>now&&(voice!=='off'||e.priority===3))
+  .sort((a,b)=>a.at-b.at||b.priority-a.priority)[0];
 }
 
-export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>new Audio(),now=Date.now}){
+export function mountRadioStation(root,{allowed,readClock,host,initial=[],listener=false,createAudio=()=>new Audio(),now=Date.now}){
  const doc=root.ownerDocument,win=doc.defaultView,panel=doc.createElement('section');
  panel.className='radio-station';
  const prayer=key=>uiLeaf('home.'+key.toLowerCase());
  const play='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.7Q8 4 9.6 5l10 6q1.6 1 0 2l-10 6Q8 20 8 18.3Z"/></svg>';
  const square='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
  const mark='<i class="rs-play">'+play+'</i>';
- const rows=radioDay();
+ const choices=readChoices(win),rows=radioDay({},choices);
  panel.innerHTML='<div class="rs-dial"><div class="rs-sky"><div class="rs-caption">'+teamLeaf('rsNext')+'<bdi data-city></bdi></div><div class="rs-hero"><strong data-next></strong><time dir="ltr"></time></div><div class="rs-meter" aria-hidden="true">'+Array.from({length:57},(_,i)=>'<i style="--h:'+(2+Math.round(13*Math.abs(Math.sin(i*.47)*Math.cos(i*.19))))+'px;--delay:-'+i*53+'ms"></i>').join('')+'</div></div>'+
  '<div class="rs-list">'+rows.map(r=>'<button type="button" data-track="'+r.key+'" aria-pressed="false"><time dir="ltr">—</time><span>'+prayer(r.key)+'<small><bdi data-ru>'+r.ru+'</bdi><bdi data-ar>'+r.ar+'</bdi><bdi data-en>'+r.en+'</bdi></small></span>'+mark+'</button>').join('')+'</div></div>'+
  '<div class="rs-controls"><button type="button" role="switch" aria-checked="false" data-auto>'+teamLeaf('rsAuto')+'<i></i></button><small>'+teamLeaf('rsInfo')+'</small><small data-regular hidden>'+teamLeaf('rsRegular')+'</small><strong>'+teamLeaf('rsDhikr')+'</strong><div class="rs-reminders">'+['morning','evening'].map(k=>'<button type="button" data-track="'+k+'" aria-pressed="false">'+mark+teamLeaf('rs'+k)+'</button>').join('')+'</div></div>'+
@@ -79,32 +229,74 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
   '<div class="rs-song"><button type="button" data-track="stream" aria-pressed="false">'+mark+'<span data-action></span></button><div><bdi lang="ar" dir="rtl" data-title></bdi><small dir="ltr" data-artist></small></div><button type="button" data-skip><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14l11-7zM17 5h2v14h-2z"/></svg><span>'+teamLeaf('rsSkip')+'</span></button></div>'+
   '<progress value="0" max="1" aria-hidden="true"></progress><small>'+teamLeaf('rsFlow')+'</small></section>');
  get('.rs-controls strong').insertAdjacentHTML('beforebegin','<div class="rs-reminders rs-preview">'+['before-maghrib','friday'].map((k,i)=>'<button type="button" data-track="'+k+'" aria-pressed="false">'+mark+teamLeaf(i?'rsFriday':'rsFive')+'</button>').join('')+'</div>');
- let nasheeds=[];
+ const featured={kind:'vocal',title:'يا منان',artist:'فهد طه · Fahd Taha · AI',duration:155,src:'./assets/radio-host/ya-mannan.mp3'};
+ let library=[],preview=null,loadToken=0;
+ let readings=initial,personal=[],cycle=0,part=0,waiting=null,networkWait=null;
+ function rotation(){
+  if(!readings.length)return personal.slice();
+  const vocals=[featured,...personal];
+  const at=cycle%vocals.length;
+  const mixed=makeRotation(readings,vocals.slice(at).concat(vocals.slice(0,at)));
+  cycle+=mixed.length-readings.length;
+  return mixed;
+ }
+ let queue=rotation();
  const stream=get('[data-track="stream"]');
+ get('.rs-stream').insertAdjacentHTML('beforeend','<small data-upcoming></small><details class="rs-credit"><summary>'+teamLeaf('rsCredit')+'</summary><p dir="auto"><a target="_blank" rel="noopener noreferrer" href="https://archive.org/details/ya-mannan">يا منان · فهد طه · Fahd Taha</a> · Instinct / Google Flow Music · AI vocals · SALAH edit (−25.25 s, fade, normalized) · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p></details>');
+ if(listener)get('.rs-file').hidden=true;
+ const libraryPanel=doc.createElement('section');
+ libraryPanel.className='rs-personal';libraryPanel.hidden=true;
+ if(!listener)get('.rs-stream').after(libraryPanel);
+ get('.rs-credit').insertAdjacentHTML('beforebegin','<button type="button" class="rs-vocal" data-vocal>'+mark+'<bdi>يا منان</bdi> · '+teamLeaf('rsNasheed')+'</button>');
  let index=0,offset=0,airSeconds=0,playing=false,automaticChosen=false,player=null;
  function describe(){
+  for(const b of libraryPanel.querySelectorAll('button')){
+   b.setAttribute('aria-pressed',String(active?.key==='local'&&preview===library[Number(b.dataset.auditionLocal)]));
+   b.disabled=!!active?.automatic;
+  }
+  for(const c of libraryPanel.querySelectorAll('input'))c.disabled=!!active||!!waiting||!!networkWait;
   const key=active?.key,interlude=key&&key!=='stream'&&key!=='local';
   const title=get('[data-title]'),artist=get('[data-artist]');
-  get('.rs-stream').hidden=!nasheeds.length&&!interlude;
-  if(!nasheeds.length&&!interlude)return;
+  get('.rs-stream').hidden=!queue.length&&!interlude&&key!=='local';
+  if(!queue.length&&!interlude&&key!=='local')return;
   get('[data-format]').innerHTML=teamLeaf('radioTitle');
-  get('[data-index]').textContent=interlude?'':(index+1)+' / '+nasheeds.length;
-  get('progress').hidden=Boolean(interlude);
-  if(interlude){
+  get('.rs-credit').hidden=!readings.length;
+  get('[data-vocal]').hidden=!readings.length;
+  get('[data-vocal]').disabled=!!interlude||!!waiting||playing&&queue[index]===featured;
+  const ahead=get('[data-upcoming]');
+  const returning=waiting||interlude&&playing&&active.automatic;
+  ahead.hidden=returning?!queue.length:queue.length<2||!!interlude||key==='local';
+  ahead.textContent=ahead.hidden?'':'→ '+queue[returning?index:(index+1)%queue.length].title;
+  get('[data-index]').removeAttribute('role');
+  get('[data-index]').textContent=interlude||key==='local'?'':(index+1)+' / '+queue.length;
+  get('progress').hidden=Boolean(interlude||key==='local');
+  if(waiting){
+   const {key,at,priority}=waiting;
+   const before=rows.find(r=>'before-'+r.key.toLowerCase()===key);
+   const call=priority===3&&day.find(r=>r.key===key||r.at===at||r.next===at);
+   title.removeAttribute('lang');title.dir=artist.dir='auto';
+   title.innerHTML=before?prayer(before.key):teamLeaf(priority===3?'rsNext':key==='friday'?'rsFriday':'rsDhikr');
+   artist.innerHTML=call?prayer(call.key):before?teamLeaf('rsFive'):key==='morning'||key==='evening'?teamLeaf('rs'+key):'';
+   const time=doc.createElement('bdi');time.dir='ltr';time.textContent=clock.format(at,clock.zone);
+   if(artist.textContent)artist.append(' · ');
+   artist.append(time);
+   get('progress').hidden=true;
+   get('[data-index]').setAttribute('role','timer');
+  }else if(interlude){
    const call=rows.find(r=>r.key===key),before=rows.find(r=>'before-'+r.key.toLowerCase()===key);
    title.removeAttribute('lang');title.dir=artist.dir='auto';
    title.innerHTML=call?prayer(key):before?prayer(before.key):teamLeaf(key==='station'?'radioTitle':key==='friday'?'rsFriday':'rsDhikr');
-   if(call)artist.innerHTML=button(active.fallback?'Fajr':key).querySelector('small').innerHTML;
+   if(call)artist.innerHTML=names(active.fallback?calls[0].slice(1):active.recording);
    else artist.innerHTML=teamLeaf(before?'rsFive':key==='station'||key==='friday'?(active.presenter==='clear'?'hostClear':'hostWarm'):'rs'+key);
   }else{
    title.removeAttribute('lang');title.dir=artist.dir='auto';
-   title.textContent=nasheeds[index].title;artist.textContent=nasheeds[index].artist;
+   const shown=key==='local'?preview:queue[index];title.textContent=shown.title;artist.textContent=shown.artist;
   }
   get('[data-action]').innerHTML=teamLeaf(playing?'hostStop':'rsListen');
   stream.setAttribute('aria-pressed',String(playing));
   stream.querySelector('i').innerHTML=playing?square:play;
-  stream.disabled=!nasheeds.length;
-  get('[data-skip]').disabled=!nasheeds.length||playing&&active?.key!=='stream';
+  stream.disabled=!queue.length;
+  get('[data-skip]').disabled=!queue.length||playing&&active?.key!=='stream';
  }
  describe();
  const report=k=>{status.innerHTML=k?teamLeaf(k):'';};
@@ -116,12 +308,17 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
  }
  function stop(keepStream=false){
   const job=active;active=null;
+  if(networkWait){networkWait.cancel();networkWait=null;report();}
+  if(waiting){waiting.release();waiting=null;}
   if(!keepStream)playing=false;
   if(job){
    win.clearTimeout(job.timer);job.off?.();job.release?.();
    const a=job.audio;
    a.onended=a.onpause=a.onerror=a.onplaying=a.onwaiting=a.ontimeupdate=a.onseeked=a.onloadedmetadata=null;
-   if(job.key==='stream'&&Number.isFinite(a.currentTime)&&!a.ended){countMusic(job);offset=a.currentTime;}
+   if(job.key==='stream'&&!a.ended&&!job.restoring){
+    if(Number.isFinite(a.currentTime)&&(!job.failed||a.currentTime>0))countMusic(job);
+    offset=job.position;
+   }
    try{a.pause();a.removeAttribute('src');a.load();}catch{}
    setForegroundAudio(job,false);paint(job.key,false);
   }
@@ -134,26 +331,84 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
  // Count played media only, never wall time while stopped or buffering.
  function countMusic(job){
   const pos=job.audio.currentTime;
-  if(!Number.isFinite(pos)||job.audio.seeking)return;
+  if(job.restoring||!Number.isFinite(pos)||job.audio.seeking)return;
   airSeconds+=Math.max(0,pos-job.position);
   job.position=pos;
  }
  function advance(failures=0,completed=false){
-  if(!nasheeds.length)return;
-  stop(true);index=(index+1)%nasheeds.length;offset=0;get('progress').value=0;
+  if(!queue.length)return;
+  stop(true);index++;
+  if(index>=queue.length){index=0;queue=rotation();}
+  part=offset=0;get('progress').value=0;
   if(completed&&airSeconds>=3600){
-   airSeconds=0;
-   if(host.voice()!=='off')return start('station',true);
+   const voice=host.voice(),stamp=now();
+   const event=scheduled&&nextRadioEvent(clock,stamp,voice);
+   // Defer the hourly station ID if a prayer or announcement is imminent.
+   if(!event||event.at-stamp>10000){
+    airSeconds=0;
+    if(voice!=='off')return start('station',true);
+   }
   }
   start('stream',false,failures);
  }
- function start(key,automatic=false,failures=0){
+ function prepareTrack(stamp,voice){
+  if(!scheduled||!readings.length||offset>0||part>0)return;
+  const event=nextRadioEvent(clock,stamp,voice);
+  if(!event)return;
+  const pos=fitTrack(queue,index,(event.at-stamp)/1000);
+  if(pos===-1)return event;
+  if(pos!==index)queue.splice(index,0,queue.splice(pos,1)[0]);
+ }
+ function waitForEvent(event){
+  if(foregroundAudioBusy()){stop();return report('hostBusy');}
+  if(waiting?.at===event.at&&waiting.key===event.key&&waiting.zone===clock.zone)return;
+  waiting?.release();
+  const token={...event,zone:clock.zone};
+  const cancel=()=>{if(waiting===token)stop();};
+  const off=registerPlayback(token,cancel);
+  const release=subscribeAudioOwners(()=>{if(foregroundAudioBusy())cancel();});
+  // Recalculate from the city instant each tick, including after timer throttling.
+  const countdown=()=>{
+   if(waiting!==token)return;
+   const left=event.at-now();
+   if(left<=0){refresh();return;}
+   const seconds=Math.ceil(left/1000);
+   get('[data-index]').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+   token.timer=win.setTimeout(countdown,left%1000||1000);
+  };
+  token.release=()=>{win.clearTimeout(token.timer);off();release();};
+  playing=true;waiting=token;describe();report();countdown();
+ }
+ function waitForConnection(){
+  stop(true);
+  if(!ready()||foregroundAudioBusy()){stop();return;}
+  const token={};
+  const cancel=()=>{if(networkWait===token)stop();};
+  const reconnect=()=>{
+   if(networkWait!==token||win.navigator.onLine===false)return;
+   if(!ready()||foregroundAudioBusy())return cancel();
+   token.cancel();networkWait=null;report();
+   start('stream');
+  };
+  const unregister=registerPlayback(token,cancel);
+  const release=subscribeAudioOwners(()=>{if(foregroundAudioBusy())cancel();});
+  token.cancel=()=>{unregister();release();win.removeEventListener('online',reconnect);};
+  networkWait=token;
+  win.addEventListener('online',reconnect);
+  describe();report('rsOffline');
+ }
+ function start(key,automatic=false,failures=0,{retried=false,requested=false}={}){
   if(!ready()){stop();return;}
+  if(key==='stream'&&active&&active.key!=='stream')stop();
   const row=day.find(r=>r.key===key),voice=host.voice(),song=key==='stream';
-  if(song&&!nasheeds.length)return;
+  if(song&&!queue.length)return;
   if(!row&&automatic&&voice==='off')return;
   const presenter=key==='friday'?'clear':(voice==='off'?'warm':voice);
-  const src=song?nasheeds[index].src:row?.src||'./assets/radio-host/'+presenter+'-'+key+'.mp3';
+  const pending=song&&!requested&&prepareTrack(now(),voice);
+  if(pending)return waitForEvent(pending);
+  const backup=row&&sources[row.id]?(key==='Fajr'?'./assets/audio/adhan-mansour-fajr.mp3':'./assets/audio/adhan-mansour.mp3'):null;
+  const fallback=!!backup&&win.navigator.onLine===false;
+  const src=fallback?backup:key==='local'?preview?.src:song?(queue[index].urls?.[part]||queue[index].src):row?.src||'./assets/radio-host/'+presenter+'-'+key+'.mp3';
   if(!src)return;
   if(automatic&&active&&!['stream','local','station'].includes(active.key)&&(!row||day.some(r=>r.key===active.key)))return;
   stop(automatic||song);host.stop();report();
@@ -163,36 +418,52 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
   try{
    // Keep the user-started media element for the entire programme on mobile.
    const audio=playing?(player??=createAudio()):createAudio();
-   job=active={key,audio,automatic,presenter,position:offset};
+   job=active={key,audio,automatic,presenter,fallback,position:song?offset:0,restoring:song&&offset>0,recording:row&&[row.id,row.ru,row.ar,row.en]};
    const end=()=>{if(active===job)stop();};
    const finish=()=>{
     if(active!==job)return;
-    if(song){countMusic(job);return advance(0,true);}
+    if(song){countMusic(job);if(part+1<(queue[index].urls?.length||1)){stop(true);part++;offset=0;return start('stream');}return advance(0,true);}
     const resume=automatic&&playing;
     stop(resume);if(resume)start('stream');
    };
    const fail=error=>{
     if(active!==job)return;
-    if(row&&sources[row.id]&&!job.fallback&&!job.began&&error?.name!=='NotAllowedError'&&ready()){
+    job.failed=true;
+    // Preserve the verse even if the browser resets currentTime during a reload.
+    if(song&&queue[index].kind==='quran'&&/^https?:/i.test(src)&&error?.name!=='NotAllowedError'){
+     if(win.navigator.onLine===false)return waitForConnection();
+     if(retried){stop();return report('rsError');}
+     if(job.began||offset>0){
+      stop(true);return start('stream',false,failures,{retried:true});
+     }
+    }
+    if(backup&&!job.fallback&&!job.began&&error?.name!=='NotAllowedError'&&ready()){
      job.fallback=true;
      try{
-      audio.src='./assets/audio/adhan-mansour.mp3';
+      audio.src=backup;
       describe();watch();Promise.resolve(audio.play()).catch(fail);return;
      }catch{}
     }
-    if(key==='station'&&playing){stop(true);return start('stream');}
-    if(song&&error?.name!=='NotAllowedError'&&failures+1<nasheeds.length)return advance(failures+1);
+    if(automatic&&playing&&error?.name!=='NotAllowedError'){stop(true);return start('stream');}
+    if(song&&error?.name!=='NotAllowedError'&&failures+1<(queue[index].kind==='quran'?Math.min(3,queue.length):queue.length))return advance(failures+1);
     stop();report('rsError');
    };
    const watch=()=>{if(active!==job)return;win.clearTimeout(job.timer);job.timer=win.setTimeout(fail,18000);};
    job.off=registerPlayback(job,end);
    job.release=subscribeAudioOwners(()=>{if(foregroundAudioBusyExcept(job))end();});
-   audio.onpause=()=>{if(audio.paused&&!audio.ended)end();};audio.onended=finish;audio.onerror=fail;
+   audio.onpause=()=>{if(audio.paused&&!audio.ended&&!audio.error)end();};audio.onended=finish;audio.onerror=fail;
    audio.onplaying=()=>{if(active===job){job.began=true;win.clearTimeout(job.timer);panel.classList.add('is-playing');}};
    if(song){
-    audio.onloadedmetadata=()=>{if(active===job&&offset>0&&offset<audio.duration)audio.currentTime=offset;};
+    audio.onloadedmetadata=()=>{
+     if(active!==job||!job.restoring)return;
+     try{
+      if(!(offset<audio.duration))return fail();
+      audio.currentTime=offset;
+      job.restoring=false;
+     }catch{fail();}
+    };
     audio.onseeked=()=>{if(active===job)job.position=audio.currentTime;};
-    audio.ontimeupdate=()=>{if(active===job&&audio.duration>0){countMusic(job);get('progress').value=audio.currentTime/audio.duration;}};
+    audio.ontimeupdate=()=>{if(active===job&&!job.restoring&&audio.duration>0){countMusic(job);get('progress').value=(part+audio.currentTime/audio.duration)/(queue[index].urls?.length||1);}};
    }
    audio.onwaiting=watch;watch();audio.src=src;
    setForegroundAudio(job,true);if(active!==job)return;
@@ -201,8 +472,8 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
   }catch{if(!job||active===job){stop();report('rsError');}}
  }
  function refresh(){
-  if(!ready()){previous=null;if(active)stop();return;}
-  const stamp=now();clock=readClock()||{};day=radioDay(clock);
+  if(!ready()){previous=null;if(active||waiting||networkWait)stop();return;}
+  const stamp=now();clock=readClock()||{};day=radioDay(clock,choices);
   toggle.disabled=!day.some(r=>Number.isFinite(r.at));
   const next=day.flatMap(r=>[r,{...r,at:r.next}]).filter(r=>Number.isFinite(r.at)&&r.at>=stamp).sort((a,b)=>a.at-b.at)[0];
   const sig=JSON.stringify([clock.city,clock.zone,day.map(r=>[r.at,r.next,r.regular]),next?.key,next?.at]);
@@ -221,7 +492,12 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
   const id=JSON.stringify([clock.city,clock.zone,clock.place]);
   if(city!==id){if(city!==null&&active?.automatic)stop();city=id;previous=null;}
   const event=scheduled&&dueEvent(clock,previous,stamp),due=event?.key;previous=stamp;
-  if(!due)return;
+  if(!due){
+   if(waiting&&playing&&!active)start('stream');
+   return;
+  }
+  // With delayed network playback, never interrupt a reading for speech.
+  if(active?.key==='stream'&&queue[index]?.kind==='quran'&&event.priority<3)return;
   const seen='salah:radio-day:'+due;
   try{if(win.localStorage.getItem(seen)===String(event.at))return;win.localStorage.setItem(seen,String(event.at));}catch{}
   start(due,true);
@@ -229,11 +505,26 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
  function click(e){
   const b=e.target.closest('button');
   if(!b||!ready())return;
+  if(b.hasAttribute('data-audition-local')&&!listener&&!b.disabled){
+   const item=library[Number(b.dataset.auditionLocal)];
+   if(!item)return;
+   if(active?.key==='local'&&preview===item){stop();return;}
+   preview=item;start('local');return;
+  }
   if(b===toggle&&!toggle.disabled){
    automaticChosen=true;setSchedule(!scheduled);
-   if(!scheduled&&active?.automatic&&active.key!=='station'){const resume=playing;stop(resume);if(resume)start('stream');}report();return;
+   if(!scheduled&&waiting&&playing){start('stream');return;}
+   if(!scheduled&&active?.automatic&&active.key!=='station'){const resume=playing;stop(resume);if(resume)start('stream');}if(!networkWait)report();return;
   }
   if(b.hasAttribute('data-skip')){if(!playing&&!automaticChosen&&!toggle.disabled)setSchedule(true);advance();return;}
+  if(b.hasAttribute('data-vocal')&&readings.length&&!b.disabled){
+   if(!automaticChosen&&!toggle.disabled)setSchedule(true);
+   stop();offset=part=0;get('progress').value=0;
+   const at=queue.indexOf(featured);
+   if(at>=0)queue.splice(at,1);
+   index=Math.min(index,queue.length);
+   queue.splice(index,0,featured);start('stream',false,0,{requested:true});return;
+  }
   if(b===stream){
    if(playing){stop();if(!automaticChosen)setSchedule(false);return;}
    if(!automaticChosen&&!toggle.disabled)setSchedule(true);
@@ -243,25 +534,54 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
   if(key==='before-maghrib'&&active?.key.startsWith('before-')){stop();return;}
   if(key){if(active?.key===key)stop();else start(key);}
  }
- function releaseFiles(files){for(const item of files)win.URL.revokeObjectURL(item.src);}
- function choose(){
-  const files=Array.from(file.files||[]);file.value='';
-  if(!ready()||!files.length)return;
-  if(files.some(f=>!f.type.startsWith('audio/')))return report('rsError');
-  const list=[];
-  try{
-   for(const f of files)list.push({src:win.URL.createObjectURL(f),title:f.name,artist:''});
-  }catch{releaseFiles(list);return report('rsError');}
-  stop();releaseFiles(nasheeds);nasheeds=list;
-  index=offset=airSeconds=0;get('progress').value=0;
+ function setProgram(list){
+  stop();readings=list;cycle=0;queue=rotation();
+  index=part=offset=airSeconds=0;get('progress').value=0;
   describe();report();
  }
+ function releaseFiles(files){for(const item of files)win.URL.revokeObjectURL(item.src);}
+ function updateSelection(e){
+  if(!e.target.hasAttribute('data-include-local')||listener||!ready()||active||waiting||networkWait)return;
+  const item=library[Number(e.target.dataset.includeLocal)];if(!item)return;
+  item.enabled=e.target.checked;
+  personal=library.filter(t=>t.enabled);
+  setProgram(readings);
+ }
+ function choose(){
+  const files=Array.from(file.files||[]);file.value='';
+  if(listener||!ready()||!files.length)return;
+  const token=++loadToken;
+  if(files.some(f=>!f.type.startsWith('audio/')))return report('rsError');
+  if(files.length===1&&files[0].size===personalAlbum.size){
+   unpackAlbum(files[0],win.crypto).then(tracks=>{
+    if(token!==loadToken||!ready())return;
+    if(!tracks)return report('rsError');
+    install(files,tracks);
+   }).catch(()=>{if(token===loadToken&&ready())report('rsError');});
+   return;
+  }
+  install(files);
+ }
+ function install(files,tracks=null){
+  const list=[];
+  try{
+   if(tracks)for(const {file:audio,...track} of tracks)list.push({...track,src:win.URL.createObjectURL(audio)});
+   else for(const f of files)list.push({src:win.URL.createObjectURL(f),title:f.name,artist:''});
+  }catch{releaseFiles(list);return report('rsError');}
+  stop();releaseFiles(library.length?library:personal);
+  preview=null;library=tracks?list:[];
+  personal=tracks?list.filter(t=>t.enabled):list;
+  paintPersonalList(libraryPanel,library,{personal:teamLeaf('rsPersonal'),program:teamLeaf('program'),programText:teamText(teamMessage('program'))});
+  setProgram(readings);
+ }
  const visibility=()=>{previous=null;refresh();};
+ libraryPanel.addEventListener('change',updateSelection);
  panel.addEventListener('click',click);file.addEventListener('change',choose);
  doc.addEventListener('visibilitychange',visibility);
+ const detach=pickers(panel,choices,key=>{if(active?.key===key&&!active.automatic)stop();day=radioDay(clock,choices);});
  refresh();const timer=win.setInterval(refresh,2000);
- return {tab(key){panel.hidden=key!=='air';if(speaker){if(panel.hidden)panel.after(speaker);else get('.rs-file').before(speaker);}visibility();},dispose(){
-  closed=true;stop();win.clearInterval(timer);releaseFiles(nasheeds);nasheeds=[];
+ return {setProgram,tab(key){panel.hidden=key!=='air';if(speaker){if(panel.hidden)panel.after(speaker);else get('.rs-file').before(speaker);}visibility();},dispose(){
+  closed=true;detach();stop();win.clearInterval(timer);libraryPanel.removeEventListener('change',updateSelection);releaseFiles(library.length?library:personal);library=[];personal=[];queue=[];
   doc.removeEventListener('visibilitychange',visibility);panel.removeEventListener('click',click);file.removeEventListener('change',choose);panel.remove();
  }};
 }

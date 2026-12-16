@@ -1,7 +1,7 @@
 import {getLocale,t} from './i18n.js';
-import {PUBLIC_APP_URL} from './app-sharing.js';
+import {PUBLIC_APP_URL,createAppSharing} from './app-sharing.js';
 import {accountAuthClient,OWNER_PROJECT_URL,OWNER_PUBLIC_KEY} from './owner-auth.js';
-import {esc,uiLeaf,uiMessage,setUiMessage} from './ui.js';
+import {esc,uiLeaf,uiMessage,setUiMessage,toast} from './ui.js';
 import {reciterInfo} from './quran-reciters.js';
 
 const codeFormat=/^SALAH-[0-9A-F]{8}$/;
@@ -64,6 +64,39 @@ async function accountReferralRequest(action,userId){
  return summary;
 }
 
+// A prepared invitation lives only for the lifetime of this dialog. A valid
+// code lets the native share sheet open directly from the user's tap.
+export function friendInviteActions({readAccount,visible,request=accountReferralRequest,device=globalThis.navigator,notify=toast}){
+ const {signedIn,userId}=readAccount();
+ const active=()=>{
+  const current=readAccount();
+  return visible()&&!!current.signedIn===!!signedIn&&(!signedIn||current.userId===userId);
+ };
+ const make=url=>createAppSharing({navigator:device,active,notify,url,text:()=>t('shareExtra.invite')});
+ if(!signedIn)return make();
+ let actions=null,pending=false;
+ const prepare=async action=>{
+  if(!userId||!active())return;
+  const {code}=await request(action,userId);
+  if(active()&&code)actions=make(invitationUrl(code));
+ };
+ const warm=prepare('summary').catch(()=>{});
+ async function run(method){
+  if(pending||!active())return;
+  pending=true;
+  try{
+   if(!actions)await warm;
+   if(!active())return;
+   if(!actions)await prepare('create');
+   if(!active())return;
+   if(!actions)throw Error('missing_invitation');
+   await actions[method]();
+  }catch{if(active())notify(t('referralUi.unavailable'));}
+  finally{pending=false;}
+ }
+ return {share:()=>run('share'),copy:()=>run('copy')};
+}
+
 export function mountAccountReferrals(area,{userId,isActive,request=accountReferralRequest,before=area.querySelector('#counter-account-out'),title='referralUi.title',previous,device=globalThis.navigator}){
  const inMenu=title==='referralUi.ajr';
  if(inMenu&&previous&&menuReferrals.get(previous)===userId){
@@ -75,14 +108,16 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
  if(inMenu)menuReferrals.set(panel,userId);
  const triggerMarkup=inMenu?
   '<button type="button" class="ajr-menu-button" data-ajr-toggle aria-expanded="false" aria-controls="ajr-menu-content">'+
-  '<span class="ajr-menu-icon" aria-hidden="true"></span><strong>'+uiLeaf(title)+'</strong><span class="ajr-menu-arrow" aria-hidden="true"></span></button>':
+  '<span class="ajr-menu-icon" aria-hidden="true"></span><span class="ajr-menu-label"><strong>'+uiLeaf(title)+'</strong><small>'+uiLeaf('shareExtra.inviteFriends')+'</small></span><span class="ajr-menu-arrow" aria-hidden="true"></span></button>':
   '<summary>'+uiLeaf(title)+'</summary>';
  panel.innerHTML=triggerMarkup+'<div class="account-device-body"'+(inMenu?' id="ajr-menu-content" hidden':'')+'>'+
   '<div role="status"></div><div class="ajr-invitation-code" data-referral-code hidden><label for="account-referral-code">'+
   uiLeaf('referralUi.code')+'</label><input id="account-referral-code" type="text" dir="ltr" readonly>'+
   '<div class="ajr-code-actions"><button class="button" type="button" data-referral-share hidden>'+
-  uiLeaf('referralUi.share')+'</button><button class="button secondary" type="button" data-referral-copy hidden>'+
-  uiLeaf('referralUi.copy')+'</button></div><p data-referral-copy-status role="status"></p>'+
+  uiLeaf(inMenu?'shareExtra.inviteFriends':'referralUi.share')+'</button><button class="button secondary" type="button" data-referral-copy hidden>'+
+  uiLeaf('referralUi.copy')+'</button>'+
+  (inMenu?'<button class="button secondary" type="button" data-referral-link>'+uiLeaf('shareExtra.copy')+'</button>':'')+
+  '</div><p data-referral-copy-status role="status"></p>'+
   '<details class="ajr-personal-qr"><summary>'+uiLeaf('shareExtra.qrTitle')+(inMenu?'':' · '+uiLeaf('referralUi.code'))+'</summary>'+
   '<div data-referral-qr></div><p class="muted">'+uiLeaf('shareExtra.scanHint')+'</p></details></div>'+
   '<button class="button secondary" type="button" data-referral-create hidden>'+uiLeaf('referralUi.create')+'</button>'+
@@ -100,6 +135,7 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
  const actions=refresh.parentElement;
  if(inMenu){
   for(const [button,shape] of [
+   [panel.querySelector('[data-referral-link]'),'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>'],
    [copy,'<rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/>'],
    [share,'<path d="M12 15V3m-5 5 5-5 5 5M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>'],
    [refresh,'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>']
@@ -139,7 +175,7 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
    if(!live())return;
    const community=scope==='community';
    const reciterRows=community?'':referralRecommendationsMarkup(recommendations);
-   if(codeField.value!==code){qrToggle.open=false;qrBox.replaceChildren();}
+   if(codeField.value!==code){qrToggle.open=false;qrBox.replaceChildren();panel.querySelector('[data-manual-link]')?.remove();}
    codeField.value=code||'';
    codeGroup.hidden=copy.hidden=share.hidden=!code;
    refresh.hidden=!code&&!community&&!reciterRows;
@@ -191,7 +227,30 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
   }
  }
  copy.onclick=()=>{if(live()&&codeField.value)return copyText(codeField.value,'referralUi.copied');};
- share.onclick=async()=>{
+ if(inMenu){
+  const button=panel.querySelector('[data-referral-link]');
+  let sharing=false;
+  async function send(method){
+   const code=codeField.value;
+   if(!live()||sharing||!codeFormat.test(code))return;
+   const active=()=>live()&&codeField.value===code;
+   sharing=button.disabled=share.disabled=true;
+   feedback();
+   try{
+    await createAppSharing({navigator:device,active,text:()=>t('shareExtra.invite'),url:invitationUrl(code),
+     notify:()=>feedback('shareExtra.copied'),fallback:url=>{
+      let input=panel.querySelector('[data-manual-link]');
+      if(!input){
+       input=document.createElement('input');input.type='url';input.dir='ltr';input.readOnly=true;
+       input.dataset.manualLink='';input.setAttribute('aria-label',t('shareExtra.linkTitle'));codeGroup.append(input);
+      }
+      input.value=url;input.focus();input.select();
+     }})[method]();
+   }finally{sharing=button.disabled=share.disabled=false;}
+  }
+  share.onclick=()=>send('share');
+  button.onclick=()=>send('copy');
+ }else share.onclick=async()=>{
   const code=codeField.value;
   if(!live()||share.disabled||!codeFormat.test(code))return;
   share.disabled=true;

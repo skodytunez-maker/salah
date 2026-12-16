@@ -36,7 +36,7 @@ let tick,stopped=false,allowed=true,t=times.Fajr-2000,voice='warm';
 const played=[];
 const set=win.setInterval.bind(win),clear=win.clearInterval.bind(win);
 win.setInterval=fn=>{tick=fn;return 101;};win.clearInterval=id=>{assert.equal(id,101);stopped=true;};
-function createAudio(){return {pause(){this.paused=true;},removeAttribute(){},load(){},play(){played.push(this);this.onplaying();return Promise.resolve()}};}
+function createAudio(){return {pause(){this.paused=true;},removeAttribute(){},load(){this.currentTime=0;},play(){played.push(this);this.onplaying();return Promise.resolve()}};}
 const mount=()=>mountRadioStation(doc.querySelector('main'),{host:{stop(){},voice:()=>voice},readClock:()=>clock,now:()=>t,allowed:()=>allowed,createAudio});
 const radio=mount(),el=s=>doc.querySelector(s),last=()=>played.at(-1),toggle=()=>el('[data-auto]').click();
 const end=()=>last().onended();

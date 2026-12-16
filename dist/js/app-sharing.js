@@ -3,18 +3,19 @@ import{t}from './i18n.js';
 export const PUBLIC_APP_URL='https://skodytunez-maker.github.io/salah/';
 export const PUBLIC_SHARE_URL=PUBLIC_APP_URL+'share.html';
 export const APP_INVITE_TEXT='Приглашаю в SALAH — время намаза, Коран и азкары.';
-export function createAppSharing({navigator:device=globalThis.navigator,notify=toast,fallback=showLink,text}={}){
+export function createAppSharing({navigator:device=globalThis.navigator,notify=toast,fallback=showLink,text,url=PUBLIC_SHARE_URL,active=()=>true}={}){
  let pending=false;
  async function copy(){
-  try{if(!device?.clipboard?.writeText)throw Error();await device.clipboard.writeText(PUBLIC_SHARE_URL);notify(t('shareExtra.copied'));}
-  catch{fallback(PUBLIC_SHARE_URL);}
+  if(!active())return;
+  try{if(!device?.clipboard?.writeText)throw Error();await device.clipboard.writeText(url);if(active())notify(t('shareExtra.copied'));}
+  catch{if(active())fallback(url);}
  }
  return{
   async share(){
-   if(pending)return;pending=true;
+   if(pending||!active())return;pending=true;
    try{
     if(typeof device?.share==='function'){
-     try{const invitation=typeof text==='function'?text():text;await device.share({title:'SALAH',...(invitation?{text:invitation}:{}),url:PUBLIC_SHARE_URL});return;}
+     try{const invitation=typeof text==='function'?text():text;await device.share({title:'SALAH',...(invitation?{text:invitation}:{}),url});return;}
      catch(error){if(error?.name==='AbortError')return;}
     }
     await copy();
@@ -55,7 +56,7 @@ export function createFriendInvite({storage=inviteStorage(),now=Date.now,actions
   show(friendInviteMarkup());const content=doc.getElementById('modal-content');
   if(!content?.querySelector('.friend-invite-dialog'))return false;
   dismissedUntil=now()+INVITE_WEEK;try{storage?.setItem(FRIEND_INVITE_KEY,String(dismissedUntil));}catch{}
-  bindAppSharing(content,actions);return true;
+  bindAppSharing(content,typeof actions==='function'?actions(content):actions);return true;
  }
  function refresh(){if(timer!==null)cancel(timer);timer=null;if(started&&due()&&!doc?.hidden&&canShow()&&!dialog()?.open)timer=schedule(offer,delay);}
  function start(){if(started)return;started=true;for(const event of ['hashchange','salah:release-dismissed'])win?.addEventListener(event,refresh);for(const event of ['visibilitychange','pointerdown','keydown'])doc?.addEventListener(event,refresh);dialog()?.addEventListener('close',refresh);unsubscribe=playback?.subscribe?.(refresh);refresh();}
