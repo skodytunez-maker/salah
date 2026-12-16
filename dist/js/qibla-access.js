@@ -11,7 +11,7 @@ export function getQiblaPosition({geolocation=globalThis.navigator?.geolocation,
   return getDevicePosition({geolocation:fresh,signal,setTimer,clearTimer});
 }
 
-export function createQiblaLocationController({onState=()=>{},geolocation=globalThis.navigator?.geolocation,getPosition=getQiblaPosition,allowed=personalDataAllowed,Controller=globalThis.AbortController,now=Date.now}={}){
+export function createQiblaLocationController({onState=()=>{},geolocation=globalThis.navigator?.geolocation,getPosition=getQiblaPosition,permissions=globalThis.navigator?.permissions,allowed=personalDataAllowed,Controller=globalThis.AbortController,now=Date.now}={}){
   let disposed=false,generation=0,position=null,lastTimestamp=null,pending=null,watchId=null;
   const cancelled=()=>Object.assign(new Error('Location cancelled'),{name:'AbortError'});
   const restricted=()=>Object.assign(new Error('Location is unavailable in restricted mode'),{code:1,restricted:true});
@@ -21,12 +21,29 @@ export function createQiblaLocationController({onState=()=>{},geolocation=global
   const emit=(phase,error=null)=>{if(!disposed)onState({phase,position,error});};
   function clearWatch(){const id=watchId;watchId=null;if(id!==null)try{geolocation?.clearWatch?.(id);}catch{}}
   function stop(){generation++;const previous=pending;pending=null;try{previous?.controller?.abort();}catch{}previous?.cancel();clearWatch();}
-  async function start(){
+  async function start({automatic=false}={}){
     if(disposed)throw cancelled();
     stop();const token=generation;lastTimestamp=null;emit('locating');
     let request,reportedFallback=null;
     try{
       if(!accessAllowed())throw restricted();
+      // Opening the screen or resuming must never prompt for GPS. A manual tap
+      // can request a new OS grant. No cached coordinates or saved permission bit.
+      if(automatic){
+        let timer,permission;
+        const check={controller:null,cancel:null};pending=check;request=check;
+        try{
+          const cancelledCheck=new Promise(resolve=>{
+            check.cancel=()=>resolve(null);
+            timer=setTimeout(check.cancel,2000);
+          });
+          permission=await Promise.race([permissions?.query({name:'geolocation'}),cancelledCheck]);
+        }catch{}finally{clearTimeout(timer);}
+        if(!current(token))throw cancelled();
+        if(!accessAllowed())throw restricted();
+        if(permission?.state!=='granted')throw Object.assign(new Error('Location requires user action'),
+          {code:1,needsGesture:permission?.state!=='denied'});
+      }
       request={controller:typeof Controller==='function'?new Controller():null,cancel:null};pending=request;
       const fix=await new Promise((resolve,reject)=>{
         request.cancel=()=>reject(cancelled());
@@ -69,7 +86,7 @@ export function createSensorAccess(deviceOrientation) {
   function request({ retry = false } = {}) {
     if (typeof deviceOrientation?.requestPermission !== 'function') return Promise.resolve('granted');
     if (pending) return pending;
-    if (decision && !retry) return Promise.resolve(decision);
+    if (decision && (decision==='granted'||!retry)) return Promise.resolve(decision);
     try {
       const result = deviceOrientation.requestPermission(true);
       pending = Promise.resolve(result).then(value => {

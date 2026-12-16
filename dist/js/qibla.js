@@ -240,12 +240,12 @@ export function mountQibla(container,{city,onChooseCity,haptics=()=>true,environ
     }else{
       setText(locationLabel,fallbackLabel());if(chooseCity)chooseCity.hidden=hasCity;
       const reason=state.error?.restricted?'Определение места недоступно в этом режиме.':state.error?.code===1?'Доступ к местоположению закрыт.':state.error?.code===3?'Не удалось получить свежую точку вовремя.':'Не удалось определить текущее место.';
-      uiParts(locationStatus,[qiblaPart(reason),' ',qiblaPart(hasCity?'Показан расчёт от центра выбранного города.':'Выберите город для приблизительного расчёта.'),...(state.error?.restricted?[]:[' ',qiblaPart('Можно повторить кнопкой «Моё место».')])]);
+      uiParts(locationStatus,[...(state.error?.needsGesture?[]:[qiblaPart(reason),' ']),qiblaPart(hasCity?'Показан расчёт от центра выбранного города.':'Выберите город для приблизительного расчёта.'),...(state.error?.restricted?[]:[' ',qiblaPart(state.error?.needsGesture?'Нажмите «Моё место», чтобы уточнить.':'Можно повторить кнопкой «Моё место».')])]);
       target(hasCity?city:null);mapHandle?.setPosition?.(null);
     }
   }});
-  const startLocation=()=>{if(alive()&&!doc.hidden)void location.start().catch(()=>{});};
-  if(locate)locate.onclick=startLocation;
+  const startLocation=()=>{if(alive()&&!doc.hidden)void location.start({automatic:true}).catch(()=>{});};
+  if(locate)locate.onclick=()=>{if(alive()&&!doc.hidden)void location.retry().catch(()=>{});};
   if(mapToggle)mapToggle.onclick=()=>{
     if(!alive())return;const show=mapPanel.hidden;mapPanel.hidden=!show;compassPanel.hidden=show;mapToggle.dataset.mode=show?'map':'compass';mapToggle.setAttribute('aria-pressed',String(show));uiAttribute(mapToggle,'aria-label',show?'qiblaUi.backCompass':'qiblaUi.openMap',show?'Вернуться к компасу':'Открыть карту Киблы');setText(mapToggle.querySelector('span'),show?'Компас':'Карта');
     if(show){controller?.stop();mapHandle=mountMap(mapPanel,{city,position:devicePosition,getPosition:()=>location.retry()});}

@@ -1,325 +1,33 @@
 {
   "schema": 1,
-  "version": 605,
-  "baseCommit": "99a1a050b53f3a7de896a6414b10f6285da199a7",
-  "note": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged.",
-  "previousReleaseSource": "export const APP_VERSION=604;\nexport const APP_UPDATED_AT='2026-12-15';\nexport const APP_UPDATE_DATE='15 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 606,
+  "baseCommit": "2cd656caf116f33164f1a820225bbb33b8e93139",
+  "note": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant.",
+  "previousReleaseSource": "export const APP_VERSION=605;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/js/radio-live.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+      "path": "dist/js/qibla.js",
+      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
     },
     {
-      "path": "scripts/check-radio-live.mjs",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+      "path": "dist/js/qibla-access.js",
+      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
     },
     {
-      "path": "supabase/config.toml",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "supabase/migrations/20261215205510_radio_listener_quiz.sql",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "supabase/functions/radio-quiz/core.mjs",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "supabase/functions/radio-quiz/index.ts",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/app.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "scripts/check-radio-station.mjs",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/radio-host.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/radio-preview.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/css/radio-preview.css",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "scripts/check-radio-preview.mjs",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "scripts/check-team-language.mjs",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "docs/media-rights-register.json",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "docs/work-queue.md",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "docs/change-scope.json",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+      "path": "scripts/check-qibla-current-location.mjs",
+      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
+      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
     },
     {
-      "path": "dist/js/i18n/team/ru.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n/team/en.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n/team/ar.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n/team/de.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n/team/uz.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n/team/kk.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n/team/tg.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n/team/az.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a1.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a2.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a3.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a4.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a5.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-asr.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-dhuhr.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-fajr.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-isha.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-maghrib.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-evening.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-friday.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-intro.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-morning.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q1.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q2.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q3.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q4.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q5.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a1.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a2.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a3.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a4.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a5.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-asr.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-dhuhr.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-fajr.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-isha.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-maghrib.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-evening.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-friday.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-intro.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-morning.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q1.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q2.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q3.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q4.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q5.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station.mp3",
-      "reason": "Team Radio with on-device playlist, existing adhan recordings, spoken reminders and staff-controlled listener quiz. Keep Quran playback and rankings unchanged."
-    },
-    {
-      "path": "scripts/check-settings-resume.mjs",
-      "reason": "Include the live quiz disposer in the isolated router fixture."
-    },
-    {
-      "path": "mobile/scripts/build-web-update.mjs",
-      "reason": "Keep the new presenter audio on Pages, outside the 100 MiB native archive."
-    },
-    {
-      "path": "mobile/scripts/sync-web.mjs",
-      "reason": "Native builds load only the new radio presenter clips on demand from the SALAH release."
-    },
-    {
-      "path": "mobile/tests/licenses.mjs",
-      "reason": "Test native on-demand presenter media, scoped media source and archive exclusion alongside existing licensing checks."
+      "path": "docs/change-scope.json",
+      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
     }
   ],
   "generated": [
@@ -1783,7 +1491,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "78aeac775f3944bd1d9c66a224dcc92d5a78e17c"
+      "sha": "8a8273f8bec18775d434588d5f81e87d6d56fe1f"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -3015,7 +2723,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "cbb069076efa01e2a3f4e451c3f453786a2f243d"
+      "sha": "6c3b49d7575fa8fab3db58d670d97748d811c14f"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3035,7 +2743,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "13425f1b37b9425dab85d25763d4cb324cd102fa"
+      "sha": "b48b5299d1b35993d9be924bd6c718ed9a7b7080"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3335,35 +3043,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "494ae8cd91cbdb01446db604924119e05396b054"
+      "sha": "5086aa41149c06dd8170ce9dbf87d77f628ab973"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "5409a804e35fc7025e8ea311f6f37fcbff81a8ab"
+      "sha": "06677159895999b52126ad2c0adb44b89d303e5a"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "d6e1ccb483e0a9364181c29920b3051f0b95fdee"
+      "sha": "0c626f5b0242802cdff9f2bd96b5ef538cc1508c"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "95224d651d9e77057bc8b6e8f9c61b2440978a54"
+      "sha": "d1c87798d6025b9e8734d531429283b3ba5931db"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "be357340d6e8ebbba25537a6f1508bb07fca51c7"
+      "sha": "754f09163b44981e41ec2053d3d074a065772d76"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "7ccce3cbae288a16ded443a1f71a96cd91a90907"
+      "sha": "ae27dd62d93968015098f80288d80748632dd0f5"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "34c09845526f1252a3a6f338a8e73cab490e09a7"
+      "sha": "a29757e5c321f88a586770035f654d9b86301627"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "8fc56f9b165ddc5fde42ac0fab4f958e8a978186"
+      "sha": "b120693229e2fa26b33376bcce298f7c4708a08e"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4311,19 +4019,19 @@
     },
     {
       "path": "dist/js/i18n/team/ar.js",
-      "sha": "cc353e5c24ea96e4e438b20072cbb67e00eb5c14"
+      "sha": "c6bec2d520ba78bae358a1e7631a157f007ee25f"
     },
     {
       "path": "dist/js/i18n/team/az.js",
-      "sha": "1126df3e34b39ab173b0b00699ae9261ba902874"
+      "sha": "1123d521544161f321cb2a10e781d8e1bceb67b3"
     },
     {
       "path": "dist/js/i18n/team/de.js",
-      "sha": "29954198db8aff01ed50796d7d94978de0ea80e0"
+      "sha": "2ee391e519dca00ff19545e69d505401487fea7b"
     },
     {
       "path": "dist/js/i18n/team/en.js",
-      "sha": "b130c7768dacd2b3bcad10d02e193de34ed802da"
+      "sha": "1515d83696a5cfe1d876cdc84d88e7fcaf36d430"
     },
     {
       "path": "dist/js/i18n/team/index.js",
@@ -4331,19 +4039,19 @@
     },
     {
       "path": "dist/js/i18n/team/kk.js",
-      "sha": "aefaaf80f8628af20876629f130de25a3a8b25ba"
+      "sha": "d0a17b62d527785cdf39d5c3aa9055e30dc893f9"
     },
     {
       "path": "dist/js/i18n/team/ru.js",
-      "sha": "2765b8a6b4bb63fa5ae48614f00c8656cb1c214b"
+      "sha": "9f13ab6599c1af6cab21302dabbb7422a3bf3ea7"
     },
     {
       "path": "dist/js/i18n/team/tg.js",
-      "sha": "44fdfe190e67a3082adbabb47d412a807b64f95e"
+      "sha": "c50654f3a342998ad7c85a273ec70506450ea194"
     },
     {
       "path": "dist/js/i18n/team/uz.js",
-      "sha": "29daeef2823e66934291f3a1e88ae9e3ce730564"
+      "sha": "f4ba3b539719342c5f48d5ec3c5127f23b97e74c"
     },
     {
       "path": "dist/js/i18n/tg.js",
@@ -5071,7 +4779,7 @@
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "c997626b9b566265aff0a5577741658ca31395f3"
+      "sha": "c89f8be875f177d69515b399c5be92210f122def"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5583,7 +5291,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "8e1e2b0e5db01a13ab829313ac35c5fcd378d2c6"
+      "sha": "2c7853db4f81e5c00b70d0de2f6912ad3dbd8ce7"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6155,7 +5863,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "96c29bb3a8d087cac667933ebab832d14ca4c7f4"
+      "sha": "f4ea94ae5bcfbacecb7230fd547fb48565a445d9"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6339,7 +6047,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "07bf107253d85ded25f5e0638042153310ded37f"
+      "sha": "73f2b6a58d1ab50c296d069f1aee5c00417529fa"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6699,7 +6407,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "a68b8d399df3d19985a236cf204042f23cd94d2f"
+      "sha": "ac4484ff45916499f42dc2dabf22d0ff53414b27"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6915,7 +6623,7 @@
     },
     {
       "path": "mobile/scripts/build-web-update.mjs",
-      "sha": "4b7bb199d6ba926bda071236d8ed8b018e80ca95"
+      "sha": "6e6060a06236b562d7852caea6e1ee806ce7c89f"
     },
     {
       "path": "mobile/scripts/check-web-update.py",
@@ -6975,7 +6683,7 @@
     },
     {
       "path": "mobile/scripts/sync-web.mjs",
-      "sha": "55008ab9d57e5f59040b68238d003223c221c78a"
+      "sha": "11a2b5889c0b5fcdbad6b815d7bb63269b43c0f5"
     },
     {
       "path": "mobile/scripts/test-play-signing.mjs",
@@ -7015,7 +6723,7 @@
     },
     {
       "path": "mobile/tests/licenses.mjs",
-      "sha": "1df514f0d0b214d3e93db62d1ddb0d0ed10ebee0"
+      "sha": "3bf8a53c33d531553f3d250f540f50e89e8366d1"
     },
     {
       "path": "mobile/tests/platform-licenses.mjs",
@@ -8095,7 +7803,7 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "927fdbd8158c88d8f47808674a0937ea9c1d9b14"
+      "sha": "447f965480609236698984dcca947c0e2545a64a"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -8187,7 +7895,7 @@
     },
     {
       "path": "scripts/check-settings-resume.mjs",
-      "sha": "745d4cbd34222ab718b9760847e2777a29f4663a"
+      "sha": "01e400a565ef0bdebd46b88f9641cfaf6ec91405"
     },
     {
       "path": "scripts/check-settings.mjs",
@@ -8431,7 +8139,7 @@
     },
     {
       "path": "scripts/check-team-language.mjs",
-      "sha": "ff668c467f5d95f6d866e993236e8f54d8b3c3e2"
+      "sha": "e866d993a7c214466eb73ed11461f6bf07878da1"
     },
     {
       "path": "scripts/check-team-news-placement.mjs",
@@ -8559,7 +8267,7 @@
     },
     {
       "path": "supabase/config.toml",
-      "sha": "73699f781b1587112d04ca263c7a8d5fdccf212f"
+      "sha": "c7d3dd38cdbaf1f0c92b6a1e0609b7734fc958a1"
     },
     {
       "path": "supabase/error-summary-schema.sql",
@@ -9304,6 +9012,198 @@
     {
       "path": "tests/support/check-unlink.cjs",
       "sha": "3882645ac7dd7b3ec4a2461f022ee742152ecb43"
+    },
+    {
+      "path": "dist/js/radio-live.js",
+      "sha": "f91360a8f3ddac0edc7f8a9f704f281cca28ce1a"
+    },
+    {
+      "path": "scripts/check-radio-live.mjs",
+      "sha": "dc06c0d4e77f27e3f91113cd59ee6c298f73b6a6"
+    },
+    {
+      "path": "supabase/migrations/20261215205510_radio_listener_quiz.sql",
+      "sha": "c28a5bea36a6329f23f3299c30cfe9ed19b8458c"
+    },
+    {
+      "path": "supabase/functions/radio-quiz/core.mjs",
+      "sha": "dd3ad69bca3d5950cf4eb669626a7229cbc0f4b5"
+    },
+    {
+      "path": "supabase/functions/radio-quiz/index.ts",
+      "sha": "3f7ca38dd407fbeeb26fe846b812ce2227919fa0"
+    },
+    {
+      "path": "dist/js/radio-station.js",
+      "sha": "e03c0f43fb55cdbc80970b3d69237c1d8f23f923"
+    },
+    {
+      "path": "scripts/check-radio-station.mjs",
+      "sha": "2f8e2b18e896792675799735bbf7ba30ee612cea"
+    },
+    {
+      "path": "dist/js/radio-host.js",
+      "sha": "7ef0316d6e09b854f0ff0e9ccc544c0be9c94be5"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a1.mp3",
+      "sha": "1c8bce2ec4ee3a23b97a0bbcbc0771c9843c428a"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a2.mp3",
+      "sha": "95da51759b1a29ba7441015db71226ed2e81aafa"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a3.mp3",
+      "sha": "b80610d68045ebf5d9fea32987580b823f2f2ebf"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a4.mp3",
+      "sha": "9c6811b0143de892c411bf9f7b21a65ca90e651f"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a5.mp3",
+      "sha": "938a2090bff837c0f8da14ff3636f945562c52ff"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-asr.mp3",
+      "sha": "06a40f858ad56182645becdd932dd1f772dcffa2"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-dhuhr.mp3",
+      "sha": "327ec881e82c916494f6ffa9c848a5520ecdf449"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-fajr.mp3",
+      "sha": "cfc7a8151230206e46d685f8d4a3b6c11dc59f53"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-isha.mp3",
+      "sha": "33e82bf48d3b0e5f31b1046120aa0f2645d593b3"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-maghrib.mp3",
+      "sha": "298edeccdd1f8832527bc09ca3aabbd09b18aa2e"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-evening.mp3",
+      "sha": "949ddac7c791e44239e94e4fbb1ff528be0dee15"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-friday.mp3",
+      "sha": "abe3d3fe7a6eb47c1f83b7d508751908dd82187c"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-intro.mp3",
+      "sha": "6d980dba93e2f25e049444549f8451522cd906c1"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-morning.mp3",
+      "sha": "04707f6d8da6ea0383fbf81aebcf37927ae82929"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q1.mp3",
+      "sha": "e641621a40631f889a706c5a6f2fedeeb6d063a1"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q2.mp3",
+      "sha": "8305781a60448ae2c83af79ce2a4fefd75eb4146"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q3.mp3",
+      "sha": "8d0b7df86fc7aa8c709024dda02b7e76d9975dd0"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q4.mp3",
+      "sha": "a969529508fc65cbd183ae77c862e281115aef78"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q5.mp3",
+      "sha": "fe33bce1d980dd6c305fd79e0073d1de5bb124fd"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station.mp3",
+      "sha": "398faaa830f89f14827628f5f6356ee717b3a676"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a1.mp3",
+      "sha": "fc9beb5ed0a482df8bf3ed76d3fd11835129f300"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a2.mp3",
+      "sha": "179e84e01da73b379f9d4ba38c56d5d5595ba3df"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a3.mp3",
+      "sha": "8a3224a12a05ba785c9678337cd7b1cf9d30ce67"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a4.mp3",
+      "sha": "e67bfeb7335a547f6e4c8cf2a27356ebcb89f03b"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a5.mp3",
+      "sha": "5cae8390a23b73fa309f05e97683408b2920b70f"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-asr.mp3",
+      "sha": "f04dc73de600665289695ec2c25ebba50acdcc2c"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-dhuhr.mp3",
+      "sha": "75c729240eaa15966bfa22d003cad455b99a0d61"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-fajr.mp3",
+      "sha": "edf3c60dcc51dd48ad08b73f3af1baacf4f37add"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-isha.mp3",
+      "sha": "8f8cee735b535ce7e4b74c1718645b340481c33e"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-maghrib.mp3",
+      "sha": "8bc72b4245d37f9f87dee8713bf67695a3636507"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-evening.mp3",
+      "sha": "b6f0566bf068c9e5e33c42ea9528d643603ece49"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-friday.mp3",
+      "sha": "ba43b24f4310021ff26b736937a479c121b762a1"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-intro.mp3",
+      "sha": "6f47e8d5138fa21e98787dab5e825ac3c37ea4d8"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-morning.mp3",
+      "sha": "d653a3c6b718b88d854f127ab228859219fd1b3a"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q1.mp3",
+      "sha": "f055a6eb8da119433b9d5c348a27062ecc67c9f4"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q2.mp3",
+      "sha": "52b9782393d31043397dfd6545eb146544dcb102"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q3.mp3",
+      "sha": "4fd795398f985728e6097e23fe2f368a4eddf169"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q4.mp3",
+      "sha": "cc1ee19a807f6b4783151966f618c29ea90a714d"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q5.mp3",
+      "sha": "959940a2ab24ba59ce52e3de866a8e14076420f7"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station.mp3",
+      "sha": "767920dc451f0c507f3cf4ceb766eab12632c044"
     }
   ]
 }

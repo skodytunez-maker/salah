@@ -17,13 +17,13 @@ const city=Object.freeze({name:'Тюмень',latitude:57.1522,longitude:65.5272
 const host=doc.createElement('main');doc.body.append(host);
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 const fix=(latitude,longitude,accuracy=10)=>({coords:{latitude,longitude,accuracy},timestamp:clock});
-const mount=(options={})=>mountQibla(host,{city,environment,haptics:()=>false,locationOptions:{geolocation,getPosition,allowed:()=>true,now:()=>clock},mountMap:(element,options)=>{const row={element,options,positions:[],destroyed:false};maps.push(row);return{setPosition:p=>{row.positions.push(p);return true;},destroy(){row.destroyed=true;}};},...options});
+const mount=(options={})=>mountQibla(host,{city,environment,haptics:()=>false,locationOptions:{geolocation,getPosition,permissions:{query:async()=>({state:'granted'})},allowed:()=>true,now:()=>clock},mountMap:(element,options)=>{const row={element,options,positions:[],destroyed:false};maps.push(row);return{setPosition:p=>{row.positions.push(p);return true;},destroy(){row.destroyed=true;}};},...options});
 const expected=p=>Math.round(bearing(p.coords.latitude,p.coords.longitude))%360+'°';
 const angle=()=>host.querySelector('.qibla-bearing').textContent;
 function align(p){assert.equal(typeof sensor,'function');const heading=(bearing(p.coords.latitude,p.coords.longitude)-magneticDeclination(p.coords.latitude,p.coords.longitude)+360)%360;sensor({webkitCompassHeading:heading,webkitCompassAccuracy:5,beta:0,gamma:0});clock+=40;for(const[id,fn]of[...frames]){frames.delete(id);fn(clock);}assert.ok(host.querySelector('#qibla-stage').classList.contains('is-aligned'),'Bearing and magnetic correction both use the device coordinates');}
 
 assert.equal(requests.length,0,'Import/startup does not request GPS');
-let ui=mount();assert.equal(requests.length,1,'Opening Qibla starts a current-device fix');assert.match(host.querySelector('.qibla-location').textContent,/Центр выбранного города/);assert.equal(host.querySelector('#qibla-locate').disabled,true);
+let ui=mount();await flush();assert.equal(requests.length,1,'Opening Qibla starts a current-device fix');assert.match(host.querySelector('.qibla-location').textContent,/Центр выбранного города/);assert.equal(host.querySelector('#qibla-locate').disabled,true);
 const first=fix(55.7558,37.6173,18);requests.at(-1).resolve(first);await flush();assert.equal(angle(),expected(first));assert.notEqual(angle(),Math.round(bearing(city.latitude,city.longitude))+'°');assert.match(host.querySelector('.qibla-location').textContent,/Ваше местоположение/);assert.match(host.querySelector('#qibla-location-state').textContent,/±18 м/);assert.equal(watches.size,1);align(first);
 const oldWatch=[...watches.values()][0];clock+=1000;const moved=fix(40.7128,-74.006,7);oldWatch.ok(moved);await flush();assert.equal(angle(),expected(moved));align(moved);
 clock+=1000;const poor=fix(40.713,-74.0062,700);oldWatch.ok(poor);assert.match(host.querySelector('.qibla-location').textContent,/Приблизительное/);assert.match(host.querySelector('#qibla-location-state').textContent,/±700 м/);
@@ -33,14 +33,14 @@ const mapRetry=maps.at(-1).options.getPosition();assert.equal(watches.size,0);as
 host.querySelector('#qibla-map-toggle').click();await flush();assert.equal(maps.at(-1).destroyed,true);assert.equal(angle(),expected(mapFix),'Returning to compass retains actual coordinates');align(mapFix);
 const html=host.innerHTML;ui.destroy();assert.equal(watches.size,0);assert.equal(sensor,null);assert.equal(frames.size,0);assert.equal(timers.size,0);oldWatch.ok(fix(0,0,1));await flush();assert.equal(host.innerHTML,html,'A late old watch cannot redraw a destroyed Qibla');
 
-ui=mount();requests.at(-1).reject({code:1});await flush();assert.match(host.querySelector('.qibla-location').textContent,/Центр выбранного города: Тюмень/);assert.match(host.querySelector('#qibla-location-state').textContent,/Доступ к местоположению закрыт/);assert.equal(host.querySelector('#qibla-locate').disabled,false,'Permission denial leaves an explicit retry');
+ui=mount();await flush();requests.at(-1).reject({code:1});await flush();assert.match(host.querySelector('.qibla-location').textContent,/Центр выбранного города: Тюмень/);assert.match(host.querySelector('#qibla-location-state').textContent,/Доступ к местоположению закрыт/);assert.equal(host.querySelector('#qibla-locate').disabled,false,'Permission denial leaves an explicit retry');
 host.querySelector('#qibla-locate').click();requests.at(-1).reject({code:3});await flush();assert.match(host.querySelector('#qibla-location-state').textContent,/свежую точку вовремя/);assert.equal(angle(),Math.round(bearing(city.latitude,city.longitude))+'°');ui.destroy();
 const beforeRestricted=requests.length;ui=mount({locationOptions:{geolocation,getPosition,allowed:()=>false}});await flush();assert.equal(requests.length,beforeRestricted,'Restricted/Families mode never asks for current coordinates');assert.equal(host.querySelector('#qibla-locate').disabled,true);ui.destroy();
 
-ui=mount({city:null});assert.equal(ui.controller,null);const noCityFix=fix(48.8566,2.3522,12);requests.at(-1).resolve(noCityFix);await flush();assert.equal(angle(),expected(noCityFix),'A city is not required for current-device Qibla');assert.equal(host.querySelector('#qibla-city').hidden,true);assert.ok(ui.controller);align(noCityFix);
-hidden=true;doc.dispatchEvent(new w.Event('visibilitychange'));assert.equal(watches.size,0,'Hidden Qibla stops location tracking');hidden=false;doc.dispatchEvent(new w.Event('visibilitychange'));const resume=requests.at(-1);assert.equal(resume.options.signal.aborted,false);clock+=1000;const returned=fix(48.857,2.353,8);resume.resolve(returned);await flush();assert.equal(angle(),expected(returned));ui.destroy();
+ui=mount({city:null});await flush();assert.equal(ui.controller,null);const noCityFix=fix(48.8566,2.3522,12);requests.at(-1).resolve(noCityFix);await flush();assert.equal(angle(),expected(noCityFix),'A city is not required for current-device Qibla');assert.equal(host.querySelector('#qibla-city').hidden,true);assert.ok(ui.controller);align(noCityFix);
+hidden=true;doc.dispatchEvent(new w.Event('visibilitychange'));assert.equal(watches.size,0,'Hidden Qibla stops location tracking');hidden=false;doc.dispatchEvent(new w.Event('visibilitychange'));await flush();const resume=requests.at(-1);assert.equal(resume.options.signal.aborted,false);clock+=1000;const returned=fix(48.857,2.353,8);resume.resolve(returned);await flush();assert.equal(angle(),expected(returned));ui.destroy();
 
-const departing=mount(),oldRequest=requests.at(-1);departing.destroy();assert.equal(oldRequest.options.signal.aborted,true);const entered=mount(),newRequest=requests.at(-1),beforeLate=[angle(),host.querySelector('.qibla-location').textContent,host.querySelector('#qibla-location-state').textContent];oldRequest.resolve(fix(-33.8688,151.2093,1));await flush();assert.deepEqual([angle(),host.querySelector('.qibla-location').textContent,host.querySelector('#qibla-location-state').textContent],beforeLate,'A late initial fix from the previous visit cannot win after reentry');clock+=1000;const newest=fix(52.52,13.405,5);newRequest.resolve(newest);await flush();assert.equal(angle(),expected(newest));entered.destroy();
+const departing=mount();await flush();const oldRequest=requests.at(-1);departing.destroy();assert.equal(oldRequest.options.signal.aborted,true);const entered=mount();await flush();const newRequest=requests.at(-1),beforeLate=[angle(),host.querySelector('.qibla-location').textContent,host.querySelector('#qibla-location-state').textContent];oldRequest.resolve(fix(-33.8688,151.2093,1));await flush();assert.deepEqual([angle(),host.querySelector('.qibla-location').textContent,host.querySelector('#qibla-location-state').textContent],beforeLate,'A late initial fix from the previous visit cannot win after reentry');clock+=1000;const newest=fix(52.52,13.405,5);newRequest.resolve(newest);await flush();assert.equal(angle(),expected(newest));entered.destroy();
 
 // Exercise the real flat-map fallback too, rather than only stubbing its loader.
 const{mountQiblaMap:mountFlatMap}=await import('../dist/js/qibla-map-fallback.js');
@@ -55,6 +55,23 @@ host.querySelector('#qibla-map-city').click();assert.match(host.querySelector('#
 host.querySelector('#qibla-map-locate').click();const flatLate=flatRequest,flatHtml=host.innerHTML;flat.destroy();assert.equal(flatLate.options.signal.aborted,true);flatLate.resolve(newest);await flush();assert.equal(host.innerHTML,flatHtml);assert.equal(flatRemoved,true);assert.equal(flatLayers.size,0);
 const flatNoCity=mountFlatMap(host,{position:first,loadLibrary:async()=>L});await flush();assert.ok([...flatLayers].some(row=>row.kind==='origin'));flatNoCity.setPosition(null);assert.equal([...flatLayers].filter(row=>['origin','accuracy','ray','arrow'].includes(row.kind)).length,0,'Flat fallback clears an unavailable device position without a saved city');assert.match(host.querySelector('#qibla-map-status').textContent,/Текущее место не определено/);flatNoCity.destroy();
 
+
+for(const state of ['prompt','denied','missing','failure']){
+ const n=requests.length;
+ const permissions=state==='missing'?null:{query:async({name})=>{assert.equal(name,'geolocation');if(state==='failure')throw Error('unsupported');return {state};}};
+ const manual=mount({locationOptions:{geolocation,getPosition,permissions,allowed:()=>true}});
+ await flush();assert.equal(requests.length,n,'No GPS request at entry: '+state);
+ assert.match(host.querySelector('.qibla-location').textContent,/Центр выбранного города/);
+ hidden=true;doc.dispatchEvent(new w.Event('visibilitychange'));hidden=false;doc.dispatchEvent(new w.Event('visibilitychange'));
+ await flush();assert.equal(requests.length,n,'No repeat prompt on resume: '+state);
+ host.querySelector('#qibla-locate').click();assert.equal(requests.length,n+1);
+ requests.at(-1).resolve(first);await flush();assert.equal(angle(),expected(first));manual.destroy();
+}
+let finishCheck;
+const beforeCheck=requests.length;
+const interrupted=mount({locationOptions:{geolocation,getPosition,permissions:{query:()=>new Promise(resolve=>finishCheck=resolve)},allowed:()=>true}});
+interrupted.destroy();finishCheck({state:'granted'});await flush();assert.equal(requests.length,beforeCheck,'Late grant after leaving Qibla cannot start GPS');
+console.log('PASS: silent entry and resume, manual request, missing Permissions API and cancelled permission check.');
 assert.equal(JSON.stringify(city),originalCity,'GPS never changes the saved prayer-city object');assert.equal(w.localStorage.length,0,'Coordinates are not persisted in local storage');
 for(const path of ['dist/js/qibla.js','dist/js/qibla-access.js','dist/js/qibla-map.js','dist/js/qibla-map-fallback.js']){const source=await fs.readFile(new URL('../'+path,import.meta.url),'utf8');assert.doesNotMatch(source,/\b(?:fetch|updateSettings|writeState|setItem|sendBeacon)\s*\(|supabase|selectedCity|owner-access/,'Current coordinates stay inside the Qibla view: '+path);}
 console.log('PASS: fresh entry GPS, actual-coordinate bearing+magnetic correction, live accuracy/watch movement, map/compass sharing, honest denied/timeout/city fallback, restricted mode, no-city operation, hidden/exit/reentry cancellation and no coordinate persistence or upload.');
