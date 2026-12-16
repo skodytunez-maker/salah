@@ -1,7 +1,33 @@
 const sites=new Set(['https://skodytunez-maker.github.io','capacitor://localhost','http://localhost','https://localhost']);
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const keys=(obj,allowed)=>!!obj&&typeof obj==='object'&&Object.keys(obj).every(k=>allowed.includes(k));
+// Compact day plans fit the same bounded request as a legacy short draft.
+// Persist expanded tracks so listeners need neither a planner nor a new API.
+function expandDay(b){
+ if(!keys(b,['action','hours','voices','slots'])||b.action!=='start'||![3,6,12,24].includes(b.hours)||
+    !Array.isArray(b.voices)||!b.voices.length||b.voices.length>100||
+    !b.voices.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_.-]{1,90}$/.test(id))||
+    new Set(b.voices).size!==b.voices.length||!Array.isArray(b.slots)||b.slots.length>1400)return false;
+ const seen=new Set(),tracks=[];
+ let ms=4833,hour=3600000,long=false;
+ for(const slot of b.slots){
+  if(!Array.isArray(slot)||slot.length!==3||!slot.every(Number.isSafeInteger)||ms>=86400000)return false;
+  const [voice,surah,length]=slot,reciter=b.voices[voice],key=voice+':'+surah;
+  if(!reciter||seen.has(key)||tracks.at(-1)?.reciter===reciter||length<10000)return false;
+  if(surah>=2&&surah<=4){
+   if(long||length>10800000||ms+length>86400000)return false;
+   long=true;
+  }else if(surah<50||surah>114||length>300000)return false;
+  seen.add(key);tracks.push({reciter,surah,duration:length/1000});
+  ms+=length;
+  if(ms>=hour){hour=(Math.floor(ms/3600000)+1)*3600000;ms+=2403;}
+ }
+ if(ms<86400000)return false;
+ b.tracks=tracks;
+ return true;
+}
 function valid(b){
+ if(b?.action==='start'&&'slots' in b)return expandDay(b);
  if(!b)return false;
  if(b.action==='state'||b.action==='headline')return keys(b,['action']);
  if(b.action==='duration')return keys(b,['action','id','hours','previousHours'])&&typeof b.id==='string'&&uuid.test(b.id)&&

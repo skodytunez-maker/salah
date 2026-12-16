@@ -143,7 +143,7 @@ try{
  t+=1000;stationClock.times={Isha:t+2000};tick();t+=2000;tick();
  assert.match(audio.src,/Muhammad_Ramadan/,'The enabled adhan actually starts');
  studio.dispose();
- // Local Tahajjud plays only between full readings, independent of home settings.
+ // Local Tahajjud follows the city even during a long shared reading.
  const nightFile=await readFile(new URL('../dist/assets/radio-host/clear-tahajjud.mp3',import.meta.url));
  assert.ok(nightFile.length>40000);
  for(const mode of ['overnight','already','off','missing','late','before','evening','error']){
@@ -162,26 +162,58 @@ try{
   live.setBroadcast({id,elapsed:4.833,vocals:[],tracks:[{...surah,duration:50}]});
   const play=el('[data-track=stream]');play.click();audio.duration=50;audio.onloadedmetadata();
   const initial=played.length;
-  t+=20000;audio.currentTime=20;tick();assert.equal(played.length,initial,'No mid-surah speech');
-  t+=30000;audio.currentTime=50;audio.onended();
+  t+=18000;audio.currentTime=18;tick();
+  t+=2000;audio.currentTime=20;tick();
   if(['overnight','evening','error'].includes(mode)){
    assert.match(audio.src,/clear-tahajjud.mp3$/,mode);
    assert.match(el('[data-title]').textContent,/Тахаджуд/);
    if(mode==='error')audio.onerror();
    else{
     t+=6100;audio.currentTime=6.1;audio.onended();audio.onloadedmetadata();
-    assert.equal(audio.currentTime,0,'Preserve the first words of the following surah');
-    live.syncBroadcast(id,60.933);tick();assert.equal(audio.currentTime,0);
-    t+=50000;audio.currentTime=50;audio.onended();
+    assert.ok(Math.abs(audio.currentTime-26.1)<.01,'Rejoin current live audio after the local cue');
+    live.syncBroadcast(id,30.933);tick();assert.ok(Math.abs(audio.currentTime-26.1)<.01);
+    t+=23900;audio.currentTime=50;audio.onended();
     assert.equal(played.slice(initial).filter(s=>s.includes('tahajjud')).length,1);
     play.click();play.click();audio.onloadedmetadata();
-    assert.ok(Math.abs(audio.currentTime-6.1)<.01,'Rejoin actual live position on restart');
+    assert.ok(Math.abs(audio.currentTime)<.01,'Rejoin actual live position on restart');
    }
   }
   assert.equal(audio.src,'reading',mode);
   live.dispose();
  }
  console.log('PASS local Tahajjud before/after midnight, disabled voice, missing data, duplicate, error and live rejoin');
+ // Same broadcast instant and MP3, different local calendars. Synthetic city schedules.
+ const stamp=Date.parse('2026-12-18T10:00:00Z');
+ for(const [key,times,pattern] of [
+  ['friday',{Asr:stamp-20*min,Maghrib:stamp+60*min},/clear-friday/],
+  ['before',{Isha:stamp+5*min},/warm-before-isha/],
+  ['morning',{Fajr:stamp-5*min},/warm-morning/],
+  ['evening',{Maghrib:stamp-5*min},/warm-evening/],
+  ['adhan',{Isha:stamp},/Muhammad_Ramadan/],
+  ['tahajjud',{Fajr:stamp+6*60*min},/clear-tahajjud/]
+ ]){
+  for(const [zone,shift] of [['Asia/Yekaterinburg',0],['Europe/Moscow',120*min]]){
+   win.localStorage.clear();t=stamp-1000;
+   const local={date:'2026-12-18',city:zone,zone,format:String,
+    yesterday:{Maghrib:stamp-12*60*min+shift},
+    times:Object.fromEntries(Object.entries(times).map(([k,v])=>[k,v+shift]))};
+   const live=mountRadioStation(el('main'),{listener:true,host:{voice:()=>'warm',stop(){}},
+    allowed:()=>true,readClock:()=>local,now:()=>t,createAudio:()=>audio});
+   live.setBroadcast({id:'common',elapsed:1204.833,vocals:[],tracks:[{...surah,duration:7600}]});
+   el('[data-track=stream]').click();audio.duration=7600;audio.onloadedmetadata();
+   assert.equal(audio.src,'reading');const count=played.length;
+   t=stamp;audio.currentTime=1201;tick();tick();
+   if(shift){assert.equal(audio.src,'reading');assert.equal(played.length,count);}
+   else{
+    assert.match(audio.src,pattern,key);assert.equal(played.length,count+1);
+    t+=6000;audio.currentTime=6;audio.onended();audio.onloadedmetadata();
+   }
+   assert.equal(audio.src,'reading');
+   assert.ok(Math.abs(audio.currentTime-(shift?1201:1207))<.01,key);
+   live.dispose();
+  }
+ }
+ console.log('PASS city-specific announcements on a shared long surah and immediate rejoin');
  // The ordinary alarm preference must not silence any of the five live calls.
  for(const key of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){
   win.localStorage.clear();t=at-90000;

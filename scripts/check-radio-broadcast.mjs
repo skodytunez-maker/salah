@@ -342,6 +342,29 @@ await service.dispatch(state.live.id);
 assert.equal(pushes.length,1);assert.equal(pushes[0].payload.kind,'radio-start');assert.ok(pushes[0].ttl<=300&&pushes[0].ttl>0);
 await service.alerts({...device,enabled:false});
 await service.dispatch(state.live.id);assert.equal(pushes.length,1);
+// Send a real local day through the same HTTP validation and PostgreSQL JSON path.
+const {planRadioDay}=await import('../dist/js/radio-candidates.js');
+const {packRadioDay}=await import('../dist/js/radio-broadcast.js');
+const dayIndex=JSON.parse(await readFile(new URL('../dist/data/quran-index.json',import.meta.url)));
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async()=>Response.json(dayIndex);
+try{await (await import('../dist/js/quran-data.js')).loadIndex();}finally{globalThis.fetch=originalFetch;}
+const dayTracks=planRadioDay(dayIndex,{startedAt:Date.UTC(2026,11,16,16),zone:'Asia/Yekaterinburg',hours:3,seed:18});
+const dayRequest={action:'start',hours:3,...packRadioDay(dayTracks)};
+assert.equal((await post(dayRequest,false)).status,403);
+for(const slots of [[],dayRequest.slots.slice(0,20),[[99,88,16000],...dayRequest.slots],
+ [dayRequest.slots[0],...dayRequest.slots],[[0,60,6500000],...dayRequest.slots]]){
+ assert.equal((await post({...dayRequest,slots})).status,400);
+}
+const running=(await request({action:'state'})).live;
+if(running)await request({action:'stop',id:running.id});
+const opened=(await request(dayRequest)).live;
+assert.deepEqual(opened.tracks,dayTracks.map(({reciter,surah,duration})=>({reciter,surah,duration})));
+const extended=(await request({action:'duration',id:opened.id,hours:24,previousHours:3})).live;
+assert.deepEqual(extended.tracks,opened.tracks);
+assert.equal(extended.startedAt,opened.startedAt);
+assert.deepEqual((await request({action:'state'})).live.tracks,opened.tracks);
+console.log('PASS local 3h to 24h extension, compact payload, server validation and full shared track order');
 await db.close();
 const sw=await readFile(new URL('../dist/sw.js',import.meta.url),'utf8');
 let push,deliveries=[];

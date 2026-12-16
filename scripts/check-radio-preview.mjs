@@ -6,7 +6,7 @@ import{reciterIsAvailable,visibleReciters}from '../dist/js/quran-reciters.js';
 import*as teamUi from '../dist/js/team-ui.js';
 import{subscribeLanguage,translateUi}from '../dist/js/i18n.js';
 import{uiLeaf,setUiMessage}from '../dist/js/ui.js';
-import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack}from '../dist/js/radio-candidates.js';
+import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths}from '../dist/js/radio-candidates.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
@@ -48,7 +48,7 @@ const context=vm.createContext({prepareRadioState:()=>{preloads++;return null;},
  loadIndex:async()=>{loads++;return index;},audioUrl,reciterInfo,reciterHasSurah,reciterRecording,
  quranPlayback:{start:async()=>{played++;}},reciterImageUrl:p=>'./'+p,
  esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
- RADIO_VOICES,radioCandidateBatch,measureRadioTrack,shuffleRadio,selectRadioProgram,measureRadioCandidates,probeRadioDuration,radioQuizQuestions,initialRadioQuiz,stepRadioQuiz,
+ RADIO_VOICES,radioCandidateBatch,measureRadioTrack,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths,shuffleRadio,selectRadioProgram,measureRadioCandidates,probeRadioDuration,radioQuizQuestions,initialRadioQuiz,stepRadioQuiz,
  setInterval:fn=>{timers.add(fn);return fn;},clearInterval:fn=>timers.delete(fn)});
 vm.runInContext(source.replace(/^import[^\n]*\n/gm,'').replace(/export /g,''),context);
 const oldStarter=JSON.parse(source.match(/const starter=(\[.*\]);/)[1]).map(([surah,_,duration])=>({surah,duration,reciter:surah%2?'ar.mahermuaiqlycontinuous':'ar.alafasycontinuous'}));
@@ -127,7 +127,14 @@ owner=true;let holdProbes=true,probeCalls=0;
 await context.showRadioPreview(host,{probe:async(_url,signal)=>{probeCalls++;if(!holdProbes)return 60;return new Promise(resolve=>signal.addEventListener('abort',()=>resolve(null),{once:true}));}});
 const operationTabs=[...host.querySelectorAll('[data-radio-tab]')];
 host.querySelector('[data-radio-tab="program"]').click();
-assert.equal(host.querySelectorAll('[data-programme] li').length,35);
+assert.equal(host.querySelectorAll('[data-programme] li').length,48);
+assert.match(host.querySelector('.radio-draw').textContent,/52 из 78/);
+const firstPage=host.querySelector('[data-programme] ol').textContent;
+assert.match(firstPage,/\d\d:\d\d:\d\d/);
+host.querySelector('[data-page="1"]').click();
+assert.notEqual(host.querySelector('[data-programme] ol').textContent,firstPage);
+host.querySelector('[data-page="-1"]').click();
+assert.equal(host.querySelector('[data-programme] ol').textContent,firstPage);
 assert.equal(host.querySelector('[data-programme] [aria-current]'),null);
 host.querySelector('[data-build]').click();
 const busyButton=host.querySelector('[data-build]');assert.equal(busyButton.disabled,true);assert.equal(busyButton.getAttribute('aria-busy'),'true');assert.ok(busyButton.textContent.includes('Подбираем'));assert.ok(host.querySelector('[data-radio-progress]'));const startedCalls=probeCalls;busyButton.click();assert.equal(probeCalls,startedCalls,'A repeated tap cannot start another metadata scan');
@@ -137,7 +144,7 @@ host.querySelector('[data-cancel]').click();await new Promise(resolve=>setImmedi
 holdProbes=false;host.querySelector('[data-build]').click();await new Promise(resolve=>setTimeout(resolve,50));assert.ok(host.querySelector('.radio-program-summary'));
 const times=Array.from(host.querySelectorAll('.radio-tracks li > span[dir=ltr]'),node=>node.textContent);
 assert.ok(times.length>0);
-assert.equal(times.length,host.querySelector('.radio-tracks').children.length);
+assert.equal(times.length,host.querySelector('.radio-program .radio-tracks').children.length);
 // The fixture is one minute per file. Verse-based reciters have multiple files per surah.
 assert.ok(times.every(time=>/^[1-4]:00$/.test(time)));
 assert.equal(host.querySelector('.radio-program-summary strong').textContent,times.reduce((sum,time)=>sum+parseInt(time,10),0)+':00');

@@ -27,10 +27,15 @@ export function prepareRadioState(win,request=send){
   .then(state=>({state,at:Date.now()}),error=>({error})).finally(()=>win.clearTimeout(timer));
  return {result,cancel:()=>task.abort()};
 }
-export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request=send,studioFactory=mountStudio,opening=null}){
+export function packRadioDay(tracks){
+ const voices=[...new Set(tracks.map(t=>t.reciter))];
+ return {voices,slots:tracks.map(t=>[voices.indexOf(t.reciter),t.surah,Math.round(t.duration*1000)])};
+}
+export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepareDay,request=send,studioFactory=mountStudio,opening=null}){
  const doc=root.ownerDocument,win=doc.defaultView;
  const panel=doc.createElement('section'),items=station.vocals();
  const draft=staff&&read(win,draftKey);
+ let clockOffset=0;
  let duration=hours.includes(draft?.hours)?draft.hours:24;
  const vocalsPaused=true; // Staff can still preview recordings. Preserve the saved selection.
  const selected=new Set(items.map(t=>t.id).filter(id=>!Array.isArray(draft?.vocals)||draft.vocals.includes(id)));
@@ -119,6 +124,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  }
  function apply({live:next,now},monitor,roundTrip=0){
   if(!Number.isFinite(now))throw Error('clock');
+  clockOffset=now-Date.now();
   if(next&&next.endsAt<=now)next=null;
   const elapsed=next&&Math.max(0,(now-next.startedAt)/1000);
   const changedShow=next?.id!==live?.id;
@@ -138,7 +144,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
    }
    station.setBroadcast(next&&{...next,tracks,elapsed},monitor,!!revised);
    if(next&&changedShow)studio=studioFactory(panel,{station,staff,id:next.id,allowed:valid});
-  }else if(next)station.syncBroadcast?.(next.id,elapsed,roundTrip);
+  }else if(next)station.syncBroadcast?.(next.id,elapsed,roundTrip,next.hours);
   // An updated deadline for the same show must not restart audio.
   live=next;
   known=true;win.clearTimeout(expiry);
@@ -152,7 +158,10 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
   const body={action};
   if(action!=='state'){
    if(!staff||!known)return;
-   if(action==='start')Object.assign(body,{hours:duration,vocals:vocalsPaused?[]:[...selected],tracks:station.readings().map(({reciter,surah,duration})=>({reciter,surah,duration}))});
+   if(action==='start'&&prepareDay){
+    try{Object.assign(body,{hours:duration},packRadioDay(prepareDay(Date.now()+clockOffset,duration)));}
+    catch{status.innerHTML=teamLeaf('checkFailed');return;}
+   }else if(action==='start')Object.assign(body,{hours:duration,vocals:vocalsPaused?[]:[...selected],tracks:station.readings().map(({reciter,surah,duration})=>({reciter,surah,duration}))});
    else {
     if(!live)return;
     body.id=live.id;
@@ -234,7 +243,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  draw();sync();
  const clock=staff?win.setInterval(()=>{if(live&&!doc.hidden&&!stationPanel.hidden)showTiming();},1000):null;
  const timer=win.setInterval(check,30000);
- return {setParked(value){
+ return {draftHours:()=>duration,setParked(value){
   if(closed||parked===value)return;
   parked=value;controller?.abort();controller=null;pending=false;
   studio?.setParked?.(value);

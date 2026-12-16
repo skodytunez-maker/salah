@@ -160,3 +160,11 @@ await listen(15000,24.833,({click,wait,ready,expect,audio,calls})=>{
  assert.deepEqual(calls,['v1','v2','v3','two']);
 },multipart);
 console.log('PASS shared radio clock, delayed Listen, independent devices, clock correction, reconnect, pause, speech, rotation, hourly cue and verse boundaries');
+// A late listener can go straight to the correct verse without playing
+// the earlier files to discover their durations.
+await listen(15000,24.833,({click,wait,ready,expect,audio,calls})=>{
+ click();ready();expect('v2',5);
+ wait(2250);audio.currentTime=7.25;audio.onended();ready();expect('v3',0);
+ wait(2750);audio.currentTime=2.75;audio.onended();ready();expect('two',0);
+ assert.deepEqual(calls,['v2','v3','two']);
+},{...multipart,tracks:[{...multipart.tracks[0],verseSeconds:[15,7.25,2.75]},multipart.tracks[1]]});

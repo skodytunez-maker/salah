@@ -505,3 +505,12 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 .rs-studio .rs-broadcast.on-air .rb-action{background:none;border:1px solid #df989340;font-size:14px;min-height:44px}
 .radio-private .rb-recover{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .radio-private .rb-recover a{color:var(--gold,#efdaaf);padding-block:12px}
+
+.radio-running-order time.radio-track-number{flex:none;color:#e1c590;font-variant-numeric:tabular-nums;font-size:13px}
+.radio-paging{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:#c1cada;font-size:13px;font-variant-numeric:tabular-nums}
+.radio-paging button{width:48px;height:44px;background:#1f3048;border:1px solid #384861;border-radius:14px;color:#f2d69f;font-size:24px}
+.radio-paging button:disabled{opacity:.35}
+[dir=rtl] .radio-paging button{transform:scaleX(-1)}
+
+.radio-draw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 6px 6px;padding:0 0 12px;border-bottom:1px solid #334059;color:#bdc9dc;font-size:13px}
+.radio-draw strong{font-weight:600;color:#f1d59f;font-variant-numeric:tabular-nums}
