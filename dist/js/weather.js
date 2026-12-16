@@ -463,7 +463,8 @@ function renderUnifiedSky(scene,force=false){
   if(!result.sourceReady||!renderForeground(scene,cache,weather,haze))return fallback();
   if(haze)paintSeaHaze(front,result.skyHeight,cache.dayPlan.main.height*height/plane.height,haze,false);
   const gate=skyWeatherTarget.clouds>=.94||skyWeatherTarget.fog>=.78?0:result.skyVisibility;
-  const moonGate=skyWeatherTarget.clouds>=1||skyWeatherTarget.fog>=.78?0:(result.moonGate??gate);
+  const opaqueMoon=skyWeatherTarget.clouds>=1&&!(skyWeatherTarget.veil>.32&&result.style?.lunarHaze);
+  const moonGate=opaqueMoon||skyWeatherTarget.fog>=.78?0:(result.moonGate??gate);
   scene.style.setProperty('--scene-moon-visibility',String(moonGate));
   scene.style.setProperty('--scene-celestial-visibility',String(gate));scene.dataset.unifiedSky='ready';endSkyOpening(scene,true);animateClockFade();document.getElementById('weather-layer').dataset.unifiedSky='on';lastSkyDrawAt=now;lastSkyDrawCost=Math.max(0,performance.now()-now);return true;
  }catch{return fallback();}
@@ -482,7 +483,7 @@ function paintWeather(effect,now,weather,frame,home,scene){
  const fog=active&&view.kind==='fog',opaque=clouds>=.94;
  // Leaving Home only pauses its renderer. Keep its weather snapshot and any
  // real transition so returning never replays a clear-to-cloudy introduction.
- lastCloudCover=clouds;const weatherReset=home&&setSkyWeather({clouds,fog:fog?1:0,...(clouds&&view.veil?{veil:view.veil}:{})},scenePreview||!active||weatherPreview===null&&!settings.weather||reduced||!settings.transitions);
+ lastCloudCover=clouds;const weatherReset=home&&setSkyWeather({clouds,fog:fog?1:0,...(active&&view.veil?{veil:view.veil}:{})},scenePreview||!active||weatherPreview===null&&!settings.weather||reduced||!settings.transitions);
  prepareCloudTexture(scene,home&&!!skySurface?.valid&&scene.dataset.imagePending!=='true');
  scene.style.setProperty('--scene-sky-visibility',String(fog||opaque?0:Math.max(0,1-clouds*clouds*1.08)));
  // Without the cloud canvas, fade the Moon directly on the masked photo.
@@ -494,7 +495,7 @@ function paintWeather(effect,now,weather,frame,home,scene){
  scene.style.setProperty('--scene-direct-light',String(fog||opaque?0:1-clouds*.92));
  scene.style.setProperty('--scene-mist',fog?'.78':'0');
  if(scene.dataset.unifiedSky==='ready'&&(fog||opaque))scene.style.setProperty('--scene-celestial-visibility','0');
- if(scene.dataset.unifiedSky==='ready'&&(fog||clouds>=1))scene.style.setProperty('--scene-moon-visibility','0');
+ if(scene.dataset.unifiedSky==='ready'&&(fog||clouds>=1&&!(view.veil>.32)))scene.style.setProperty('--scene-moon-visibility','0');
  const wet=active&&moving?view.kind==='snow'?'snow':['rain','storm'].includes(view.kind)?'rain':'none':'none';
  if(wet!==previousWet){if(previousWet!=='none'&&moving)weatherTail[previousWet]=now+2500;previousWet=wet}
  effect.dataset.rain=moving&&(wet==='rain'||weatherTail.rain>now)?'on':'off';
@@ -558,13 +559,28 @@ function paintSky(scene,sky,now,render=true){
  const extra=phone?Math.min(.11,Math.max(0,(y-.25)*.32)+Math.max(0,y-.5)*.48)*height:0;
  scene.style.setProperty('--sky-sun-offset',-extra+'px');
  const moonLift=phone?Math.min(72,Math.max(24,height*.07)):0;
- skyProjected={...sky,sunLift:extra+moonLift,moonLift};
+ const lifted=phone?portraitMoon(sky,skyProjectionPlane,height,moonLift):sky;
+ const moonOffset=phone&&skyProjectionPlane?(lifted.moonY-sky.moonY)*skyProjectionPlane.height/100:0;
+ scene.style.setProperty('--sky-moon-offset',moonOffset+'px');
+ skyProjected={...sky,sunLift:extra+moonLift,moonLift:moonLift-moonOffset};
  const context=[skyProjectionKey,settings.wallpaper,settings.landmarkCity,settings.backgroundMode,settings.city?.latitude,settings.city?.longitude,previewOverride,previewStarted].join(':');
  const reset=previousSkyContext!==context||previousSkyTime===null||Math.abs(now-previousSkyTime)>5000||previousSky&&['sunX','moonX'].some(key=>Math.abs(projectedSky[key]-previousSky[key])>15);
  scene.classList.toggle('sky-reset',reset);previousSkyContext=context;previousSkyTime=now;previousSky=projectedSky;
  for(const key of ['sunX','sunY','sun','moonX','moonY','moon'])scene.style.setProperty('--sky-'+key,String(sky[key]));
  lastSkyHorizon=sky.horizonY||58;scene.style.setProperty('--sky-horizonY',String(lastSkyHorizon));
  if(render)renderUnifiedSky(scene,true);
+}
+// Reframe the Moon along a continuous portrait arc. The sky and its
+// cloud sampler use the same point. Preserve the skyline and real phase.
+function portraitMoon(sky,plane,height,lift){
+ if(!plane?.height||!Number.isFinite(sky.horizonY)||!Number.isFinite(sky.moonY))return sky;
+ const floor=plane.top+plane.height*sky.horizonY/100-lift;
+ const y=plane.top+plane.height*sky.moonY/100-lift;
+ const top=.09*height;
+ if(floor<=top||y>=floor)return sky;
+ const arc=Math.max(0,Math.min(1,(y+lift-.07*height)/(floor+lift-.07*height)));
+ const adjusted=top+(floor-top)*(.08*arc+.92*arc**6.6);
+ return {...sky,moonY:(adjusted+lift-plane.top)/plane.height*100};
 }
 function skyNeedsAnimation(){
  if(!liveSkyActive()||skyPageHidden||document.hidden||!document.body.classList.contains('home-page')||settings.motion||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return false;

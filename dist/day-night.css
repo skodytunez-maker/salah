@@ -216,6 +216,7 @@ body[data-wallpaper="new-york"] #weather-layer[data-scene-layout="phone-landscap
    Keep the shared path and taper just the extra solar lift to zero for a high Sun. */
 @media(max-width:599px) and (orientation:portrait){
  #home-scene[data-live-sky="on"] .scene-sky-plane>.scene-sun{margin-top:var(--sky-sun-offset,0px)}
+ #home-scene[data-live-sky="on"] .scene-sky-plane>.scene-moon{margin-top:var(--sky-moon-offset,0px)}
 }
 
 /* The previous phone photograph stays beneath the shade while the verified preview appears. */

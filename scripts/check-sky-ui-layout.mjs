@@ -41,6 +41,15 @@ for(const viewport of [{width:393,height:853},{width:844,height:390},{width:768,
   ctx.paintSky(scene,skyObjects(later,null,'auto',null,city),later,false);
   const medina=ctx.skyProjected.sunY-100*ctx.skyProjected.sunLift/844;
   assert.ok(medina>34&&medina<36.5,'12:29 in Tyumen on the Medina photo clears the next prayer label');
+  ctx.skyProjectionContext={width:393,height:852,wallpaper:'landmark',landmark:'tyumen'};
+  ctx.skyProjectionPlane=skyProjectionFrame(ctx.skyProjectionContext);
+  const sunset=Date.parse('2026-12-16T16:05:00+05:00');
+  const actual=skyObjects(sunset,null,'auto',null,city);
+  ctx.paintSky(scene,actual,sunset,false);
+  const y=ctx.skyProjectionPlane.top+ctx.skyProjected.moonY*.01*ctx.skyProjectionPlane.height-ctx.skyProjected.moonLift;
+  assert.ok(y>110&&y<191,'Tyumen Moon clears both the timer and the title');
+  assert.equal(ctx.skyProjected.moon,actual.moon);
+  assert.equal(ctx.skyProjected.moonLift,.07*852-parseFloat(scene.style.getPropertyValue('--sky-moon-offset')));
   ctx.skyProjectionContext=projectionContext;
   ctx.skyProjectionPlane=skyProjectionFrame(projectionContext);
  }

@@ -23,9 +23,18 @@ export function skyAtmosphereStyle(frame={}){
  const warmth=smooth((altitude+9)/7)*(1-smooth((altitude-3)/11));
  // Elevated sky/clouds retain scattered light while the photographed ground
  // is already subdued. Explicit day0/day1 lighting choices remain endpoints.
- const skyLight=day+(1-day)*.30*smooth(day/.15);
+ const groundLight=day+(1-day)*.30*smooth(day/.15);
+ // A lit upper cloud layer can outlast the direct light on the ground.
+ // Dry cover and its transmission are separate from rain, snow and fog.
+ const dry=clamp(finite(frame.veil))*(1-smooth(fog/.78));
+ const blueHour=smooth((altitude+6.6)/4.8)*(1-smooth((altitude-.5)/7))*smooth(day/.10)*(1-smooth((day-.64)/.36));
+ const afterLight=blueHour*smooth(dry/.15);
+ const skyLight=mix(groundLight,1,afterLight*(.46+.47*smooth(dry/.72)));
  // No separate red horizon band: all weather palettes form one colour field.
- const veil=clamp(finite(frame.veil))*smooth((day-.35)/.65)*smooth(clouds/.65)*(1-fog);
+ const veil=dry*smooth(clouds/.65)*Math.max(smooth(day/.48),blueHour,smooth((altitude+9)/5)*(1-smooth((altitude+2)/2))*smooth(dry/.5)*smooth(day/.018));
+ const duskBlue=afterLight*(1-clouds*.84*(1-smooth(dry/.78)));
+ const lunarHaze=smooth(day/.018)*smooth((altitude+10)/5)*(1-smooth((altitude+.5)/2.5))*smooth(dry/.45)*smooth((clouds-.60)/.32)*
+  (1-smooth((clouds-.975)/.025)*(1-smooth((dry-.32)/.44)));
  const blueShift=(seed(0)-.5)*9,gray=smooth((clouds-.12)/.86)*(1-veil*.93);
  let zenith=rgbMix([4,10,24],[32+blueShift,101+blueShift*.35,169+blueShift*.2],skyLight);
  let middle=rgbMix([8,16,32],[92+blueShift,153,198],skyLight);
@@ -33,6 +42,9 @@ export function skyAtmosphereStyle(frame={}){
  zenith=rgbMix(zenith,rgbMix([9,15,25],[106,119,134],skyLight),gray*.87);
  middle=rgbMix(middle,rgbMix([13,20,31],[139,150,163],skyLight),gray*.9);
  horizon=rgbMix(horizon,rgbMix([17,25,37],[175,180,184],skyLight),gray*.9);
+ zenith=rgbMix(zenith,[98,170,253],duskBlue);
+ middle=rgbMix(middle,[126,187,255],duskBlue);
+ horizon=rgbMix(horizon,[172,199,230],duskBlue);
  const fogColor=rgbMix([18,25,38],[165,174,183],skyLight);
  zenith=rgbMix(zenith,fogColor,fog*.86);middle=rgbMix(middle,fogColor,fog*.9);horizon=rgbMix(horizon,fogColor,fog*.94);
  const warmColor=rgbMix([255,173,88],[246,133,158],seed(9)),warmStrength=warmth*(1-fog)*(1-clouds*.72);
@@ -42,7 +54,7 @@ export function skyAtmosphereStyle(frame={}){
  // Coverage is an area fraction. Thin parts of a broken night cloud deck
  // still transmit light. Keep the existing daylight, fog and full cover.
  const nightGaps=smooth((-altitude-3)/6)*(1-smooth(skyLight/.16))*smooth((clouds-.72)/.215)*(1-smooth((clouds-.96)/.04))*(1-smooth(fog/.78));
- return {veil,styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
+ return {veil,lunarHaze,duskBlue,styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
   cropX:seed(1)*1.6,cropY:seed(2)*.5,scale:mix(.88,1.25,seed(3)),
   layerMix:mix(.22,.40,seed(4)),phase:seed(5)*TAU,
   // Positive base advection is continuous. The daily wind perturbation has
@@ -120,13 +132,13 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
   return{alpha:opacity*(1-style.nightGaps*.58*(1-f.rank)),light:f.light,gx:f.gx,gy:f.gy};
  }
  function visibility(body,style,motion,width,skyHeight,lunar=false){
-  if(style.fog>=.78||style.clouds>=.94&&(!lunar||!style.nightGaps))return 0;
+  if(style.fog>=.78||style.clouds>=.94&&(!lunar||!(style.nightGaps||style.lunarHaze)))return 0;
   const fogVisibility=1-smooth((style.fog-.08)/.70);
   if(!body||!Number.isFinite(body.x)||!Number.isFinite(body.y)||!map)return fogVisibility;
   // Average a small disc neighbourhood: crossing a photographed cloud edge
   // attenuates the body continuously rather than flashing at a single pixel.
   let density=0;const radius=Math.max(2,Math.min(width,skyHeight)*.014);
-  for(const [x,y]of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])density+=densityAt((body.x+x*radius)/width,(body.y+y*radius)/skyHeight,style,motion,width/skyHeight).alpha;
+  for(const [x,y]of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])density+=densityAt((body.x+x*radius)/width,(body.y+y*radius)/skyHeight,style,motion,width/skyHeight).alpha*(1-style.veil*(.55+.33*style.duskBlue));
   return fogVisibility*(1-smooth((density/5-.08)/.84));
  }
  function prepare(canvas,width,height){
@@ -180,7 +192,9 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
     const warm=clamp(afterglow*litShape*style.edgeWarmth*style.lightStrength*(1-style.fog)*(1-style.clouds*.40)*denseShade);
     const luminance=mix((45+f.light*200)*light,200+f.light*50,style.veil)+edge*face*style.skyLight*18+afterglow*litShape*46*style.lightStrength*(1-style.fog)*(1-style.clouds*.55)*denseShade;
     data[i]=clamp(luminance*mix(.96,warmRGB[0],warm)+nightRelief*2,0,255);data[i+1]=clamp(luminance*mix(.99,warmRGB[1],warm)+nightRelief*5,0,255);data[i+2]=clamp(luminance*mix(1.045,warmRGB[2],warm)+nightRelief*10,0,255);
-    let alpha=f.alpha*(1-.55*style.veil);
+    // A translucent blue veil lets the real phase show through without
+    // drawing an artificial opening around the Moon.
+    let alpha=f.alpha*(1-style.veil*(.55+.33*style.duskBlue));
     if(moonlight&&Math.abs(v*skyHeight-moon.y)<moon.radius*2.4){
      const distance2=((u*width-moon.x)**2+(v*skyHeight-moon.y)**2)/(moon.radius**2);
      const scatter=moonlight*(1-smooth((distance2-.9)/4.86))*smooth((1-alpha)/.32);
@@ -197,7 +211,7 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
   // multiply them into a body that is already drawn below this alpha layer.
   // The actual moving cloud layer attenuates the Moon only once.
   const skyVisibility=style.fog>=.78||style.clouds>=.94?0:1;
-  return{sourceReady,skyVisibility,moonGate:skyVisibility||style.nightGaps,discVisibility:visibility(sun,style,motion,width,skyHeight),moonVisibility:visibility(frame.moon,style,motion,width,skyHeight,true),
+  return{sourceReady,skyVisibility,moonGate:skyVisibility||Math.max(style.nightGaps,style.lunarHaze),discVisibility:visibility(sun,style,motion,width,skyHeight),moonVisibility:visibility(frame.moon,style,motion,width,skyHeight,true),
    styleKey:style.styleKey,cloudDensity:style.clouds,style,width,height,skyHeight,solarAltitude:altitude};
  }
  function dispose(){disposed=true;textureReference=null;map=null;fieldImage=null;sourceReady=false;if(sourceCanvas){sourceCanvas.width=0;sourceCanvas.height=0;}if(fieldCanvas){fieldCanvas.width=0;fieldCanvas.height=0;}sourceCanvas=null;fieldCanvas=null;}

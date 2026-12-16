@@ -65,6 +65,20 @@ const local=[];for(let x=8;x<320;x+=8)local.push(render({sun:{...base.sun,x,y:20
 assert.ok(Math.max(...local)-Math.min(...local)>.45,'The same weather occludes a disc differently under photographic clouds and gaps');
 assert.equal(render({clouds:0}).discVisibility,1);assert.equal(cloudCanvas.context.pixels,null,'Clear sky has no synthetic cloud overlay');
 assert.equal(render({clouds:0}).skyVisibility,1);
+// Tyumen 16 Dec 2026 16:05. Reproduce the same cloud fraction with
+// high thin layers and with opaque precipitation. Do not invent a Moon.
+const twilight={instant:Date.parse('2026-12-16T16:05:00+05:00'),latitude:57.15222,longitude:65.52722,
+ day:.212658,sun:{...base.sun,altitude:-1.35},moon:{x:120,y:140,altitude:23.85,radius:10,light:1},clouds:.98,veil:.896};
+const blue=render(twilight),storm=render({...twilight,veil:0});
+assert.ok(blue.style.middle[2]>215&&blue.style.middle[2]-blue.style.middle[0]>75);
+assert.ok(blue.moonGate>.8&&blue.moonVisibility>.6);
+assert.equal(blue.skyVisibility,0);
+assert.ok(render({...twilight,clouds:1}).moonGate>.8);
+assert.equal(render({...twilight,clouds:1,veil:.15}).moonGate,0);
+assert.equal(storm.moonGate,0);
+assert.equal(render({...twilight,fog:1}).moonGate,0);
+assert.ok(render({...twilight,veil:.15}).style.skyLight>storm.style.skyLight);
+assert.equal(render({...twilight,day:0,sun:{altitude:-14}}).moonGate,render({...twilight,day:0,sun:{altitude:-14},veil:0}).moonGate);
 // Tyumen 15 Dec 2026, 19:34. Area coverage is not a lunar blackout.
 const winter={instant:Date.parse('2026-12-15T19:34:00+05:00'),latitude:57.15222,longitude:65.52722,day:0,sun:{...base.sun,altitude:-24}};
 for(const clouds of [.93,.94,.95,.96,.98,.99]){

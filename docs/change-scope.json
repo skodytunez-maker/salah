@@ -1,117 +1,45 @@
 {
   "schema": 1,
-  "version": 613,
-  "baseCommit": "4330fb840429de5d4c5491556dd1e8f642c6936f",
-  "note": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions.",
-  "previousReleaseSource": "export const APP_VERSION=612;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 614,
+  "baseCommit": "49260f6fd9da9f059e2bf29447e74678a2a16c70",
+  "note": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones.",
+  "previousReleaseSource": "export const APP_VERSION=613;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/radio-preview.css",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "path": "dist/day-night.css",
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     },
     {
-      "path": "dist/js/i18n/team/ar.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "path": "dist/js/sky-atmosphere.js",
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     },
     {
-      "path": "dist/js/i18n/team/az.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n/team/de.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n/team/en.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n/team/kk.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n/team/ru.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n/team/tg.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n/team/uz.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "dist/js/radio-studio.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "path": "dist/js/weather.js",
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     },
     {
-      "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "path": "scripts/check-sky-atmosphere.mjs",
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     },
     {
-      "path": "scripts/check-radio-studio.mjs",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "supabase/functions/radio-studio/studio.mjs",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
-    },
-    {
-      "path": "supabase/migrations/20261216105924_radio_audience.sql",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "path": "scripts/check-sky-ui-layout.mjs",
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Show the number of active radio streams separately from chat. Count only advancing playback and live audio using short-lived per-show sessions."
+      "reason": "Preserve blue twilight in dry conditions, show the Moon through thin high clouds, and lift its displayed arc on portrait phones."
     }
   ],
   "generated": [
@@ -1575,7 +1503,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "61e09d7b70004cc214a0ec7fc35becef78564d2a"
+      "sha": "aa0600d9735de53c7016379e3af1e0ae440ac0c6"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2807,7 +2735,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "f59415e1f09642c3a6c24e66123de585f2a169a8"
+      "sha": "3c11a835f2e3f00209a836d72a7a2bcc4cb805fc"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3127,35 +3055,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "cb440d5f7d0aadfe1c7a0de45f6bda591d42145d"
+      "sha": "228b8cfb48935d9c25dc94cf5da7473098fe6373"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "50a158798cb4dfa8b5ca34f7932c5265c6685f2d"
+      "sha": "d805c10a03b54858284215f04db249b47616ccc3"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "6d318c11e35a801b1c08e0a5cdb560d9c4cd53eb"
+      "sha": "eafd817ffa4b6afb3b0490c1a8fdca593a2a873b"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "c1606085a0145eb865699ae3a6852e7dce0a5f57"
+      "sha": "7981e0c7e11ee52887fedead955a761493420dec"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "fda7650acdf4ab4efd23e54b3e57ccde9b076eae"
+      "sha": "777c4b38bc869acd02546b780b4475a1f8fcc34f"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "6c8a1ac58b0e9833758e8bcb545f34bd2839ade5"
+      "sha": "a639a12fb5e359b1ce244c3a33986e4b33202f70"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "1fcdb3f2fd0588cd4c87dce9d19c4702bbc983c2"
+      "sha": "8c9521dd9d63e224551260de01b3e6354edd3437"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "25d42030e55d8390346d09f309b1d6e6ff56328b"
+      "sha": "99ec8e7c89538523c091870cff67298007e12954"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4103,19 +4031,19 @@
     },
     {
       "path": "dist/js/i18n/team/ar.js",
-      "sha": "30ed467acbed24215040da3d0e78864d2f65b0b3"
+      "sha": "cfeefe6b8126ce41fd23ffe2ba3ca9d51befb4da"
     },
     {
       "path": "dist/js/i18n/team/az.js",
-      "sha": "69d4b497e5bd56ee70f82e59f5829997af394f9d"
+      "sha": "9fd2e616d20fd6e02117c6633b857bf33f8a92ae"
     },
     {
       "path": "dist/js/i18n/team/de.js",
-      "sha": "1e4671ba1ead67c0f0265b8ae537897ab2ea77dd"
+      "sha": "527fa141d840cab16a00f10ae7c9374ed6128b1c"
     },
     {
       "path": "dist/js/i18n/team/en.js",
-      "sha": "2095891c3feaa7d524fedfb968e1a1d774f6217a"
+      "sha": "c4bb384210afb19543b22ef9213bb890efd39843"
     },
     {
       "path": "dist/js/i18n/team/index.js",
@@ -4123,19 +4051,19 @@
     },
     {
       "path": "dist/js/i18n/team/kk.js",
-      "sha": "a272bf61b3050ca2024b9f4706d162ca5be96692"
+      "sha": "b51ca73ff4c3e6bf5dce743d85994ea601973e4c"
     },
     {
       "path": "dist/js/i18n/team/ru.js",
-      "sha": "219bcbc045ca1974d85612b133726f7b3655e3db"
+      "sha": "5f32c9618d75b71a00d8389c3f9b615476bc11bc"
     },
     {
       "path": "dist/js/i18n/team/tg.js",
-      "sha": "eaa93f843c9c18f4eda8fa352c6540ff62fd9f04"
+      "sha": "a65fd85b628cbb46d2aa7b215ccca29d9f6f30a4"
     },
     {
       "path": "dist/js/i18n/team/uz.js",
-      "sha": "5b5385f5c2a4f61876ff1ff79aedf38288b02c98"
+      "sha": "cbca485c317926a16fa007c5ab7bea0fbcb6708e"
     },
     {
       "path": "dist/js/i18n/tg.js",
@@ -5375,7 +5303,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "480486d063cf5e56dc4acf20bc6bebe06c51c058"
+      "sha": "78f1d2625f349446d7ae1982d82577639ea01dba"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5947,7 +5875,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "9e8cc8821fcad4c708a72624f50ebae8184da09f"
+      "sha": "71cdab0155bdc78ae8532cf34d3cbd55bbf61f00"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6491,7 +6419,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "612903a5271075bf6049d1b821e355e05f5483ec"
+      "sha": "0c2f068fa73b679f617ca1614997fe5366c3775d"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -9119,7 +9047,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "7e47d3b7fb66c4e879c84194334de4e0c1d93a6a"
+      "sha": "45591ca774b9e0eb81fa4840da521e3987ce58fc"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9335,7 +9263,7 @@
     },
     {
       "path": "dist/js/radio-studio.js",
-      "sha": "fa35a52e0293821275d3a95ad34564b10d02c0e8"
+      "sha": "628d072ad40edece236909819c5bcf72e4c30074"
     },
     {
       "path": "dist/js/vendor/livekit-LICENSE.txt",
@@ -9351,11 +9279,11 @@
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "c48b721ce98c0888c8b5b87b5b023ff015a3b387"
+      "sha": "d2d29ffece395da8d352b5bc1d29aa3733f342a2"
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "sha": "f29fa47d885cd00ab7ae528a7b289b7fd7329a58"
+      "sha": "d8be6b487ea4d762334236d30699666c8572588a"
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
@@ -9379,7 +9307,7 @@
     },
     {
       "path": "supabase/functions/radio-studio/studio.mjs",
-      "sha": "15bda8df885314e99b2dbf904e522ea3449962f9"
+      "sha": "c2a9ac8a4ed90a81d1dd5c496eccd29ea25145b3"
     },
     {
       "path": "supabase/migrations/20261216054000_radio_program.sql",
@@ -9388,6 +9316,10 @@
     {
       "path": "supabase/migrations/20261216061000_radio_studio.sql",
       "sha": "8e559718fe47244cdb68feda048901b10afa9172"
+    },
+    {
+      "path": "supabase/migrations/20261216105924_radio_audience.sql",
+      "sha": "18a9ea6626c0763e3192520d4215278ef3369e02"
     }
   ]
 }
