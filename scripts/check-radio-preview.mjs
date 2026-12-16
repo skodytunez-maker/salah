@@ -59,15 +59,11 @@ owner=false;radioHint=false;listener();assert.equal(entryHost.hidden,true);asser
 const publicPane=win.document.createElement('main');win.document.body.append(publicPane);
 const listen=await context.showRadioListener(publicPane,{allowed:()=>true,load:async()=>index,readClock:()=>({})});
 assert.ok(publicPane.querySelector('[data-track="stream"]'));
-assert.equal(publicPane.querySelector('[data-track="stream"]').disabled,false);
 assert.ok(publicPane.querySelector('a[href="#radio?quiz=live"]'));
-assert.ok(publicPane.querySelector('[data-title]').textContent);
-assert.equal(publicPane.querySelectorAll('[data-muezzin]').length,5);
-assert.ok(!publicPane.querySelector('[data-build],[data-judge],[data-quiz],[data-start]'));
-assert.ok(publicPane.querySelector('.rs-file').hidden);
+assert.ok(publicPane.querySelector('.rs-stream').hidden,'No local playlist before a live programme is confirmed');
+assert.ok(publicPane.querySelector('[data-track="stream"]').disabled);
+assert.equal(publicPane.querySelector('[data-skip],[data-upcoming],[data-auto],[data-muezzin],.rs-file,.rs-dial,.radio-host,[data-build],[data-judge],[data-quiz],[data-start]'),null);
 const airSummary=root=>['title','artist','upcoming','index'].map(key=>root.querySelector('[data-'+key+']').textContent);
-const publicAir=airSummary(publicPane);
-assert.ok(publicAir.every(Boolean));
 listen();publicPane.remove();
 const stopPublic=context.mountHomeRadioEntry(entryHost,{publicQuiz:true});
 assert.equal(entryHost.querySelector('a').getAttribute('href'),'#radio?listen=1');assert.match(entryHost.textContent,/Радио/);assert.doesNotMatch(entryHost.textContent,/Викторина/);
@@ -75,7 +71,7 @@ owner=true;listener();assert.equal(entryHost.querySelector('a').getAttribute('hr
 owner=false;listener();assert.equal(entryHost.querySelector('a').getAttribute('href'),'#radio?listen=1');stopPublic();
 await context.showRadioPreview(host);assert.ok(host.querySelector('a[href="#staff"]'));assert.equal(loads,0);assert.equal(host.querySelector('.radio-preview'),null);
 owner=true;await context.showRadioPreview(host);assert.ok(host.querySelector('.radio-preview'));assert.equal(played,0);assert.doesNotMatch(host.textContent,/макет|предпросмотр|закрытый просмотр/i);
-assert.deepEqual(airSummary(host),publicAir);
+assert.ok(airSummary(host).every(Boolean));assert.equal(host.querySelectorAll('[data-muezzin]').length,5);
 const stableHeader=host.querySelector('.radio-header'),stableTabs=[...host.querySelectorAll('[data-radio-tab]')];
 host.querySelector('[data-radio-tab="program"]').click();
 assert.equal(host.querySelectorAll('[name="radio-voice"]').length,RADIO_VOICES.length);host.querySelector('[data-voice-search]').value='Джанхонгир';host.querySelector('[data-voice-search]').dispatchEvent(new win.Event('input',{bubbles:true}));assert.equal(host.querySelectorAll('.radio-voice:not([hidden])').length,1);host.querySelector('[data-voice-search]').value='';host.querySelector('[data-voice-search]').dispatchEvent(new win.Event('input',{bubbles:true}));

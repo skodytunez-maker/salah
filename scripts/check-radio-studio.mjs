@@ -17,7 +17,7 @@ const sql=conn=>async(parts,...values)=>{
 const start=async()=>(await db.query("select salah_radio_private.programme('start',null,'{\"hours\":6}') as p")).rows[0].p.live.id;
 let id=await start();
 const a=uuid(),b=uuid(),host=uuid(),other=uuid();
-for(const u of [a,b])await db.query('insert into auth.users values($1,$2)',[u,{nickname:u===a?'  Амир\u202e  ':'not-public@example.test'}]);
+for(const u of [a,b])await db.query('insert into auth.users values($1,$2)',[u,{avatar_url:'https://example.test/private-photo.jpg',picture:'private-photo',nickname:u===a?'  Амир\u202e  ':'not-public@example.test'}]);
 const run=(action,secret,params={},account=null)=>{
  const body={action,id,secret,...params};assert.ok(validate(body));
  return db.transaction(tx=>execute(sql(tx),body,{client:secret,account,media:true}));
@@ -29,6 +29,8 @@ assert.equal((await run('post',a,{body:'x'})).reason,'account');
 const post=async u=>run('post',u,{body:'<script>test</script>'},u);
 let state=(await post(a)).state;
 assert.equal(state.messages[0].nickname,'Амир');
+assert.doesNotMatch(JSON.stringify(state),/private-photo|avatar_url|picture/,'Chat must not expose profile photos');
+assert.doesNotMatch(JSON.stringify((await run('view',b)).state),/private-photo|avatar_url|picture/,'Other listeners receive no profile photos');
 assert.ok(!JSON.stringify(state).includes(a));
 const {id:msg,author}=state.messages[0];assert.equal((await post(a)).reason,'slow');
 assert.equal((await run('view',other)).state.messages.length,1);
@@ -71,15 +73,48 @@ assert.ok((await post(a)).state.messages.length===1);
 await run('mic',host);
 const w=new Window(),doc=w.document;globalThis.document=doc;setInterfaceLanguage('ru');
 doc.body.innerHTML='<section class="radio-station"><section id="panel"></section></section>';
+let posts=0;
 let refresh,requests=0,stops=0,holds=0,releases=0,links=0;
 w.setInterval=f=>{refresh=f;return 12;};w.clearInterval=()=>{};
 Object.defineProperty(w.navigator,'mediaDevices',{value:{getUserMedia:async()=>{requests++;return {getAudioTracks:()=>[{stop(){stops++}}]};}}});
 const handle=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,station:{listening:()=>false,holdSpeech(){holds++;return true;},releaseSpeech(){releases++;}},
- request:async body=>{const result=await run(body.action,body.secret,body,a);const s=result.state||result;if(s.grant)s.token='test';return s;},
+ request:async body=>{if(body.action==='post')posts++;const result=await run(body.action,body.secret,body,a);const s=result.state||result;if(s.grant)s.token='test';return s;},
  transport:async()=>{links++;return {close(){},update(){}};}});
 const sleep=()=>new Promise(r=>setTimeout(r,70));
 const press=text=>{const btn=[...doc.querySelectorAll('button')].find(x=>x.textContent===text);assert.ok(btn,text);btn.click();};
 await sleep();assert.equal(doc.querySelector('.rb-feed strong').textContent,'نور');assert.ok(!doc.querySelector('script'));assert.match(doc.querySelector('.rb-feed').textContent,/<script>/);
+assert.equal(doc.querySelector('.rb-chat').open,true);
+assert.equal(doc.querySelector('.rb-chat-count').textContent,String(doc.querySelectorAll('.rb-feed article').length));
+assert.equal(doc.querySelector('.rb-feed strong').dir,'auto');
+assert.equal(doc.querySelector('.rb-feed p').dir,'auto');
+assert.equal(doc.querySelector('.rb-chat-send').getAttribute('aria-label'),'Отправить');
+assert.ok(doc.querySelector('.rb-feed .rb-initial').getAttribute('aria-hidden')==='true');
+assert.equal(doc.querySelector('.rb-feed .rb-initial').textContent,'ن');
+assert.equal(doc.querySelector('.rb-feed img,.rb-feed picture'),null);
+const quick=doc.querySelector('.rb-phrases'),draft=doc.querySelector('.rb-chat input');
+assert.equal(quick.hidden,false);
+assert.equal(quick.querySelectorAll('button[type=button]').length,6);
+assert.equal(quick.querySelector('button').textContent,'Ассаляму алейкум!');
+press('Ассаляму алейкум!');
+assert.equal(draft.value,'Ассаляму алейкум!');
+assert.equal(doc.activeElement,draft);
+press('Аминь');assert.equal(draft.value,'Ассаляму алейкум! Аминь');
+await refresh();assert.equal(draft.value,'Ассаляму алейкум! Аминь');
+assert.equal(posts,0,'Quick phrases must never send a message');
+draft.value='я'.repeat(299);draft.dispatchEvent(new w.Event('input'));
+assert.ok([...quick.querySelectorAll('button')].every(b=>b.disabled));
+draft.value='';draft.dispatchEvent(new w.Event('input'));
+await run('chat',host,{enabled:false});await refresh();
+assert.equal(quick.hidden,true);
+await run('chat',host,{enabled:true});await refresh();
+assert.equal(quick.hidden,false);
+setInterfaceLanguage('ar');doc.documentElement.lang='ar';await refresh();
+press('السلام عليكم');assert.equal(draft.value,'السلام عليكم');assert.equal(posts,0);
+draft.value='';setInterfaceLanguage('ru');doc.documentElement.lang='ru';await refresh();
+const chatView=doc.querySelector('.rb-chat');
+chatView.open=false;
+await refresh();assert.equal(chatView.open,false,'Polling respects a manually collapsed chat');
+chatView.open=true;
 press('Позвонить в студию');await sleep();assert.equal(requests,0);
 const waiting=(await run('desk',host)).state.queue[0];
 await run('accept',host,{ticket:waiting.ticket});
@@ -96,6 +131,7 @@ const desk=mountStudio(doc.querySelector('#panel'),{id,staff:true,allowed:()=>tr
  station:{listening:()=>true,queueIdent:key=>cues.push(key)},
  request:async body=>(await run(body.action,body.secret,body)).state});
 await sleep();
+assert.ok(doc.querySelector('.rb-chat').open,'Staff chat opens with the studio');
 press('Включить после суры');await sleep();
 assert.deepEqual(cues,[id]);assert.equal(doc.querySelector('[data-ident]').disabled,true);
 assert.equal(doc.querySelector('[data-ident]').textContent,'Команда отправлена','server acknowledgement alone is not a local playback event');

@@ -74,11 +74,9 @@ export async function showRadioListener(host,{readClock,allowed,load=loadIndex})
  try{
   const catalog=await load();
   if(!valid()||!root.isConnected)return dispose;
-  const initial=starterReadings(catalog);
-  if(!initial.length)throw Error('catalog');
   root.querySelector('.radio-pages p').remove();
   speaker=mountRadioHost(root,{allowed:valid,readState:()=>({tab:'air'})});
-  station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,initial,listener:true});
+  station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,listener:true});
   broadcast=connectBroadcast(station,root,catalog,false,valid);
   translateUi(root);
  }catch{

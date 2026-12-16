@@ -1,6 +1,13 @@
 // Interface labels only; Quran content, reciter names and protected team access stay unchanged.
 export default Object.freeze({
   "teamUi.studioChat": "Чати эфир",
+  "teamUi.studioPhrases": "Ибораҳои зуд",
+  "teamUi.studioGreeting": "Ассалому алайкум!",
+  "teamUi.studioReply": "Ва алайкум ассалом!",
+  "teamUi.studioMashallah": "Мошоаллоҳ",
+  "teamUi.studioAmeen": "Омин",
+  "teamUi.studioPraise": "Алҳамдулиллоҳ",
+  "teamUi.studioThanks": "Аллоҳ ба шумо подоши нек диҳад!",
   "teamUi.studioWrite": "Паём нависед",
   "teamUi.studioSend": "Фиристодан",
   "teamUi.studioRestrictions": "Маҳдудиятҳо",
@@ -64,7 +71,7 @@ export default Object.freeze({
   "teamUi.rbEnable": "Аввал огоҳиҳоро дар танзимоти SALAH фаъол кунед.",
   "teamUi.rbLive": "Эфир оғоз шуд",
   "teamUi.rbListen": "Шунидан",
-  "teamUi.rbLocal": "Радиои шумо",
+  "teamUi.rbLocal": "Ҳоло пахши мустақим нест",
   "teamUi.rbOnly": "Танҳо дар ин дастгоҳ",
   "teamUi.rbUnavailable": "Барнома бор нашуд.",
   "teamUi.rbDuration": "Аз оғози эфир",

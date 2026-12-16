@@ -1,3 +1,4 @@
+import {uiLeaf} from './ui.js';
 import {mountStudio} from './radio-studio.js';
 import {OWNER_PROJECT_URL,OWNER_PUBLIC_KEY} from './owner-auth.js';
 import {teamPreviewAccessToken} from './team-preview-access.js';
@@ -37,8 +38,15 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
   '<small data-alert-status role="status"></small><small data-rb-status role="status"></small>';
  const stationPanel=root.querySelector('.radio-station');
  if(staff)stationPanel.classList.add('rs-studio');
- stationPanel.prepend(panel);
+ if(staff)stationPanel.prepend(panel);else stationPanel.querySelector('.rs-stream').after(panel);
  const button=get('[data-broadcast]'),alerts=get('[data-alerts]'),status=get('[data-rb-status]');
+ const alertsNotice=get('[data-alert-status]');
+ const footer=!staff&&doc.createElement('div');
+ if(footer){
+  footer.className='rb-listener-alerts';
+  footer.append(get('.rb-alerts'),alertsNotice);
+  root.append(footer);
+ }
  let studio=null,live=null,closed=false,pending=false,controller,expiry,deadline=0,known=false,startError=null;
  const valid=()=>!closed&&allowed();
  const snapshot=()=>({hours:duration,vocals:[...selected]});
@@ -57,7 +65,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
   }
  }
  function draw(){
-  get('[data-heading]').innerHTML=teamLeaf(staff||live?'rbTitle':'rbLocal');
+  get('[data-heading]').innerHTML=staff?teamLeaf('rbTitle'):live?uiLeaf('quranUi.broadcastLive'):teamLeaf(known?'rbLocal':'opening');
   panel.classList.toggle('on-air',!!live);
   get('[data-end]').hidden=!live;
   if(live)get('time').textContent=new Date(live.endsAt).toLocaleString(doc.documentElement.lang||'ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -140,7 +148,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  alerts.checked=!!device()?.id&&read(win,alertKey)===device().id;
  let alertTask;
  alerts.onchange=async()=>{
-  const state=device(),enable=alerts.checked,notice=get('[data-alert-status]');
+  const state=device(),enable=alerts.checked,notice=alertsNotice;
   notice.replaceChildren();
   if(!state?.saved||!state.token||state.pendingRemoval||enable&&win.Notification?.permission!=='granted'){
    alerts.checked=false;notice.innerHTML=teamLeaf('rbEnable');return;
@@ -172,7 +180,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  const timer=win.setInterval(check,30000);
  return {dispose(){
   closed=true;studio?.dispose();controller?.abort();alertTask?.abort();win.clearInterval(clock);win.clearInterval(timer);win.clearTimeout(expiry);
-  doc.removeEventListener('visibilitychange',check);win.removeEventListener('online',check);panel.remove();
+  doc.removeEventListener('visibilitychange',check);win.removeEventListener('online',check);if(footer)footer.remove();panel.remove();
  }};
 }
 

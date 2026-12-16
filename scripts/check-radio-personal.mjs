@@ -34,7 +34,7 @@ function load(){
  Object.defineProperty(input,'files',{value:[blob],configurable:true});
  input.dispatchEvent(new win.Event('change'));
 }
-const user=mount(true);load();assert.equal(query('.rs-personal'),null);assert.equal(opened.length,0);user.dispose();
+const user=mount(true);assert.equal(query('input[type=file]'),null);assert.equal(query('.rs-personal'),null);assert.equal(opened.length,0);user.dispose();
 const app=mount();load();
 for(let i=0;i<200&&!opened.length;i++)await new Promise(r=>setTimeout(r,10));
 assert.equal(opened.length,8);

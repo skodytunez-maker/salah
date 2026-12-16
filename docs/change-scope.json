@@ -1,45 +1,133 @@
 {
   "schema": 1,
-  "version": 611,
-  "baseCommit": "71c9c0817269149ea376e4d08007d2e71bfa4356",
-  "note": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker.",
-  "previousReleaseSource": "export const APP_VERSION=610;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 612,
+  "baseCommit": "40db3eb02da94c540ef78bf1c71f9e9c4805ed88",
+  "note": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies.",
+  "previousReleaseSource": "export const APP_VERSION=611;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/day-night.css",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "path": "dist/css/radio-preview.css",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     },
     {
-      "path": "dist/js/landmark-settings.js",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "path": "dist/js/i18n/team/ar.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     },
     {
-      "path": "dist/js/weather.js",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "path": "dist/js/i18n/team/az.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n/team/de.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n/team/en.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n/team/kk.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n/team/ru.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n/team/tg.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n/team/uz.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/radio-broadcast.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/radio-host.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/radio-preview.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/radio-station.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "dist/js/radio-studio.js",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     },
     {
-      "path": "scripts/check-city-mosques.mjs",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "path": "scripts/check-radio-broadcast.mjs",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     },
     {
-      "path": "scripts/check-settings-language.mjs",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "path": "scripts/check-radio-personal.mjs",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "scripts/check-radio-preview.mjs",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "scripts/check-radio-reconnect.mjs",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
+    },
+    {
+      "path": "scripts/check-radio-studio.mjs",
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Keep the Derbent fortress, soften the daytime overcast Caspian horizon, lift Khujand on portrait phones and reuse the active city photo in the wallpaper picker."
+      "reason": "Simplify live radio for listeners, keep audio active in background, move alerts down and open chat with initials and editable quick replies."
     }
   ],
   "generated": [
@@ -2575,7 +2663,7 @@
     },
     {
       "path": "dist/day-night.css",
-      "sha": "8301468ad7ead5c5b642167248e49c199a20833b"
+      "sha": "c9ff21c999349cf863fb8d0e6dca369e551d45f4"
     },
     {
       "path": "dist/delete-account.html",
@@ -2735,7 +2823,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "e31dc556db9d180576ccbd2b9ece95e2faf8a3df"
+      "sha": "2492ee6d2c340570263213e6f97e6570ae768d2b"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4171,7 +4259,7 @@
     },
     {
       "path": "dist/js/landmark-settings.js",
-      "sha": "1b91371f745bb8d5566d5d07939016084ef990b5"
+      "sha": "5255acc8b443a35b0d1d54e42f133cf94db99de9"
     },
     {
       "path": "dist/js/landmarks.js",
@@ -5231,7 +5319,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "9e14e397436e35f47374320e13e89ba623f7268e"
+      "sha": "af3508c11dc767dece2c58e79fbeb8f834a4b2b0"
     },
     {
       "path": "dist/knowledge.css",
@@ -5303,7 +5391,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "2a82c1b609a548812319f6fd97f4a12e8f89da7a"
+      "sha": "ec678c504f2cbbba5d9a4897e206b90d9a518876"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5875,7 +5963,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "498c450e281e09c35a11ce42cb52034616478f23"
+      "sha": "a58181c85bb20392775daff9d274613f1cebbf78"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6419,7 +6507,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "4704194bb4825069f96924801775c9ead569cdc5"
+      "sha": "8a327c114e17c99ab44fe8d8da775ee80a22cf7b"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6987,7 +7075,7 @@
     },
     {
       "path": "scripts/check-city-mosques.mjs",
-      "sha": "dbdca9fa7339ed9b745ab05cdd9763026aef0008"
+      "sha": "dcb9491b5f7e85c404cc89b7744257fdadb37ad6"
     },
     {
       "path": "scripts/check-city.mjs",
@@ -7899,7 +7987,7 @@
     },
     {
       "path": "scripts/check-settings-language.mjs",
-      "sha": "bd374f80add89caa9acefacd06fa6d46156a4db6"
+      "sha": "60b8e9cbe2a55412c135b86f293acb936614233d"
     },
     {
       "path": "scripts/check-settings-presentation.mjs",

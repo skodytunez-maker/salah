@@ -82,7 +82,7 @@ const audio=()=>({currentTime:0,pause(){},removeAttribute(){},load(){},play(){pl
 const restoreTracks=list=>list.map(t=>({...t,kind:'quran',src:'sample',title:'Ан-Нас',artist:'Мишари'}));
 function mount(staff,send=request){
  root.innerHTML='<div class="radio-pages"></div>';
- const station=mountRadioStation(root,{initial:restoreTracks([item]),host:{voice:()=>'warm',stop(){}},allowed:()=>true,readClock:()=>({}),createAudio:audio,listener:!staff});
+ const station=mountRadioStation(root,{initial:staff?restoreTracks([item]):[],host:{voice:()=>'warm',stop(){}},allowed:()=>true,readClock:()=>({}),createAudio:audio,listener:!staff});
  const broadcast=mountBroadcast(root,{studioFactory:()=>null,station,staff,allowed:()=>true,restoreTracks,request:b=>{if(b.action==='start')starts++;return send(b);}});
  return ()=>{broadcast.dispose();station.dispose();};
 }
@@ -115,7 +115,31 @@ let count=heard.length;
 dispose=mount(false);await flush();
 assert.equal(heard.length,count);assert.equal(find('[data-broadcast]'),null);
 find('[data-track=stream]').click();assert.match(heard.at(-1),/opening\.mp3/);
-player.onended();assert.equal(heard.at(-1),'sample');dispose();
+player.onended();assert.equal(heard.at(-1),'sample');
+const current=player,playingCount=heard.length;
+current.currentTime=41;
+const lock=hidden=>{
+ Object.defineProperty(doc,'hidden',{configurable:true,value:hidden});
+ doc.dispatchEvent(new win.Event('visibilitychange'));
+};
+lock(true);lock(true);
+assert.equal(typeof current.onended,'function','Locking a playing station must retain its live source');
+assert.equal(current.currentTime,41);
+assert.equal(heard.length,playingCount,'Lock must not restart the surah');
+current.onended();
+assert.equal(heard.length,playingCount+1,'Continue the programme while locked');
+assert.equal(player,current,'Use the same media element');
+lock(false);await flush();
+assert.equal(heard.length,playingCount+1,'Unlock must not restart the programme');
+assert.equal(find('[data-muezzin],[data-skip],[data-auto],[data-vocal],[data-upcoming],[data-host-voice],.rs-file,.rs-dial'),null);
+assert.ok(find('[data-alerts]'));
+assert.ok(root.lastElementChild.matches('.rb-listener-alerts'));
+assert.ok(root.lastElementChild.querySelector('[data-alerts]'));
+assert.doesNotMatch(find('.rs-stream').textContent,/1 \/ 1|Дальше/);
+lock(true);current.paused=true;current.onpause();lock(false);await flush();
+assert.equal(heard.length,playingCount+1,'A genuine native pause remains stopped');
+assert.equal(find('[data-track=stream]').getAttribute('aria-pressed'),'false');
+dispose();delete doc.hidden;
 const unwatch=watchRadioHome(root,request);await flush();
 assert.equal(doc.querySelector('.rs-announcement').getAttribute('href'),'#radio?listen=1');unwatch();
 const stop=watchRadioHome(root,request);await flush();
@@ -126,7 +150,12 @@ assert.ok(!find('[data-hours="12"]').disabled);
 dispose();
 dispose=mount(false,async()=>({...state,now:state.live.endsAt-100}));await flush();
 assert.equal(find('[data-end]').hidden,false);
-await new Promise(r=>setTimeout(r,140));assert.equal(find('[data-end]').hidden,true);dispose();
+find('[data-track=stream]').click();lock(true);
+await new Promise(r=>setTimeout(r,140));assert.equal(find('[data-end]').hidden,true);
+assert.equal(find('.rs-stream').hidden,true,'An expired show never becomes a local playlist');
+assert.equal(find('[data-track=stream]').disabled,true);
+assert.equal(player.onended,null);
+dispose();delete doc.hidden;
 // A single cue is consumed after the complete multipart surah, never mid-verse.
 root.innerHTML='<div class="radio-pages"></div>';
 let time=100000,voice='clear';

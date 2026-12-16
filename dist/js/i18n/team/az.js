@@ -1,6 +1,13 @@
 // Interface labels only; Quran content, reciter names and protected team access stay unchanged.
 export default Object.freeze({
   "teamUi.studioChat": "Yayım söhbəti",
+  "teamUi.studioPhrases": "Hazır ifadələr",
+  "teamUi.studioGreeting": "Salam aleykum!",
+  "teamUi.studioReply": "Aleykum salam!",
+  "teamUi.studioMashallah": "Maşallah",
+  "teamUi.studioAmeen": "Amin",
+  "teamUi.studioPraise": "Əlhəmdülillah",
+  "teamUi.studioThanks": "Allah sizə xeyirli mükafat versin!",
   "teamUi.studioWrite": "Mesaj yazın",
   "teamUi.studioSend": "Göndər",
   "teamUi.studioRestrictions": "Məhdudiyyətlər",
@@ -64,7 +71,7 @@ export default Object.freeze({
   "teamUi.rbEnable": "Əvvəlcə SALAH ayarlarında bildirişləri aktiv edin.",
   "teamUi.rbLive": "Yayım başladı",
   "teamUi.rbListen": "Dinlə",
-  "teamUi.rbLocal": "Radionuz",
+  "teamUi.rbLocal": "Hazırda canlı yayım yoxdur",
   "teamUi.rbOnly": "Yalnız bu cihazda",
   "teamUi.rbUnavailable": "Proqram yüklənmədi.",
   "teamUi.rbDuration": "Yayımın əvvəlindən",

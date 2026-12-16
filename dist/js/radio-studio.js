@@ -60,12 +60,43 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  const el=(name,text='',cls='')=>{const e=doc.createElement(name);e.textContent=text;e.className=cls;return e;};
  const voice=el('div','','rb-voice'),queue=el('div','','rb-queue'),feed=el('div','','rb-feed'),toolbar=el('div','','rb-tools');
  const chat=el('details'),summary=el('summary',tr('Chat')),form=el('form'),input=el('input'),note=el('small'),media=el('div');
+ chat.className='rb-chat';chat.open=true;
+ const count=el('span','0','rb-chat-count'),heading=el('span',tr('Chat'));
+ const symbol=(path)=>{
+  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const shape=doc.createElementNS(svg.namespaceURI,'path');shape.setAttribute('d',path);svg.append(shape);return svg;
+ };
+ summary.replaceChildren(symbol('M21 11.5a9 8.5 0 0 1-12.5 7.83L3 21l1.5-5A9 8.5 0 1 1 21 11.5ZM8 10h8m-8 4h5'),heading,count);
  const restricted=el('details'),list=el('div');
  restricted.append(el('summary',tr('Restrictions')),list);
- input.type='text';input.maxLength=300;input.placeholder=tr('Write');input.setAttribute('aria-label',tr('Write'));input.autocomplete='off';
+ input.dir='auto';input.enterKeyHint='send';input.type='text';input.maxLength=300;input.placeholder=tr('Write');input.setAttribute('aria-label',tr('Write'));input.autocomplete='off';
  note.setAttribute('role','status');feed.setAttribute('role','log');
- const submit=el('button',tr('Send'));submit.type='submit';form.append(input,submit);
- chat.append(summary,toolbar,feed,form);
+ const submit=el('button','','rb-chat-send');submit.type='submit';submit.setAttribute('aria-label',tr('Send'));
+ submit.append(symbol('M12 19V5m-6 6 6-6 6 6'));
+ form.append(input,submit);
+ const phrases=el('div','','rb-phrases');
+ phrases.setAttribute('role','group');
+ const withPhrase=phrase=>input.value+(input.value&&!/\s$/.test(input.value)?' ':'')+phrase;
+ const shortcuts=['Greeting','Reply','Mashallah','Ameen','Praise','Thanks'].map(key=>{
+  const choice=button(key,()=>{
+   if(!valid()||!current?.chat||busy)return;
+   const draft=withPhrase(tr(key));
+   if(draft.length>input.maxLength)return;
+   input.value=draft;
+   input.focus();
+   input.setSelectionRange(draft.length,draft.length);
+   syncPhrases();
+  });
+  choice.dir='auto';phrases.append(choice);
+  return {key,choice};
+ });
+ function syncPhrases(){
+  for(const {choice} of shortcuts)choice.disabled=busy||!current?.chat||withPhrase(choice.textContent).length>input.maxLength;
+ }
+ input.oninput=syncPhrases;
+ phrases.hidden=form.hidden=true;
+ chat.append(summary,toolbar,feed,phrases,form);
  if(staff)chat.append(restricted);
  root.append(voice,queue,chat,note,media);panel.append(root);
  let lastIdent=0,identPhase='idle',localIdent=0,finishedIdent=0;
@@ -100,15 +131,24 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
   const next=JSON.stringify([s.chat,s.messages,s.blocked,doc.documentElement.lang]);
   if(chatSignature===next)return;
   chatSignature=next;toolbar.replaceChildren();
-  summary.textContent=tr('Chat')+' · '+s.messages.length;
+  heading.textContent=tr('Chat');count.textContent=String(s.messages.length);
+  feed.setAttribute('aria-label',tr('Chat'));
+  submit.setAttribute('aria-label',tr('Send'));
   if(staff)toolbar.append(button(s.chat?'Pause':'Enable',()=>act('chat',{enabled:!s.chat})));
   if(!s.chat)toolbar.append(el('small',tr('Paused')));
-  form.hidden=!s.chat;
+  phrases.hidden=form.hidden=!s.chat;
+  phrases.setAttribute('aria-label',tr('Phrases'));
+  for(const {key,choice} of shortcuts)choice.textContent=tr(key);
   const open=feed.querySelector('details[open]')?.dataset.id;
   const bottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<35,top=feed.scrollTop;
   feed.replaceChildren();
   for(const m of s.messages){
-   const row=el('article'),text=el('p',m.body);text.dir='auto';row.append(el('strong',name(m)),text);
+   const row=el('article'),text=el('p',m.body),author=el('strong',name(m));
+   const initial=Array.from(author.textContent.trim())[0]||'•';
+   const avatar=el('span',m.author?initial.toLocaleUpperCase():'S','rb-initial');
+   avatar.setAttribute('aria-hidden','true');avatar.dir=author.dir=text.dir='auto';
+   row.classList.toggle('rb-announcement',!m.author);
+   row.append(avatar,author,text);
    if(staff){
     const menu=el('details');menu.dataset.id=String(m.id);menu.open=open===menu.dataset.id;
     const actions=el('div','','rb-moderation');
@@ -198,6 +238,7 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
   }
   drawIdent();
   renderMessages();
+  syncPhrases();
  }
  function apply(s){
   if(s.ended){close();return;}

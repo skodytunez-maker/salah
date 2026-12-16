@@ -10,6 +10,13 @@ let tick,online=true,allowed=true,begin=true;
 Object.defineProperty(win.navigator,'onLine',{get:()=>online});
 const set=win.setInterval.bind(win),clear=win.clearInterval.bind(win);
 win.setInterval=fn=>{tick=fn;return 101;};win.clearInterval=()=>{};
+const session={type:'auto'};
+Object.defineProperty(win.navigator,'standalone',{value:true});
+Object.defineProperty(win.navigator,'audioSession',{value:session});
+const hide=value=>{
+ Object.defineProperty(doc,'hidden',{value,configurable:true});
+ doc.dispatchEvent(new win.Event('visibilitychange'));tick();
+};
 const at=Date.UTC(2026,11,16,15,0);
 let t=at-600000;
 const clock={times:{Isha:at},date:'2026-12-16',city:'Тюмень',format:String};
@@ -26,7 +33,14 @@ const recover=()=>{online=true;win.dispatchEvent(new win.Event('online'));};
 const drop=()=>{online=false;audio.onerror();assert.equal(foregroundAudioBusy(),false);assert.ok(status.textContent);};
 const started=()=>stream.getAttribute('aria-pressed')==='true';
 try{
- stream.click();audio.onended();
+ hide(true);stream.click();assert.equal(plays.length,0,'Do not start a programme in the background');
+ hide(false);stream.click();
+ assert.equal(session.type,'playback');
+ audio.currentTime=11;hide(true);tick();tick();
+ assert.equal(session.type,'playback');assert.equal(audio.currentTime,11);assert.equal(plays.length,1);
+ audio.onended();
+ assert.equal(session.type,'playback');assert.equal(plays.length,2);
+ hide(false);assert.equal(plays.length,2);
  const verse=initial[0].urls[1];
  assert.equal(audio.src,verse);
  audio.currentTime=12.5;audio.ontimeupdate();
@@ -60,6 +74,7 @@ try{
  assert.equal(plays.length,count+3);assert.ok(!started());
  radio.setProgram(initial);stream.click();audio.onerror({name:'NotAllowedError'});assert.ok(!started());
  stream.click();drop();const before=plays.length;radio.dispose();recover();assert.equal(plays.length,before);
+ assert.equal(session.type,'auto');
  console.log('PASS radio offline, exact verse and offset, bounded retry, local adhan, stale events, focus, stop, tabs, permission and disposal');
 }finally{
  win.setInterval=set;win.clearInterval=clear;await win.happyDOM.abort();

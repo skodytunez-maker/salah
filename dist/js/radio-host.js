@@ -13,7 +13,7 @@ export function mountRadioHost(root,{allowed,readState,createAudio=()=>new Audio
  panel.innerHTML='<div class="radio-host-heading"><strong>'+teamLeaf('hostTitle')+'</strong><button type="button" data-host-play></button></div>'+
   '<div class="radio-host-options">'+voices.map((id,i)=>'<button type="button" data-host-voice="'+id+'">'+teamLeaf(['hostOff','hostWarm','hostClear'][i])+'</button>').join('')+'</div>'+
   '<small role="status" aria-live="polite"></small>';
- root.querySelector('.radio-pages').after(panel);
+ if(!root.classList.contains('radio-listener'))root.querySelector('.radio-pages').after(panel);
  const button=panel.querySelector('[data-host-play]'),hint=panel.querySelector('small');
  function update(message){
   for(const item of panel.querySelectorAll('[data-host-voice]'))item.setAttribute('aria-pressed',String(item.dataset.hostVoice===voice));

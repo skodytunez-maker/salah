@@ -1,6 +1,13 @@
 // Interface labels only; Quran content, reciter names and protected team access stay unchanged.
 export default Object.freeze({
   "teamUi.studioChat": "Efir suhbati",
+  "teamUi.studioPhrases": "Tayyor iboralar",
+  "teamUi.studioGreeting": "Assalomu alaykum!",
+  "teamUi.studioReply": "Va alaykum assalom!",
+  "teamUi.studioMashallah": "Mashaalloh",
+  "teamUi.studioAmeen": "Omin",
+  "teamUi.studioPraise": "Alhamdulillah",
+  "teamUi.studioThanks": "Alloh sizni yaxshilik bilan mukofotlasin!",
   "teamUi.studioWrite": "Xabar yozing",
   "teamUi.studioSend": "Yuborish",
   "teamUi.studioRestrictions": "Cheklovlar",
@@ -64,7 +71,7 @@ export default Object.freeze({
   "teamUi.rbEnable": "Avval SALAH sozlamalarida bildirishnomalarni yoqing.",
   "teamUi.rbLive": "Efir boshlandi",
   "teamUi.rbListen": "Tinglash",
-  "teamUi.rbLocal": "Radiongiz",
+  "teamUi.rbLocal": "Hozir jonli efir yo‘q",
   "teamUi.rbOnly": "Faqat shu qurilmada",
   "teamUi.rbUnavailable": "Dastur yuklanmadi.",
   "teamUi.rbDuration": "Efir boshidan",
