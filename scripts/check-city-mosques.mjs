@@ -5,6 +5,13 @@ import {skyMatteEntry,decodeForegroundAlpha} from '../dist/js/sky-matte.js';
 import {createHash} from 'node:crypto';
 const weather=await readFile(new URL('../dist/js/weather.js',import.meta.url),'utf8');
 const plan=new Function(weather.slice(weather.indexOf('function mosquePhoneFrame'),weather.indexOf('function foregroundRasterBounds'))+';return foregroundPhotoPlan')();
+const haze=new Function(weather.slice(weather.indexOf('function seaHazeAmount'),weather.indexOf('function paintSeaHaze'))+';return seaHazeAmount')();
+const sea='wallpapers/derbent/day-v1.webp';
+assert.equal(haze(sea,1,{clouds:1}),1);
+assert.equal(haze(sea,0,{clouds:1}),0);
+assert.equal(haze(sea,1,{clouds:.2}),0);
+assert.equal(haze(sea,1,{clouds:.6}),.5);
+assert.equal(haze('wallpapers/madinah/day-v1.webp',1,{clouds:1}),0);
 const photo={width:853,height:1844};
 for(const [width,height]of [[320,568],[375,667],[393,852],[430,932]]){
  const frame={width,height,wallpaper:'landmark',landmark:'tyumen'};
@@ -18,7 +25,16 @@ for(const [width,height]of [[320,568],[375,667],[393,852],[430,932]]){
  assert.ok(omsk.main.top+.88*omsk.main.height<=Math.min(height*.779,height-164));
  assert.ok(omsk.main.left<=0&&omsk.main.left+omsk.main.width>=width);
  assert.ok(day.main.left<=0&&day.main.left+day.main.width>=width);
- assert.equal(plan(photo,{...frame,landmark:'medina'}).ground,false);
+ assert.equal(plan(photo,{...frame,landmark:'madinah'}).ground,false);
+ const fortress={...frame,landmark:'khujand'},source={width:851,height:1847};
+ const panorama=plan(source,fortress);
+ assert.deepEqual(panorama,plan(source,fortress,'night'));
+ assert.equal(panorama.panorama,true);
+ assert.equal(panorama.main.height,Math.max(height,width*1847/851));
+ assert.equal(panorama.main.top,(height-panorama.main.height)/2-2-Math.round(height*.045));
+ assert.equal(plan(source,{...fortress,width:height,height:width}).ground,false);
+ assert.equal(plan(source,{...fortress,layout:{left:0,top:0,width,height}}).ground,false);
+ assert.equal(plan(source,{...fortress,landmark:'derbent'}).ground,false);
  assert.equal(plan(photo,{...frame,width:height,height:width}).ground,false);
 }
  // The tower's edges shift a few pixels between the two exposures.

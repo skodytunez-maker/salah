@@ -165,6 +165,10 @@ body[data-wallpaper="new-york"] #weather-layer[data-scene-layout="phone-landscap
  content:"";position:absolute;inset:calc(var(--mosque-top) + var(--mosque-height) - 1px) 0 0;
  background-image:inherit;background-size:auto var(--mosque-height);background-position:var(--mosque-left) bottom;background-repeat:no-repeat;transform:scaleY(-1)
 }
+#home-scene[data-wallpaper="landmark"][data-raised-mosque="khujand"] :is(.scene-day,.scene-night)::before{
+ inset:auto 0 0;height:var(--panorama-bottom);transform:none;
+ background-size:var(--panorama-width) calc(var(--panorama-bottom) / .12)
+}
 #home-scene[data-wallpaper="landmark"][data-raised-mosque] .scene-sky{
  -webkit-mask-size:auto var(--mosque-height);mask-size:auto var(--mosque-height);
  -webkit-mask-position:var(--mosque-left) var(--mosque-top);mask-position:var(--mosque-left) var(--mosque-top)

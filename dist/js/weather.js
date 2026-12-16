@@ -124,7 +124,13 @@ let skyProjectionContext=null,skyProjectionKey=null,skyProjectionPlane=null,last
 // photographed ground lines are at 84% (Tyumen) and 88% (Omsk).
 function mosquePhoneFrame(frame){
  const {wallpaper,landmark,width,height,layout}=frame;
- if(layout||wallpaper!=='landmark'||!['tyumen','omsk'].includes(landmark)||width>=600||width>=height||!(width>0&&height>0))return null;
+ if(layout||wallpaper!=='landmark'||width>=600||width>=height||!(width>0&&height>0))return null;
+ if(landmark==='khujand'){
+  // Keep the original cover scale and raise the fortress in both exposures.
+  const h=Math.max(height,width*1847/851),w=h*851/1847;
+  return {left:(width-w)/2,top:(height-h)/2-2-Math.round(height*.045),width:w,height:h};
+ }
+ if(landmark!=='tyumen'&&landmark!=='omsk')return null;
  const omsk=landmark==='omsk';
  const photoHeight=Math.max(height,width*1844/853*(omsk?1:1.04));
  const photoWidth=photoHeight*853/1844;
@@ -143,7 +149,7 @@ function foregroundPhotoPlan(image,frame,phase='day'){
  const rect=fraction=>{const scale=extension?box.height*fraction/sh:Math.max(box.width/sw,box.height/sh),w=stretch?box.width:sw*scale,h=stretch?box.height:sh*scale;return{left:box.left+(box.width-w)*x,top:box.top+(box.height-h)*.5+dy,width:w,height:h};};
  const main=rect(1),raised=sw<sh&&mosquePhoneFrame(frame);
  if(raised)Object.assign(main,raised);
- return{box:{left:box.left,top:box.top,width:box.width,height:box.height},main,ground:!!raised,extension:extension?rect(.9):null,sourceWidth:sw,sourceHeight:sh};
+ return{box:{left:box.left,top:box.top,width:box.width,height:box.height},main,ground:!!raised,panorama:!!raised&&frame.landmark==='khujand',extension:extension?rect(.9):null,sourceWidth:sw,sourceHeight:sh};
 }
 function foregroundRasterBounds(frame,plans,pixelRatio=1){
  const box=plans.find(Boolean)?.box;if(!box)return null;
@@ -162,7 +168,11 @@ function foregroundPhase(image,plan,bounds,canvasFactory){
  if(plan.ground){
   // Continue just the pavement below the photograph, behind the controls.
   const {left,top,width,height}=plan.main,end=top+height,fill=bounds.top+bounds.height-end;
-  if(fill>0){
+  if(fill>0&&plan.panorama){
+   // Keep the road and trees continuous. Only stretch the bottom strip
+   // below the city, otherwise the foreground would reflect upwards.
+   c.drawImage(image,0,image.height*.88,image.width,image.height*.12,left,top+height*.88,width,height*.12+fill);
+  }else if(fill>0){
    const strip=Math.min(image.height*.12,image.height*(fill+1)/height);
    c.setTransform(bounds.scaleX,0,0,-bounds.scaleY,-bounds.left*bounds.scaleX,(end-bounds.top-1)*bounds.scaleY);
    c.drawImage(image,0,image.height-strip,image.width,strip,left,-fill-1,width,fill+1);
@@ -193,6 +203,11 @@ function layoutScene(scene,effect=document.getElementById('weather-layer'),repro
    scene.style.setProperty('--mosque-left',photo.left+'px');
    scene.style.setProperty('--mosque-top',photo.top+'px');
    scene.style.setProperty('--mosque-height',photo.height+'px');
+   if(skyProjectionContext.landmark==='khujand'){
+    const gap=Math.max(0,skyProjectionContext.height-photo.top-photo.height);
+    scene.style.setProperty('--panorama-width',photo.width+'px');
+    scene.style.setProperty('--panorama-bottom',(photo.height*.12+gap)+'px');
+   }
   }else delete scene.dataset.raisedMosque;
  }
  skyProjectionPlane=plane;
@@ -390,8 +405,29 @@ function foregroundSkyBottom(cache){
  const mapped=(metrics,image,plan)=>{const h=metrics?.height||image.height,y=Number.isFinite(metrics?.horizonY)?metrics.horizonY:h;return Math.max(...[plan.main,plan.extension].filter(Boolean).map(rect=>rect.top+Math.max(0,Math.min(1,y/h))*rect.height));};
  return Math.max(mapped(skySurface.dayMetrics,skySurface.dayFG,cache.dayPlan),mapped(skySurface.nightMetrics,skySurface.nightFG,cache.nightPlan));
 }
-function renderForeground(scene,cache,weather){
- const canvas=scene.querySelector('.scene-foreground');if(!canvas)return false;const b=cache.bounds,day=Math.round(skyFrame.day*10000)/10000,key=[day,Math.round(weather.fog*10000),Math.round(skyFrame.day*1000)].join(':');
+// The Caspian in the photograph reflects a clear sky. In cloudy daylight
+// fade both sides of the waterline towards the same distant haze.
+function seaHazeAmount(source,day,weather){
+ if(source!=='wallpapers/derbent/day-v1.webp')return 0;
+ const coverage=Math.max(0,Math.min(1,((weather.clouds||0)-.25)/.7));
+ return Math.round(day*coverage*(1-.45*(weather.veil||0))*100)/100;
+}
+function paintSeaHaze(canvas,edge,photoHeight,amount,water){
+ if(!amount||!Number.isFinite(edge)||!(photoHeight>0))return;
+ const ctx=canvas.getContext('2d'),span=photoHeight*.064;
+ const haze=ctx.createLinearGradient(0,edge-span,0,edge+span);
+ const tint=water?'159,170,181':'150,160,171';
+ for(const [offset,weight]of [[0,0],[.18,.08],[.32,.36],[.43,.79],[.5,.97],[.54,.9],[.64,.6],[.81,.16],[1,0]]){
+  haze.addColorStop(offset,'rgba('+tint+','+weight*amount+')');
+ }
+ ctx.save();
+ if(water)ctx.globalCompositeOperation='source-atop';
+ ctx.fillStyle=haze;
+ ctx.fillRect(0,edge-span,canvas.width,2*span);
+ ctx.restore();
+}
+function renderForeground(scene,cache,weather,haze=0){
+ const canvas=scene.querySelector('.scene-foreground');if(!canvas)return false;const b=cache.bounds,day=Math.round(skyFrame.day*10000)/10000,key=[day,haze,Math.round(weather.fog*10000),Math.round(skyFrame.day*1000)].join(':');
  for(const[k,v]of Object.entries({left:b.left,top:b.top,width:b.width,height:b.height}))canvas.style[k]=v+'px';
  if(canvas.width!==b.pixelsW||canvas.height!==b.pixelsH){canvas.width=b.pixelsW;canvas.height=b.pixelsH;cache.mix=null;}
  // The Tyumen daylight photo has direct sunlight baked into the facade.
@@ -402,6 +438,7 @@ function renderForeground(scene,cache,weather){
   cache.cloudShade=cloudShade;
  }
  if(cache.mix===key)return true;blendForeground(canvas,cache.night,cache.day,day);
+ if(haze)paintSeaHaze(canvas,(foregroundSkyBottom(cache)-b.top)*b.scaleY,cache.dayPlan.main.height*b.scaleY,haze,true);
  if(weather.fog>0){const c=canvas.getContext('2d'),color=[22,29,41].map((v,i)=>Math.round(v+([165,174,183][i]-v)*skyFrame.day)).join(','),g=c.createLinearGradient(0,0,0,canvas.height);g.addColorStop(0,'rgba('+color+','+weather.fog*.34+')');g.addColorStop(.6,'rgba('+color+','+weather.fog*.20+')');g.addColorStop(1,'rgba('+color+','+weather.fog*.07+')');c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fillRect(0,0,canvas.width,canvas.height);c.globalCompositeOperation='source-over';}
  cache.mix=key;return true;
 }
@@ -422,7 +459,9 @@ function renderUnifiedSky(scene,force=false){
   moon.light=skyProjected.moon*moonLight;
   skyRenderer??=createSkyAtmosphere({canvasFactory:createSkyCanvas,texture:cloudTextureImage});
   const result=skyRenderer.render({skyCanvas:base,cloudCanvas:front,width,height,horizonY:Math.max(1,Math.min(height,(foregroundSkyBottom(cache)-plane.top)/plane.height*height)),sun:point('sun'),moon,day:skyFrame.day,clouds:weather.clouds,veil:weather.veil,fog:weather.fog,instant:skyInstant,latitude:settings.city?.latitude,longitude:settings.city?.longitude,motionTime:skyMotionTime});
-  if(!result.sourceReady||!renderForeground(scene,cache,weather))return fallback();
+  const haze=seaHazeAmount(skySurface.dayMetrics?.sourceKey,skyFrame.day,weather);
+  if(!result.sourceReady||!renderForeground(scene,cache,weather,haze))return fallback();
+  if(haze)paintSeaHaze(front,result.skyHeight,cache.dayPlan.main.height*height/plane.height,haze,false);
   const gate=skyWeatherTarget.clouds>=.94||skyWeatherTarget.fog>=.78?0:result.skyVisibility;
   const moonGate=skyWeatherTarget.clouds>=1||skyWeatherTarget.fog>=.78?0:(result.moonGate??gate);
   scene.style.setProperty('--scene-moon-visibility',String(moonGate));

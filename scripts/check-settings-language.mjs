@@ -54,14 +54,20 @@ setInterfaceLanguage('ru');assert.equal(app.querySelector('#soft-depth'),depthTo
 
 // Built-in labels translate, selected catalogue cities remain untouched, and the
 // locale-aware ordering still gives Russian alphabetical order in Russian.
-app.innerHTML='<button id="wallpaper-toggle"></button><details id="wallpaper-picker"><span id="wallpaper-name"></span><select id="wallpaper-select"></select><p id="landmark-status"></p></details>';
+app.innerHTML='<div id="home-scene" data-landmark-city="fixture"></div><button id="wallpaper-toggle"><img src="./assets/landmark.svg"></button><details id="wallpaper-picker"><span id="wallpaper-name"></span><select id="wallpaper-select"></select><p id="landmark-status"></p></details>';
 const scene={wallpaper:'landmark',landmarkCity:'fixture'},catalogue=[{id:'fixture',name:'Настройки'},{id:'b',name:'Бухара'},{id:'a',name:'Астана'}];
 const landmarks=await fixture('landmark-settings',['mountLandmarkSettings'],{settings:scene,updateSettings:patch=>{Object.assign(scene,patch);return true;},loadLandmark:{catalogue:async()=>catalogue},wallpapers:[{id:'mosque',name:'Мечеть'},{id:'new-york',name:'Нью-Йорк'}]});
+app.querySelector('#home-scene').style.setProperty('--landmark-day','url("blob:https://example.org/city-photo")');
 landmarks.mountLandmarkSettings(app);await new Promise(resolve=>setTimeout(resolve,0));
 const select=app.querySelector('#wallpaper-select'),labels=[...select.options].slice(1).map(option=>option.textContent);
 assert.deepEqual(labels,[...labels].sort(new Intl.Collator('ru-RU',{sensitivity:'base',numeric:true}).compare));
 setInterfaceLanguage('en');assert.equal(select.value,'landmark:fixture');assert.equal(app.querySelector('#wallpaper-name').textContent,'Настройки');assert.equal(app.querySelector('#wallpaper-name').hasAttribute('data-i18n'),false);
 assert.equal(select.querySelector('[value="wallpaper:mosque"]').textContent,t('landmarkUi.mosque'));
+
+const cover=app.querySelector('#wallpaper-toggle img');
+assert.equal(cover.getAttribute('src'),'blob:https://example.org/city-photo');
+select.value='landmark:a';select.onchange();
+assert.equal(cover.getAttribute('src'),'./assets/landmark.svg');
 
 // Pending cache confirmation and its progress/status remain the same nodes. No
 // operation is triggered by translation, and byte values are formatted locally.

@@ -21,6 +21,17 @@ export function mountLandmarkSettings(root,onChange=()=>{}){
    ].sort((a,b)=>collator.compare(a.name,b.name)||a.value.localeCompare(b.value))
   ];
   const value=current();
+  // Reuse the active city photo. Opening the picker must not fetch wallpapers.
+  const cover=face?.querySelector?.('img');
+  if(cover){
+   const scene=document.getElementById('home-scene');
+   const city=scene?.dataset.landmarkCity;
+   const matches=city&&(value==='landmark:auto'||value==='landmark:'+city);
+   const css=matches&&scene.style.getPropertyValue('--landmark-day');
+   const url=css&&css.match(/^url\(["']?(blob:[^"')]+)["']?\)$/)?.[1];
+   const src=url||'./assets/landmark.svg';
+   if(cover.getAttribute('src')!==src)cover.setAttribute('src',src);
+  }
   if(!choices.some(item=>item.value===value))choices.push({value,key:'landmarkUi.selected',name:t('landmarkUi.selected')});
   select.replaceChildren();
   for(const item of choices){const option=document.createElement('option');option.value=item.value;option.textContent=item.name;if(item.key)option.setAttribute('data-i18n',item.key);select.append(option)}
