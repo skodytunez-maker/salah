@@ -3806,6 +3806,7 @@ export default Object.freeze({
  "teamUi.rbOnly": "Танҳо дар ин дастгоҳ",
  "teamUi.rbPreview": "Шунидан",
  "teamUi.rbStart": "Оғози эфир",
+ "teamUi.rbStartFailed": "Сервер пахшро оғоз карда натавонист. Дубора кӯшиш кунед.",
  "teamUi.rbStop": "Анҷоми эфир",
  "teamUi.rbTitle": "Пахши мустақим",
  "teamUi.rbUnavailable": "Барнома бор нашуд.",

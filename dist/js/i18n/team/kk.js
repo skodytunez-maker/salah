@@ -57,6 +57,7 @@ export default Object.freeze({
   "teamUi.rbStart": "Эфирді бастау",
   "teamUi.rbStop": "Эфирді аяқтау",
   "teamUi.rbUntil": "Эфирдің аяқталуы",
+  "teamUi.rbStartFailed": "Сервер эфирді бастай алмады. Қайталап көріңіз.",
   "teamUi.rbError": "Байланыс үзілді. Эфирді тексеріңіз.",
   "teamUi.rbAlerts": "Эфир басталғанда хабарлау",
   "teamUi.rbEnable": "Алдымен SALAH баптауларынан хабарландыруды қосыңыз.",

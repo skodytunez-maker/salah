@@ -3856,6 +3856,7 @@ export default Object.freeze({
  "teamUi.rbOnly": "Только на этом устройстве",
  "teamUi.rbPreview": "Прослушать",
  "teamUi.rbStart": "Запустить эфир",
+ "teamUi.rbStartFailed": "Не удалось запустить эфир на сервере. Попробуйте ещё раз.",
  "teamUi.rbStop": "Завершить эфир",
  "teamUi.rbTitle": "Общий эфир",
  "teamUi.rbUnavailable": "Не удалось загрузить программу.",

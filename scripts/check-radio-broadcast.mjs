@@ -17,7 +17,19 @@ await db.exec('set role anon');
 await assert.rejects(db.query('select * from salah_radio_private.broadcast'),/permission denied/);
 await db.exec('reset role');
 let role='owner',mfaRequired=false;
-const notices=[],programme=async(...p)=>(await db.query('select salah_radio_private.programme($1,$2,$3) as data',p)).rows[0].data;
+// Exercise the real edge query, including postgres.js JSON parameter encoding.
+const entry=await readFile(new URL('../supabase/functions/radio-program/index.ts',import.meta.url),'utf8');
+const query=entry.split('await sql'+String.fromCharCode(96))[1].split(String.fromCharCode(96))[0];
+let param=0;
+const statement=query.replace(/[$][{][^}]+[}]/g,()=>'$'+(++param));
+assert.equal(param,3);
+const encoded=JSON.stringify({hours:3,tracks:[]});
+await assert.rejects(db.query('select salah_radio_private.programme($1,$2,$3::jsonb)',['start',null,JSON.stringify(encoded)]),/null value in column "ends"/);
+const notices=[],programme=async(action,id,plan)=>{
+ const serialized=plan?JSON.stringify(plan):null;
+ const bound=serialized&&statement.includes('$3::jsonb')?JSON.stringify(serialized):serialized;
+ return (await db.query(statement,[action,id,bound])).rows[0].result;
+};
 const handler=createProgramHandler({gate:async()=>({role,owner:role==='owner',mfaRequired}),programme,alerts:b=>b.token==='a'.repeat(64),notify:id=>notices.push(id)});
 const post=(body,auth=true)=>handler(new Request('https://example.test',{method:'POST',headers:{origin:'https://skodytunez-maker.github.io','content-type':'application/json',authorization:auth?'Bearer '+ 'x'.repeat(30):''},body:JSON.stringify(body)}));
 const request=async b=>{const res=await post(b);assert.equal(res.status,200);return res.json();};
@@ -178,6 +190,17 @@ voice='off';find('[data-ident]').click();await flush();
 assert.equal(status(),'Команда отправлена');
 panel.dispose();control.dispose();win.setInterval=set;
 console.log('PASS: studio cue status follows real player events across buffering, stale callbacks, sync failure, cooldown and muted voice.');
+let attempts=0,reads=0;
+dispose=mount(true,async b=>{
+ if(b.action==='start'){attempts++;throw Object.assign(Error('server'),{status:503});}
+ reads++;return {now:Date.now(),live:null};
+});
+await flush();find('[data-broadcast]').click();await flush();
+assert.ok(find('[data-broadcast]').disabled);
+await new Promise(r=>setTimeout(r,750));
+assert.equal(attempts,1);assert.equal(reads,2);
+assert.match(find('[data-rb-status]').textContent,/сервере/);
+assert.equal(find('[data-broadcast]').disabled,false);dispose();
 await win.happyDOM.close();
 // Exercise the same tagged SQL and payload as the Edge Function. No network.
 await db.exec("alter table salah_push_private.devices add column token_hash text,add column enabled boolean,add column preferences jsonb,add column subscription jsonb;create table salah_push_private.config (id integer,vapid jsonb);insert into salah_push_private.config values (1,'{}');");

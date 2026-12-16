@@ -119,7 +119,7 @@ export async function execute(sql,b,{client,account,media}){
   const names=await sql`select p.number::int,
    case when jsonb_typeof(u.raw_user_meta_data->'nickname')='string' then left(u.raw_user_meta_data->>'nickname',160) end as nickname
    from salah_radio_private.participants p join auth.users u on u.id=p.account
-   where p.number in (select value::bigint from jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb))`;
+   where p.number in (select value::bigint from jsonb_array_elements_text(${JSON.stringify(ids)}::text::jsonb))`;
   const byId=new Map(names.map(row=>[row.number,publicNick(row.nickname)]));
   for(const row of visible)if(row.author||row.number)row.nickname=byId.get(row.author??row.number)||'';
  }

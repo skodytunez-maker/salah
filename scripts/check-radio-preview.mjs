@@ -90,6 +90,12 @@ assert.equal(host.querySelector('.radio-header'),stableHeader);
 for(let i=0;i<stableTabs.length;i++)assert.equal(host.querySelectorAll('[data-radio-tab]')[i],stableTabs[i]);
 stableTabs[2].dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));assert.equal(stableTabs[1].getAttribute('aria-selected'),'true');assert.equal(win.document.activeElement,stableTabs[1]);
 stableTabs[1].dispatchEvent(new win.KeyboardEvent('keydown',{key:'End',bubbles:true}));assert.equal(stableTabs[2].getAttribute('aria-selected'),'true');assert.ok(host.querySelector('[data-quiz="next"]'));
+// The router tears down the old controls before the access subscriber runs.
+context.stopRadioPreview();
+assert.equal(host.querySelector('.radio-preview'),null,'no orphaned programme/quiz shell');
+await context.showRadioPreview(host);
+assert.ok(host.querySelector('.radio-station'));
+assert.equal(host.querySelectorAll('.radio-preview').length,1);
 owner=false;listener();assert.equal(host.querySelector('.radio-preview'),null);assert.equal(timers.size,0);
 owner=true;let resolveLoad;const opening=context.showRadioPreview(host,{verify:async()=>true,isOwner:()=>owner,subscribe:()=>()=>{},load:()=>new Promise(resolve=>{resolveLoad=resolve;})});await new Promise(resolve=>setTimeout(resolve,0));context.stopRadioPreview();host.innerHTML='<p>Главная</p>';resolveLoad(index);await opening;assert.equal(host.textContent,'Главная');
 owner=true;let holdProbes=true,probeCalls=0;

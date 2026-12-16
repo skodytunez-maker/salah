@@ -3806,6 +3806,7 @@ export default Object.freeze({
  "teamUi.rbOnly": "Тек осы құрылғыда",
  "teamUi.rbPreview": "Тыңдау",
  "teamUi.rbStart": "Эфирді бастау",
+ "teamUi.rbStartFailed": "Сервер эфирді бастай алмады. Қайталап көріңіз.",
  "teamUi.rbStop": "Эфирді аяқтау",
  "teamUi.rbTitle": "Тікелей эфир",
  "teamUi.rbUnavailable": "Бағдарлама жүктелмеді.",

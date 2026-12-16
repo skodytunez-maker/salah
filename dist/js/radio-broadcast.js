@@ -39,7 +39,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  if(staff)stationPanel.classList.add('rs-studio');
  stationPanel.prepend(panel);
  const button=get('[data-broadcast]'),alerts=get('[data-alerts]'),status=get('[data-rb-status]');
- let studio=null,live=null,closed=false,pending=false,controller,expiry,deadline=0,known=false;
+ let studio=null,live=null,closed=false,pending=false,controller,expiry,deadline=0,known=false,startError=null;
  const valid=()=>!closed&&allowed();
  const snapshot=()=>({hours:duration,vocals:[...selected]});
  function showTiming(){
@@ -96,7 +96,9 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
   live=next;
   known=true;win.clearTimeout(expiry);
   if(live){deadline=Date.now()+live.endsAt-now;expiry=win.setTimeout(expire,deadline-Date.now());}
-  status.replaceChildren();
+  if(live)startError=null;
+  if(startError)status.innerHTML=teamLeaf(startError);
+  else status.replaceChildren();
  }
  async function sync(action='state',hoursToSet){
   if(!valid()||pending||action==='state'&&(controller||doc.hidden))return;
@@ -112,7 +114,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
      body.previousHours=live.hours;body.hours=hoursToSet;
     }
    }
-   pending=true;controller?.abort();draw();
+   startError=null;status.replaceChildren();pending=true;controller?.abort();draw();
   }
   const task=controller=new AbortController(),timer=win.setTimeout(()=>task.abort(),13000);
   try{
@@ -120,7 +122,11 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
    if(task===controller&&valid())apply(state,action==='start');
   }catch(error){
    if(task!==controller||!valid())return;
-   status.innerHTML=teamLeaf(error?.status===409?'rbChanged':'rbError');
+   const code=error?.status;
+   const message=code===409?'rbChanged':code===401||code===403?'verifyAgain':action==='start'&&code>=400?'rbStartFailed':'rbError';
+   // A read after a lost response must not retry the start or erase its failure.
+   if(action==='start')startError=message;
+   status.innerHTML=teamLeaf(message);
    if(action!=='state'){
     known=false;
     win.setTimeout(()=>sync(),600);

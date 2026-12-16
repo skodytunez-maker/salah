@@ -63,13 +63,13 @@ function connectBroadcast(station,root,catalog,staff,allowed){
 let activeDispose=null;
 export async function showRadioListener(host,{readClock,allowed,load=loadIndex}){
  stopRadioPreview();
- let live=true,station,speaker,broadcast;
+ let live=true,station,speaker,broadcast,root;
  const valid=()=>live&&host.isConnected&&allowed();
- const dispose=()=>{if(!live)return;live=false;broadcast?.dispose();station?.dispose();speaker?.dispose();};
+ const dispose=()=>{if(!live)return;live=false;broadcast?.dispose();station?.dispose();speaker?.dispose();root?.remove();};
  activeDispose=dispose;
  if(!valid())return dispose;
  host.innerHTML='<section class="radio-preview radio-listener"><a class="radio-back" href="#home">'+teamLeaf('backHome')+'</a><h1>'+teamLeaf('radioTitle')+'</h1><div class="radio-pages"><a class="rq-entry" href="#radio?quiz=live">'+teamLeaf('quiz')+' →</a><p role="status">'+teamLeaf('opening')+'</p></div></section>';
- const root=host.querySelector('.radio-listener');
+ root=host.querySelector('.radio-listener');
  translateUi(root);
  try{
   const catalog=await load();
@@ -94,16 +94,17 @@ export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verif
  const selected=new Set(),durations=new Map(),dirty=new Set(['air','program','quiz']);
  const current=()=>alive&&host.isConnected;
  const stopLocale=subscribeLanguage(()=>{if(current())translateUi(host);});
- const dispose=()=>{stopLocale();alive=false;broadcast?.dispose();station?.dispose();hostVoice?.dispose();clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);};
+ const dispose=()=>{stopLocale();alive=false;broadcast?.dispose();station?.dispose();hostVoice?.dispose();clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);root?.remove();};
  activeDispose=dispose;
- const denied=message=>{controller?.abort();host.innerHTML='<section class="panel radio-private"><h1>'+teamLeaf('radioTitle')+'</h1><p>'+teamMarkup(message)+'</p><a href="#staff">'+teamLeaf('teamLogin')+'</a></section>';};
+ const denied=message=>{controller?.abort();host.innerHTML='<section class="panel radio-private" data-radio-retry><h1>'+teamLeaf('radioTitle')+'</h1><p>'+teamMarkup(message)+'</p><a href="#staff">'+teamLeaf('teamLogin')+'</a></section>';};
  host.innerHTML='<section class="panel radio-private"><p role="status">'+teamLeaf('opening')+'</p></section>';
  try{
   if(!await verify()||!isOwner()){if(current())denied(teamMessage('access'));return dispose;}
   if(!current())return dispose;
   RADIO_VOICES.filter(reciterIsAvailable).forEach(id=>selected.add(id));
   off=subscribe(()=>{if(current()&&!isOwner()){dispose();denied(teamMessage('verifyAgain'));}});
-  catalog=await load();if(!current()||!isOwner())return dispose;
+  catalog=await load();if(!current())return dispose;
+  if(!isOwner()){dispose();denied(teamMessage('verifyAgain'));return dispose;}
   questions=radioQuizQuestions(catalog);
   guard=setInterval(()=>{if(current()&&!isOwner()){dispose();denied(teamMessage('verifyAgain'));}},5000);
  }catch{if(current())denied(teamMessage('openFailed'));return dispose;}

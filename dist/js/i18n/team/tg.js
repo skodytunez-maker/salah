@@ -58,6 +58,7 @@ export default Object.freeze({
   "teamUi.rbStart": "Оғози эфир",
   "teamUi.rbStop": "Анҷоми эфир",
   "teamUi.rbUntil": "То анҷоми эфир",
+  "teamUi.rbStartFailed": "Сервер пахшро оғоз карда натавонист. Дубора кӯшиш кунед.",
   "teamUi.rbError": "Пайваст қатъ шуд. Ҳолати эфирро санҷед.",
   "teamUi.rbAlerts": "Аз оғози эфир хабар деҳ",
   "teamUi.rbEnable": "Аввал огоҳиҳоро дар танзимоти SALAH фаъол кунед.",

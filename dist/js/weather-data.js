@@ -47,7 +47,13 @@ export function weatherFrame(weather,now=Date.now()){
  const wet=['rain','snow','storm'].includes(kind);
  // Current precipitation is a sum over interval seconds, not necessarily over one hour.
  const hourlyPrecipitation=weather.precipitation*3600/weather.interval;
- return {kind,clouds:clamp(weather.cloud_cover/100),precipitation:wet?Math.max(kind==='snow'?.28:.48,clamp(hourlyPrecipitation/8)):0,fresh:true};
+ // Coverage measures sky area, not optical depth. Estimate daylight
+ // transmission only for dry layers, leaving the reported coverage intact.
+ const {cloud_cover_low:low,cloud_cover_mid:mid,cloud_cover_high:high}=weather;
+ const layers=[low,mid,high].every(v=>bounded(v,0,100));
+ const dry=['clear','clouds','overcast'].includes(kind)&&weather.precipitation===0;
+ const veil=dry?(layers?clamp(.15+.85*high/100*(1-low/100)**2*(1-mid/125)):.30):0;
+ return {kind,veil,clouds:clamp(weather.cloud_cover/100),precipitation:wet?Math.max(kind==='snow'?.28:.48,clamp(hourlyPrecipitation/8)):0,fresh:true};
 }
 
 export function cachedWeather(city=settings.city){
@@ -66,7 +72,7 @@ function utcTimestamp(value){
 }
 
 async function requestWeather(point,key){
- const query=new URLSearchParams({...point,current:'temperature_2m,apparent_temperature,weather_code,cloud_cover,precipitation,wind_speed_10m',timezone:'UTC',temperature_unit:'celsius',wind_speed_unit:'ms',precipitation_unit:'mm'});
+ const query=new URLSearchParams({...point,current:'temperature_2m,apparent_temperature,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,wind_speed_10m',timezone:'UTC',temperature_unit:'celsius',wind_speed_unit:'ms',precipitation_unit:'mm'});
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
   const response=await fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
@@ -81,6 +87,9 @@ async function requestWeather(point,key){
   };
   const units=json.current_units;
   if(units&&(units.temperature_2m!=='°C'||units.apparent_temperature!=='°C'||units.cloud_cover!=='%'||units.precipitation!=='mm'||units.wind_speed_10m!=='m/s'))throw uiError('weatherUi.providerNoData');
+  for(const field of ['cloud_cover_low','cloud_cover_mid','cloud_cover_high']){
+   if(bounded(current[field],0,100)&&(!units||units[field]==='%'))value[field]=current[field];
+  }
   if(!validWeather(value)||!weatherFrame(value,value.fetchedAt).fresh)throw uiError('weatherUi.providerNoFresh');
   write(key,value);
   return value;

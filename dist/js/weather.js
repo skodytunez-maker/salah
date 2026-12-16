@@ -120,6 +120,19 @@ function wallpaperCaption(scene){
  if(caption.hidden!==!name)caption.hidden=!name;
 }
 let skyProjectionContext=null,skyProjectionKey=null,skyProjectionPlane=null,lastSkyHorizon=58,lastCloudCover=0;
+// Align the static background, skyline mask and live foreground. The
+// photographed ground lines are at 84% (Tyumen) and 88% (Omsk).
+function mosquePhoneFrame(frame){
+ const {wallpaper,landmark,width,height,layout}=frame;
+ if(layout||wallpaper!=='landmark'||!['tyumen','omsk'].includes(landmark)||width>=600||width>=height||!(width>0&&height>0))return null;
+ const omsk=landmark==='omsk';
+ const photoHeight=Math.max(height,width*1844/853*(omsk?1:1.04));
+ const photoWidth=photoHeight*853/1844;
+ // Shift the single minaret slightly left of the countdown.
+ const left=omsk?(width-photoWidth)/2:Math.min(0,Math.max(width-photoWidth,width*.187-photoWidth*.23));
+ const base=Math.max(.68*height,Math.min(.778*height,height-165));
+ return {left,top:Math.round(base-(omsk?.88:.84)*photoHeight),height:photoHeight,width:photoWidth};
+}
 // Reproduce each photograph's own CSS crop. Night and day need not share an
 // aspect ratio (notably the portrait-day / wide-night Tyumen pair).
 function foregroundPhotoPlan(image,frame,phase='day'){
@@ -128,7 +141,9 @@ function foregroundPhotoPlan(image,frame,phase='day'){
  const box=frame.layout||{left:0,top:0,width,height},extension=!frame.layout&&frame.wallpaper==='mosque'&&width<=600,stretch=frame.layout?.mode==='phone-landscape';
  const x=extension?.85:frame.wallpaper==='landmark'&&frame.landmark==='tyumen'&&sw>sh&&phase==='night'?.75:.5,dy=frame.wallpaper==='landmark'&&frame.landmark==='khujand'?-2:0;
  const rect=fraction=>{const scale=extension?box.height*fraction/sh:Math.max(box.width/sw,box.height/sh),w=stretch?box.width:sw*scale,h=stretch?box.height:sh*scale;return{left:box.left+(box.width-w)*x,top:box.top+(box.height-h)*.5+dy,width:w,height:h};};
- return{box:{left:box.left,top:box.top,width:box.width,height:box.height},main:rect(1),extension:extension?rect(.9):null,sourceWidth:sw,sourceHeight:sh};
+ const main=rect(1),raised=sw<sh&&mosquePhoneFrame(frame);
+ if(raised)Object.assign(main,raised);
+ return{box:{left:box.left,top:box.top,width:box.width,height:box.height},main,ground:!!raised,extension:extension?rect(.9):null,sourceWidth:sw,sourceHeight:sh};
 }
 function foregroundRasterBounds(frame,plans,pixelRatio=1){
  const box=plans.find(Boolean)?.box;if(!box)return null;
@@ -144,6 +159,15 @@ function foregroundPhase(image,plan,bounds,canvasFactory){
  const canvas=canvasFactory(bounds.pixelsW,bounds.pixelsH),c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  const transform=ctx=>ctx.setTransform(bounds.scaleX,0,0,bounds.scaleY,-bounds.left*bounds.scaleX,-bounds.top*bounds.scaleY);
  transform(c);c.drawImage(image,plan.main.left,plan.main.top,plan.main.width,plan.main.height);
+ if(plan.ground){
+  // Continue just the pavement below the photograph, behind the controls.
+  const {left,top,width,height}=plan.main,end=top+height,fill=bounds.top+bounds.height-end;
+  if(fill>0){
+   const strip=Math.min(image.height*.12,image.height*(fill+1)/height);
+   c.setTransform(bounds.scaleX,0,0,-bounds.scaleY,-bounds.left*bounds.scaleX,(end-bounds.top-1)*bounds.scaleY);
+   c.drawImage(image,0,image.height-strip,image.width,strip,left,-fill-1,width,fill+1);
+  }
+ }
  if(plan.extension){
   // The original phone extension replaces its underlying sky too. Multiply
   // the two complete FG sources by complementary masks, then add them.
@@ -162,6 +186,15 @@ function layoutScene(scene,effect=document.getElementById('weather-layer'),repro
  if(layout){if(document.body.dataset.sceneLayout!==layout.mode)document.body.dataset.sceneLayout=layout.mode;}else if(document.body.dataset.sceneLayout)delete document.body.dataset.sceneLayout;
  skyProjectionContext={width:document.documentElement?.clientWidth||window.innerWidth,height:window.innerHeight,wallpaper:scene.dataset.wallpaper,landmark:landmarkEntry?.id||settings.landmarkCity,geometry:landmarkGeometry,layout};
  const plane=skyProjectionFrame(skyProjectionContext),key=JSON.stringify([skyProjectionContext,plane]);
+ if(key!==skyProjectionKey){
+  const photo=mosquePhoneFrame(skyProjectionContext);
+  if(photo){
+   scene.dataset.raisedMosque=skyProjectionContext.landmark;
+   scene.style.setProperty('--mosque-left',photo.left+'px');
+   scene.style.setProperty('--mosque-top',photo.top+'px');
+   scene.style.setProperty('--mosque-height',photo.height+'px');
+  }else delete scene.dataset.raisedMosque;
+ }
  skyProjectionPlane=plane;
  if(plane&&key!==skyProjectionKey){skyProjectionKey=key;for(const[name,value]of Object.entries({left:plane.planeLeft,top:plane.planeTop,width:plane.width,height:plane.height}))scene.style.setProperty('--sky-plane-'+name,value+'px');if(reproject&&lastSkySample)paintSky(scene,lastSkySample,lastSkyStamp);}
 }
@@ -327,11 +360,12 @@ function sampleSkyWeather(now=performance.now()){
  if(skyWeatherStarted===null)return skyWeather;
  const t=Math.max(0,Math.min(1,(now-skyWeatherStarted)/6000)),mix=t*t*(3-2*t);
  skyWeather={clouds:skyWeatherFrom.clouds+(skyWeatherTarget.clouds-skyWeatherFrom.clouds)*mix,fog:skyWeatherFrom.fog+(skyWeatherTarget.fog-skyWeatherFrom.fog)*mix};
+ if(skyWeatherFrom.veil||skyWeatherTarget.veil)skyWeather.veil=(skyWeatherFrom.veil||0)*(1-mix)+(skyWeatherTarget.veil||0)*mix;
  if(t===1){skyWeather={...skyWeatherTarget};skyWeatherStarted=null;}return skyWeather;
 }
 function setSkyWeather(target,immediate=false){
- const now=performance.now(),same=target.clouds===skyWeatherTarget.clouds&&target.fog===skyWeatherTarget.fog;
- if(immediate||!skyWeatherInitialized){const changed=!skyWeatherInitialized||skyWeather.clouds!==target.clouds||skyWeather.fog!==target.fog;skyWeather=skyWeatherFrom=skyWeatherTarget={...target};skyWeatherStarted=null;skyWeatherInitialized=true;return changed;}
+ const now=performance.now(),same=target.clouds===skyWeatherTarget.clouds&&target.fog===skyWeatherTarget.fog&&target.veil===skyWeatherTarget.veil;
+ if(immediate||!skyWeatherInitialized){const changed=!skyWeatherInitialized||skyWeather.clouds!==target.clouds||skyWeather.fog!==target.fog||skyWeather.veil!==target.veil;skyWeather=skyWeatherFrom=skyWeatherTarget={...target};skyWeatherStarted=null;skyWeatherInitialized=true;return changed;}
  if(same){sampleSkyWeather(now);return false;}
  sampleSkyWeather(now);skyWeatherFrom={...skyWeather};skyWeatherTarget={...target};skyWeatherStarted=now;return false;
 }
@@ -362,7 +396,7 @@ function renderForeground(scene,cache,weather){
  if(canvas.width!==b.pixelsW||canvas.height!==b.pixelsH){canvas.width=b.pixelsW;canvas.height=b.pixelsH;cache.mix=null;}
  // The Tyumen daylight photo has direct sunlight baked into the facade.
  const cloudShade=skySurface.dayMetrics?.sourceKey==='wallpapers/tyumen/day-mosque-v1.webp'
-  ?Math.round(day*Math.max(0,Math.min(1,((weather.clouds||0)-.5)*2))*100)/100:0;
+  ?Math.round(day*(1-(weather.veil||0))*Math.max(0,Math.min(1,((weather.clouds||0)-.5)*2))*100)/100:0;
  if(cache.cloudShade!==cloudShade){
   canvas.style.setProperty?.('--scene-cloud-shade',String(cloudShade));
   cache.cloudShade=cloudShade;
@@ -387,7 +421,7 @@ function renderUnifiedSky(scene,force=false){
   moon.radius=Math.max(9,Math.min(16,plane.width*.025))*width/plane.width;
   moon.light=skyProjected.moon*moonLight;
   skyRenderer??=createSkyAtmosphere({canvasFactory:createSkyCanvas,texture:cloudTextureImage});
-  const result=skyRenderer.render({skyCanvas:base,cloudCanvas:front,width,height,horizonY:Math.max(1,Math.min(height,(foregroundSkyBottom(cache)-plane.top)/plane.height*height)),sun:point('sun'),moon,day:skyFrame.day,clouds:weather.clouds,fog:weather.fog,instant:skyInstant,latitude:settings.city?.latitude,longitude:settings.city?.longitude,motionTime:skyMotionTime});
+  const result=skyRenderer.render({skyCanvas:base,cloudCanvas:front,width,height,horizonY:Math.max(1,Math.min(height,(foregroundSkyBottom(cache)-plane.top)/plane.height*height)),sun:point('sun'),moon,day:skyFrame.day,clouds:weather.clouds,veil:weather.veil,fog:weather.fog,instant:skyInstant,latitude:settings.city?.latitude,longitude:settings.city?.longitude,motionTime:skyMotionTime});
   if(!result.sourceReady||!renderForeground(scene,cache,weather))return fallback();
   const gate=skyWeatherTarget.clouds>=.94||skyWeatherTarget.fog>=.78?0:result.skyVisibility;
   const moonGate=skyWeatherTarget.clouds>=1||skyWeatherTarget.fog>=.78?0:(result.moonGate??gate);
@@ -409,7 +443,7 @@ function paintWeather(effect,now,weather,frame,home,scene){
  const fog=active&&view.kind==='fog',opaque=clouds>=.94;
  // Leaving Home only pauses its renderer. Keep its weather snapshot and any
  // real transition so returning never replays a clear-to-cloudy introduction.
- lastCloudCover=clouds;const weatherReset=home&&setSkyWeather({clouds,fog:fog?1:0},scenePreview||!active||weatherPreview===null&&!settings.weather||reduced||!settings.transitions);
+ lastCloudCover=clouds;const weatherReset=home&&setSkyWeather({clouds,fog:fog?1:0,...(clouds&&view.veil?{veil:view.veil}:{})},scenePreview||!active||weatherPreview===null&&!settings.weather||reduced||!settings.transitions);
  prepareCloudTexture(scene,home&&!!skySurface?.valid&&scene.dataset.imagePending!=='true');
  scene.style.setProperty('--scene-sky-visibility',String(fog||opaque?0:Math.max(0,1-clouds*clouds*1.08)));
  // Without the cloud canvas, fade the Moon directly on the masked photo.

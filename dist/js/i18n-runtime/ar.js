@@ -3906,6 +3906,7 @@ export default Object.freeze({
  "teamUi.rbOnly": "على هذا الجهاز فقط",
  "teamUi.rbPreview": "استماع تجريبي",
  "teamUi.rbStart": "بدء البث",
+ "teamUi.rbStartFailed": "تعذّر على الخادم بدء البث. حاول مرة أخرى.",
  "teamUi.rbStop": "إنهاء البث",
  "teamUi.rbTitle": "البث المباشر",
  "teamUi.rbUnavailable": "تعذر تحميل البرنامج.",

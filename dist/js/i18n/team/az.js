@@ -58,6 +58,7 @@ export default Object.freeze({
   "teamUi.rbStart": "Yayımı başlat",
   "teamUi.rbStop": "Yayımı bitir",
   "teamUi.rbUntil": "Yayımın sonu",
+  "teamUi.rbStartFailed": "Server yayımı başlada bilmədi. Yenidən cəhd edin.",
   "teamUi.rbError": "Əlaqə kəsildi. Yayımı yoxlayın.",
   "teamUi.rbAlerts": "Yayım başlayanda bildir",
   "teamUi.rbEnable": "Əvvəlcə SALAH ayarlarında bildirişləri aktiv edin.",

@@ -57,6 +57,7 @@ export default Object.freeze({
   "teamUi.rbStart": "Go live",
   "teamUi.rbStop": "End broadcast",
   "teamUi.rbUntil": "Live until",
+  "teamUi.rbStartFailed": "The server could not start the broadcast. Try again.",
   "teamUi.rbError": "Connection lost. Check the broadcast status.",
   "teamUi.rbAlerts": "Notify me when a broadcast starts",
   "teamUi.rbEnable": "Enable notifications in SALAH settings first.",

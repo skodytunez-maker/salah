@@ -3806,6 +3806,7 @@ export default Object.freeze({
  "teamUi.rbOnly": "Yalnız bu cihazda",
  "teamUi.rbPreview": "Dinlə",
  "teamUi.rbStart": "Yayımı başlat",
+ "teamUi.rbStartFailed": "Server yayımı başlada bilmədi. Yenidən cəhd edin.",
  "teamUi.rbStop": "Yayımı bitir",
  "teamUi.rbTitle": "Canlı yayım",
  "teamUi.rbUnavailable": "Proqram yüklənmədi.",

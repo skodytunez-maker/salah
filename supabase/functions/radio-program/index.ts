@@ -13,7 +13,8 @@ import webpush from 'npm:web-push@3.6.7';
 import {notificationService} from './notifications.mjs';
 
 async function programme(action:string,id:string|null,plan:Record<string,unknown>|null){
- const [row]=await sql`select salah_radio_private.programme(${action},${id}::uuid,${plan?JSON.stringify(plan):null}::jsonb) as result`;
+ // Bind the serialized plan as text. A jsonb parameter would encode it again.
+ const [row]=await sql`select salah_radio_private.programme(${action},${id}::uuid,${plan?JSON.stringify(plan):null}::text::jsonb) as result`;
  return row.result;
 }
 const {alerts,dispatch}=notificationService(sql,webpush);

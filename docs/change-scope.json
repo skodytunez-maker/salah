@@ -1,225 +1,153 @@
 {
   "schema": 1,
-  "version": 609,
-  "baseCommit": "380698f3daf322c68086b850549516bb75aa5feb",
-  "note": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes.",
-  "previousReleaseSource": "export const APP_VERSION=608;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 610,
+  "baseCommit": "74e6f31c48f7ec2c66be37633865165fae8f08c1",
+  "note": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting.",
+  "previousReleaseSource": "export const APP_VERSION=609;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/assets/radio-host/opening.mp3",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "path": "dist/day-night.css",
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
-      "path": "dist/css/radio-preview.css",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "path": "dist/home-selected.css",
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
-      "path": "dist/index.html",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "path": "dist/js/app.js",
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n/team/ar.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n/team/az.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n/team/de.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n/team/en.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n/team/kk.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n/team/ru.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n/team/tg.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n/team/uz.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/js/radio-host.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/radio-preview.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
-      "path": "dist/js/radio-program-core.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "path": "dist/js/sky-atmosphere.js",
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
-      "path": "dist/js/radio-station.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/js/radio-studio.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/js/sky-city-matte-data.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/js/sky-matte.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/js/vendor/livekit-LICENSE.txt",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/js/vendor/livekit.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "path": "dist/js/weather-data.js",
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/weather.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/owner.html",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/share.html",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "dist/weather.css",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "docs/media-rights-register.json",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "docs/radio-program.md",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "scripts/check-city-mosques.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
-      "path": "scripts/check-sky-matte.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "path": "scripts/check-sky-atmosphere.mjs",
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
-      "path": "scripts/check-team-language.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "supabase/config.toml",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "path": "scripts/check-weather-data.mjs",
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "supabase/functions/radio-program/notifications.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "supabase/functions/radio-studio/index.ts",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "supabase/functions/radio-studio/media.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "supabase/functions/radio-studio/studio.mjs",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "supabase/migrations/20261216054000_radio_program.sql",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
-    },
-    {
-      "path": "supabase/migrations/20261216061000_radio_studio.sql",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Radio programme and studio, timed and manual station ID, opt-in alerts, private moderation, nicknames, live voice when configured. Wallpaper edge compositing and Tyumen day/night mattes."
+      "reason": "Restore complete Radio panel after revalidation, repair broadcast duration and studio nickname parameters, retain start errors. Adjust Tyumen and Omsk phone framing and dry daytime cloud lighting."
     }
   ],
   "generated": [
@@ -1683,7 +1611,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "360efabcf2903d3435fbc6968260152caa548264"
+      "sha": "ce40be04ed6fe1a37fd0b9aaf6292a4f2f737198"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2787,7 +2715,7 @@
     },
     {
       "path": "dist/index.html",
-      "sha": "d57f6e7ed33aa210c82c297a1270d9a3d5237333"
+      "sha": "bcd9f4656e6825c676d549b1367634aec0006c2e"
     },
     {
       "path": "dist/iphone.css",
@@ -2915,7 +2843,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "ef40ee4ac08aa9a7831ea7174f2c763fb43a45b2"
+      "sha": "99b2822e963d71f686431a1a3bfddca412d396c8"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3235,35 +3163,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "1ab14eaa70cf73500d658e50262d3234235a970a"
+      "sha": "28acfa52454765cae96f19b1f41c442dbd43f2e3"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "412ac5cf0e98e35a3e96894c7dfe2c2ace58c4b4"
+      "sha": "b72c430310ee4c6ef1a29f92f1fcc2b48dab337d"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "87ec68865050d7c6f723c604c0d69eaaa91056be"
+      "sha": "5889be8fcc58b01fa0fb07d9c2d887d037aec7dc"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "e27ca7c6ae3472a9d8b94a438a0b3c0b3f609061"
+      "sha": "54d3569ee878f30481e7a09740aa64ce64357062"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "8a5d8472ba655daa7a1e84b08d4dcffe698d8460"
+      "sha": "732d320cce97ebd850653bbccfa5dad2cd0e90e2"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "cde0753b8ae537c35a9dba48e9bb1deb09b01092"
+      "sha": "0c66ff0d840c4b9a51f040ccc48e5f686085192f"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "1b5e83f4df38c5280bec1de38f49b0309ca6d336"
+      "sha": "3c82975415078675a38879d0146e88b119661939"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "d807992ce9cc0263410b875cf2303140de840bfd"
+      "sha": "ee05599c92c46c8148b7a184db2cba0e1baf6cc9"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4211,19 +4139,19 @@
     },
     {
       "path": "dist/js/i18n/team/ar.js",
-      "sha": "4f08f82d30fd8db4b4962a87ab11f4c350204444"
+      "sha": "c5f28c9248af30855006a178194f4cf99f37004d"
     },
     {
       "path": "dist/js/i18n/team/az.js",
-      "sha": "3fa1f0a0a3380451210d8c66f718a91e001d3f32"
+      "sha": "bfedfb089a02c4288fd0bd8cdf155c669d084516"
     },
     {
       "path": "dist/js/i18n/team/de.js",
-      "sha": "a00cb42fdc41bee55b69c10299bbbd047822b2bb"
+      "sha": "a6209e61cf5a4eb1f8fefe8dd2bcf7c94481fbfd"
     },
     {
       "path": "dist/js/i18n/team/en.js",
-      "sha": "95fb556c89ee5ed6ffdc5c906fcddeb692238313"
+      "sha": "d73739e485cdfb177119938db434714377759d6c"
     },
     {
       "path": "dist/js/i18n/team/index.js",
@@ -4231,19 +4159,19 @@
     },
     {
       "path": "dist/js/i18n/team/kk.js",
-      "sha": "e2600c64d69b76d36d86888f14d810a8e9206efb"
+      "sha": "3630df1678c713164ef56bdb04eec1fb71284c40"
     },
     {
       "path": "dist/js/i18n/team/ru.js",
-      "sha": "e85f13a105fcc6b3ce0fb14e3830b3a29106fdb8"
+      "sha": "486e47c976473550e043137c84ce03b63aae71c6"
     },
     {
       "path": "dist/js/i18n/team/tg.js",
-      "sha": "7d9741d5d29f85900e92e96c064057db6c56bbb9"
+      "sha": "a3046d8414e3154941ed41204eb6ef747942cd2f"
     },
     {
       "path": "dist/js/i18n/team/uz.js",
-      "sha": "01c9ca9eb3bf719efb192f3b5821f5eae9201291"
+      "sha": "05a6ee567ad90ef5f585804e3e44bcfdfb81d65b"
     },
     {
       "path": "dist/js/i18n/tg.js",
@@ -4971,11 +4899,11 @@
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "ae2c3ce1f70eea1c1e08f34c87240c247299a0a4"
+      "sha": "4f506a2cd854853b6df7cf7df42016abe3ec513a"
     },
     {
       "path": "dist/js/radio-program-core.js",
-      "sha": "1c48259987bd48c99ac0dfcecc0f33369d61c59c"
+      "sha": "187356fae164d5e3cf13f61371413c997448a960"
     },
     {
       "path": "dist/js/radio-quiz-core.js",
@@ -5071,7 +4999,7 @@
     },
     {
       "path": "dist/js/sky-city-matte-data.js",
-      "sha": "fcdcb42770678b63b87c7488a5d13d80fe6b769e"
+      "sha": "119b8022f2cf831bce332ceb4f49940a2b3b595e"
     },
     {
       "path": "dist/js/sky-clock-matte-data.js",
@@ -5087,7 +5015,7 @@
     },
     {
       "path": "dist/js/sky-matte.js",
-      "sha": "abe5f94465823743c177f165e64ddc5fc79b3871"
+      "sha": "27307af28ed102b442a98dc5663b066aef9d36ec"
     },
     {
       "path": "dist/js/sky-release-news.js",
@@ -5411,7 +5339,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "0547b6526bf897eeb6f247ab5c738298853beb49"
+      "sha": "c43cb6149f1289aebaa75511c479567cfcca19b2"
     },
     {
       "path": "dist/knowledge.css",
@@ -5439,7 +5367,7 @@
     },
     {
       "path": "dist/owner.html",
-      "sha": "aac9e11dea3c2e1658e8cb5cded0ea1ad8160a51"
+      "sha": "adc78eda11ef6d9ff04d859210fe37261627aa43"
     },
     {
       "path": "dist/privacy.html",
@@ -5471,7 +5399,7 @@
     },
     {
       "path": "dist/share.html",
-      "sha": "1d10aeacda187553b219658c6e6bb72ab77c9da8"
+      "sha": "43c6ef1e6f25694a05d2420b784cca5bb22307c4"
     },
     {
       "path": "dist/soft-depth.css",
@@ -5483,7 +5411,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "f339751f53485d44188dc7d21451b0e00685c1d6"
+      "sha": "eaf4ac4ecbbf79b64888abb76f11f5a5a72d58b7"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5975,7 +5903,7 @@
     },
     {
       "path": "dist/weather.css",
-      "sha": "14cee725245e09db718b8472b2c7d376e3e3ab48"
+      "sha": "232e88b00c7754f2bdb65f17320ea03934f7a308"
     },
     {
       "path": "docs/about-layout-evidence.md",
@@ -6055,7 +5983,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "520e449cafb4c436c92e2fca52b3fce5f6dacc27"
+      "sha": "0dd4cb05eb436c59b255431df404059158a83373"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6239,7 +6167,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "f0855401aba35b430acdcfc7f9209bd0a34ffa9c"
+      "sha": "5c4b840cf79b8d06e2a2590e75f5bf746b92882c"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6599,7 +6527,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "3d268e4685f9f987f75e9bb34b38f8c3d1421bad"
+      "sha": "34cfd2a7be79831de91c6881875e6133e08ba5fc"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7167,7 +7095,7 @@
     },
     {
       "path": "scripts/check-city-mosques.mjs",
-      "sha": "6035df7c39d4f34e830f5a0e480b5e280376d1aa"
+      "sha": "d3243241cecbe928196a3deea8f2bab81e44bb7a"
     },
     {
       "path": "scripts/check-city.mjs",
@@ -7995,7 +7923,7 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "d30e80e67bd8c857ae1b344e1e6c7d72e58b98f1"
+      "sha": "a7fb5f0d487b1f4e0646dc612b90ca1e3d40dcec"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -8119,7 +8047,7 @@
     },
     {
       "path": "scripts/check-sky-matte.mjs",
-      "sha": "8c737a1f3bdddcc5eb469c0ca12f29d558eb8636"
+      "sha": "c53f566628069f7ab8ce90e85c0bf5a2c0fd003d"
     },
     {
       "path": "scripts/check-sky-release-news.mjs",
@@ -8331,7 +8259,7 @@
     },
     {
       "path": "scripts/check-team-language.mjs",
-      "sha": "e866d993a7c214466eb73ed11461f6bf07878da1"
+      "sha": "9523b6c3a13dccd638ab9673461b9dd41ba4158e"
     },
     {
       "path": "scripts/check-team-news-placement.mjs",
@@ -8459,7 +8387,7 @@
     },
     {
       "path": "supabase/config.toml",
-      "sha": "c7d3dd38cdbaf1f0c92b6a1e0609b7734fc958a1"
+      "sha": "7359b13c1bbf7e89c7b46d694e760f91b10900a0"
     },
     {
       "path": "supabase/error-summary-schema.sql",
@@ -9227,7 +9155,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "9d73c26703c5cefd81cf54616904d57d104b5500"
+      "sha": "0c28e7058e256d434fbeb38e7b3746f06413f859"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9235,7 +9163,7 @@
     },
     {
       "path": "dist/js/radio-host.js",
-      "sha": "7ef0316d6e09b854f0ff0e9ccc544c0be9c94be5"
+      "sha": "e6b2b5991be5c374a7fca7fcc661fd6154021d5f"
     },
     {
       "path": "dist/assets/radio-host/clear-a1.mp3",
@@ -9432,6 +9360,70 @@
     {
       "path": "scripts/check-radio-windows.mjs",
       "sha": "329defe84319c08a0374b365332d38946bf3893a"
+    },
+    {
+      "path": "dist/assets/radio-host/opening.mp3",
+      "sha": "f25b3ded80fe65d3960c3c08c09745d6f8012301"
+    },
+    {
+      "path": "dist/js/radio-broadcast.js",
+      "sha": "fb104f662a17d8e2a0bd14bd2a69a3259f94e0ea"
+    },
+    {
+      "path": "dist/js/radio-studio.js",
+      "sha": "d7c21fbfeac382cd603a87a4b76abaf9bba5fc6e"
+    },
+    {
+      "path": "dist/js/vendor/livekit-LICENSE.txt",
+      "sha": "67db8588217f266eb561f75fae738656325deac9"
+    },
+    {
+      "path": "dist/js/vendor/livekit.js",
+      "sha": "c931c3d03c778b67ef61a06396600561cd062e15"
+    },
+    {
+      "path": "docs/radio-program.md",
+      "sha": "ac44b2bfa7759ab44cb994133dca2c92887cda41"
+    },
+    {
+      "path": "scripts/check-radio-broadcast.mjs",
+      "sha": "f0868bedbc6f12c0d7950d8987c703d23240174d"
+    },
+    {
+      "path": "scripts/check-radio-studio.mjs",
+      "sha": "a286f4cf71fa928651b591f2e086c5818f72c908"
+    },
+    {
+      "path": "supabase/functions/radio-program/core.mjs",
+      "sha": "06252cfb208ff1c74a720e4c861b3d0adbc1d95f"
+    },
+    {
+      "path": "supabase/functions/radio-program/index.ts",
+      "sha": "6b7fe33d29d6b88b14bd40539428d7031f189a30"
+    },
+    {
+      "path": "supabase/functions/radio-program/notifications.mjs",
+      "sha": "e15278dd848545b4d787746fcdd562c586be0275"
+    },
+    {
+      "path": "supabase/functions/radio-studio/index.ts",
+      "sha": "08e21d91c51666fef4c7914d8e80f1da19d31636"
+    },
+    {
+      "path": "supabase/functions/radio-studio/media.mjs",
+      "sha": "b23f7b5d121facc38e1000a6d2127c52ed91cb17"
+    },
+    {
+      "path": "supabase/functions/radio-studio/studio.mjs",
+      "sha": "b46536192af9c8a2c29d4d06c21df730b2a8a2ec"
+    },
+    {
+      "path": "supabase/migrations/20261216054000_radio_program.sql",
+      "sha": "34151ae37ea12c3bfe3d64d5d670f036f425c0f0"
+    },
+    {
+      "path": "supabase/migrations/20261216061000_radio_studio.sql",
+      "sha": "8e559718fe47244cdb68feda048901b10afa9172"
     }
   ]
 }

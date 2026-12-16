@@ -3,7 +3,25 @@ import {readFile} from 'node:fs/promises';
 import {createLandmarkLoader} from '../dist/js/landmarks.js';
 import {skyMatteEntry,decodeForegroundAlpha} from '../dist/js/sky-matte.js';
 import {createHash} from 'node:crypto';
-// The tower's edges shift a few pixels between the two exposures.
+const weather=await readFile(new URL('../dist/js/weather.js',import.meta.url),'utf8');
+const plan=new Function(weather.slice(weather.indexOf('function mosquePhoneFrame'),weather.indexOf('function foregroundRasterBounds'))+';return foregroundPhotoPlan')();
+const photo={width:853,height:1844};
+for(const [width,height]of [[320,568],[375,667],[393,852],[430,932]]){
+ const frame={width,height,wallpaper:'landmark',landmark:'tyumen'};
+ const day=plan(photo,frame);
+ assert.deepEqual(day,plan(photo,frame,'night'));
+ assert.ok(day.ground);
+ assert.ok(day.main.top+.84*day.main.height<=Math.min(height*.779,height-164));
+ assert.ok(day.main.top+.45*day.main.height>height*.16);
+ const omsk=plan(photo,{...frame,landmark:'omsk'});
+ assert.ok(omsk.ground);
+ assert.ok(omsk.main.top+.88*omsk.main.height<=Math.min(height*.779,height-164));
+ assert.ok(omsk.main.left<=0&&omsk.main.left+omsk.main.width>=width);
+ assert.ok(day.main.left<=0&&day.main.left+day.main.width>=width);
+ assert.equal(plan(photo,{...frame,landmark:'medina'}).ground,false);
+ assert.equal(plan(photo,{...frame,width:height,height:width}).ground,false);
+}
+ // The tower's edges shift a few pixels between the two exposures.
 for(const phase of ['day','night']){
  const {entry}=skyMatteEntry('wallpapers/tyumen/'+phase+'-mosque-v1.webp');
  const alpha=decodeForegroundAlpha(entry);

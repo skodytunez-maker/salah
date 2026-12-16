@@ -3806,6 +3806,7 @@ export default Object.freeze({
  "teamUi.rbOnly": "Nur auf diesem Gerät",
  "teamUi.rbPreview": "Anhören",
  "teamUi.rbStart": "Live gehen",
+ "teamUi.rbStartFailed": "Der Server konnte die Übertragung nicht starten. Versuche es erneut.",
  "teamUi.rbStop": "Sendung beenden",
  "teamUi.rbTitle": "Live-Sendung",
  "teamUi.rbUnavailable": "Programm nicht verfügbar.",

@@ -25,7 +25,8 @@ export function skyAtmosphereStyle(frame={}){
  // is already subdued. Explicit day0/day1 lighting choices remain endpoints.
  const skyLight=day+(1-day)*.30*smooth(day/.15);
  // No separate red horizon band: all weather palettes form one colour field.
- const blueShift=(seed(0)-.5)*9,gray=smooth((clouds-.12)/.86);
+ const veil=clamp(finite(frame.veil))*smooth((day-.35)/.65)*smooth(clouds/.65)*(1-fog);
+ const blueShift=(seed(0)-.5)*9,gray=smooth((clouds-.12)/.86)*(1-veil*.93);
  let zenith=rgbMix([4,10,24],[32+blueShift,101+blueShift*.35,169+blueShift*.2],skyLight);
  let middle=rgbMix([8,16,32],[92+blueShift,153,198],skyLight);
  let horizon=rgbMix([12,21,38],[163,191,208],skyLight);
@@ -41,7 +42,7 @@ export function skyAtmosphereStyle(frame={}){
  // Coverage is an area fraction. Thin parts of a broken night cloud deck
  // still transmit light. Keep the existing daylight, fog and full cover.
  const nightGaps=smooth((-altitude-3)/6)*(1-smooth(skyLight/.16))*smooth((clouds-.72)/.215)*(1-smooth((clouds-.96)/.04))*(1-smooth(fog/.78));
- return {styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
+ return {veil,styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
   cropX:seed(1)*1.6,cropY:seed(2)*.5,scale:mix(.88,1.25,seed(3)),
   layerMix:mix(.22,.40,seed(4)),phase:seed(5)*TAU,
   // Positive base advection is continuous. The daily wind perturbation has
@@ -177,9 +178,9 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
     const edge=4*f.alpha*(1-f.alpha),afterglow=style.warmth*volume*(.62+.38*(1-v));
     const litShape=(edge*.55+.45*(.35+.65*f.light))*face,denseShade=1-smooth((style.clouds-.83)/.11);
     const warm=clamp(afterglow*litShape*style.edgeWarmth*style.lightStrength*(1-style.fog)*(1-style.clouds*.40)*denseShade);
-    const luminance=(45+f.light*200)*light+edge*face*style.skyLight*18+afterglow*litShape*46*style.lightStrength*(1-style.fog)*(1-style.clouds*.55)*denseShade;
+    const luminance=mix((45+f.light*200)*light,200+f.light*50,style.veil)+edge*face*style.skyLight*18+afterglow*litShape*46*style.lightStrength*(1-style.fog)*(1-style.clouds*.55)*denseShade;
     data[i]=clamp(luminance*mix(.96,warmRGB[0],warm)+nightRelief*2,0,255);data[i+1]=clamp(luminance*mix(.99,warmRGB[1],warm)+nightRelief*5,0,255);data[i+2]=clamp(luminance*mix(1.045,warmRGB[2],warm)+nightRelief*10,0,255);
-    let alpha=f.alpha;
+    let alpha=f.alpha*(1-.55*style.veil);
     if(moonlight&&Math.abs(v*skyHeight-moon.y)<moon.radius*2.4){
      const distance2=((u*width-moon.x)**2+(v*skyHeight-moon.y)**2)/(moon.radius**2);
      const scatter=moonlight*(1-smooth((distance2-.9)/4.86))*smooth((1-alpha)/.32);

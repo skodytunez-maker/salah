@@ -57,6 +57,7 @@ export default Object.freeze({
   "teamUi.rbStart": "Запустить эфир",
   "teamUi.rbStop": "Завершить эфир",
   "teamUi.rbUntil": "В эфире до",
+  "teamUi.rbStartFailed": "Не удалось запустить эфир на сервере. Попробуйте ещё раз.",
   "teamUi.rbError": "Соединение прервано. Проверьте статус эфира.",
   "teamUi.rbAlerts": "Уведомлять о начале эфира",
   "teamUi.rbEnable": "Сначала включите уведомления в настройках SALAH.",

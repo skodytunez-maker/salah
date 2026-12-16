@@ -58,6 +58,7 @@ export default Object.freeze({
   "teamUi.rbStart": "Efirni boshlash",
   "teamUi.rbStop": "Efirni tugatish",
   "teamUi.rbUntil": "Efir tugashi",
+  "teamUi.rbStartFailed": "Server efirni boshlay olmadi. Qayta urinib ko‘ring.",
   "teamUi.rbError": "Aloqa uzildi. Efirni tekshiring.",
   "teamUi.rbAlerts": "Efir boshlanganda xabar berish",
   "teamUi.rbEnable": "Avval SALAH sozlamalarida bildirishnomalarni yoqing.",

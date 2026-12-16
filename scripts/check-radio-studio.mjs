@@ -9,7 +9,11 @@ const db=new PGlite(),uuid=()=>crypto.randomUUID();
 await db.exec('create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create schema salah_radio_private;create schema salah_push_private;create table salah_push_private.devices(id uuid primary key);');
 for(const f of ['20261216054000_radio_program','20261216061000_radio_studio'])await db.exec(await readFile(new URL('../supabase/migrations/'+f+'.sql',import.meta.url),'utf8'));
 await db.exec('set role anon');await assert.rejects(db.query('select * from salah_radio_private.messages'),/permission denied/);await db.exec('reset role');
-const sql=conn=>async(parts,...values)=>(await conn.query(parts.reduce((q,s,i)=>q+(i?'$'+i:'')+s,''),values)).rows;
+const sql=conn=>async(parts,...values)=>{
+ // postgres.js encodes parameters typed as jsonb even when already strings.
+ values=values.map((v,i)=>parts[i+1].startsWith('::jsonb')?JSON.stringify(v):v);
+ return (await conn.query(parts.reduce((q,s,i)=>q+(i?'$'+i:'')+s,''),values)).rows;
+};
 const start=async()=>(await db.query("select salah_radio_private.programme('start',null,'{\"hours\":6}') as p")).rows[0].p.live.id;
 let id=await start();
 const a=uuid(),b=uuid(),host=uuid(),other=uuid();

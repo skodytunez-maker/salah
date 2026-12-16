@@ -3806,6 +3806,7 @@ export default Object.freeze({
  "teamUi.rbOnly": "Faqat shu qurilmada",
  "teamUi.rbPreview": "Tinglash",
  "teamUi.rbStart": "Efirni boshlash",
+ "teamUi.rbStartFailed": "Server efirni boshlay olmadi. Qayta urinib ko‘ring.",
  "teamUi.rbStop": "Efirni tugatish",
  "teamUi.rbTitle": "Jonli efir",
  "teamUi.rbUnavailable": "Dastur yuklanmadi.",

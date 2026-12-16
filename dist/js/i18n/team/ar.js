@@ -57,6 +57,7 @@ export default Object.freeze({
   "teamUi.rbStart": "بدء البث",
   "teamUi.rbStop": "إنهاء البث",
   "teamUi.rbUntil": "مباشر حتى",
+  "teamUi.rbStartFailed": "تعذّر على الخادم بدء البث. حاول مرة أخرى.",
   "teamUi.rbError": "انقطع الاتصال. تحقق من حالة البث.",
   "teamUi.rbAlerts": "إشعار عند بدء البث",
   "teamUi.rbEnable": "فعّل الإشعارات أولاً في إعدادات SALAH.",

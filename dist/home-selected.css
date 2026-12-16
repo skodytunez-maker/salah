@@ -279,3 +279,10 @@ body.home-page.has-quran-audio .app-home-shell .home-prayer-center:has(.central-
  .home-status-row [data-activity-metrics="3"] .home-activity-count{gap:2px}
  .home-status-row .home-listening-now[data-activity-metrics="3"] svg{width:16px;height:16px}
 }
+
+/* Keep the focus clock in the clear sky above the twin towers. */
+.home-page:has(#home-scene[data-raised-mosque="omsk"]) .app-home-shell:has(.central-prayer.focus)::before{display:none}
+.home-page:has(#home-scene[data-raised-mosque="omsk"]) .home-prayer-center:has(.central-prayer.focus){
+ justify-content:flex-start;gap:clamp(4px,calc(5svh - 25px),18px);padding-top:clamp(0px,calc(12svh - 82px),38px)
+}
+.home-page:has(#home-scene[data-raised-mosque="omsk"]) .central-prayer.focus{padding-block:4px}

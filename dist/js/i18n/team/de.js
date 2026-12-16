@@ -57,6 +57,7 @@ export default Object.freeze({
   "teamUi.rbStart": "Live gehen",
   "teamUi.rbStop": "Sendung beenden",
   "teamUi.rbUntil": "Live bis",
+  "teamUi.rbStartFailed": "Der Server konnte die Übertragung nicht starten. Versuche es erneut.",
   "teamUi.rbError": "Verbindung verloren. Sendestatus prüfen.",
   "teamUi.rbAlerts": "Bei Sendestart benachrichtigen",
   "teamUi.rbEnable": "Zuerst Mitteilungen in SALAH aktivieren.",
