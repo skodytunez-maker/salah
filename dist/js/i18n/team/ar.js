@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "teamUi.studioAudience": "يستمع الآن",
   "teamUi.studioChat": "دردشة البث",
   "teamUi.studioPhrases": "عبارات سريعة",
   "teamUi.studioGreeting": "السلام عليكم",

@@ -10,9 +10,9 @@ async function send(payload,signal){
   const session=await checkAccountSession();
   if(session.state!=='valid'||!session.session?.access_token)return {reason:'account'};
   headers.Authorization='Bearer '+session.session.access_token;
- }else if(!['view','listen','leave'].includes(payload.action))headers.Authorization='Bearer '+await teamPreviewAccessToken();
+ }else if(!['view','listen','leave','pulse'].includes(payload.action))headers.Authorization='Bearer '+await teamPreviewAccessToken();
  const response=await fetch(OWNER_PROJECT_URL+'/functions/v1/radio-studio',{method:'POST',headers,body:JSON.stringify(payload),
-  credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,keepalive:payload.action==='leave'});
+  credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,keepalive:payload.action==='leave'||payload.action==='pulse'&&!payload.audible});
  if(response.status===401||response.status===403)return {reason:'account'};
  if(!response.ok)throw Error('studio');
  return response.json();
@@ -49,7 +49,7 @@ async function connect(info,track,container,blocked,disconnected){
   await room.connect(info.url,info.token,{autoSubscribe:false});
   update(caller);
   if(track)await room.localParticipant.publishTrack(track,{source:Track.Source.Microphone});
-  return {close,update,play:()=>room.startAudio()};
+  return {close,update,play:()=>room.startAudio(),audible:()=>[...elements].some(e=>!e.paused&&!e.muted&&e.volume>0&&e.readyState>=2)};
  }catch(error){close();throw error;}
 }
 
@@ -68,6 +68,10 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
   const shape=doc.createElementNS(svg.namespaceURI,'path');shape.setAttribute('d',path);svg.append(shape);return svg;
  };
  summary.replaceChildren(symbol('M21 11.5a9 8.5 0 0 1-12.5 7.83L3 21l1.5-5A9 8.5 0 1 1 21 11.5ZM8 10h8m-8 4h5'),heading,count);
+ const audience=el('div','','rb-audience'),audienceLabel=el('span'),total=el('bdi');
+ audience.hidden=true;
+ audience.append(symbol('M3 16v-4a9 9 0 0 1 18 0v4M3 14h4v7H5a2 2 0 0 1-2-2ZM21 14h-4v7h2a2 2 0 0 0 2-2Z'),audienceLabel,total);
+ const header=panel.querySelector('.rb-head');
  const restricted=el('details'),list=el('div');
  restricted.append(el('summary',tr('Restrictions')),list);
  input.dir='auto';input.enterKeyHint='send';input.type='text';input.maxLength=300;input.placeholder=tr('Write');input.setAttribute('aria-label',tr('Write'));input.autocomplete='off';
@@ -99,12 +103,22 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  chat.append(summary,toolbar,feed,phrases,form);
  if(staff)chat.append(restricted);
  root.append(voice,queue,chat,note,media);panel.append(root);
+ if(header)header.after(audience);else root.prepend(audience);
  let lastIdent=0,identPhase='idle',localIdent=0,finishedIdent=0;
  let current=null,dead=false,busy=false,poll=null,session=null,mic=null,resume=false,silent=false;
  let lastOk=Date.now(),generation=0,unregister=null,attached=false,locked=false,signature='',chatSignature='',asked=false;
  const owner={};
  const valid=()=>!dead&&allowed()&&root.isConnected&&!doc.hidden&&!root.closest('.radio-station')?.hidden;
  const api=(action,params={},signal=AbortSignal.timeout(11000))=>request({id,secret,action,...params},signal);
+ let reported=false,lastPulse=0;
+ function sample(){
+  reported=!!(session?!mic&&!locked&&session.audible?.():station.audible?.(id));
+  return reported;
+ }
+ function pulse(audible){
+  lastPulse=Date.now();
+  void api('pulse',{audible}).catch(()=>{});
+ }
  const name=row=>{
   const n=row.author??row.number;
   return n?(row.nickname||tr('Listener')+' '+n):tr('Host');
@@ -195,6 +209,9 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  function draw(){
   if(!current||dead)return;
   const s=current;
+  audience.hidden=!Number.isSafeInteger(s.listeners)||s.listeners<0;
+  audienceLabel.textContent=tr('Audience');
+  total.textContent=audience.hidden?'':String(s.listeners);
   const next=JSON.stringify([s.room,s.media,s.host,s.mine,s.queue,s.speaker,!!session,!!mic,locked,busy,doc.documentElement.lang]);
   if(signature!==next){
    signature=next;voice.replaceChildren();queue.replaceChildren();
@@ -294,16 +311,23 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  }
  form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(body)void act(staff?'announce':'post',{body});};
  async function sync(){
-  if(!valid()){if(session||mic||asked||attached)leave(false);return;}
+  if(!valid()){
+   if(session||mic||asked||attached)leave(false);
+   if(!dead&&doc.hidden&&allowed()&&root.isConnected&&Date.now()-lastPulse>=12000){
+    const was=reported;
+    if(sample()||was)pulse(reported);
+   }
+   return;
+  }
   if(Date.now()-lastOk>20000&&attached)leave(true);
   if(poll||busy)return;
   const task=poll=new AbortController(),timeout=win.setTimeout(()=>task.abort(),9000);
   try{
-   const state=await api(staff?'desk':'view',{},task.signal);
+   const state=await api(staff?'desk':'view',{audible:sample()},task.signal);
    if(task.signal.aborted||!valid())return;
    apply(state);
    if(state.room&&!silent&&!session&&station.listening())void act('listen');
-  }catch{if(!dead&&!busy)note.textContent=tr('Error');}
+  }catch{audience.hidden=true;if(!dead&&!busy)note.textContent=tr('Error');}
   finally{win.clearTimeout(timeout);if(task===poll)poll=null;}
  }
  chat.ontoggle=()=>{if(chat.open)feed.scrollTop=feed.scrollHeight;};
@@ -315,7 +339,8 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  function close(){
   if(dead)return;dead=true;if(offIdent)offIdent();tabs.disconnect();poll?.abort();win.clearInterval(timer);
   doc.removeEventListener('visibilitychange',onHide);win.removeEventListener('pagehide',onHide);
-  leave(false);root.remove();
+  if(reported)pulse(false);
+  audience.remove();leave(false);root.remove();
  }
  void sync();
  return {dispose:close};

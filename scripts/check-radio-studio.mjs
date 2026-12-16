@@ -7,8 +7,8 @@ import {mountStudio} from '../dist/js/radio-studio.js';
 import {setInterfaceLanguage} from '../dist/js/i18n.js';
 const db=new PGlite(),uuid=()=>crypto.randomUUID();
 await db.exec('create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create schema salah_radio_private;create schema salah_push_private;create table salah_push_private.devices(id uuid primary key);');
-for(const f of ['20261216054000_radio_program','20261216061000_radio_studio'])await db.exec(await readFile(new URL('../supabase/migrations/'+f+'.sql',import.meta.url),'utf8'));
-await db.exec('set role anon');await assert.rejects(db.query('select * from salah_radio_private.messages'),/permission denied/);await db.exec('reset role');
+for(const f of ['20261216054000_radio_program','20261216061000_radio_studio','20261216105924_radio_audience'])await db.exec(await readFile(new URL('../supabase/migrations/'+f+'.sql',import.meta.url),'utf8'));
+await db.exec('set role anon');await assert.rejects(db.query('select * from salah_radio_private.audience'),/permission denied/);await assert.rejects(db.query('select * from salah_radio_private.messages'),/permission denied/);await db.exec('reset role');
 const sql=conn=>async(parts,...values)=>{
  // postgres.js encodes parameters typed as jsonb even when already strings.
  values=values.map((v,i)=>parts[i+1].startsWith('::jsonb')?JSON.stringify(v):v);
@@ -22,6 +22,21 @@ const run=(action,secret,params={},account=null)=>{
  const body={action,id,secret,...params};assert.ok(validate(body));
  return db.transaction(tx=>execute(sql(tx),body,{client:secret,account,media:true}));
 };
+assert.equal((await run('view',a)).state.listeners,0);
+assert.equal((await run('view',a,{audible:true})).state.listeners,1);
+assert.equal((await run('view',a,{audible:true})).state.listeners,1);
+assert.equal((await run('desk',host)).state.listeners,1);
+assert.equal((await run('view',b,{audible:true})).state.listeners,2);
+assert.equal((await run('view',b,{audible:false})).state.listeners,1);
+assert.equal((await run('desk',host,{audible:true})).state.listeners,2);
+assert.deepEqual(await run('pulse',a,{audible:false}),{ok:true});
+assert.ok(!validate({action:'pulse',id,secret:a,audible:'true'}));
+assert.ok(!validate({action:'pulse',id,secret:a}));
+assert.deepEqual(await run('pulse',b,{audible:true}),{ok:true});
+assert.equal((await run('view',a)).state.listeners,2);
+await db.exec("update salah_radio_private.audience set seen=now()-interval '31 seconds'");
+assert.equal((await run('view',a)).state.listeners,0);
+assert.equal((await db.query('select * from salah_radio_private.audience')).rows.length,0);
 for(const k of ['ident','mic','desk','decline','accept','ban','hour','day','remove','chat','restore','close','announce'])assert.equal(access(k),'staff');
 assert.equal(access('confirm'),'account');assert.equal(access('unknown'),null);
 assert.ok(!validate({action:'post',id,secret:a,body:' '.repeat(2)}));
@@ -62,9 +77,11 @@ assert.equal((await post(a)).reason,'muted');
 await run('ban',host,{target:author});
 assert.equal((await run('post',uuid(),{body:'a'},a)).reason,'banned');
 await post(b);
+await run('pulse',a,{audible:true});
 await db.query("select salah_radio_private.programme('stop',$1,null)",[id]);
 assert.equal((await run('view',other)).ended,true);
 id=await start();
+assert.equal((await db.query('select * from salah_radio_private.audience')).rows.length,0);
 assert.deepEqual((await run('view',other)).state.messages,[]);
 assert.equal((await post(a)).reason,'banned');
 await run('restore',host,{target:author});
@@ -73,16 +90,22 @@ assert.ok((await post(a)).state.messages.length===1);
 await run('mic',host);
 const w=new Window(),doc=w.document;globalThis.document=doc;setInterfaceLanguage('ru');
 doc.body.innerHTML='<section class="radio-station"><section id="panel"></section></section>';
-let posts=0;
+let posts=0,hearing=false;
 let refresh,requests=0,stops=0,holds=0,releases=0,links=0;
 w.setInterval=f=>{refresh=f;return 12;};w.clearInterval=()=>{};
 Object.defineProperty(w.navigator,'mediaDevices',{value:{getUserMedia:async()=>{requests++;return {getAudioTracks:()=>[{stop(){stops++}}]};}}});
-const handle=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,station:{listening:()=>false,holdSpeech(){holds++;return true;},releaseSpeech(){releases++;}},
+const handle=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,station:{audible:()=>hearing,listening:()=>false,holdSpeech(){holds++;return true;},releaseSpeech(){releases++;}},
  request:async body=>{if(body.action==='post')posts++;const result=await run(body.action,body.secret,body,a);const s=result.state||result;if(s.grant)s.token='test';return s;},
  transport:async()=>{links++;return {close(){},update(){}};}});
 const sleep=()=>new Promise(r=>setTimeout(r,70));
 const press=text=>{const btn=[...doc.querySelectorAll('button')].find(x=>x.textContent===text);assert.ok(btn,text);btn.click();};
 await sleep();assert.equal(doc.querySelector('.rb-feed strong').textContent,'نور');assert.ok(!doc.querySelector('script'));assert.match(doc.querySelector('.rb-feed').textContent,/<script>/);
+assert.equal(doc.querySelector('.rb-audience bdi').textContent,'0');
+hearing=true;await refresh();
+assert.equal(doc.querySelector('.rb-audience bdi').textContent,'1');
+assert.equal(doc.querySelector('.rb-audience span').textContent,'Сейчас слушают');
+hearing=false;await refresh();
+assert.equal(doc.querySelector('.rb-audience bdi').textContent,'0');
 assert.equal(doc.querySelector('.rb-chat').open,true);
 assert.equal(doc.querySelector('.rb-chat-count').textContent,String(doc.querySelectorAll('.rb-feed article').length));
 assert.equal(doc.querySelector('.rb-feed strong').dir,'auto');
@@ -148,6 +171,21 @@ await db.exec("update salah_radio_private.studio set ident_at=now()-interval '30
 await refresh();assert.equal((await run('view',other)).state.ident,0);
 await run('ident',host);await refresh();await refresh();
 assert.deepEqual(cues,[id,id],'remote listener receives next cue once');
-listener.dispose();await w.happyDOM.close();await db.close();
+listener.dispose();
+assert.equal(doc.querySelector('.rb-audience'),null);
+let hidden=false, fail=false;
+Object.defineProperty(doc,'hidden',{get:()=>hidden,configurable:true});
+const background=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,
+ station:{audible:()=>hearing,listening:()=>false},
+ request:async body=>{if(fail)throw Error('offline');const result=await run(body.action,body.secret,body);return result.state||result;}});
+await sleep();
+hidden=true;hearing=true;await refresh();await sleep();
+assert.equal((await run('view',other)).state.listeners,1);
+hidden=false;fail=true;await refresh();
+assert.ok(doc.querySelector('.rb-audience').hidden);
+fail=false;await refresh();assert.equal(doc.querySelector('.rb-audience bdi').textContent,'1');
+background.dispose();await sleep();
+assert.equal((await run('view',other)).state.listeners,0);
+await w.happyDOM.close();await db.close();
 console.log('PASS studio PostgreSQL, message visibility, private queue, one speaker, confirmation, revocation, rate limits, hour/day, bans, restore and show isolation.');
 

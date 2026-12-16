@@ -385,3 +385,7 @@
 .rb-chat .rb-phrases button:focus-visible{outline-offset:-3px}
 .rb-chat .rb-phrases button:active{background:#e6cc9829}
 @media(pointer:coarse){.radio-station .rb-chat .rb-phrases button{min-height:44px}}
+
+.rb-audience:not([hidden]){display:flex;align-items:center;gap:7px;color:#c5d2e7;font-size:13px;font-weight:500;line-height:1.45}
+.rb-audience svg{width:16px;height:16px;fill:none;stroke:#f3d9a8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rb-audience bdi{font-variant-numeric:tabular-nums;font-weight:700;color:#f3d9a8}

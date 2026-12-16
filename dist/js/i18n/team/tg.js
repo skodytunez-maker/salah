@@ -1,5 +1,6 @@
 // Interface labels only; Quran content, reciter names and protected team access stay unchanged.
 export default Object.freeze({
+  "teamUi.studioAudience": "Ҳоло гӯш мекунанд",
   "teamUi.studioChat": "Чати эфир",
   "teamUi.studioPhrases": "Ибораҳои зуд",
   "teamUi.studioGreeting": "Ассалому алайкум!",

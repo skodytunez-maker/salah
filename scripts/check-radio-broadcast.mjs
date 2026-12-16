@@ -164,6 +164,14 @@ const run={id:'one',elapsed:0,vocals:[],tracks:[{...restoreTracks([item])[0],url
 desk.setBroadcast(run,true);
 function finish(sec=0){time+=sec*1000;player.currentTime=sec;player.onended();player.currentTime=0;}
 finish();assert.equal(player.src,'part1');
+assert.equal(desk.audible('one'),false);
+player.paused=false;player.currentTime=1;
+assert.equal(desk.audible('other'),false);
+assert.equal(desk.audible('one'),true);
+assert.equal(desk.audible('one'),false,'stalled playback');
+player.currentTime=2;player.muted=true;assert.equal(desk.audible('one'),false);
+player.muted=false;player.paused=true;assert.equal(desk.audible('one'),false);
+player.paused=false;player.currentTime=0;
 desk.queueIdent('other');assert.equal(desk.identPending(),false);
 desk.queueIdent('one');desk.queueIdent('one');
 assert.equal(player.src,'part1');

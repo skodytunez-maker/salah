@@ -3859,6 +3859,7 @@ export default Object.freeze({
  "teamUi.students": "O‘quvchilar",
  "teamUi.studioAccept": "Qabul qilish",
  "teamUi.studioAmeen": "Omin",
+ "teamUi.studioAudience": "Hozir tinglayotganlar",
  "teamUi.studioBan": "Bloklash",
  "teamUi.studioBanned": "Bloklangan",
  "teamUi.studioCall": "Studiyaga qo‘ng‘iroq",

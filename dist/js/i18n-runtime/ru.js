@@ -3911,6 +3911,7 @@ export default Object.freeze({
  "teamUi.students": "Ученики",
  "teamUi.studioAccept": "Принять",
  "teamUi.studioAmeen": "Аминь",
+ "teamUi.studioAudience": "Сейчас слушают",
  "teamUi.studioBan": "Забанить",
  "teamUi.studioBanned": "Бан",
  "teamUi.studioCall": "Позвонить в студию",

@@ -3859,6 +3859,7 @@ export default Object.freeze({
  "teamUi.students": "Students",
  "teamUi.studioAccept": "Accept",
  "teamUi.studioAmeen": "Ameen",
+ "teamUi.studioAudience": "Listening now",
  "teamUi.studioBan": "Ban",
  "teamUi.studioBanned": "Banned",
  "teamUi.studioCall": "Call studio",

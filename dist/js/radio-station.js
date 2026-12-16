@@ -660,7 +660,18 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  doc.addEventListener('visibilitychange',visibility);
  const detach=listener?()=>{}:pickers(panel,choices,key=>{if(active?.key===key&&!active.automatic)stop();day=radioDay(clock,choices);});
  refresh();const timer=win.setInterval(refresh,2000);
- return {setProgram,setBroadcast,listening:()=>playing,
+ let sampled=null,position=0;
+ function audible(id){
+  const job=active,a=job?.audio;
+  if(!playing||!broadcast||broadcast.id!==id||!job?.began||job.restoring||a.paused||a.ended||a.muted||a.volume===0||a.error||a.seeking){
+   sampled=null;return false;
+  }
+  const time=a.currentTime;
+  const advanced=time>(sampled===job?position:0);
+  sampled=job;position=time;
+  return advanced;
+ }
+ return {setProgram,setBroadcast,listening:()=>playing,audible,
   queueIdent(id){
    if(broadcast?.id!==id||!playing||!ready()||active?.key==='station'||host.voice()==='off'||now()-lastIdent<10000)return;
    identPending=true;reportIdent('queued');

@@ -3963,6 +3963,7 @@ export default Object.freeze({
  "teamUi.students": "الطلاب",
  "teamUi.studioAccept": "قبول",
  "teamUi.studioAmeen": "آمين",
+ "teamUi.studioAudience": "يستمع الآن",
  "teamUi.studioBan": "حظر",
  "teamUi.studioBanned": "محظور",
  "teamUi.studioCall": "الاتصال بالاستوديو",

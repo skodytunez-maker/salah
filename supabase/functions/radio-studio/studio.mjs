@@ -1,9 +1,10 @@
 const staffActions=new Set(['desk','ident','mic','close','accept','decline','remove','chat','hour','day','ban','restore','announce']);
 const accountActions=new Set(['post','call','confirm']);
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
-export const access=action=>staffActions.has(action)?'staff':accountActions.has(action)?'account':['view','listen','leave'].includes(action)?'guest':null;
+export const access=action=>staffActions.has(action)?'staff':accountActions.has(action)?'account':['view','listen','leave','pulse'].includes(action)?'guest':null;
 export function validate(b){
  if(!b||!access(b.action)||typeof b.id!=='string'||!uuid.test(b.id)||typeof b.secret!=='string'||!uuid.test(b.secret))return false;
+ if((b.action==='pulse'||b.audible!==undefined)&&typeof b.audible!=='boolean')return false;
  if(['post','announce'].includes(b.action))return typeof b.body==='string'&&b.body.trim().length>0&&b.body.length<=300&&!/[\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/u.test(b.body);
  if(['remove','hour','day','ban','restore'].includes(b.action))return Number.isSafeInteger(b.target)&&b.target>0;
  if(['accept','decline','confirm'].includes(b.action))return typeof b.ticket==='string'&&uuid.test(b.ticket);
@@ -24,6 +25,16 @@ export async function execute(sql,b,{client,account,media}){
  if(!show)return {ended:true};
  await sql`insert into salah_radio_private.studio(show_id) values(${id}) on conflict do nothing`;
  const [s]=await sql`select * from salah_radio_private.studio where show_id=${id} for update`;
+ // The key is the existing per-mount, per-show digest. Only return the total.
+ if(['view','desk','pulse'].includes(action)){
+  if(b.audible===true){
+   await sql`insert into salah_radio_private.audience as a(show_id,client) values(${id},${client})
+    on conflict(show_id,client) do update set seen=now() where a.seen<now()-interval '8 seconds'`;
+  }else if(b.audible===false){
+   await sql`delete from salah_radio_private.audience where show_id=${id} and client=${client}`;
+  }
+  if(action==='pulse')return {ok:true};
+ }
  const drop={};
  // The studio row lock serializes simultaneous commands from multiple hosts.
  // Retain a short-lived cue across several 4 s polls, never a queue of copies.
@@ -125,7 +136,10 @@ export async function execute(sql,b,{client,account,media}){
  }
  const issued=s.ident_at?new Date(s.ident_at).getTime():0;
  const ident=issued&&Date.now()-issued<16000?issued:0;
- const state={ident,room:s.room,host:s.presenter===client,caller,speaker:speaker?{author:speaker.author,nickname:speaker.nickname}:null,
+ await sql`delete from salah_radio_private.audience where show_id=${id} and seen<=now()-interval '30 seconds'`;
+ const [{listeners}]=await sql`select count(*)::int as listeners from salah_radio_private.audience
+  where show_id=${id} and seen>now()-interval '30 seconds'`;
+ const state={listeners,ident,room:s.room,host:s.presenter===client,caller,speaker:speaker?{author:speaker.author,nickname:speaker.nickname}:null,
   chat:s.chat,messages:messages.reverse(),mine,queue:staff?queue:undefined,blocked,media};
  if(s.room&&media&&['listen','mic','confirm'].includes(action)){
   const identity=action==='mic'?'host':action==='confirm'?caller:crypto.randomUUID();
