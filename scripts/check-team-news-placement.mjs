@@ -1,3 +1,4 @@
+import {mountAccountReferrals} from '../dist/js/account-referrals.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
@@ -26,7 +27,7 @@ const changed=()=>{for(const listener of [...sharedListeners])listener();};
 const sharedSubscribe=fn=>{sharedListeners.add(fn);return()=>sharedListeners.delete(fn);};
 const moreContext=vm.createContext({...language,...ui,app,document:doc,window:w,location:w.location,
  counterSyncStatus:()=>({signedIn:true,userId:sharedId,nickname:'Пользователь'}),ownerVerified:()=>sharedId==='owner',teamPreviewVerified:()=>sharedVerified,
- settingsIcon:()=>'<svg aria-hidden="true"></svg>',bindAppSharing(){},appSharingMarkup:()=>'',mountMenuAvatar(){},
+ settingsIcon:()=>'<svg aria-hidden="true"></svg>',bindAppSharing(){},appSharingMarkup:()=>'',mountMenuAvatar(){},mountAccountReferrals,
  personalDataAllowed:()=>true,currentRoute:'more',settings:{onboarded:true},initTeamPreviewAccess:options=>{moreContext.accessChanged=options.onChange;},
  teamPreviewNews:{refresh:()=>automaticRefresh++,open:()=>{throw Error('Menu must not reopen the private news');}},stopRadioPreview(){},
  render:()=>{menuRefresh++;vm.runInContext('more()',moreContext);}
@@ -34,7 +35,7 @@ const moreContext=vm.createContext({...language,...ui,app,document:doc,window:w,
 vm.runInContext(appSource.slice(appSource.indexOf('function more(){'),appSource.indexOf("window.addEventListener('salah:counter-status'")),moreContext);
 const accessCall=appSource.split(/\r?\n/).find(line=>line.startsWith('if(personalDataAllowed())initTeamPreviewAccess('));assert.ok(accessCall);vm.runInContext(accessCall,moreContext);
 for(const [verified,id]of [[false,null],[true,'owner'],[true,'admin'],[false,'admin'],[true,'admin'],[false,null]]){
- sharedVerified=verified;sharedId=id;await Promise.resolve();moreContext.accessChanged();assert.equal(app.querySelector('[data-team-preview-news]'),null,'The real Menu cannot append the team entry after async access changes');assert.equal(app.textContent.includes(language.t('teamUi.newsSections')),false);assert.ok(app.querySelector('a[href="#settings"]'));
+ sharedVerified=verified;sharedId=id;await Promise.resolve();moreContext.accessChanged();assert.equal(app.querySelectorAll('.ajr-menu-entry').length,id?1:0);assert.equal(app.querySelector('[data-team-preview-news]'),null,'The real Menu cannot append the team entry after async access changes');assert.equal(app.textContent.includes(language.t('teamUi.newsSections')),false);assert.ok(app.querySelector('a[href="#settings"]'));
 }
 assert.equal(menuRefresh,6);assert.equal(automaticRefresh,6,'The existing private intro refresh stays separate from permanent entry placement');
 

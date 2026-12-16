@@ -172,6 +172,14 @@
     {
       "path": "mobile/tests/licenses.mjs",
       "reason": "Verify both radio voices and the nasheed use hosted audio in the mobile package."
+    },
+    {
+      "path": "docs/media-rights-register.json",
+      "reason": "Record the existing radio audio attribution and its exact fingerprint."
+    },
+    {
+      "path": "scripts/check-team-news-placement.mjs",
+      "reason": "Exercise the actual personal invitation component in the team menu placement test."
     }
   ],
   "generated": [

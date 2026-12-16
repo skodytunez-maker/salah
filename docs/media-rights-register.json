@@ -4551,6 +4551,16 @@
       "originUrl": "https://huggingface.co/Supertone/supertonic-3",
       "rightsEvidence": "docs/work-queue.md",
       "note": "SALAH Russian radio station ID, prayer announcements, adhkar reminders and quiz narration. Generated locally with Supertonic 3 stock voice M5, normalized and encoded as mono MP3. No recitation or voice cloning."
+    },
+    {
+      "path": "dist/assets/radio-host/ya-mannan.mp3",
+      "gitBlobSha": "759d00d228455728bfc32eb80017b2e1beedc3d6",
+      "bytes": 2167938,
+      "kind": "audio",
+      "rightsReviewStatus": "license-recorded",
+      "originUrl": "https://archive.org/details/ya-mannan",
+      "rightsEvidence": "docs/radio-nasheed-credits.md",
+      "note": "Ya Mannan by Fahd Taha, Instinct / Google Flow Music (AI vocals). CC BY-SA 4.0. SALAH edit removes 25.25 s of intro, fades in and normalizes volume. Attribution and license link are displayed below the radio player. The audio adaptation retains CC BY-SA 4.0."
     }
   ],
   "wallpaperSets": [
