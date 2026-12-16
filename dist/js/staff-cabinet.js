@@ -128,7 +128,7 @@ export async function showStaffCabinet(host,{request=staffRequest,demo=false,emb
   const messenger=mountStaffMessenger(chatRoot,{rooms,contacts,pinScope:actor.id,isActive:current,initialRoom:requestedRoom,onRoom:room=>void switchRoom(room),onContact:id=>void openContact(id),onRendered:()=>{if(translation&&!messenger.isConversationVisible())translation.sync([]);void paintChatAvatars();}});
   translation=mountChatTranslation(log,chatRoot.querySelector('.staff-chat-heading'),{actorId:actor.id,isActive:()=>current()&&messenger.isConversationVisible()});
   const replyBar=area.ownerDocument.createElement('div');replyBar.className='staff-composer-reply';replyBar.hidden=true;replyBar.dataset.chatReply='';area.querySelector('form').prepend(replyBar);
-  const actions=mountStaffMessageActions(chatRoot,{actorId:actor.id,isActive:current,getMessage:id=>{const message=[...olderMessages,...latestMessages].find(m=>m.id===id);return message?{...message,preview:message.body||[...olderFiles,...latestFiles].find(f=>f.message_id===id)?.filename||''}:null;},onReply:message=>{if(deleting||sending)return;replyTo={id:message.id,author:message.author_name,body:String(message.body||message.preview||'').slice(0,180)};sendAttempt=null;renderReply();text.focus({preventScroll:true});},getRoom:()=>deleting||sending||uploading?null:selected,onDelete:(message,scope)=>void deleteMessage(message,scope),onClear:(room,scope)=>void clearConversation(room,scope),onNotice:(key,error)=>{if(current())report(uiMessage(key),error);}});
+  const actions=mountStaffMessageActions(chatRoot,{actorId:actor.id,isActive:current,onReact:react,getMessage:id=>{const message=[...olderMessages,...latestMessages].find(m=>m.id===id);return message?{...message,preview:message.body||[...olderFiles,...latestFiles].find(f=>f.message_id===id)?.filename||''}:null;},onReply:message=>{if(deleting||sending)return;replyTo={id:message.id,author:message.author_name,body:String(message.body||message.preview||'').slice(0,180)};sendAttempt=null;renderReply();text.focus({preventScroll:true});},getRoom:()=>deleting||sending||uploading?null:selected,onDelete:(message,scope)=>void deleteMessage(message,scope),onClear:(room,scope)=>void clearConversation(room,scope),onNotice:(key,error)=>{if(current())report(uiMessage(key),error);}});
   function renderReply(){replyBar.hidden=!replyTo;replyBar.innerHTML=replyTo?'<div><strong>'+uiLeaf('messageDeletionUi.replyingTo',{name:replyTo.author})+'</strong><span dir="auto">'+esc(replyTo.body)+'</span></div><button type="button" class="staff-icon-button" data-cancel-reply '+uiAttribute('messageDeletionUi.cancelReply',{},'aria-label')+'>'+icon('close')+'</button>':'';replyBar.querySelector('button')?.addEventListener('click',()=>{replyTo=null;sendAttempt=null;renderReply();text.focus({preventScroll:true});});}
   const clearButton=area.ownerDocument.createElement('button');clearButton.type='button';clearButton.className='staff-icon-button staff-chat-actions';clearButton.dataset.chatActions='';clearButton.innerHTML='<span aria-hidden="true">⋯</span>';setUiAttribute(clearButton,'aria-label','messageDeletionUi.chatActions');clearButton.setAttribute('aria-haspopup','dialog');chatRoot.querySelector('.staff-chat-heading').append(clearButton);clearButton.onclick=()=>actions.openConversation(clearButton);
   stopChatLayout=()=>{translation?.dispose();clearButton.onclick=null;actions.dispose();messenger.dispose();};
@@ -144,11 +144,31 @@ export async function showStaffCabinet(host,{request=staffRequest,demo=false,emb
    if(!quiet||signature!==snapshot||older){actions.close();log.innerHTML=(hasMore?'<button class="staff-action secondary" data-chat-older>'+uiLeaf('staffUi.chatOlder')+'</button>':'')+messages.map(m=>chatBubble(m,files,actor.id,{actions:true,team:selected?.kind==='team'})).join('')+(messages.length?'':'<p class="staff-empty">'+uiLeaf('staffUi.chatStartTeam')+'</p>');if(!quiet||atBottom&&!older)log.scrollTop=log.scrollHeight;else if(older)log.scrollTop=previousTop+log.scrollHeight-previousHeight;else log.scrollTop=previousTop;if(restoreFocus){log.tabIndex=-1;log.focus({preventScroll:true});}translation?.sync(messages,selected?.id);log.querySelector('[data-chat-older]')?.addEventListener('click',()=>void read(true,true));}else for(const file of files){const link=[...log.querySelectorAll('[data-file]')].find(x=>x.dataset.file===file.id);if(link)link.href=file.url;}
    void paintChatAvatars();snapshot=signature;before=messages[0]?.created_at||null;beforeId=messages[0]?.id||null;
   }
+  const reactionsInFlight=new Set();
+  async function react(message,emoji){
+   if(!current()||deleting||!selected||message.redacted||message.room_id!==selected.id||reactionsInFlight.has(message.id))return;
+   const roomId=selected.id,messageId=message.id;
+   reactionsInFlight.add(messageId);
+   try{
+    await run(null,async()=>{
+     const result=await call('chat.react',{roomId,messageId,emoji});
+     if(!current()||selected?.id!==roomId||deleting)return;
+     if(!Array.isArray(result?.reactions))throw uiError('staffUi.cabinetRetry');
+     // The acknowledged message may be several pages back. A latest-page
+     // refresh alone cannot update it. Keep the composer and its draft intact.
+     const updated=rows=>rows.map(m=>m.id===messageId&&!m.redacted?{...m,reactions:result.reactions}:m);
+     olderMessages=updated(olderMessages);latestMessages=updated(latestMessages);
+     renderMessages(true);
+     if(readBusy){readVersion++;readBusy=false;}
+     await read(true);
+    });
+   }finally{reactionsInFlight.delete(messageId);}
+  }
   async function deleteMessage(message,scope){
    if(deleting||!current()||!selected||!['self','everyone'].includes(scope))return;if(scope==='everyone'&&(message.author_id!==actor.id||!window.confirm(t('messageDeletionUi.confirmEveryone'))))return;
    const roomId=selected.id,busyBubble=log.querySelector('[data-message="'+message.id+'"]');deleting=true;busyBubble?.setAttribute('aria-busy','true');readVersion++;readBusy=false;
    try{await run(null,async()=>{report(uiMessage('messageDeletionUi.pending'));const ack=await call('chat.delete',{roomId,messageId:message.id,scope});if(!current()||selected.id!==roomId)return;if(ack?.ok!==true||ack.messageId!==message.id||ack.scope!==scope)throw uiError('messageDeletionUi.failed');
-    const sanitize=rows=>rows.filter(m=>scope!=='self'||m.id!==message.id).map(m=>m.id===message.id?{...m,body:'',redacted:true,reply:null}:m.reply?.id===message.id?{...m,reply:{available:false}}:m);olderMessages=sanitize(olderMessages);latestMessages=sanitize(latestMessages);olderFiles=olderFiles.filter(f=>f.message_id!==message.id);latestFiles=latestFiles.filter(f=>f.message_id!==message.id);if(replyTo?.id===message.id){replyTo=null;sendAttempt=null;renderReply();}resetHistory=true;selected.last_message='';for(const room of rooms)if(room.id===roomId){room.last_message='';room.previewPending=true;}roomButtons();roomCheckedAt=0;renderMessages(true);report(uiMessage(scope==='self'?'messageDeletionUi.removedSelf':'messageDeletionUi.removedEveryone'));window.dispatchEvent(new Event('salah:staff-messages-refresh'));
+    const sanitize=rows=>rows.filter(m=>scope!=='self'||m.id!==message.id).map(m=>m.id===message.id?{...m,body:'',redacted:true,reply:null,reactions:[]}:m.reply?.id===message.id?{...m,reply:{available:false}}:m);olderMessages=sanitize(olderMessages);latestMessages=sanitize(latestMessages);olderFiles=olderFiles.filter(f=>f.message_id!==message.id);latestFiles=latestFiles.filter(f=>f.message_id!==message.id);if(replyTo?.id===message.id){replyTo=null;sendAttempt=null;renderReply();}resetHistory=true;selected.last_message='';for(const room of rooms)if(room.id===roomId){room.last_message='';room.previewPending=true;}roomButtons();roomCheckedAt=0;renderMessages(true);report(uiMessage(scope==='self'?'messageDeletionUi.removedSelf':'messageDeletionUi.removedEveryone'));window.dispatchEvent(new Event('salah:staff-messages-refresh'));
    });}finally{busyBubble?.removeAttribute('aria-busy');deleting=false;if(current()&&selected?.id===roomId)await read(true);}
   }
   async function clearConversation(room,scope){

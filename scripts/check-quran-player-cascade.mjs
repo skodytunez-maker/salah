@@ -3,9 +3,10 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import{Window}from '../tests/staff/node_modules/happy-dom/lib/index.js';
 const [readerCSS,playerCSS,bar]=await Promise.all(['dist/quran.css','dist/quran-player.css','dist/js/quran-player-bar.js'].map(p=>fs.readFile(new URL('../'+p,import.meta.url),'utf8')));
+const radioCSS=await fs.readFile(new URL('../dist/css/radio-preview.css',import.meta.url),'utf8');
 const expression=bar.match(/^\s*panel\.innerHTML=(.*);$/m)?.[1];assert.ok(expression);
 const markup=vm.runInNewContext(expression,{icon:()=>'',actionIcon:()=>'',previous:'',next:'',play:''});
-for(const[width,height]of [[375,667],[393,852],[430,932]]){
+for(const[width,height]of [[320,640],[360,740],[375,667],[393,852],[430,932]]){
  const w=new Window({width,height,url:'https://salah.invalid/#home'}),doc=w.document,style=doc.createElement('style');
  // Normalize optional whitespace for HappyDOM's media-rule tokenizer.
  style.textContent=(readerCSS+'\n'+playerCSS).replaceAll('@media(','@media (');doc.head.append(style);
@@ -25,6 +26,14 @@ for(const[width,height]of [[375,667],[393,852],[430,932]]){
  const motion=doc.createElement('div');motion.className='quran-nature-motion';motion.setAttribute('data-ready','');motion.innerHTML='<video class="quran-nature-video-slot" data-kind="fire" data-layer="front" data-visible></video><video class="quran-nature-video-slot" data-kind="rain" data-layer="incoming"></video>';panel.prepend(motion);
  const front=motion.children[0],incoming=motion.children[1];assert.equal(w.getComputedStyle(motion).position,'absolute','Two video buffers cannot participate in the player grid');assert.equal(w.getComputedStyle(panel).gridTemplateRows,approvedRows);assert.equal(w.getComputedStyle(front).opacity,'1');assert.equal(w.getComputedStyle(incoming).opacity,'0','Incoming video stays transparent until its frame is ready');assert.equal(w.getComputedStyle(front).objectPosition,'70% center','Fire retains the approved hearth crop');assert.equal(w.getComputedStyle(incoming).objectPosition,'center');incoming.setAttribute('data-visible','');assert.equal(w.getComputedStyle(incoming).opacity,'1');assert.ok(Number(w.getComputedStyle(incoming).zIndex)>Number(w.getComputedStyle(front).zIndex),'The ready incoming frame covers the outgoing frame');assert.equal(w.getComputedStyle(picker.querySelector('.quran-playing-reader')).color,approvedReaderColor);
  panel.classList.remove('is-expanded');assert.equal(w.getComputedStyle(motion).display,'none');assert.ok(!w.getComputedStyle(panel).backgroundImage.includes('player-nature-493'),'A nature scene never replaces the compact player background');assert.match(w.getComputedStyle(now).gridTemplateColumns,/34px\s+minmax\(0,\s*1fr\)/,'The compact portrait/title layout still uses its own columns');
+ doc.body.append(panel);sheet.remove();doc.body.className='home-page';
+ const extra=doc.createElement('style');extra.textContent=radioCSS.replaceAll('@media(','@media (');doc.head.append(extra);
+ const radio=doc.createElement('section');radio.id='radio-home-player';radio.className='quran-global-player';doc.body.append(radio);
+ const a=w.getComputedStyle(panel),b=w.getComputedStyle(radio);
+ for(const key of ['minHeight','width','maxWidth','paddingLeft','paddingTop','bottom','position','borderRadius','gridTemplateColumns','gap']){
+  assert.equal(b[key],a[key],width+'px: radio and personal dock share '+key);
+ }
+ assert.equal(b.minHeight,'68px');assert.equal(b.maxWidth,'350px');
  await w.happyDOM.close();
 }
 console.log('PASS: real player markup with both reader/player stylesheets keeps portrait/title and separate reader/status rows in one centred column across phone viewports; compact columns remain independent. CSS cascade check only, no pixel-layout claim.');

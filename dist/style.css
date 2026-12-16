@@ -371,3 +371,18 @@ body{background-color:#070b16;isolation:isolate}
 .onboarding-highlights li{display:flex;align-items:baseline;gap:.65em;padding:9px 13px;background:rgba(132,150,183,.10);line-height:1.35}
 .onboarding-highlights li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--accent,#d6ba7d);transform:translateY(-.17em)}
 .salah-onboarding #begin{width:100%;min-height:44px}
+/* Stop iOS text handles, lookup and image previews throughout the app.
+   Editable controls retain the system caret, paste and text selection. */
+body,body *{
+ -webkit-touch-callout:none;
+ -webkit-user-select:none;
+ user-select:none;
+}
+body :is(img,picture,svg,a){-webkit-user-drag:none}
+body :is(input,textarea,select,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"]),
+body [contenteditable]:not([contenteditable="false"]) *{
+ -webkit-touch-callout:default;
+ -webkit-user-select:text;
+ user-select:text;
+}
+body :is(audio,video){-webkit-touch-callout:default}

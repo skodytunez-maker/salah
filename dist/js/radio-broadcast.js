@@ -58,7 +58,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
   plan.before(status);
   stationPanel.append(footer);
  }else root.append(footer);
- let studio=null,live=null,closed=false,pending=false,controller,expiry,deadline=0,known=false,startError=null;
+ let parked=false,studio=null,live=null,closed=false,pending=false,controller,expiry,deadline=0,known=false,startError=null;
  const valid=()=>!closed&&allowed();
  const snapshot=()=>({hours:duration,vocals:[...selected]});
  function showTiming(){
@@ -111,16 +111,17 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  function apply({live:next,now},monitor){
   if(!Number.isFinite(now))throw Error('clock');
   if(next&&next.endsAt<=now)next=null;
+  const elapsed=next&&Math.max(0,(now-next.startedAt)/1000);
   if(next?.id!==live?.id){
    studio?.dispose();studio=null;
    const tracks=next&&restoreTracks(next.tracks);
-   if(next&&!tracks.length){
+   if(next&&(!tracks.length||tracks.length!==next.tracks.length)){
     win.clearTimeout(expiry);live=null;known=false;station.setBroadcast(null);status.innerHTML=teamLeaf('rbUnavailable');
     return;
    }
-   station.setBroadcast(next&&{...next,tracks,elapsed:Math.max(0,(now-next.startedAt)/1000)},monitor);
+   station.setBroadcast(next&&{...next,tracks,elapsed},monitor);
    if(next)studio=studioFactory(panel,{station,staff,id:next.id,allowed:valid});
-  }
+  }else if(next)station.syncBroadcast?.(next.id,elapsed);
   // An updated deadline for the same show must not restart audio.
   live=next;
   known=true;win.clearTimeout(expiry);
@@ -130,7 +131,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
   else status.replaceChildren();
  }
  async function sync(action='state',hoursToSet){
-  if(!valid()||pending||action==='state'&&(controller||doc.hidden))return;
+  if(!valid()||pending||action==='state'&&(controller||doc.hidden)||parked&&action!=='state')return;
   const body={action};
   if(action!=='state'){
    if(!staff||!known)return;
@@ -147,8 +148,14 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
   }
   const task=controller=new AbortController(),timer=win.setTimeout(()=>task.abort(),13000);
   try{
-   const state=await request(body,task.signal);
-   if(task===controller&&valid())apply(state,action==='start');
+   const state=await request(parked?{action:'headline'}:body,task.signal);
+   if(task!==controller||!valid())return;
+   if(parked){
+    // Only monitor the current public show's identity and deadline off screen.
+    // Never start the replacement show or run staff actions in the background.
+    const same=live&&state.live?.id===live.id;
+    apply({now:state.now,live:same?{...live,endsAt:state.live.endsAt}:null},false);
+   }else apply(state,action==='start');
   }catch(error){
    if(task!==controller||!valid())return;
    const code=error?.status;
@@ -169,6 +176,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  alerts.checked=!!device()?.id&&read(win,alertKey)===device().id;
  let alertTask;
  alerts.onchange=async()=>{
+  if(parked||!valid())return;
   const state=device(),enable=alerts.checked,notice=alertsNotice;
   notice.replaceChildren();
   if(!state?.saved||!state.token||state.pendingRemoval||enable&&win.Notification?.permission!=='granted'){
@@ -199,7 +207,12 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  draw();sync();
  const clock=staff?win.setInterval(()=>{if(live&&!doc.hidden&&!stationPanel.hidden)showTiming();},1000):null;
  const timer=win.setInterval(check,30000);
- return {dispose(){
+ return {setParked(value){
+  if(closed||parked===value)return;
+  parked=value;controller?.abort();controller=null;pending=false;
+  studio?.setParked?.(value);
+  if(!parked){draw();check();}
+ },dispose(){
   closed=true;studio?.dispose();controller?.abort();alertTask?.abort();win.clearInterval(clock);win.clearInterval(timer);win.clearTimeout(expiry);
   doc.removeEventListener('visibilitychange',check);win.removeEventListener('online',check);footer.remove();
   if(player){

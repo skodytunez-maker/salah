@@ -86,6 +86,40 @@ assert(w.history.state?.salahSupportConversation,'An open chat owns a same-URL B
 // A short deliberate horizontal swipe commits once; vertical reading stays in chat.
 const panel=root.querySelector('.support-panel'),swipeLog=root.querySelector('.support-messages');panel.getBoundingClientRect=()=>({width:393,left:0,top:0});
 function pointer(type,x,y){swipeLog.dispatchEvent(new w.PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y}));}
+{
+ const bubble=id=>swipeLog.querySelector('[data-message="'+id+'"] .staff-bubble');
+ const point=(target,type,x,y=300,id=31)=>target.dispatchEvent(new w.PointerEvent(type,{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y}));
+ const swipe=(target,x,y=300,end='pointerup')=>{point(target,'pointerdown',240);point(target,'pointermove',x,y);point(target,end,x,y);};
+ const quote=()=>root.querySelector('[data-support-reply-quote]'),input=root.querySelector('[data-support-reply] textarea');
+ const incoming=bubble(N).querySelector('p'),outgoing=bubble(M).querySelector('p');
+ const submitted=()=>calls.filter(c=>c.name==='support_chat_request'&&c.args.p_action==='reply');
+ const before=submitted().length;
+ swipeLog.scrollTop=51;
+ point(incoming,'pointerdown',240);point(incoming,'pointermove',154,303);
+ await new Promise(resolve=>w.requestAnimationFrame(resolve));
+ assert.equal(panel.style.transform,'','Dragging a message must not slide the support panel');
+ assert.ok(bubble(N).querySelector('.support-swipe-reply'),'The selected message alone shows the reply arrow');
+ assert.ok(!bubble(M).querySelector('.support-swipe-reply'));
+ assert.equal(swipeLog.scrollTop,51);
+ point(incoming,'pointerup',154,303);
+ assert.equal(doc.activeElement,input,'Reply focuses input on release without an asynchronous animation');
+ assert.equal(quote().hidden,false);assert.ok(quote().textContent.includes(messages[1].body));
+ assert.equal(input.value,'Неотправленный черновик');
+ assert.equal(submitted().length,before,'A swipe alone does not submit');
+ assert.equal(root.querySelector('.support-swipe-reply'),null);
+ swipe(outgoing,152);assert.ok(quote().textContent.includes(messages[0].body),'Reply can change during entry');
+ input.closest('form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await flush();
+ const sent=submitted().at(-1).args.p_args;
+ assert.equal(sent.replyTo,M);assert.equal(sent.threadId,OLD,'Quote uses the original case within a grouped conversation');
+ assert.equal(sent.body,'Неотправленный черновик');assert.ok(quote().textContent.includes(messages[0].body),'Failed submit preserves quote');
+ root.querySelector('[data-support-cancel-reply]').click();assert.ok(quote().hidden);assert.equal(input.value,'Неотправленный черновик');input.blur();
+ swipe(incoming,213);swipe(incoming,182,402);swipe(incoming,140,302,'pointercancel');
+ swipe(bubble(N).querySelector('[data-message-actions]'),144);
+ swipe(bubble(M).querySelector('.support-photo img'),144);
+ swipe(swipeLog,133);swipe(incoming,260);
+ assert.equal(root.dataset.supportView,'thread');assert.ok(quote().hidden);assert.equal(panel.style.transform,'');
+ assert.equal(root.querySelector('.support-swipe-reply'),null);assert.equal(root.querySelector('dialog[open]'),null);
+}
 pointer('pointerdown',100,300);pointer('pointermove',106,380);pointer('pointerup',106,380);await flush();assert.equal(root.dataset.supportView,'thread');
 pointer('pointerdown',100,300);pointer('pointermove',182,303);pointer('pointerup',182,303);await new Promise(r=>setTimeout(r,400));await flush();assert.equal(root.dataset.supportView,'list','82px Support swipe commits on first attempt');assert.equal(w.location.hash,nativeHash);root.querySelector('[data-support-thread]').click();await flush();
 root.querySelector('[data-support-history-earlier]').click();await flush();assert.equal(root.querySelectorAll('[data-message]').length,1);assert.equal(root.querySelector('[data-support-history-latest]').hidden,false);assert.equal(root.querySelector('textarea').value,'Неотправленный черновик');root.querySelector('[data-support-history-latest]').click();await flush();assert.equal(root.querySelectorAll('[data-message]').length,2);

@@ -1,5 +1,25 @@
 .home-page .app-home-shell{position:relative}
 .home-radio-entry{position:absolute;left:0;top:calc(24px + var(--salah-safe-top,0px) + min(24px,var(--salah-safe-top,0px)));z-index:21}
+/* Use the Quran dock's shell, inset and vertical reserve for the live player. */
+body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0b1424f5 76%);border-color:#637186}
+#radio-home-player .radio-dock-open{min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;color:inherit;text-decoration:none}
+#radio-home-player .radio-dock-wave{display:block;width:34px;height:40px;overflow:hidden;color:#f3d9a6;background:radial-gradient(circle closest-side,#ffcb691f,transparent);-webkit-mask-image:linear-gradient(90deg,transparent 1px,#000 17% 83%,transparent 33px);mask-image:linear-gradient(90deg,transparent 1px,#000 17% 83%,transparent 33px)}
+#radio-home-player:not(.is-playing) .radio-dock-wave{opacity:.65;background:none}
+@keyframes radio-dock-wave{from{transform:translateX(-32px)}to{transform:translateX(0)}}
+#radio-home-player .radio-dock-copy{display:grid;min-width:0;gap:1px;text-align:start}
+#radio-home-player .radio-dock-copy>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#radio-home-player .radio-dock-brand{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:600;line-height:12px;letter-spacing:.3px;color:#efd6a4}
+#radio-home-player .radio-dock-brand svg{width:16px;height:16px;flex:none;color:#a7b2c4}
+#radio-home-player .radio-dock-brand span{overflow:hidden;text-overflow:ellipsis}
+#radio-home-player.is-playing .radio-dock-brand svg{color:#ff6763}
+#radio-home-player strong{font-size:13px;font-weight:600;line-height:17px}
+#radio-home-player small{font-size:10px;line-height:13px;color:#c5cfdf}
+#radio-home-player .radio-dock-actions{display:flex;gap:4px}
+#radio-home-player .radio-dock-actions>*{display:grid;place-items:center;min-height:40px;width:38px;padding:0;border:1px solid #9faec238;border-radius:11px;background:#09101bdb;color:#ebd5a5}
+#radio-home-player [data-toggle-radio]{background:#dfc899;color:#101827}
+#radio-home-player [data-toggle-radio]:disabled{opacity:.5}
+#radio-home-player button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:360px){#radio-home-player .radio-dock-actions>*{width:34px;min-height:38px}}
 .home-radio-entry[hidden]{display:none!important}
 .home-radio-beacon{display:flex;align-items:center;gap:5px;min-height:44px;padding:3px 6px;color:#ff5454;text-decoration:none;font-size:12px;line-height:1.2}
 .home-radio-beacon svg{width:24px;height:24px;animation:radio-beacon-pulse 2.6s ease-in-out infinite}
@@ -145,6 +165,8 @@
 .rs-meter{height:20px;display:flex;gap:3px;align-items:center;justify-content:space-between;color:var(--rs);opacity:.74}
 .rs-meter i{width:2px;height:var(--h);border-radius:4px;background:currentColor}
 @media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #radio-home-player.is-playing .radio-dock-wave g{animation:radio-dock-wave 2.6s linear infinite}
+ body:not(.reduce-motion) #radio-home-player.is-playing .radio-dock-brand svg{animation:radio-beacon-pulse 2.6s ease-in-out infinite}
  .is-playing .rs-meter i{animation:rs-sound 1s ease-in-out var(--delay) infinite alternate}
  .rs-controls [data-auto] i:before{transition:transform .2s}
 }

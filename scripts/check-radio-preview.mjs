@@ -197,7 +197,122 @@ for(const kind of ['warm','clear'])for(const clip of ['intro','q1','q2','q3','q4
 }
 console.log('PASS: two selectable presenters, persistence, no autoplay, quiz order, reveal, retry, focus, access revocation and 22 local clips.');
 await context.showRadioPreview(host,{verify:async()=>{throw Error('offline');}});assert.equal(host.querySelector('.radio-preview'),null);
-context.stopRadioPreview();win.happyDOM.abort();
+context.stopRadioPreview();
+// Run the route lifecycle with the real station and broadcast, fake clock and transport.
+{
+ win.document.documentElement.lang='ru';
+ const dockCSS=await fs.readFile(new URL('../dist/css/radio-preview.css',import.meta.url),'utf8');
+ const motion=dockCSS.match(/@keyframes radio-dock-wave\s*\{from\{transform:translateX\((-?\d+)px\)\}to\{transform:translateX\((-?\d+)(?:px)?\)\}/);
+ assert.ok(motion,'The dock waveform travels horizontally');
+ assert.equal(Number(motion[2])-Number(motion[1]),32,'One cycle advances one period to the right');
+ assert.ok(dockCSS.includes('.is-playing .radio-dock-wave g{animation:radio-dock-wave'));
+ const {mountBroadcast}=await import('../dist/js/radio-broadcast.js');
+ const origStation=context.mountRadioStation,origBroadcast=context.mountBroadcast;
+ const nativeSet=win.setInterval,nativeClear=win.clearInterval;
+ const intervals=new Map(),plays=[],requests=[];
+ win.setInterval=(fn,ms)=>{intervals.set(fn,ms);return fn;};
+ win.clearInterval=fn=>intervals.delete(fn);
+ const tick=async ms=>{for(const [fn,n] of intervals)if(ms===n)await fn();};
+ const at=Date.parse('2026-12-16T17:59:00+05:00');
+ let now,open,story,element,parked;
+ const clock=()=>({date:'2026-12-16',city:'Тюмень',times:{Isha:at},format:String,
+  reminders:{enabled:true,prayers:{Isha:{adhan:true}}}});
+ const options={load:async()=>index,allowed:()=>open,allowBackground:()=>true,readClock:clock};
+ const testAudio=()=>({paused:true,currentTime:0,pause(){this.paused=true;},removeAttribute(){},load(){this.currentTime=0;},
+  play(){
+   this.duration=this.src.endsWith('opening.mp3')?4.833:this.src.includes('Muhammad_Ramadan')?142:60;
+   this.paused=false;element=this;plays.push(this.src);this.onloadedmetadata?.();this.onplaying();return Promise.resolve();
+  }});
+ const atPosition=expected=>assert.ok(Math.abs(element.currentTime-expected)<0.001,`Expected ${expected}s, got ${element.currentTime}s`);
+ context.mountRadioStation=(root,opts)=>origStation(root,{...opts,now:()=>now,createAudio:testAudio});
+ context.mountBroadcast=(root,opts)=>mountBroadcast(root,{...opts,studioFactory:()=>({setParked:value=>{parked=value;},dispose(){}}),
+  request:async ({action})=>{requests.push(action);return {live:story,now};}});
+ for(const outcome of ['stop','end','new-player','access-revoked']){
+  const staff=outcome==='end'||outcome==='access-revoked';
+  owner=staff;open=true;now=at-45000;win.localStorage.clear();win.sessionStorage.clear();
+  story={id:'test-'+staff,startedAt:now,endsAt:now+3600000,vocals:[],hours:3,tracks:[{surah:79,reciter:ids[0],duration:60}]};
+  let pauses=0;
+  context.quranPlayback.state={status:'playing'};
+  context.quranPlayback.pause=()=>{pauses++;context.quranPlayback.state.status='paused';};
+  const show=()=>staff?context.showRadioPreview(host,options):context.showRadioListener(host,options);
+  await show();await Promise.resolve();
+  const launch=host.querySelector('[data-track=stream]');
+  assert.ok(!launch.disabled);
+  assert.equal(pauses,0,'Opening the radio page alone must not interrupt a surah');
+  launch.click();assert.equal(pauses,1,'An explicit Listen action pauses the personal player once');
+  assert.ok(element.src.endsWith('opening.mp3'));
+  now+=4833;element.currentTime=element.duration;element.onended();
+  const song=element.src,original=element,n=plays.length;
+  now+=12500;element.currentTime=12.5;element.ontimeupdate();
+  open=false;context.stopRadioPreview({keepLive:true});host.textContent='home';
+  assert.equal(element.paused,false,'Leaving radio while listening must retain the playing element');
+  assert.equal(parked,true);assert.equal(host.querySelector('.radio-preview'),null);
+  context.stopRadioPreview({keepLive:true});
+  const revoke=listener;
+  const leaveForAir=context.mountHomeRadioEntry(entryHost,{publicQuiz:true});
+  const card=win.document.getElementById('radio-home-player');
+  assert.ok(card?.classList.contains('is-playing'));
+  const wave=card.querySelector('.radio-dock-open > .radio-dock-wave');
+  assert.equal(wave?.getAttribute('aria-hidden'),'true');
+  const lines=Array.from(wave.querySelectorAll('g > path'),line=>line.getAttribute('d'));
+  assert.equal(lines.length,2);
+  assert.match(lines[0],/^M1 20c4 0 6 8/);
+  assert.match(lines[1],/^M1 20c5 0 7 -10/);
+  for(const line of lines){
+   const parts=line.split('c');
+   assert.equal(parts.length,3);
+   assert.equal(parts[1],parts[2],'The two halves of each curve meet without a jump');
+  }
+  assert.equal(wave.getAttribute('viewBox'),'0 0 34 40');
+  assert.equal(card.querySelector('.rs-meter'),null);
+  const signal=card.querySelector('.radio-dock-brand svg');
+  assert.equal(signal?.getAttribute('aria-hidden'),'true');
+  assert.equal(signal.outerHTML,entryHost.querySelector('.home-radio-beacon svg').outerHTML,'The mini-player uses the same signal as the home entry');
+  assert.equal(card.querySelector('strong').textContent,index.surahs[78].name);
+  await tick(30000);assert.equal(requests.at(-1),'headline');
+  now=at-1000;element.currentTime=39.167;await tick(2000);now=at+300;await tick(2000);
+  assert.match(element.src,/Muhammad_Ramadan/);assert.equal(plays.length,n+1);
+  assert.match(card.querySelector('strong').textContent,/Азан · Иша/);
+  assert.equal(card.querySelector('.radio-dock-wave'),wave,'The transition to the adhan keeps the same waveform');
+  assert.equal(card.querySelector('small').textContent,'Мухаммад Рамадан Саад');
+  assert.ok(context.radioAdhan({key:'Isha',at}));
+  now+=142000;element.currentTime=element.duration;element.onended();
+  // The local call spans three track boundaries. The programme continued on air.
+  atPosition(2.467);assert.equal(element.src,song);assert.equal(element,original);
+  assert.equal(card.querySelector('strong').textContent,index.surahs[78].name);
+  leaveForAir();assert.equal(win.document.getElementById('radio-home-player'),null);
+  open=true;await show();assert.equal(parked,false);assert.equal(plays.length,n+2);
+  assert.equal(host.querySelector('[data-track=stream]'),launch);
+  assert.equal(launch.getAttribute('aria-pressed'),'true');
+  open=false;context.stopRadioPreview({keepLive:true});host.textContent='home';
+  if(outcome==='end'){
+   story=null;await tick(30000);
+  }else if(outcome==='access-revoked'){
+   owner=false;radioHint=false;revoke();
+   assert.equal(host.querySelector('.radio-private'),null,'Revoking access cannot replace Home');
+  }else if(outcome==='new-player'){
+   claimPlayback({});
+  }else{
+   const leaveHome=context.mountHomeRadioEntry(entryHost,{publicQuiz:true});
+   const stop=win.document.querySelector('#radio-home-player [data-stop-radio]');
+   const toggle=win.document.querySelector('#radio-home-player [data-toggle-radio]');
+   assert.ok(toggle);toggle.click();assert.equal(element.paused,true);
+   assert.equal(toggle.dataset.mode,'play');atPosition(2.467);
+   assert.ok(!toggle.closest('#radio-home-player').classList.contains('is-playing'),'Paused radio has a quiet signal');
+   now+=7000;await tick(2000);assert.equal(element.paused,true);atPosition(2.467);
+   toggle.click();assert.equal(element.paused,false);atPosition(9.467);
+   assert.ok(toggle.closest('#radio-home-player').classList.contains('is-playing'),'The signal follows actual playback');
+   assert.ok(stop);stop.click();assert.equal(win.document.getElementById('radio-home-player'),null);
+   leaveHome();
+  }
+  await Promise.resolve();
+  assert.ok(element.paused);assert.equal(host.textContent,'home');assert.equal(intervals.size,0);
+ }
+ context.mountRadioStation=origStation;context.mountBroadcast=origBroadcast;
+ win.setInterval=nativeSet;win.clearInterval=nativeClear;
+ console.log('PASS continuing live radio on Home, local Isha and resumption, re-entry, stop and server end for listener and team');
+}
+win.happyDOM.abort();
 const app=await fs.readFile(new URL('../dist/js/app.js',import.meta.url),'utf8'),auth=await fs.readFile(new URL('../dist/js/owner-auth.js',import.meta.url),'utf8');
-assert.ok(app.includes("else if(currentRoute==='radio')"));assert.ok(auth.includes("'#radio'"));assert.ok(app.includes("if(currentRoute!=='radio'||radioQuizRoute)stopRadioPreview()"));
+assert.ok(app.includes("else if(currentRoute==='radio')"));assert.ok(auth.includes("'#radio'"));assert.ok(app.includes("if(currentRoute!=='radio'||radioQuizRoute)stopRadioPreview({keepLive:!radioQuizRoute&&personalDataAllowed()})"));
 console.log('PASS: verified team radio gates and revocation; stable tab/header/pane identity, retained reciter/quiz state, keyboard navigation, visible busy state, one scan, tab changes during work, cancellation/retry, measured programme and audition.');

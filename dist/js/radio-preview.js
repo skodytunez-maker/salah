@@ -2,7 +2,7 @@ import{mountBroadcast,watchRadioHome}from './radio-broadcast.js';
 import{mountRadioStation}from './radio-station.js';
 import{mountRadioHost}from './radio-host.js';
 import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack}from './radio-candidates.js';
-import{teamPreviewVerified as ownerVerified,teamPreviewRadioHint,teamPreviewUnavailable,verifyTeamPreviewAccess as verifyOwner,onTeamPreviewChange as onOwnerChange}from './team-preview-access.js';
+import{verifiedTeamPreviewId,teamPreviewVerified as ownerVerified,teamPreviewRadioHint,teamPreviewUnavailable,verifyTeamPreviewAccess as verifyOwner,onTeamPreviewChange as onOwnerChange}from './team-preview-access.js';
 import{loadIndex,audioUrl}from './quran-data.js';
 import{reciterInfo,reciterHasSurah,reciterIsAvailable}from './quran-reciters.js';
 import{reciterRecording}from './quran-reciter-recording.js';
@@ -34,9 +34,17 @@ export function mountHomeRadioEntry(host,{publicQuiz=false}={}){
   if(verified){entry.href='#radio';entry.removeAttribute('aria-disabled');}
   else{entry.removeAttribute('href');entry.setAttribute('aria-disabled','true');}
  };
+ let removeDock=null;
+ const syncDock=()=>{
+  if(publicQuiz&&activeDispose?.parked){
+   if(!removeDock)removeDock=mountRadioDock(host.ownerDocument,activeDispose);
+  }else{removeDock?.();removeDock=null;}
+ };
  const unwatch=publicQuiz?watchRadioHome(host):null;
- draw();translateUi(host);const off=onOwnerChange(draw),stopLocale=subscribeLanguage(()=>translateUi(host)),timer=setInterval(draw,15000);
- return()=>{unwatch?.();stopLocale();off();clearInterval(timer);host.innerHTML='';host.hidden=true;};
+ const refresh=()=>{draw();syncDock();};
+ refresh();translateUi(host);const off=onOwnerChange(refresh),stopLocale=subscribeLanguage(()=>translateUi(host)),timer=setInterval(refresh,15000);
+ homeDocks.add(syncDock);
+ return()=>{homeDocks.delete(syncDock);removeDock?.();unwatch?.();stopLocale();off();clearInterval(timer);host.innerHTML='';host.hidden=true;};
 }
 // Conservative seconds from byte lengths and MP3 frame rates for the catalogue below.
 // Already streamed by the Quran player. No copies of readings in the installation.
@@ -60,11 +68,82 @@ function connectBroadcast(station,root,catalog,staff,allowed){
   return [{surah,reciter,duration,url:urls[0],urls}];
  }))});
 }
+function pausePersonalReading(){
+ if(['playing','loading'].includes(quranPlayback.state?.status))quranPlayback.pause();
+}
 let activeDispose=null;
-export async function showRadioListener(host,{readClock,allowed,load=loadIndex}){
+const homeDocks=new Set();
+function mountRadioDock(doc,session){
+ const win=doc.defaultView,dock=doc.getElementById('app-bottom-dock')||doc.body;
+ const card=doc.createElement('section'),href=session.staff&&ownerVerified()?'#radio':'#radio?listen=1';
+ card.id='radio-home-player';card.className='quran-global-player';
+ const icon=path=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+ // Two copies of each 32-unit curve let the crossing move right through the viewport.
+ const softWave='c4 0 6 8 11 8s6 -18 10 -18 4 10 11 10';
+ const brightWave='c5 0 7 -10 11 -10s5 20 10 20 5 -10 11 -10';
+ const wave='<svg class="radio-dock-wave" aria-hidden="true" viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-linecap="round"><g>'+
+  '<path opacity=".62" stroke-width="1.35" d="M1 20'+softWave.repeat(2)+'"/><path stroke-width="1.85" d="M1 20'+brightWave.repeat(2)+'"/></g></svg>';
+ card.innerHTML='<a class="radio-dock-open" href="'+href+'">'+wave+
+  '<span class="radio-dock-copy"><span class="radio-dock-brand">'+radioBeacon()+teamLeaf('radioTitle')+'</span><strong dir="auto"></strong><small dir="auto"></small></span></a>'+
+  '<div class="radio-dock-actions"><button type="button" data-toggle-radio></button>'+
+  '<a href="'+href+'" '+teamAttr('radioTitle',{},'aria-label')+'>'+icon('m6 15 6-6 6 6')+'</a>'+
+  '<button type="button" data-stop-radio>'+icon('M6 6l12 12M6 18 18 6')+'<span>'+uiLeaf('player.close')+'</span></button></div>';
+ const title=card.querySelector('strong'),artist=card.querySelector('small'),toggle=card.querySelector('[data-toggle-radio]');
+ const render=()=>{
+  const state=session.station.dockState();
+  card.classList.toggle('is-playing',state.sounding);
+  toggle.disabled=!state.canToggle;
+  const mode=state.paused?'play':'pause';
+  if(toggle.dataset.mode!==mode){
+   toggle.dataset.mode=mode;
+   toggle.innerHTML=icon(state.paused?'M6.5 5l11 7-11 7z':'M8 5v14M16 5v14')+'<span>'+uiLeaf('player.'+mode)+'</span>';
+  }
+  if(state.adhan){title.innerHTML=uiLeaf('notifyUi.adhan');title.append(' · '+state.title);}
+  else title.textContent=state.title;
+  artist.textContent=state.artist;
+  if(state.paused)artist.innerHTML=uiLeaf('player.pausedState');
+  if(state.offline)artist.innerHTML=teamLeaf('rsOffline');
+ };
+ toggle.onclick=()=>session.station.toggleListening();
+ card.querySelector('[data-stop-radio]').onclick=()=>session.stopListening();
+ const detach=session.station.watchDock(render);
+ translateUi(card);
+ const off=subscribeLanguage(()=>{render();translateUi(card);});
+ const changed=()=>win.dispatchEvent(new win.Event('salah:radio-dock'));
+ dock.append(card);changed();
+ return ()=>{detach();off();card.remove();changed();};
+}
+export function radioAdhan(event){return activeDispose?.handleAdhan?.(event)===true;}
+function attachPlayback(dispose,{host,root,station,broadcast,staff,allowBackground,canReturn,leave,enter}){
+ // Only retain a user-started common broadcast. Detached pages must never
+ // request a microphone, poll the private desk or navigate on access changes.
+ dispose.staff=staff;dispose.station=station;dispose.handleAdhan=station.handleAdhan;
+ dispose.stopListening=()=>{if(dispose.parked){station.stopListening();stopRadioPreview();}};
+ dispose.park=()=>{
+  if(!allowBackground()||!station.canPark())return false;
+  if(!dispose.parked){
+   dispose.parked=true;
+   leave?.();broadcast.setParked(true);
+   root.remove();station.tab('background');
+  }
+  return true;
+ };
+ dispose.resume=(target,asStaff)=>{
+  if(!dispose.parked||target!==host||staff!==asStaff||!station.canPark()||!canReturn())return false;
+  dispose.parked=false;
+  host.replaceChildren(root);station.tab('air');enter?.();
+  broadcast.setParked(false);translateUi(root);
+  return true;
+ };
+}
+function idleRadio(dispose){
+ if(dispose===activeDispose&&dispose.parked)stopRadioPreview();
+}
+export async function showRadioListener(host,{readClock,allowed,allowBackground=()=>false,load=loadIndex}){
+ if(allowed()&&activeDispose?.resume?.(host,false))return activeDispose;
  stopRadioPreview();
  let live=true,station,speaker,broadcast,root;
- const valid=()=>live&&host.isConnected&&allowed();
+ const valid=()=>live&&host.isConnected&&(dispose.parked?allowBackground():allowed());
  const dispose=()=>{if(!live)return;live=false;broadcast?.dispose();station?.dispose();speaker?.dispose();root?.remove();};
  activeDispose=dispose;
  if(!valid())return dispose;
@@ -76,8 +155,9 @@ export async function showRadioListener(host,{readClock,allowed,load=loadIndex})
   if(!valid()||!root.isConnected)return dispose;
   root.querySelector('.radio-pages p').remove();
   speaker=mountRadioHost(root,{allowed:valid,readState:()=>({tab:'air'})});
-  station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,listener:true});
+  station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,listener:true,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
   broadcast=connectBroadcast(station,root,catalog,false,valid);
+  attachPlayback(dispose,{host,root,station,broadcast,staff:false,allowBackground,canReturn:allowed});
   translateUi(root);
  }catch{
   if(valid())root.querySelector('.radio-pages').innerHTML='<p role="status">'+teamLeaf('openFailed')+'</p>';
@@ -85,14 +165,20 @@ export async function showRadioListener(host,{readClock,allowed,load=loadIndex})
  return dispose;
 }
 export const studioIsPlaying=()=>activeDispose?.isStudioPlaying?.()===true;
-export function stopRadioPreview(){activeDispose?.();activeDispose=null;}
+export function stopRadioPreview({keepLive=false}={}){
+ if(keepLive&&activeDispose?.park?.())return;
+ const prev=activeDispose;
+ activeDispose=null;prev?.();
+ if(prev?.parked)for(const sync of homeDocks)sync();
+}
 export async function showRadioPreview(host,options={}){
- const {readClock=()=>({}),verify=()=>verifyOwner(),isOwner=ownerVerified,subscribe=onOwnerChange,load=loadIndex,probe=probeRadioDuration,play=(catalog,track)=>quranPlayback.start(reciterRecording(catalog,track.surah),track.reciter)}=options;
+ const {allowBackground=()=>false,readClock=()=>({}),verify=()=>verifyOwner(),isOwner=ownerVerified,subscribe=onOwnerChange,load=loadIndex,probe=probeRadioDuration,play=(catalog,track)=>quranPlayback.start(reciterRecording(catalog,track.surah),track.reciter)}=options;
+ if(isOwner()&&activeDispose?.resume?.(host,true))return activeDispose;
  stopRadioPreview();
  let alive=true,guard=null,controller=null,tab='air',catalog=null,questions=[],quiz=initialRadioQuiz(),program=null,busy=false,measured=0,total=0,notice='',root=null,voiceQuery='';
  let off=null,station=null,broadcast=null,hostVoice=null;
  const selected=new Set(),durations=new Map(),dirty=new Set(['air','program','quiz']);
- const current=()=>alive&&host.isConnected;
+ const current=()=>alive&&!dispose.parked&&host.isConnected;
  const stopLocale=subscribeLanguage(()=>{if(current())translateUi(host);});
  const dispose=()=>{if(!alive)return;stopLocale();alive=false;broadcast?.dispose();station?.dispose();hostVoice?.dispose();clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);root?.remove();};
  dispose.isStudioPlaying=()=>current()&&station?.listening()===true;
@@ -106,6 +192,10 @@ export async function showRadioPreview(host,options={}){
   if(retry)retry.onclick=()=>{if(activeDispose===dispose&&retry.isConnected)void showRadioPreview(host,options);};
  };
  const accessChanged=()=>{
+  if(dispose.parked){
+   if(!isOwner()&&!teamPreviewRadioHint()&&activeDispose===dispose)stopRadioPreview();
+   return;
+  }
   if(!current()||isOwner())return;
   // Close the private controls first. A remembered identity only permits
   // a fresh check, never a protected mount without a current grant.
@@ -216,8 +306,15 @@ export async function showRadioPreview(host,options={}){
  }
  draw();
  hostVoice=mountRadioHost(root,{allowed:()=>current()&&isOwner(),readState:()=>({tab,quiz})});
- station=mountRadioStation(root,{readClock,initial:starterReadings(catalog),host:hostVoice,allowed:()=>current()&&isOwner()});
- broadcast=connectBroadcast(station,root,catalog,true,()=>current()&&isOwner());
+ const grant=()=>typeof verifiedTeamPreviewId==='function'?verifiedTeamPreviewId():null;
+ const actor=grant();
+ const allowed=()=>alive&&(dispose.parked?allowBackground():current()&&isOwner());
+ station=mountRadioStation(root,{readClock,initial:starterReadings(catalog),host:hostVoice,allowed,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
+ broadcast=connectBroadcast(station,root,catalog,true,allowed);
+ attachPlayback(dispose,{host,root,station,broadcast,staff:true,allowBackground,
+  canReturn:()=>alive&&isOwner()&&actor===grant(),
+  leave:()=>{controller?.abort();hostVoice.stop();},
+  enter:()=>switchTab('air')});
  translateUi(host);
  return dispose;
 }

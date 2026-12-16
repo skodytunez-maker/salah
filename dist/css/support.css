@@ -30,9 +30,14 @@
 
 /* SALAH support conversations reuse the scoped messenger mechanism. */
 .support-chat-shell.staff-cabinet{padding:0;margin:0;max-width:none}
-.support-chat-shell .support-messages{display:flex;flex-direction:column;gap:8px;max-height:min(62dvh,640px);overflow:auto;overscroll-behavior:contain;padding:8px 2px;scrollbar-gutter:stable}
+.support-chat-shell .support-messages{display:flex;flex-direction:column;gap:8px;max-height:min(62dvh,640px);overflow:auto;overscroll-behavior:contain;padding:8px 2px;scrollbar-gutter:stable;overflow-x:hidden;touch-action:pan-y pinch-zoom}
 .support-chat-shell .support-chat-message{display:flex;justify-content:flex-start;width:100%;max-width:none;padding:0;border:0;background:none}
 .support-chat-shell .support-chat-message.is-mine{justify-content:flex-end}
+
+@media(prefers-reduced-motion:reduce){.support-chat-shell .staff-bubble.is-reply-dragging{transform:none}.support-chat-shell .support-swipe-reply{right:4px}}
+body.reduce-motion .support-chat-shell .staff-bubble.is-reply-dragging{transform:none}
+body.reduce-motion .support-chat-shell .support-swipe-reply{right:4px}
+
 .support-chat-shell .staff-bubble{box-sizing:border-box;max-width:min(88%,580px);min-width:100px;padding:10px 12px;border:1px solid #34445b;border-radius:16px 16px 16px 4px;background:#142238;overflow-wrap:anywhere}
 .support-chat-shell .is-mine .staff-bubble{border-radius:16px 16px 4px 16px;background:#23383b;border-color:#4d5d53}
 .support-chat-shell .staff-message-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d9c58f;font-size:12px}
@@ -115,7 +120,7 @@ body.support-conversation-open #mobile-nav{visibility:hidden;pointer-events:none
 #support-root.support-chat-shell[data-support-grouped]{position:fixed;z-index:145;inset-inline:0;top:var(--support-chat-top,0px);height:var(--support-chat-height,100dvh);box-sizing:border-box;--support-toolbar-inset:env(safe-area-inset-top,0px);padding:max(8px,calc(4px + var(--support-toolbar-inset) + min(16px,var(--support-toolbar-inset)))) max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));background:var(--bg,#09101d);overflow:hidden}
 .support-chat-shell[data-support-grouped]>.support-panel{display:flex;flex-direction:column;height:100%;min-height:0;max-width:860px;margin:0 auto;position:relative}
 .support-chat-shell[data-support-grouped] .support-panel>.support-chat-header,.support-chat-shell[data-support-grouped] .support-chat-options,.support-chat-shell[data-support-grouped] .support-history-toolbar,.support-chat-shell[data-support-grouped] [data-support-status],.support-chat-shell[data-support-grouped] [data-support-reply],.support-chat-shell[data-support-grouped] .support-case-closed{flex:none}
-.support-chat-shell[data-support-grouped] .support-messages{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:8px 1px 16px;margin:0 0 8px}
+.support-chat-shell[data-support-grouped] .support-messages{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;padding:8px 1px 16px;margin:0 0 8px}
 .support-chat-shell[data-support-grouped] .support-close{flex:none;margin:4px auto 0;min-height:36px}
 .support-jump-latest{position:absolute;z-index:2;inset-inline-end:4px;bottom:calc(var(--support-footer-height,128px) + 14px);display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;width:44px;height:44px;padding:0;border:1px solid #4b5b70;border-radius:50%;background:#182638;color:#dfc995;font:inherit;font-size:26px;box-shadow:0 4px 14px #0004}
 .support-jump-latest[hidden]{display:none}

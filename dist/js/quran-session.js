@@ -55,7 +55,7 @@ export function createQuranSession({loadCatalog=loadIndex,load=async number=>rec
   if(sleepTimer.check())return;
   // Keep automatic transitions distinct from a real pause for ambience listeners.
   view.automaticHandoff=handoff||(view.status==='loading'&&view.automaticHandoff===true);
-  if(['loading','playing'].includes(view.status))claim();const s=snapshot(),r=view.reciter?reciterInfo(view.reciter):null;if(!handoff){media.update(view.surah?{status:view.status,awaitingAudioClock:view.awaitingAudioClock,title:view.meta?.name||'Коран',artist:r?.name||'SALAH',artwork:r?.portrait?new URL(r.portrait,globalThis.location?.href||'https://skodytunez-maker.github.io/salah/').href:null,duration:s.durationSeconds,position:s.positionSeconds}:null,{play:resumeRemote,pause,stop,seekto:e=>player?.seek?.(e.seekTime),seekbackward:e=>player?.seek?.(snapshot().positionSeconds-(e.seekOffset||10)),seekforward:e=>player?.seek?.(snapshot().positionSeconds+(e.seekOffset||10)),previoustrack:()=>changeSurah(-1),nexttrack:()=>changeSurah(1)});setForegroundAudio(audioOwner,['loading','playing'].includes(view.status));}for(const listener of listeners)notify(listener,snapshot())};
+  if(['loading','playing'].includes(view.status))claim();const s=snapshot(),r=view.reciter?reciterInfo(view.reciter):null;if(!handoff){media.update(view.surah?{preferChapters:true,status:view.status,awaitingAudioClock:view.awaitingAudioClock,title:view.meta?.name||'Коран',artist:r?.name||'SALAH',artwork:r?.portrait?new URL(r.portrait,globalThis.location?.href||'https://skodytunez-maker.github.io/salah/').href:null,duration:s.durationSeconds,position:s.positionSeconds}:null,{play:resumeRemote,pause,stop,seekto:e=>player?.seek?.(e.seekTime),seekbackward:e=>player?.seek?.(snapshot().positionSeconds-(e.seekOffset||10)),seekforward:e=>player?.seek?.(snapshot().positionSeconds+(e.seekOffset||10)),previoustrack:()=>changeSurah(-1),nexttrack:()=>changeSurah(1,false,true)});setForegroundAudio(audioOwner,['loading','playing'].includes(view.status));}for(const listener of listeners)notify(listener,snapshot())};
  function stop(){stopping=true;try{if(typeof player?.pause==='function'||!player&&(view.surah||playlistBuilding))pause();}finally{stopping=false}clearContinuation();offlineOnly=false;savedSurahs=new Set();playlist=[];playlistIndex=-1;playlistBuilding=false;request++;player?.destroy();player=null;releaseAudioSession();if(chapterAudio){chapterAudio.pause();clearMediaOutputSources(chapterAudio);chapterAudio.src='';}view={status:'stopped',surah:null,meta:null,reciter:null,index:0,ayah:null,timingStatus:'unavailable'};sleepTimer.clear();emit()}
  async function restoreSession(value){
   const saved=normalizeQuranSession(value);if(!saved||view.surah||player||playlistBuilding)return false;
@@ -69,7 +69,7 @@ export function createQuranSession({loadCatalog=loadIndex,load=async number=>rec
   }catch{if(id!==request)return false;} // Keep the paused card; the next play tap can retry local metadata.
   return true;
  }
- async function start(surah,reciter,index=0,autoplay=true,offline=false,seconds=0,preferContinuous=true,keepPlaylist=false,fromAyah=false,{prepared=null,automaticHandoff=false}={}){
+ async function start(surah,reciter,index=0,autoplay=true,offline=false,seconds=0,preferContinuous=true,keepPlaylist=false,fromAyah=false,{prepared=null,automaticHandoff=false,remoteNext=false}={}){
   reciterInfo(reciter);if(preferContinuous&&!offline&&globalThis.navigator?.onLine!==false&&autoplay&&index===0&&seconds===0&&reciterInfo(reciter).continuousReciter)reciter=reciterInfo(reciter).continuousReciter;if(!reciterHasSurah(reciter,surah?.number))return;
   if(!surah?.verses?.length||!Number.isInteger(index)||index<0||index>=surah.verses.length)return;
   if(!keepPlaylist){playlist=[];playlistIndex=-1;playlistBuilding=false;}
@@ -81,23 +81,36 @@ export function createQuranSession({loadCatalog=loadIndex,load=async number=>rec
    view.meta=catalog.surahs[surah.number-1];
    if(offlineOnly){const saved=prepared?[...prepared.saved].map(surah=>({surah})):await loadSaved(reciter);if(id!==request)return;savedSurahs=new Set(saved.map(record=>record.surah));if(!savedSurahs.has(surah.number))throw Error('Сура не скачана');}
    if(!autoplay){releaseAudioSession();view.status='paused';emit();return}
-   player=createPlayer({surah,reciter,offlineOnly,audioSessionOwner,automaticHandoff,...(prepared&&prepared.audioReciter===reciter&&(prepared.audioReady||!offlineOnly)?{initialAudio:prepared.blob}:{}),...(reciterInfo(reciter).format==='surah'?{createAudio:createChapterAudio}:{}),onState:state=>{if(id!==request||stopping&&state.status!=='paused')return;view={...view,index:state.index,status:state.status,awaitingAudioClock:state.awaitingAudioClock===true,ayah:state.ayah,timingStatus:state.timingStatus};if(state.status==='ended'&&sleepTimer.surahEnded())return;if(state.status==='playing')prepareContinuation(id);if(state.status==='ended'&&adjacent(1)!==null){emit({handoff:true});if(id===request&&view.status==='ended')void changeSurah(1,true);return;}emit()},onVerse:()=>{},onError:()=>{}});
+   player=createPlayer({surah,reciter,offlineOnly,audioSessionOwner,automaticHandoff:automaticHandoff||remoteNext,...(prepared&&prepared.audioReciter===reciter&&(prepared.audioReady||!offlineOnly)?{initialAudio:prepared.blob}:{}),...(reciterInfo(reciter).format==='surah'?{createAudio:createChapterAudio}:{}),onState:state=>{if(id!==request||stopping&&state.status!=='paused')return;view={...view,index:state.index,status:state.status,awaitingAudioClock:state.awaitingAudioClock===true,ayah:state.ayah,timingStatus:state.timingStatus};if(state.status==='ended'&&sleepTimer.surahEnded())return;if(state.status==='playing')prepareContinuation(id);if(state.status==='ended'&&adjacent(1)!==null){emit({handoff:true});if(id===request&&view.status==='ended')void changeSurah(1,true);return;}emit()},onVerse:()=>{},onError:()=>{}});
    if(fromAyah)await player.playFromAyah(index+1);else player.play(index,true,seconds);
   }catch{if(id===request){releaseAudioSession();view.status='error';emit()}}
  }
- async function changeSurah(delta,automatic=false){
+ async function changeSurah(delta,automatic=false,remote=false){
   if(![-1,1].includes(delta)||!view.surah)return;
-  if(playlist.length)return playPlaylistEntry(playlistIndex+delta,automatic);
+  if(playlist.length)return playPlaylistEntry(playlistIndex+delta,automatic,remote);
   const number=adjacent(delta);if(number===null)return;
-  const reciter=view.reciter,prepared=automatic?preparedContinuation(number,reciter):null,id=++request;clearContinuation();player?.destroy({retainSource:automatic});player=null;
+  // Use the prepared recording on a system Next gesture, before iOS suspends
+  // the JS task. Never block a manual skip on an unfinished prefetch.
+  const reciter=view.reciter,prepared=nextSource(number,reciter,automatic,remote),id=++request;clearContinuation();releaseForNext(automatic,prepared);
   view={...view,surah:{number},meta:{number,name:'Сура '+number},index:0,positionSeconds:0,ayah:null,timingStatus:'loading',status:'loading',automaticHandoff:automatic};emit();
-  try{const surah=prepared?.surah||await (prepared?.task?.then(data=>data||load(number))||load(number));if(id!==request)return;await start(surah,reciter,0,true,offlineOnly,0,true,false,false,{prepared,automaticHandoff:automatic})}catch{if(id===request){releaseAudioSession();view.status='error';emit()}}
+  try{const surah=prepared?.surah||await (prepared?.task?.then(data=>data||load(number))||load(number));if(id!==request)return;await start(surah,reciter,0,true,offlineOnly,0,true,false,false,{prepared,automaticHandoff:automatic,remoteNext:remote})}catch{if(id===request){releaseAudioSession();view.status='error';emit()}}
  }
- async function playPlaylistEntry(position,automatic=false){
+ function nextSource(number,reciter,automatic,remote){
+  const next=preparedContinuation(number,reciter);
+  if(automatic)return next;
+  if(!remote||!next?.surah||!next.catalog)return null;
+  if(offlineOnly||globalThis.navigator?.onLine===false)return next.blob?next:null;
+  return next;
+ }
+ function releaseForNext(automatic,prepared){
+  const reuse=prepared&&chapterAudio&&reciterInfo(view.reciter).format==='surah'&&reciterInfo(prepared.audioReciter).format==='surah';
+  player?.destroy({retainSource:automatic||!!reuse});player=null;
+ }
+ async function playPlaylistEntry(position,automatic=false,remote=false){
   const entry=playlist[position];if(!entry)return false;
-  const prepared=automatic?preparedContinuation(entry.surah,entry.reciter):null,queue=playlist,id=++request;clearContinuation();player?.destroy({retainSource:automatic});player=null;playlistIndex=position;
+  const prepared=nextSource(entry.surah,entry.reciter,automatic,remote),queue=playlist,id=++request;clearContinuation();releaseForNext(automatic,prepared);playlistIndex=position;
   view={...view,surah:{number:entry.surah},meta:{number:entry.surah,name:'Сура '+entry.surah},reciter:entry.reciter,index:0,positionSeconds:0,ayah:null,timingStatus:'loading',status:'loading',automaticHandoff:automatic};emit();
-  try{const data=prepared?.surah||await (prepared?.task?.then(data=>data||load(entry.surah))||load(entry.surah));if(id!==request||queue!==playlist)return false;await start(data,entry.reciter,0,true,false,0,true,true,false,{prepared,automaticHandoff:automatic});return true;}catch{if(id===request){releaseAudioSession();view.status='error';emit();}return false;}
+  try{const data=prepared?.surah||await (prepared?.task?.then(data=>data||load(entry.surah))||load(entry.surah));if(id!==request||queue!==playlist)return false;await start(data,entry.reciter,0,true,false,0,true,true,false,{prepared,automaticHandoff:automatic,remoteNext:remote});return true;}catch{if(id===request){releaseAudioSession();view.status='error';emit();}return false;}
  }
  async function startPlaylist(){
   if(offlineOnly||playlistBuilding)return false;

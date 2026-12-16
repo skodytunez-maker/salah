@@ -132,10 +132,12 @@ function mosquePhoneFrame(frame){
  }
  if(landmark!=='tyumen'&&landmark!=='omsk')return null;
  const omsk=landmark==='omsk';
- const photoHeight=Math.max(height,width*1844/853*(omsk?1:1.04));
+ // Center the Tyumen facade (source x=62..741). Limit zoom on short
+ // phones to leave the minaret below the header. Keep both exposures aligned.
+ const zoom=omsk?1:Math.max(1.06,Math.min(1.12,height/width*.6));
+ const photoHeight=Math.max(height,width*1844/853*zoom);
  const photoWidth=photoHeight*853/1844;
- // Shift the single minaret slightly left of the countdown.
- const left=omsk?(width-photoWidth)/2:Math.min(0,Math.max(width-photoWidth,width*.187-photoWidth*.23));
+ const left=omsk?(width-photoWidth)/2:Math.min(0,Math.max(width-photoWidth,width/2-photoWidth*401.5/853));
  const base=Math.max(.68*height,Math.min(.778*height,height-165));
  return {left,top:Math.round(base-(omsk?.88:.84)*photoHeight),height:photoHeight,width:photoWidth};
 }

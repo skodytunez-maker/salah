@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
+import {mountRadioStation} from '../dist/js/radio-station.js';
+
+// 4.833 s greeting, then 359.802 s passes. Hourly IDs wait for the full reading.
+const track=(n,duration)=>({kind:'quran',duration,src:'https://example.test/'+n,title:n,artist:'reader'});
+const programme={id:'show',tracks:[track('one',60),track('two',120),track('three',25)],vocals:['ya-mannan']};
+const durations={one:60,two:120,three:25,v1:15,v2:7.25,v3:2.75,
+ 'ya-mannan.mp3':154.802,'opening.mp3':4.833,'clear-station.mp3':2.403};
+async function listen(local,seconds,run,show=programme){
+ const win=new Window({url:'https://example.test/'}),doc=win.document;
+ doc.body.innerHTML='<main><div class="radio-pages"></div></main>';
+ const calls=[];
+ let tick,online=true;
+ Object.defineProperty(win.navigator,'onLine',{get:()=>online});
+ win.setInterval=fn=>{tick=fn;return 101;};win.clearInterval=()=>{};
+ const name=()=>audio.src.split('/').at(-1);
+ const audio={
+  currentTime:0,paused:true,pause(){this.paused=true;this.onpause?.();},removeAttribute(){},
+  load(){this.currentTime=0;this.duration=NaN;},
+  play(){this.paused=false;calls.push(name());return Promise.resolve();}
+ };
+ const station=mountRadioStation(doc.querySelector('main'),{listener:true,host:{voice:()=>'clear',stop(){}},
+  allowed:()=>true,readClock:()=>({}),now:()=>local,createAudio:()=>audio});
+ const click=()=>doc.querySelector('[data-track=stream]').click();
+ const wait=ms=>{local+=ms;};
+ const ready=()=>{
+  audio.duration=durations[name()];assert.ok(audio.duration);
+  const start=audio.onplaying;audio.onloadedmetadata();
+  if(start===audio.onplaying)start();
+ };
+ const expect=(src,position)=>{
+  assert.equal(name(),src);
+  assert.ok(Math.abs(audio.currentTime-position)<0.001,`${src} at ${audio.currentTime}, expected ${position}`);
+ };
+ const connect=value=>{
+  online=value;
+  if(value)win.dispatchEvent(new win.Event('online'));else audio.onerror();
+ };
+ try{
+  station.setBroadcast({...show,elapsed:seconds});
+  assert.equal(calls.length,0);
+  return run({click,wait,tick,audio,station,calls,ready,expect,connect});
+ }finally{station.dispose();await win.happyDOM.abort();}
+}
+
+// Neither the local clock nor a delay between opening the screen and tapping
+// Listen changes the slot. The two independent listeners join at 72.333 s.
+const first=await listen(3000,12.333,({wait,click,calls,ready,audio,expect})=>{
+ wait(60000);click();ready();expect('two',7.5);assert.deepEqual(calls,['two']);
+ return [audio.src,audio.currentTime];
+});
+await listen(Date.UTC(2026,11,16),72.333,({wait,tick,click,ready,audio,station,expect,calls,connect})=>{
+ click();assert.deepEqual([audio.src,audio.currentTime],first);
+ // A slow connection and a browser discarding the pre-metadata seek.
+ wait(3250);audio.currentTime=0;ready();expect('two',10.75);
+ station.syncBroadcast('old-show',999);tick();expect('two',10.75);
+ station.syncBroadcast('show',82.833);tick();expect('two',18);
+ assert.deepEqual(calls,['two'],'No reload to correct clock drift in the same file');
+ station.toggleListening();wait(14000);tick();expect('two',18);assert.ok(audio.paused);
+ station.toggleListening();expect('two',32);audio.onplaying();
+ connect(false);wait(8000);assert.ok(station.dockState().offline);
+ connect(true);ready();expect('two',40);
+ const resume=station.holdSpeech();wait(90000);station.releaseSpeech(resume);
+ ready();expect('three',10);
+ click();wait(20000);tick();assert.ok(audio.paused);
+ click();ready();expect('ya-mannan.mp3',5);
+ assert.ok(!calls.includes('opening.mp3'));
+});
+
+// A metadata wait can itself cross a boundary. A stale event from the previous
+// source must not undo the switch or cause the current file to restart.
+await listen(8000,63.833,({click,wait,ready,expect,audio,calls})=>{
+ click();const stale=audio.onloadedmetadata;
+ wait(3750);ready();ready();stale();expect('two',2.75);
+ assert.deepEqual(calls,['one','two']);
+});
+await listen(50000,363.635,({click,wait,ready,expect,audio,calls})=>{
+ click();ready();expect('ya-mannan.mp3',153.802);
+ wait(1000);audio.currentTime=154.802;audio.onended();ready();expect('one',0);
+ assert.deepEqual(calls,['ya-mannan.mp3','one']);
+});
+await listen(90000,3600,({click,wait,ready,expect,audio,calls})=>{
+ click();ready();expect('ya-mannan.mp3',151.949);
+ wait(2853);audio.currentTime=154.802;audio.onended();ready();expect('clear-station.mp3',0);
+ wait(2403);audio.currentTime=2.403;audio.onended();ready();expect('one',0);
+ assert.deepEqual(calls,['ya-mannan.mp3','clear-station.mp3','one']);
+});
+await listen(2000,3604.103,({click,ready,expect})=>{
+ click();ready();expect('clear-station.mp3',1.25);
+});
+await listen(30000,1.125,({click,wait,tick,audio,station,ready,expect,calls})=>{
+ click();ready();expect('opening.mp3',1.125);
+ wait(3708);audio.currentTime=4.833;audio.onended();ready();expect('one',0);
+ click();station.syncBroadcast('show',187.833);tick();
+ assert.equal(station.dockState().title,'three');
+ assert.ok(audio.paused);assert.deepEqual(calls,['opening.mp3','one']);
+ wait(2500);click();ready();expect('three',5.5);
+});
+// After a forward jump of the phone's clock, the next authoritative sample
+// corrects the position even when the device has moved into another slot.
+await listen(8000,52.833,({click,wait,tick,station,ready,expect})=>{
+ click();ready();expect('one',48);
+ wait(20000);tick();ready();expect('two',8);
+ station.syncBroadcast('show',54.833);tick();ready();expect('one',50);
+});
+const multipart={...programme,tracks:[{...track('v1',25),urls:['v1','v2','v3']},track('two',120)],vocals:[]};
+await listen(15000,24.833,({click,wait,ready,expect,audio,calls})=>{
+ click();ready();ready();expect('v2',5);
+ wait(2250);audio.currentTime=7.25;audio.onended();ready();expect('v3',0);
+ wait(2750);audio.currentTime=2.75;audio.onended();ready();expect('two',0);
+ assert.deepEqual(calls,['v1','v2','v3','two']);
+},multipart);
+console.log('PASS shared radio clock, delayed Listen, independent devices, clock correction, reconnect, pause, speech, rotation, hourly cue and verse boundaries');

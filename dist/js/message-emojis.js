@@ -1,3 +1,16 @@
+// Reactions are a closed set on both sides of the API. Never interpolate
+// arbitrary values received from a message into an attribute or markup.
+export const CHAT_REACTIONS=Object.freeze(['👍','❤️','😂','😮','😢','🤲','🔥','👏','😊','💯','🤝','🤍']);
+export function messageReactionsMarkup(rows){
+ if(!Array.isArray(rows))return '';
+ const buttons=CHAT_REACTIONS.map(emoji=>{
+  const row=rows.find(item=>item?.emoji===emoji);
+  if(!Number.isSafeInteger(row?.count)||row.count<1)return '';
+  return '<button type="button" class="chat-reaction-chip" data-chat-reaction="'+emoji+'" aria-pressed="'+(row.mine===true)+'"><span>'+emoji+'</span><bdi>'+row.count+'</bdi></button>';
+ }).join('');
+ return buttons?'<div class="chat-reactions" dir="ltr">'+buttons+'</div>':'';
+}
+
 // Own line artwork; messages keep standard Unicode for older SALAH clients.
 export const MESSAGE_EMOJIS=[["🙂","Улыбка","smile"],["😊","Тёплая улыбка","kind"],["😄","Смех","laugh"],["😉","Подмигивание","wink"],["😌","Спокойствие","calm"],["😍","Восхищение","love"],["😮","Удивление","surprise"],["🤔","Размышление","thought"],["😢","Грусть","sad"],["🤲","Дуа","dua"],["🤍","Белое сердце","heart"],["❤️","Сердце","heart"],["👍","Согласен","thumb"],["👏","Аплодисменты","clap"],["✨","Искры","spark"],["🌙","Полумесяц","moon"]].map(([value,label,kind])=>Object.freeze({value,label,kind}));
 const shapes={"heart":"<path d=\"M20.5 5.6a5.2 5.2 0 0 0-7.4 0L12 6.7l-1.1-1.1a5.2 5.2 0 0 0-7.4 7.4L12 21l8.5-8a5.2 5.2 0 0 0 0-7.4Z\"/>","thumb":"<path d=\"M8 10l4-7c2 0 2 2 1 5h5a2 2 0 0 1 2 2l-1 8a2 2 0 0 1-2 2H8M3 10h5v11H3z\"/>","clap":"<path d=\"M7 17l-3-6c-1-2 1-3 2-1l2 3-3-7c-1-2 1-3 2-1l4 7-1-7c0-2 2-2 2 0l1 6 2-4c1-2 3-1 2 1l-2 6c3-1 4 1 2 3l-3 3c-3 2-5 0-7-3ZM17 3l1-1m2 4h2m-3-1 2-2\"/>","spark":"<path d=\"m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3ZM20 2v4m-2-2h4M3 18v4m-2-2h4\"/>","moon":"<path d=\"M20.3 14.2A9 9 0 0 1 9.8 3.7a9 9 0 1 0 10.5 10.5Z\"/><path d=\"m18 3 .7 2.3L21 6l-2.3.7L18 9l-.7-2.3L15 6l2.3-.7Z\"/>","dua":"<path d=\"M10 20H5l-3-5V9c0-2 2-2 2 0v4m0-1c0-2 2-2 2 0l1 3 3 2v3ZM14 20h5l3-5V9c0-2-2-2-2 0v4m0-1c0-2-2-2-2 0l-1 3-3 2v3M9 5l1-2m5 2-1-2m-2 4V4\"/>"};

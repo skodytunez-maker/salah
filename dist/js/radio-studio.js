@@ -111,10 +111,10 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  const timing=staff&&panel.querySelector('.rb-timing');
  if(timing)timing.prepend(audience);else if(header)header.after(audience);else root.prepend(audience);
  let lastIdent=0,identPhase='idle',localIdent=0,finishedIdent=0;
- let current=null,dead=false,busy=false,poll=null,session=null,mic=null,resume=false,silent=false;
+ let parked=false,current=null,dead=false,busy=false,poll=null,session=null,mic=null,resume=false,silent=false;
  let lastOk=Date.now(),generation=0,unregister=null,attached=false,locked=false,signature='',chatSignature='',asked=false;
  const owner={};
- const valid=()=>!dead&&allowed()&&root.isConnected&&!doc.hidden&&!root.closest('.radio-station')?.hidden;
+ const valid=()=>!dead&&!parked&&allowed()&&root.isConnected&&!doc.hidden&&!root.closest('.radio-station')?.hidden;
  const api=(action,params={},signal=AbortSignal.timeout(11000))=>request({id,secret,action,...params},signal);
  let reported=false,lastPulse=0;
  function sample(){
@@ -321,7 +321,7 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
   if(!valid()){
    if(session||mic||asked||attached)leave(false);
    // A live listener can keep hearing the stream in Programme or Quiz.
-   if(!dead&&allowed()&&root.isConnected&&Date.now()-lastPulse>=12000){
+   if(!dead&&allowed()&&(parked||root.isConnected)&&Date.now()-lastPulse>=12000){
     const was=reported;
     if(sample()||was)pulse(reported);
    }
@@ -351,6 +351,11 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
   audience.remove();leave(false);root.remove();
  }
  void sync();
- return {dispose:close};
+ return {setParked(value){
+  if(dead||value===parked)return;
+  parked=value;
+  if(parked){poll?.abort();leave(false);}
+  else{silent=false;void sync();}
+ },dispose:close};
 }
 

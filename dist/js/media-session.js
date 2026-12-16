@@ -1,5 +1,5 @@
 // Lock-screen controls are optional; the HTML audio remains the playback source.
-const actions=['play','pause','stop','seekto','seekbackward','seekforward','previoustrack','nexttrack'];
+const actions=['play','pause','stop','seekto','previoustrack','nexttrack','seekbackward','seekforward'];
 export function createMediaSession({nav=globalThis.navigator,Metadata=globalThis.MediaMetadata}={}){
  const session=nav?.mediaSession,registered=new Map();let owned=null,commandOwner=null,key='',playbackState='none',currentControls={};
  function clear(){if(session&&owned&&session.metadata===owned){for(const action of actions)try{session.setActionHandler(action,null)}catch{}try{session.playbackState='none';session.setPositionState?.();session.metadata=null}catch{}}owned=null;commandOwner=null;key='';playbackState='none';currentControls={};registered.clear();}
@@ -17,7 +17,12 @@ export function createMediaSession({nav=globalThis.navigator,Metadata=globalThis
   currentControls=controls||{};
   // A chapter title does not replace the player that owns the OS controls.
   // A handoff to another player or Stop still invalidates queued commands.
-  for(const action of actions){const enabled=typeof currentControls[action]==='function';if(registered.get(action)===enabled)continue;const owner=commandOwner;try{session.setActionHandler(action,enabled?details=>{if(commandOwner===owner&&session.metadata===owned)return currentControls[action]?.(details);}:null);registered.set(action,enabled);}catch{}}
+  // On the iPhone Home Screen, skip-by-seconds can displace chapter buttons.
+  // Keep the scrubber and fall back to offsets if track actions are unsupported.
+  for(const action of actions){
+   const preferChapters=info.preferChapters&&nav.standalone===true&&registered.get('nexttrack')&&registered.get('previoustrack');
+   const enabled=typeof currentControls[action]==='function'&&!(preferChapters&&(action==='seekbackward'||action==='seekforward'));
+   if(registered.get(action)===enabled)continue;const owner=commandOwner;try{session.setActionHandler(action,enabled?details=>{if(commandOwner===owner&&session.metadata===owned)return currentControls[action]?.(details);}:null);registered.set(action,enabled);}catch{}}
   // A loading chapter continues the same listening intent. A false paused hint
   // at every background boundary lets iOS suspend an otherwise active queue.
   // A lock-screen resume is different: keep the OS clock unpublished until media advances.

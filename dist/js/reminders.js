@@ -67,7 +67,7 @@ async function claimEvent(event,now){
   });
 }
 
-export function createReminders({getSettings,updateSettings,getContext,toast=()=>{},onChange=()=>{}}){
+export function createReminders({radioAdhan=()=>false,getSettings,updateSettings,getContext,toast=()=>{},onChange=()=>{}}){
   const audioOwner={};
   const background=createNativeBackgroundReminders({getSettings,getContext,toast})||createPushReminders({getSettings,toast});
   const tracker=createReminderTracker({read:readSeen,write:writeSeen});
@@ -180,7 +180,7 @@ export function createReminders({getSettings,updateSettings,getContext,toast=()=
         if(event.kind==='dhikr'&&!dhikrAllowedAt(Date.now(),event.timeZone))continue;
         say(reminderNotificationText(event,getLanguage()));
         systemNotification(event);
-        if(event.adhan&&!background.nativeAudioActive?.())playTrack(selectedTrack(event.key==='Fajr'));
+        if(event.adhan&&!background.nativeAudioActive?.()&&!radioAdhan(event))playTrack(selectedTrack(event.key==='Fajr'));
       }
     };
     let task;
@@ -271,7 +271,7 @@ export function createReminders({getSettings,updateSettings,getContext,toast=()=
   function mountTahajjud(container){tahajjudMounted=container;drawTahajjud();}
   function mountJumuah(container){jumuahMounted=container;if(container)mounted?.querySelector('[data-jumuah-slot]')?.append(container.closest('details'));drawJumuah();}
   function destroy(){stopLanguage();destroyed=true;generation++;tracker.reset();stopAudio();if(audio){audio.removeAttribute('src');audio.load();}player?.remove();player=null;mounted=null;jumuahMounted=null;tahajjudMounted=null;document.removeEventListener('visibilitychange',visibilityChanged);background.destroy?.();}
-  return {mountSettings,mountJumuah,mountTahajjud,tick,reset,destroy,invitationState:background.invitationState,enableStandard({allowDisabled=false}={}){
+  return {nativeAdhan:()=>!!background.nativeAudioActive?.(),mountSettings,mountJumuah,mountTahajjud,tick,reset,destroy,invitationState:background.invitationState,enableStandard({allowDisabled=false}={}){
    const access=background.invitationState();
    if(!access.supported||access.permission==='denied'||!getSettings().city)return {ready:false,message:noticeText(notice('openDeviceSettings')),messageUi:notice('openDeviceSettings')};
    if(access.hasDevice||(getSettings().reminders!==undefined&&!preferences().enabled&&!allowDisabled))return {ready:false,message:noticeText(notice('alreadyChosen')),messageUi:notice('alreadyChosen')};

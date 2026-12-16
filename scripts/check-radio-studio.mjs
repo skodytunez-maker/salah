@@ -173,13 +173,19 @@ await run('ident',host);await refresh();await refresh();
 assert.deepEqual(cues,[id,id],'remote listener receives next cue once');
 listener.dispose();
 assert.equal(doc.querySelector('.rb-audience'),null);
-let hidden=false, fail=false;
+let hidden=false, fail=false;const actions=[];
 Object.defineProperty(doc,'hidden',{get:()=>hidden,configurable:true});
 const background=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,
  station:{audible:()=>hearing,listening:()=>false},
- request:async body=>{if(fail)throw Error('offline');const result=await run(body.action,body.secret,body);return result.state||result;}});
+ request:async body=>{actions.push(body.action);if(fail)throw Error('offline');const result=await run(body.action,body.secret,body);return result.state||result;}});
 await sleep();
-// Moving to a different radio tab must keep the playback count alive.
+const parent=doc.querySelector('.radio-station').parentNode,detached=doc.querySelector('.radio-station');
+const beforePark=actions.length;
+ background.setParked(true);detached.remove();hearing=true;await refresh();await sleep();
+ assert.deepEqual(actions.slice(beforePark),['pulse'],'Off-screen playback can report audio without polling chat');
+ parent.append(detached);background.setParked(false);await sleep();
+ assert.equal(actions.at(-1),'view');
+ // Moving to a different radio tab must keep the playback count alive.
 const airTab=doc.querySelector('.radio-station');
 airTab.hidden=true;hearing=true;await refresh();await sleep();
 assert.equal((await run('view',other)).state.listeners,1,'Playback in Programme counts');

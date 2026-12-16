@@ -2,6 +2,16 @@ import assert from 'node:assert/strict';
 import{createQuranSession}from '../dist/js/quran-session.js';
 import{createQuranPlayer}from '../dist/js/quran-audio.js';
 import{createMediaSession}from '../dist/js/media-session.js';
+// A device may expose MediaSession but reject only chapter actions.
+{
+ const keys={},os={setActionHandler(action,handler){if(action==='nexttrack')throw Error('unsupported');keys[action]=handler;}};
+ const remote=createMediaSession({nav:{standalone:true,mediaSession:os},Metadata:null});
+ const controls={seekforward(){},seekbackward(){},nexttrack(){},previoustrack(){}};
+ remote.update({status:'playing',title:'1',preferChapters:true},controls);
+ assert.equal(typeof keys.seekforward,'function');
+ assert.equal(typeof keys.seekbackward,'function');
+ remote.clear();
+}
 const handlers={},native={setActionHandler(n,f){handlers[n]=f;},setPositionState(v){this.position=v;}};class Metadata{constructor(info){Object.assign(this,info);}}
 const appleAudioSession={type:'auto'},appleDoc=new EventTarget(),appleWin=new EventTarget();appleDoc.hidden=false;appleDoc.hasFocus=()=>!appleDoc.hidden;
 const tracks=[],surah=n=>({number:n,verses:[{number:1,ayah:1}]}),catalog={surahs:Array.from({length:114},(_,i)=>({number:i+1,name:'Сура '+(i+1)}))};
@@ -106,3 +116,75 @@ for(const scenario of ['command','native','pause','seek','buffering','visible-co
  assert.equal(timers.size,0);
 }
 console.log('PASS: frozen lock-screen starts hidden, one same-source replay, verified media time and bounded fallback.');
+
+// iPhone Home Screen: the web process may not drain timers or IndexedDB callbacks
+// during a lock. A new explicit remote command must not rely on either one.
+for(const scenario of ['next','nextSilent','stale','frozen','pending','silent','advanced','inactive']){
+ let stamp=0,mode='normal',releasePending;
+ const commands={},writes=[],streams=[],page=new EventTarget();
+ const system={setActionHandler(key,fn){commands[key]=fn;},setPositionState(){}};
+ let category='auto';
+ const apple={get type(){return category;},set type(value){writes.push(value);category=value;}};
+ if(scenario==='inactive')apple.state='inactive';
+ const nav={standalone:true,audioSession:apple,mediaSession:system};
+ class LockedAudio extends Audio{
+  readyState=4;
+  play(){
+   streams.push([this.src,this.currentTime]);
+   if(mode==='pending'){mode='normal';return new Promise(resolve=>{releasePending=resolve;});}
+   if(mode==='silent'){mode='normal';return Promise.resolve();}
+   return super.play();
+  }
+ }
+ const fixture=createQuranSession({
+  media:createMediaSession({nav,Metadata}),
+  createAudio:src=>new LockedAudio(src),getAudio:async()=>null,watchAudio:()=>()=>{},
+  load:async n=>surah(n),loadCatalog:async()=>catalog,
+  createPlayer:opts=>createQuranPlayer({...opts,audioNavigator:nav,audioDocument:page,now:()=>stamp,
+    getAudio:async()=>null,loadTimings:async()=>null,setTimer:()=>1,clearTimer:()=>{}})
+ });
+ await fixture.start(surah(2),'ar.yasseraldossaricontinuous');await flush();
+ assert.equal(typeof commands.seekto,'function');
+ assert.equal(commands.seekforward,null,'Reserve the iPhone remote buttons for chapters');
+ assert.equal(commands.seekbackward,null);
+ assert.equal(typeof commands.previoustrack,'function');assert.equal(typeof commands.nexttrack,'function');
+ const retained=tracks.at(-1),firstUrl=retained.src;
+ retained.currentTime=41;retained.ontimeupdate();page.hidden=true;
+ if(scenario==='stale'){
+  stamp=3000;
+  commands.play();await flush();
+  assert.equal(streams.length,2,'A stale playing flag must not discard a real Play when timers are frozen');
+  assert.equal(retained.currentTime,41);assert(!retained.paused);
+  commands.pause();assert(retained.paused);fixture.stop();continue;
+ }
+ commands.pause();
+ writes.length=0;
+ if(scenario==='next'||scenario==='nextSilent'){
+  if(scenario==='nextSilent'){mode='silent';retained.currentTime=0;}
+  commands.nexttrack();
+  assert.equal(streams.length,2,'Next must call play on the original gesture stack before awaiting anything');
+  assert.equal(tracks.at(-1),retained);assert.notEqual(retained.src,firstUrl);
+  assert.equal(fixture.state.surah.number,3);assert.equal(system.metadata.title,'Сура 3');
+  await flush();assert(!retained.paused);assert.equal(streams.length,scenario==='nextSilent'?3:2);
+ }else{
+  mode=scenario;commands.play();commands.play();
+  assert.equal(streams.length,2,'No duplicate Play in the same gesture');await flush();
+  if(scenario==='inactive')assert.deepEqual(writes.slice(0,2),['auto','playback']);
+  else if(scenario==='silent')assert.equal(streams.length,3,'A resolved but paused remote start gets one same-gesture retry');
+  else{
+   stamp=2300;
+   if(scenario==='advanced')retained.currentTime=42;
+   commands.play();
+   assert.equal(streams.length,scenario==='advanced'?2:3,'A later remote Play acts on the actual media clock without waiting for a timer: '+scenario);
+   releasePending?.();await flush();
+  }
+  assert.equal(retained.src,firstUrl);
+  assert.equal(retained.currentTime,scenario==='advanced'?42:41);
+  assert.equal(retained.paused,false);retained.currentTime=43;retained.ontimeupdate();
+  assert.equal(fixture.state.status,'playing');
+ }
+ commands.pause();await flush();assert(retained.paused);fixture.stop();
+}
+console.log('PASS: locked Next, repeated frozen and pending Play, advancing playback, inactive session, silent pause and manual pause precedence.');
+
+

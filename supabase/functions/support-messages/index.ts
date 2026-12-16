@@ -115,7 +115,15 @@ export function createSupportHandler({getUser,getClaims,invoke}){
    if(a.before!=null&&(typeof a.before!=='object'||Array.isArray(a.before)||Object.keys(a.before).some(k=>!['at','id'].includes(k))||typeof a.before.at!=='string'||!Number.isFinite(Date.parse(a.before.at))||!UUID.test(a.before.id)))return reply(400,{error:'22023'});
    if(['clear','close'].includes(args.p_action)&&(!UUID.test(a.operationId)||args.p_action==='clear'&&!['self','everyone'].includes(a.scope)))return reply(400,{error:'22023'});
   }
-  if(name==='support_chat_request'){const shapes={read:['threadId'],reply:['threadId','messageId','body','replyTo'],delete:['threadId','messageId','scope','operationId'],clear:['threadId','scope','operationId'],reopen:['threadId','operationId'],close:['threadId','operationId']},keys=typeof args.p_action==='string'&&Object.hasOwn(shapes,args.p_action)?shapes[args.p_action]:null,a=args.p_args;if(args.p_app!=='salah'||!keys||!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!keys.includes(k))||!UUID.test(a.threadId))return reply(400,{error:'22023'});if(args.p_action==='reply'&&(!UUID.test(a.messageId)||typeof a.body!=='string'||!a.body.trim()||a.body.length>3000||a.replyTo!=null&&!UUID.test(a.replyTo)))return reply(400,{error:'22023'});if(['delete','clear','reopen','close'].includes(args.p_action)&&(!UUID.test(a.operationId)||!['reopen','close'].includes(args.p_action)&&!['self','everyone'].includes(a.scope)||args.p_action==='delete'&&!UUID.test(a.messageId)))return reply(400,{error:'22023'});}
+  if(name==='support_chat_request'){
+   const shapes={read:['threadId'],react:['threadId','messageId','emoji'],reply:['threadId','messageId','body','replyTo'],delete:['threadId','messageId','scope','operationId'],clear:['threadId','scope','operationId'],reopen:['threadId','operationId'],close:['threadId','operationId']};
+   const keys=typeof args.p_action==='string'&&Object.hasOwn(shapes,args.p_action)?shapes[args.p_action]:null,a=args.p_args;
+   if(args.p_app!=='salah'||!keys||!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!keys.includes(k))||!UUID.test(a.threadId))return reply(400,{error:'22023'});
+   if(args.p_action==='react'&&(typeof a.threadId!=='string'||typeof a.messageId!=='string'||!UUID.test(a.messageId)||
+      a.emoji!==null&&!['👍','❤️','😂','😮','😢','🤲','🔥','👏','😊','💯','🤝','🤍'].includes(a.emoji)))return reply(400,{error:'22023'});
+   if(args.p_action==='reply'&&(!UUID.test(a.messageId)||typeof a.body!=='string'||!a.body.trim()||a.body.length>3000||a.replyTo!=null&&!UUID.test(a.replyTo)))return reply(400,{error:'22023'});
+   if(['delete','clear','reopen','close'].includes(args.p_action)&&(!UUID.test(a.operationId)||!['reopen','close'].includes(args.p_action)&&!['self','everyone'].includes(a.scope)||args.p_action==='delete'&&!UUID.test(a.messageId)))return reply(400,{error:'22023'});
+  }
 
   for(const key of ['p_id','p_thread','p_user'])if(Object.hasOwn(args,key)&&!UUID.test(args[key]))return reply(400,{error:'22023'});
   if(Object.hasOwn(args,'p_before')&&args.p_before!==null&&(typeof args.p_before!=='string'||!Number.isFinite(Date.parse(args.p_before))))return reply(400,{error:'22023'});

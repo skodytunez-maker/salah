@@ -77,13 +77,29 @@ globalThis.document=doc;
 const flush=()=>new Promise(resolve=>setTimeout(resolve,30));
 const root=doc.createElement('main');doc.body.append(root);
 const find=s=>root.querySelector(s),heard=[];
-let player,starts=0;
-const audio=()=>({currentTime:0,pause(){},removeAttribute(){},load(){},play(){player=this;heard.push(this.src);this.onplaying();return Promise.resolve();}});
+let player,starts=0,time=0;
+const duration=src=>({part1:15,part2:25,second:42.5,sample:item.duration})[src]||
+ (src.endsWith('opening.mp3')?4.833:src.endsWith('station.mp3')?2.403:154.802);
+const audio=()=>({currentTime:0,pause(){this.paused=true;},removeAttribute(){},load(){this.currentTime=0;},
+ play(){
+  player=this;heard.push(this.src);this.paused=false;this.duration=duration(this.src);
+  this.onloadedmetadata?.();this.onplaying();return Promise.resolve();
+ }});
+function finish(el=player){
+ time+=Math.round((el.duration-el.currentTime)*1000);
+ el.currentTime=el.duration;el.onended();
+}
 const restoreTracks=list=>list.map(t=>({...t,kind:'quran',src:'sample',title:'Ан-Нас',artist:'Мишари'}));
 function mount(staff,send=request){
+ time=0;
  root.innerHTML='<div class="radio-pages"></div>';
- const station=mountRadioStation(root,{initial:staff?restoreTracks([item]):[],host:{voice:()=>'warm',stop(){}},allowed:()=>true,readClock:()=>({}),createAudio:audio,listener:!staff});
- const broadcast=mountBroadcast(root,{studioFactory:()=>null,station,staff,allowed:()=>true,restoreTracks,request:b=>{if(b.action==='start')starts++;return send(b);}});
+ const station=mountRadioStation(root,{initial:staff?restoreTracks([item]):[],host:{voice:()=>'warm',stop(){}},allowed:()=>true,readClock:()=>({}),createAudio:audio,listener:!staff,now:()=>time});
+ const broadcast=mountBroadcast(root,{studioFactory:()=>null,station,staff,allowed:()=>true,restoreTracks,request:async b=>{
+  if(b.action==='start')starts++;
+  const result=await send(b);
+  // Keep the database fixture and the synthetic player clock in lockstep.
+  return send===request&&result.live?{...result,now:result.live.startedAt+time}:result;
+ }});
  return ()=>{broadcast.dispose();station.dispose();};
 }
 let dispose=mount(true);await flush();
@@ -113,13 +129,14 @@ assert.equal(find('.rb-deck .rb-plan,.rb-deck [data-broadcast]'),null);
 assert.ok(find('.rs-stream').compareDocumentPosition(find('.rb-plan'))&4);
 assert.equal(starts,1);assert.equal(notices.length,6);
 assert.match(heard.at(-1),/opening\.mp3/);
-player.onended();assert.equal(heard.at(-1),'sample');
-player.onended();assert.equal(heard.at(-1),'sample');
+finish();assert.equal(heard.at(-1),'sample');
+finish();assert.equal(heard.at(-1),'sample');
 const before=heard.length;
 assert.ok(!find('[data-hours="12"]').disabled);
 find('[data-hours="12"]').click();await flush();
 assert.ok(find('[data-hours="12"][aria-pressed=true]'));
-assert.match(find('[data-left] bdi').textContent,/^(12:00:00|11:59:5[0-9])$/);
+assert.match(find('[data-left]').textContent,/До конца эфира/);
+assert.match(find('[data-left] bdi').textContent,/^11:59:1[12]$/);
 find('[data-hours="6"]').click();await flush();
 assert.ok(find('[data-hours="6"][aria-pressed=true]'));
 assert.equal(heard.length,before);assert.equal(notices.length,6);
@@ -130,9 +147,9 @@ let count=heard.length;
 dispose=mount(false);await flush();
 assert.equal(heard.length,count);assert.equal(find('[data-broadcast]'),null);
 find('[data-track=stream]').click();assert.match(heard.at(-1),/opening\.mp3/);
-player.onended();assert.equal(heard.at(-1),'sample');
+finish();assert.equal(heard.at(-1),'sample');
 const current=player,playingCount=heard.length;
-current.currentTime=41;
+time+=41000;current.currentTime=41;
 const lock=hidden=>{
  Object.defineProperty(doc,'hidden',{configurable:true,value:hidden});
  doc.dispatchEvent(new win.Event('visibilitychange'));
@@ -141,7 +158,7 @@ lock(true);lock(true);
 assert.equal(typeof current.onended,'function','Locking a playing station must retain its live source');
 assert.equal(current.currentTime,41);
 assert.equal(heard.length,playingCount,'Lock must not restart the surah');
-current.onended();
+finish(current);
 assert.equal(heard.length,playingCount+1,'Continue the programme while locked');
 assert.equal(player,current,'Use the same media element');
 lock(false);await flush();
@@ -174,21 +191,22 @@ assert.equal(player.onended,null);
 dispose();delete doc.hidden;
 // A single cue is consumed after the complete multipart surah, never mid-verse.
 root.innerHTML='<div class="radio-pages"></div>';
-let time=100000,voice='clear';
+const startTime=100000;
+time=startTime;
+let voice='clear';
 const desk=mountRadioStation(root,{initial:[],host:{voice:()=>voice,stop(){}},allowed:()=>true,readClock:()=>({}),now:()=>time,createAudio:audio});
-const run={id:'one',elapsed:0,vocals:[],tracks:[{...restoreTracks([item])[0],urls:['part1','part2']},{...restoreTracks([item])[0],src:'second'}]};
+const run={id:'one',elapsed:0,vocals:[],tracks:[{...restoreTracks([item])[0],duration:40,urls:['part1','part2']},{...restoreTracks([item])[0],duration:42.5,src:'second'}]};
 desk.setBroadcast(run,true);
-function finish(sec=0){time+=sec*1000;player.currentTime=sec;player.onended();player.currentTime=0;}
 finish();assert.equal(player.src,'part1');
 assert.equal(desk.audible('one'),false);
-player.paused=false;player.currentTime=1;
+time+=1000;player.paused=false;player.currentTime=1;
 assert.equal(desk.audible('other'),false);
 assert.equal(desk.audible('one'),true);
 assert.equal(desk.audible('one'),false,'stalled playback');
-player.currentTime=2;player.muted=true;assert.equal(desk.audible('one'),false);
+time+=1000;player.currentTime=2;player.muted=true;assert.equal(desk.audible('one'),false);
 player.muted=false;player.paused=true;assert.equal(desk.audible('one'),false);
 // The owner opens Programme during a live surah and comes back.
-player.paused=false;player.currentTime=5.8;
+time+=3800;player.paused=false;player.currentTime=5.8;
 const monitoring=player,monitorEnd=player.onended,monitorStarts=heard.length;
 for(const tab of ['program','air','program','quiz','air']){
  desk.tab(tab);
@@ -199,22 +217,29 @@ for(const tab of ['program','air','program','quiz','air']){
  assert.equal(heard.length,monitorStarts,'No restart on tab change');
 }
 desk.tab('program');
-player.currentTime=7;
+time+=1200;player.currentTime=7;
 assert.equal(desk.audible('one'),true);
 desk.queueIdent('other');assert.equal(desk.identPending(),false);
 desk.queueIdent('one');desk.queueIdent('one');
 assert.equal(player.src,'part1');
-finish(15);assert.equal(player.src,'part2');
+finish();assert.equal(player.src,'part2');
 desk.tab('quiz');
-finish(25);assert.match(player.src,/clear-station.mp3$/);
+finish();assert.match(player.src,/clear-station.mp3$/);
 assert.equal(desk.identPending(),false);
 finish();assert.equal(player.src,'second');
 desk.tab('air');assert.ok(desk.listening());
-finish(3560);assert.match(player.src,/clear-station.mp3$/,'manual cue preserves hourly schedule');
-finish();finish(1800);desk.queueIdent('one');finish(1800);
+// The first hourly cue falls after the second track, the next after
+// the multipart one. Paused clients must follow the broadcast clock.
+desk.toggleListening();time=startTime+3599500;desk.toggleListening();
+assert.equal(player.src,'second');
+finish();assert.match(player.src,/clear-station.mp3$/,'manual cue preserves hourly schedule');
+finish();assert.equal(player.src,'part1');
+desk.toggleListening();time=startTime+7190000;desk.toggleListening();
+assert.equal(player.src,'part1');
+desk.queueIdent('one');finish();assert.equal(player.src,'part2');finish();
 assert.match(player.src,/clear-station.mp3$/);
 finish();assert.equal(player.src,'second','hourly and manual coalesce');
-finish(22);voice='off';desk.queueIdent('one');assert.equal(desk.identPending(),false);
+time+=22000;player.currentTime=22;voice='off';desk.queueIdent('one');assert.equal(desk.identPending(),false);
 voice='clear';desk.queueIdent('one');assert.equal(desk.identPending(),true);
 desk.setBroadcast({...run,id:'two'});assert.equal(desk.identPending(),false);
 desk.tab('program');
@@ -226,10 +251,10 @@ console.log('PASS: ID between full surahs, hourly cadence, duplicate suppression
 // Hold the same server cue while audio loads, plays and ends locally.
 root.innerHTML='<div class="radio-pages"></div>';
 let issued=0,refresh,failed=false;
-const fakeAudio={currentTime:0,pause(){},removeAttribute(){},load(){},play(){return Promise.resolve();}};
+const fakeAudio={currentTime:0,pause(){},removeAttribute(){},load(){this.currentTime=0;},play(){this.duration=duration(this.src);this.onloadedmetadata?.();return Promise.resolve();}};
 const control=mountRadioStation(root,{initial:[],host:{voice:()=>voice,stop(){}},allowed:()=>true,readClock:()=>({}),now:()=>time,createAudio:()=>fakeAudio});
 control.setBroadcast(run,true);
-fakeAudio.onplaying();fakeAudio.onended();fakeAudio.onplaying();
+fakeAudio.onplaying();finish(fakeAudio);fakeAudio.onplaying();
 const set=win.setInterval;
 win.setInterval=fn=>{refresh=fn;return 0;};
 const panel=mountStudio(find('.radio-station'),{id:run.id,staff:true,station:control,allowed:()=>true,
@@ -242,21 +267,21 @@ await flush();
 const status=()=>find('[data-ident]').textContent;
 find('[data-ident]').click();await flush();
 assert.equal(status(),'Заставка в очереди');
-fakeAudio.onended();fakeAudio.onplaying();
+finish(fakeAudio);fakeAudio.onplaying();
 assert.equal(status(),'Заставка в очереди','part two is still Quran');
-fakeAudio.onended();assert.equal(status(),'Загрузка заставки…');
+finish(fakeAudio);assert.equal(status(),'Загрузка заставки…');
 const stale=fakeAudio.onplaying;
 fakeAudio.onplaying();assert.equal(status(),'Заставка звучит');
 fakeAudio.onwaiting();assert.equal(status(),'Загрузка заставки…');
 fakeAudio.onplaying();await refresh();assert.equal(status(),'Заставка звучит');
 failed=true;await refresh();
-fakeAudio.onended();stale();assert.equal(status(),'Заставка прозвучала');
+finish(fakeAudio);stale();assert.equal(status(),'Заставка прозвучала');
 failed=false;await refresh();assert.equal(status(),'Заставка прозвучала');
 assert.equal(find('[data-ident]').disabled,true);
-issued=0;time+=20000;await refresh();
+issued=0;time+=20000;fakeAudio.currentTime+=20;await refresh();
 assert.equal(status(),'Включить после суры');assert.equal(find('[data-ident]').disabled,false);
 find('[data-ident]').click();await flush();
-fakeAudio.onended();fakeAudio.onerror();assert.equal(status(),'Команда отправлена','do not claim a failed playback completed');
+finish(fakeAudio);fakeAudio.onerror();assert.equal(status(),'Команда отправлена','do not claim a failed playback completed');
 issued=0;time+=20000;await refresh();
 voice='off';find('[data-ident]').click();await flush();
 assert.equal(status(),'Команда отправлена');

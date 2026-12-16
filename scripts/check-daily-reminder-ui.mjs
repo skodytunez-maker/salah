@@ -32,5 +32,28 @@ assert.equal(settings.reminders.enabled,false);assert.equal(settings.reminders.d
 reminders.destroy();reminders=make();reminders.mountSettings(host);
 assert.equal(host.querySelector('[data-reminder-control="enabled"]').checked,false);assert.equal(host.querySelector('[data-reminder-control="dhikr-enabled"]').checked,false);assert.equal(host.querySelector('[data-reminder-control="dhikr-enabled"]').disabled,true);
 assert.equal(permissionRequests,0);assert.equal(posted,0,'Changing local choices never sends an unsolicited test push');
-reminders.destroy();host.remove();await w.happyDOM.close();
+reminders.destroy();host.remove();
+// Ordinary Isha still notifies. While radio owns playback it must not
+// also ask the listener to unlock a second HTML audio element.
+const wall=Date.now;
+globalThis.Audio=class{addEventListener(){} pause(){} removeAttribute(){} load(){}};
+try{
+ for(const radioActive of [true,false]){
+  const at=Date.parse('2026-12-16T17:59:00+05:00');
+  let stamp=at-1000,asked=0,notices=0;
+  Date.now=()=>stamp;
+  const config={...settings,reminders:{enabled:true,prayers:{...quietPrayers,Isha:{atTime:true,adhan:true}}}};
+  const local=createReminders({getSettings:()=>config,toast:()=>notices++,
+   radioAdhan:event=>{if(event.key==='Isha'&&event.at===at)asked++;return radioActive;},
+   getContext:()=>({today:'2026-12-16',cityKey:'test-'+radioActive,timeZone:config.city.timezone,
+    timingsFor:day=>day==='2026-12-16'?{Isha:at}:{}})});
+  local.tick();await new Promise(r=>setImmediate(r));
+  stamp=at+300;local.tick();await new Promise(r=>setImmediate(r));
+  assert.equal(asked,1);assert.equal(notices,1);
+  assert.equal(!!doc.querySelector('.reminder-player:not([hidden]) .reminder-player-play:not([hidden])'),!radioActive);
+  local.destroy();
+ }
+}finally{Date.now=wall;delete globalThis.Audio;}
+console.log('PASS Isha reminder keeps its notification, only asks for manual playback outside active radio');
+await w.happyDOM.close();
 console.log('PASS: daily information replaces the interval selector; existing category/master opt-outs survive rendering, edits and remounting without automatic permission requests or push messages. Isolated DOM only.');

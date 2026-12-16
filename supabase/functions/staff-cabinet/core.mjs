@@ -59,6 +59,11 @@ export function validateAction(action,args){
  if(action==='chat.open'){exactObject(args,['userId']);return{userId:id(args.userId)};}
  if(action==='chat.read'){exactObject(args,['roomId','before','beforeId']);if(args.beforeId&&!args.before)fail();return{roomId:id(args.roomId),before:timestamp(args.before),...(args.beforeId?{beforeId:id(args.beforeId)}:{})};}
  if(action==='chat.clear'){exactObject(args,['roomId','scope','operationId']);if(!['self','everyone'].includes(args.scope))fail();return{roomId:id(args.roomId),scope:args.scope,operationId:id(args.operationId)};}
+ if(action==='chat.react'){
+  exactObject(args,['roomId','messageId','emoji']);
+  if(args.emoji!==null&&!['👍','❤️','😂','😮','😢','🤲','🔥','👏','😊','💯','🤝','🤍'].includes(args.emoji))fail();
+  return {roomId:id(args.roomId),messageId:id(args.messageId),emoji:args.emoji};
+ }
  if(action==='chat.delete'){exactObject(args,['roomId','messageId','scope']);if(!['self','everyone'].includes(args.scope))fail();return{roomId:id(args.roomId),messageId:id(args.messageId),scope:args.scope};}
  if(action==='chat.send'){exactObject(args,['roomId','messageId','body','files','replyTo']);if(!Array.isArray(args.files)||args.files.length>5||new Set(args.files).size!==args.files.length)fail('invalid_files');const body=cleanText(args.body||'',5000,{empty:true});if(!body&&!args.files.length)fail('invalid_message');return{roomId:id(args.roomId),messageId:id(args.messageId),body,files:args.files.map(id),...(args.replyTo===undefined||args.replyTo===null?{}:{replyTo:id(args.replyTo)})};}
  if(action==='asset.upload'){exactObject(args,['id','kind','data']);if(typeof args.data!=='string'||args.data.length>2800000)fail('invalid_image');return{id:id(args.id),kind:kind(args.kind),data:args.data};}

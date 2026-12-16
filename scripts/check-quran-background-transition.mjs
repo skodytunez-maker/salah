@@ -11,11 +11,11 @@ class Audio {
  play(){this.playCalls++;this.paused=false;this.ended=false;return Promise.resolve();}
  pause(){this.paused=true;}
 }
-for(const {offline,pendingCache} of [{offline:false},{offline:true},{offline:false,pendingCache:true}]){
- let blocked=false,audio,cacheReads=0,metadataReads=0,category='auto';const categories=[],sources=[],updates=[],samples=[];
+for(const manual of [true,false])for(const {offline,pendingCache} of [{offline:false},{offline:true},{offline:false,pendingCache:true}]){
+ let controls,blocked=false,audio,cacheReads=0,metadataReads=0,category='auto';const categories=[],sources=[],updates=[],samples=[];
  const nav={audioSession:{get type(){return category;},set type(value){categories.push(value);category=value;}}};
  const session=createQuranSession({
-  media:{update:info=>updates.push(info)},
+  media:{update:(info,actions)=>{controls=actions;updates.push(info);}},
   loadCatalog:async()=>{metadataReads++;assert.equal(blocked,false,'No catalog wait at the chapter boundary');return catalog;},
   load:async n=>{metadataReads++;assert.equal(blocked,false,'No recording lookup at the chapter boundary');return reciterRecording(catalog,n);},
   loadSaved:async()=>[{surah:7},{surah:8}],
@@ -26,19 +26,22 @@ for(const {offline,pendingCache} of [{offline:false},{offline:true},{offline:fal
  session.subscribe(state=>samples.push(state));
  await session.start(reciterRecording(catalog,7),'ar.alafasycontinuous',0,true,offline);await flush();
  assert.equal(session.state.status,'playing');const original=audio,reads=cacheReads,lookups=metadataReads;
- categories.length=0;sources.length=0;updates.length=0;blocked=true;audio.currentTime=60;audio.ended=true;audio.paused=true;audio.onended();
+ categories.length=0;sources.length=0;updates.length=0;blocked=true;
+ if(manual){audio.currentTime=21;controls.nexttrack();}
+ else{audio.currentTime=60;audio.ended=true;audio.paused=true;audio.onended();}
  assert.equal(session.state.surah.number,8,'The next chapter is selected in the ended handler');
  assert.equal(audio,original,'Keep the media element already allowed by the listener');
  assert.equal(audio.playCalls,2,'Start the next audio synchronously, before any async continuation');
  assert.equal(cacheReads,reads);assert.equal(metadataReads,lookups);
  assert.deepEqual(categories,[],'A chapter boundary must not release/reacquire the OS playback category');
  assert.ok(!sources.includes(''),'The background media element must not be unloaded between chapters');
- assert.ok(samples.some(s=>s.status==='ended'&&s.surah.number===7&&s.trackPositionSeconds===60),'Listening meters receive the final old-chapter position before handoff');
+ if(manual)assert(!samples.some(s=>s.status==='ended'),'Manual Next must not fabricate a completed recording');
+ else assert.ok(samples.some(s=>s.status==='ended'&&s.surah.number===7&&s.trackPositionSeconds===60),'Listening meters receive the final old-chapter position before handoff');
  assert.ok(!updates.some(info=>info.status==='ended'),'The system session never receives an intermediate completed chapter');
  session.pause();assert.equal(audio.paused,true);await flush();assert.equal(session.state.status,'paused','A late play promise cannot undo Pause');
  session.stop();assert.equal(category,'auto','Stop releases the OS playback category');assert.equal(audio.src,'');
 }
-console.log('PASS: 7 → 8 starts on the same media element before any asynchronous callback; online/offline, no storage/catalog wait at ended, pause wins over late play completion.');
+console.log('PASS: 7 → 8 starts on the same media element before any asynchronous callback; online/offline, no storage/catalog wait at ended or on system Next, pause wins over late play completion.');
 // A retained queue must still release the category on terminal completion and
 // cancellation. Returning to the foreground does not recreate the track.
 {

@@ -280,6 +280,14 @@ body.home-page.has-quran-audio .app-home-shell .home-prayer-center:has(.central-
  .home-status-row .home-listening-now[data-activity-metrics="3"] svg{width:16px;height:16px}
 }
 
+/* Leave space for the Tyumen tower beside the countdown only. */
+.home-page:has(#home-scene[data-raised-mosque="tyumen"]) .central-prayer.focus .central-next{
+ position:relative;left:6vw
+}
+.home-page:has(#home-scene[data-raised-mosque="tyumen"]) .central-prayer.focus .central-digits{
+ font-size:min(12vw,58px)
+}
+
 /* Keep the focus clock in the clear sky above the twin towers. */
 .home-page:has(#home-scene[data-raised-mosque="omsk"]) .app-home-shell:has(.central-prayer.focus)::before{display:none}
 .home-page:has(#home-scene[data-raised-mosque="omsk"]) .home-prayer-center:has(.central-prayer.focus){

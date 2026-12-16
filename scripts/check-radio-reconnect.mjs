@@ -95,6 +95,43 @@ try{
  assert.equal(media.metadata,null);delete session.state;hide(false);
  stream.click();drop();const before=plays.length;radio.dispose();recover();assert.equal(plays.length,before);
  assert.equal(session.type,'auto');
+ // A foreground exit or lost document must not restart the common show.
+ t=at-600000;
+ let startedAt=t;
+ const reopen=(id='current',listener=true)=>{
+  const station=mountRadioStation(el('main'),{initial,listener,host:{voice:()=>'warm',stop(){}},
+   allowed:()=>allowed,readClock:()=>clock,now:()=>t,createAudio:()=>audio});
+  station.setBroadcast({id,tracks:initial,vocals:[],startedAt,elapsed:(t-startedAt)/1000});
+  return station;
+ };
+ const press=()=>el('[data-track=stream]').click();
+ const metadata=()=>{
+  audio.duration=audio.src===verse?25:audio.src===initial[0].src?30:audio.src.endsWith('opening.mp3')?4.833:55;
+  audio.onloadedmetadata();
+ };
+ const position=seconds=>assert.ok(Math.abs(audio.currentTime-seconds)<0.001,`Expected ${seconds}s, got ${audio.currentTime}s`);
+ let desk=reopen('current',false);
+ press();metadata();t+=4833;audio.currentTime=4.833;audio.onended();
+ metadata();t+=30000;audio.currentTime=30;audio.onended();metadata();
+ assert.equal(audio.src,verse);
+ t+=12500;audio.currentTime=12.5;audio.ontimeupdate();
+ const prior=plays.length;
+ desk.dispose();t+=8000;
+ desk=reopen();
+ assert.equal(el('[data-action]').textContent,'Слушать эфир');
+ assert.equal(plays.length,prior,'Reopening is silent until the listener requests playback');
+ press();metadata();assert.equal(audio.src,verse,'Rejoin the verse on air without repeating the greeting');
+ metadata();position(20.5);
+ t+=500;audio.currentTime=21;audio.ontimeupdate();press();desk.dispose();
+ t+=9000;desk=reopen();press();metadata();
+ assert.equal(audio.src,initial[1].src,'Stopping locally does not stop the broadcast');position(5);
+ desk.dispose();startedAt=t;
+ desk=reopen('replacement');press();assert.match(audio.src,/opening.mp3/,'Do not carry position into a different broadcast');
+ metadata();t+=4833;audio.currentTime=4.833;audio.onended();metadata();
+ t+=10000;audio.currentTime=10;audio.ontimeupdate();desk.dispose();t+=121000;
+ desk=reopen('replacement');press();metadata();
+ assert.equal(audio.src,initial[2].src,'A long absence also rejoins the current slot');position(21);
+ desk.dispose();
  console.log('PASS radio offline, exact verse and offset, bounded retry, local adhan, stale events, focus, stop, tabs, permission and disposal');
 }finally{
  win.setInterval=set;win.clearInterval=clear;await win.happyDOM.abort();

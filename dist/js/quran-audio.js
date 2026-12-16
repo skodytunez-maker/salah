@@ -41,11 +41,11 @@ function requestTrackPlay(track,lease){
  let attempt;try{attempt=track.play();}catch(error){settled();throw error;}
  return Promise.resolve(attempt).finally(settled);
 }
-export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHandoff=false,onState,onVerse,onError,createAudio=url=>new Audio(url),loadTimings=loadAyahTimings,getAudio=url=>offlineAudioStore.getAudio(url),initialAudio=undefined,loadDurations=loadSurahDurations,setTimer=setTimeout,clearTimer=clearTimeout,audioNavigator=globalThis.navigator,audioDocument=globalThis.document,audioWindow=globalThis.window,audioSessionOwner=null}){
+export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHandoff=false,onState,onVerse,onError,createAudio=url=>new Audio(url),loadTimings=loadAyahTimings,getAudio=url=>offlineAudioStore.getAudio(url),initialAudio=undefined,loadDurations=loadSurahDurations,setTimer=setTimeout,clearTimer=clearTimeout,now=Date.now,audioNavigator=globalThis.navigator,audioDocument=globalThis.document,audioWindow=globalThis.window,audioSessionOwner=null}){
  const whole=reciterInfo(reciter).format==='surah',timed=!!timingUrl(surah,reciter);
  let startOffset=0,next=null,durationTable=null,durationTask=null,durationStatus=whole?'ready':'loading';const durationController=new AbortController();
  let audio=null,objectUrl=null,token=0,disposed=false,current=0,continuous=false,status='stopped',ayah=null,timings=null,timingController=null,timingStatus=whole?(timed?'loading':'unavailable'):'ready';
- let watchdog=null,watchedPosition=0,useFallback=false,retryingSource=false,preparedTimings=null,resumeRevision=0,resumeTask=null,playWanted=false,lockResume=null,pendingNativeCompletion=false,completionPublication=null;
+ let watchdog=null,watchedPosition=0,watchedAt=0,useFallback=false,retryingSource=false,preparedTimings=null,resumeRevision=0,resumeTask=null,playWanted=false,lockResume=null,pendingNativeCompletion=false,completionPublication=null;
  const playOwner={};
  // The Quran queue owns one OS session across chapter players. Standalone
  // players still own and dispose their own controller.
@@ -57,7 +57,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
  function trackLockResume(track,{retried=false,remote=false}={}){
   // A buffered iOS Home Screen element can report Play before its clock starts.
   if(retried||audioNavigator?.standalone===true&&(remote||audioDocument?.hidden===true)){
-   lockResume={retried,position:track.currentTime};
+   lockResume={retried,position:track.currentTime,at:now()};
    status='loading';
   }
  }
@@ -70,7 +70,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
  function clearCompletionPublication(){if(completionPublication!==null){clearTimer(completionPublication);completionPublication=null;}}
  function clearWatchdog(){if(watchdog!==null){clearTimer(watchdog);watchdog=null;}}
  function watch(id){
-  clearWatchdog();watchedPosition=Number.isFinite(audio?.currentTime)?audio.currentTime:startOffset;
+  clearWatchdog();watchedAt=now();watchedPosition=Number.isFinite(audio?.currentTime)?audio.currentTime:startOffset;
   watchdog=setTimer(()=>{watchdog=null;if(disposed||id!==token||!['loading','playing'].includes(status))return;
    if(observeLockResume()){sync(id);watch(id);emit();return;}
    if(lockResume){
@@ -279,6 +279,19 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   if(disposed)return;
   clearCompletionPublication();
   pendingNativeCompletion=false;
+  // Timers can be suspended while locked. A later explicit Play is a new
+  // gesture, even if a stale play promise or the native flag says "playing".
+  if(remote&&audio&&!lockRetry&&(lockResume||audioNavigator?.standalone===true&&status==='playing'&&!audio.paused)){
+   if(observeLockResume()){sync(token);watch(token);emit();return resumeTask;}
+   const point=lockResume?.position??watchedPosition,at=lockResume?.at??watchedAt;
+   if(now()-at>=1200&&Math.abs(audio.currentTime-point)<.01&&!audio.seeking&&!audio.ended&&!audio.error&&
+      (audio.paused||audio.readyState>=3)&&audioNavigator?.audioSession?.state!=='interrupted'){
+    const track=audio,id=token,ticket=resumeRevision+1;
+    pause();
+    if(!disposed&&id===token&&track===audio&&ticket===resumeRevision)return resume({remote:true,lockRetry:true});
+    return;
+   }
+  }
   if(audio&&['playing','loading'].includes(status)&&!audio.paused)return resumeTask;
   if(audio&&status==='loading'&&resumeTask)return resumeTask;
   if(!audio||!['paused','playing','loading'].includes(status))return play(current,continuous,['error','paused'].includes(status)?startOffset:0);
@@ -292,6 +305,13 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
   const task=Promise.resolve(attempt).then(()=>{
    if(!isCurrentResume()){stopObsoletePlay(track,lease);return;}
    if(status==='paused'){if(!track.paused)track.pause();return;}
+   // A silent acknowledgement without a pause event gets one retry on the
+   // same buffered element. Pause, Stop, focus transfer and a new lease win.
+   if(track.paused&&remote&&lockResume&&!lockResume.retried&&track.readyState>=3&&
+      !track.seeking&&!track.ended&&!track.error&&track.currentTime===lockResume.position&&
+      audioNavigator?.audioSession?.state!=='interrupted'){
+    resumeTask=null;return resume({remote:true,lockRetry:true});
+   }
    if(track.paused){lockResume=null;clearWatchdog();playWanted=false;audioSession.setIntent(false,{retainPlayback:true});status='paused';emit();return;}
    if(!lockResume)status='playing';sync(id);prepareNext();startDurations();emit();
   }).catch(rejected).finally(()=>{if(ticket===resumeRevision)resumeTask=null;});

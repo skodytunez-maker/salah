@@ -20,6 +20,14 @@ for(const [width,height]of [[320,568],[375,667],[393,852],[430,932]]){
  assert.ok(day.ground);
  assert.ok(day.main.top+.84*day.main.height<=Math.min(height*.779,height-164));
  assert.ok(day.main.top+.45*day.main.height>height*.16);
+ // At source row 1340 the left and right walls are visible in both exposures.
+ const rect=day.main;
+ assert.ok(Math.abs(rect.width/rect.height-853/1844)<1e-6);
+ for(const [x1,x2] of [[65,739],[62,740]]){
+  const left=rect.left+rect.width*x1/853,right=width-(rect.left+rect.width*x2/853);
+  assert.ok(Math.abs(left-right)<width*.01&&Math.min(left,right)>0&&right<width*.085);
+ }
+ assert.ok(rect.left+rect.width*253/853<width*.32,'minaret must leave the clock clear');
  const omsk=plan(photo,{...frame,landmark:'omsk'});
  assert.ok(omsk.ground);
  assert.ok(omsk.main.top+.88*omsk.main.height<=Math.min(height*.779,height-164));

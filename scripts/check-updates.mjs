@@ -140,6 +140,7 @@ for(const selector of ['.adhkar-shell','.dhikr-list-shell','.lesson-complete','.
  reader=selector;assert.equal(updateGate.canAutoUpdate(),false,'A downloaded update must wait while reading '+selector);
 }
 reader=null;assert.equal(updateGate.canAutoUpdate(),true,'The collection menu still updates automatically');
+gateScope.currentRoute='radio';assert.equal(updateGate.canAutoUpdate(),false,'Do not reload the studio or listener while paused or reconnecting');
 gateScope.currentRoute='support';assert.equal(updateGate.canAutoUpdate(),false);
 gateScope.currentRoute='home';sync='saving';assert.equal(updateGate.canAutoUpdate(),false);
 sync='saved';audio=true;assert.equal(updateGate.canAutoUpdate(),false);assert.equal(updateGate.canApplyUpdate(),false);
