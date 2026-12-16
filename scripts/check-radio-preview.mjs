@@ -6,7 +6,7 @@ import{reciterIsAvailable,visibleReciters}from '../dist/js/quran-reciters.js';
 import*as teamUi from '../dist/js/team-ui.js';
 import{subscribeLanguage,translateUi}from '../dist/js/i18n.js';
 import{uiLeaf,setUiMessage}from '../dist/js/ui.js';
-import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths}from '../dist/js/radio-candidates.js';
+import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths}from '../dist/js/radio-candidates.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
@@ -48,7 +48,7 @@ const context=vm.createContext({prepareRadioState:()=>{preloads++;return null;},
  loadIndex:async()=>{loads++;return index;},audioUrl,reciterInfo,reciterHasSurah,reciterRecording,
  quranPlayback:{start:async()=>{played++;}},reciterImageUrl:p=>'./'+p,
  esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
- RADIO_VOICES,radioCandidateBatch,measureRadioTrack,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths,shuffleRadio,selectRadioProgram,measureRadioCandidates,probeRadioDuration,radioQuizQuestions,initialRadioQuiz,stepRadioQuiz,
+ RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths,shuffleRadio,selectRadioProgram,measureRadioCandidates,probeRadioDuration,radioQuizQuestions,initialRadioQuiz,stepRadioQuiz,
  setInterval:fn=>{timers.add(fn);return fn;},clearInterval:fn=>timers.delete(fn)});
 vm.runInContext(source.replace(/^import[^\n]*\n/gm,'').replace(/export /g,''),context);
 const oldStarter=JSON.parse(source.match(/const starter=(\[.*\]);/)[1]).map(([surah,_,duration])=>({surah,duration,reciter:surah%2?'ar.mahermuaiqlycontinuous':'ar.alafasycontinuous'}));

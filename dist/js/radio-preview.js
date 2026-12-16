@@ -1,7 +1,7 @@
 import{mountBroadcast,watchRadioHome,prepareRadioState}from './radio-broadcast.js';
 import{mountRadioStation}from './radio-station.js';
 import{mountRadioHost}from './radio-host.js';
-import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths}from './radio-candidates.js';
+import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths}from './radio-candidates.js';
 import{verifiedTeamPreviewId,teamPreviewVerified as ownerVerified,teamPreviewRadioHint,teamPreviewUnavailable,verifyTeamPreviewAccess as verifyOwner,onTeamPreviewChange as onOwnerChange}from './team-preview-access.js';
 import{loadIndex,audioUrl}from './quran-data.js';
 import{reciterInfo,reciterHasSurah,reciterIsAvailable}from './quran-reciters.js';
@@ -61,15 +61,18 @@ function radioReadings(catalog,tracks){
  return tracks.map(track=>({...track,kind:'quran',src:track.url,title:catalog.surahs[track.surah-1].name,
   artist:reciterInfo(track.reciter).name.replace(' · сура целиком','')}));
 }
-function connectBroadcast(station,root,catalog,staff,allowed,opening,prepareDay){
- return mountBroadcast(root,{station,staff,allowed,opening,prepareDay,restoreTracks:rows=>radioReadings(catalog,restoreProgramme(rows).flatMap(({surah,reciter,duration})=>{
+function restoreRadioTracks(catalog,rows){
+ return radioReadings(catalog,restoreProgramme(rows).flatMap(({surah,reciter,duration})=>{
   let info;try{info=reciterInfo(reciter);}catch{return [];}
   if(info?.id!==reciter||!catalog.surahs[surah-1]||!reciterIsAvailable(reciter)||!reciterHasSurah(reciter,surah))return [];
   const {verses}=reciterRecording(catalog,surah);
   const urls=(info.format==='verse'?verses:verses.slice(0,1)).map(v=>audioUrl(v.number,reciter,surah));
   const verseSeconds=urls.length>1?radioVerseLengths(reciter,surah,duration):undefined;
   return [{surah,reciter,duration,url:urls[0],urls,verseSeconds}];
- }))});
+ }));
+}
+function connectBroadcast(station,root,catalog,staff,allowed,opening,prepareDay,stationZone){
+ return mountBroadcast(root,{station,staff,allowed,opening,prepareDay,stationZone,advanceDay:continuousDay,restoreTracks:rows=>restoreRadioTracks(catalog,rows)});
 }
 function pausePersonalReading(){
  if(['playing','loading'].includes(quranPlayback.state?.status))quranPlayback.pause();
@@ -239,6 +242,7 @@ export async function showRadioPreview(host,options={}){
  let shownList,shownTracks,shownCurrent,shownHours,shownTimes,page=0,displayedPage=-1,follow=true;
  let seed=0,preview;
  function prepareDay(startedAt,hours){
+  if(hours===0)return restoreRadioTracks(catalog,continuousDay(startedAt,readClock()?.zone).tracks);
   return planRadioDay(catalog,{startedAt,hours,seed,zone:readClock()?.zone,preferred:program?.tracks});
  }
  function draftView(hours){
@@ -254,7 +258,7 @@ export async function showRadioPreview(host,options={}){
   if(!list)return;
   const view=station.programme();
   if(!view.live){
-   try{Object.assign(view,draftView(broadcast?.draftHours?.()||24));}
+   try{Object.assign(view,draftView(broadcast?.draftHours?.()??24));}
    catch{list.hidden=false;list.innerHTML=teamLeaf('checkFailed');shownList=null;return;}
   }
   list.hidden=!view.tracks.length;
@@ -263,7 +267,7 @@ export async function showRadioPreview(host,options={}){
   const index=view.current?view.tracks.indexOf(view.current):-1;
   if(changed){
    shownList=list;shownTracks=view.tracks;shownHours=view.hours;
-   shownTimes=radioOrder(view.tracks,view.startedAt,view.hours,readClock()?.zone);
+   shownTimes=radioOrder(view.tracks,view.startedAt,view.hours||24,readClock()?.zone);
   }
   if(changed||tabEntry){follow=true;page=0;}
   if(follow&&index>=0)page=Math.floor(index/pageSize);
@@ -383,7 +387,7 @@ export async function showRadioPreview(host,options={}){
   const day=prepareDay(at,hours);
   preview=null;
   return day;
- });
+ },()=>readClock()?.zone);
  attachPlayback(dispose,{host,root,station,broadcast,staff:true,allowBackground,
   canReturn:()=>alive&&isOwner()&&actor===grant(),
   leave:()=>{controller?.abort();hostVoice.stop();},

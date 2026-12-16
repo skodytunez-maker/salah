@@ -325,6 +325,22 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   origin=anchor;
   if(!playing)showLive();
  }
+ function windowLength(){return broadcast.dayUntil-broadcast.startedAt;}
+ function advanceWindow(minimum=0){
+  if(!broadcast?.continuous)return minimum;
+  // Switch only at a track boundary. Keep the same playback owner, local
+  // prayer settings, studio and wall clock, including with a locked screen.
+  for(let n=0;n<3&&Math.round(Math.max(elapsed(),minimum)*1000)>=windowLength();n++){
+   const length=windowLength(),next=broadcast.roll?.(broadcast);
+   if(!next||!(length>0))return null;
+   origin+=length;
+   minimum=Math.max(0,minimum-length/1000);
+   broadcast=next;readings=next.tracks;queue=rotation();parts.clear();
+   timeline=radioTimeline(queue,windowLength());
+   index=part=offset=0;
+  }
+  return Math.round(Math.max(elapsed(),minimum)*1000)<windowLength()?minimum:null;
+ }
  function livePoint(minimum=0){
   const at=Math.max(elapsed(),minimum);
   let slot=timeline(at);
@@ -341,6 +357,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   return {slot,part:p,base,seconds:Math.max(0,seconds-base)};
  }
  function showLive(){
+  if(advanceWindow()===null)return;
   const point=livePoint();
   if(!point)return;
   index=point.slot.index;part=point.part;offset=0;
@@ -361,6 +378,10 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   // Never replay its tail on the next timer tick.
   const minimum=job.reanchor?0:slot.from/1000+job.base;
   const point=livePoint(minimum);
+  if(broadcast?.continuous&&elapsed()*1000>=windowLength()){
+   if(!job.reanchor&&elapsed()*1000<windowLength()+1000)return true;
+   stop(true);start('stream');return false;
+  }
   if(!point){stop();return false;}
   if(point.slot!==slot||point.part!==part){
    if(!job.reanchor&&tolerance>=1&&point.slot!==slot&&elapsed()-slot.until/1000<1)return true;
@@ -601,6 +622,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(key==='stream'&&active&&active.key!=='stream')stop();
   let point;
   if(key==='stream'&&timeline){
+   minimum=advanceWindow(minimum);
+   if(minimum===null){stop();return;}
    point=livePoint(minimum);
    if(!point){stop();return;}
    index=point.slot.index;part=point.part;offset=point.seconds;
@@ -833,6 +856,15 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(!broadcast)resetProgram(list);
  }
  function setBroadcast(state,monitor=false,revised=false){
+  if(revised&&state?.continuous&&broadcast?.continuous&&state.id===broadcast.id&&
+    state.startedAt>broadcast.startedAt&&active?.automatic&&!active.slot){
+   // A local adhan or reminder outlives the old programme. Replace only
+   // the clock and upcoming readings; the cue owns the audio until ended.
+   broadcast=state;readings=state.tracks;queue=rotation();parts.clear();
+   timeline=radioTimeline(queue,windowLength());
+   origin=now()-state.elapsed*1000;index=part=offset=0;
+   onProgramme?.();return;
+  }
   if(!revised&&state?.id===broadcast?.id){if(state)syncBroadcast(state.id,state.elapsed);return;}
   const resume=monitor||playing&&!active?.held;
   ++loadToken;
@@ -843,7 +875,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   resetProgram(state?state.tracks:draft);
   setSchedule(false);
   if(!state){onProgramme?.();return;}
-  timeline=radioTimeline(queue);
+  timeline=radioTimeline(queue,state.continuous?windowLength():undefined);
   syncBroadcast(state.id,state.elapsed);onProgramme?.();
   if(resume&&ready())stream.click();
  }

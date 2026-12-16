@@ -1,145 +1,85 @@
 {
   "schema": 1,
-  "version": 619,
-  "baseCommit": "c988394cde469ab17679768d18c1b8d5495b8b78",
-  "note": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks.",
-  "previousReleaseSource": "export const APP_VERSION=618;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 620,
+  "baseCommit": "2d19d86e8b52889c6c2e323b055d048684f7c795",
+  "note": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available.",
+  "previousReleaseSource": "export const APP_VERSION=619;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "docs/media-rights-register.json",
-      "reason": "Register the existing radio Tahajjud cue and its verified local voice source."
-    },
-    {
       "path": "dist/css/radio-preview.css",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n/team/ar.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n/team/az.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n/team/de.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n/team/en.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n/team/kk.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n/team/ru.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n/team/tg.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/i18n/team/uz.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/radio-broadcast.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/radio-candidates.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/radio-preview.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/radio-rotation.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "dist/sw.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "scripts/check-radio-day.mjs",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "scripts/check-radio-preview.mjs",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "scripts/check-radio-windows.mjs",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "scripts/check-team-language.mjs",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
     },
     {
-      "path": "docs/work-queue.md",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
+      "path": "dist/js/radio-broadcast.js",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "dist/js/radio-candidates.js",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "dist/js/radio-preview.js",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "dist/js/radio-rotation.js",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "dist/js/radio-station.js",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "dist/sw.js",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Radio SALAH daily programming across 78 reciters, evening Al-Baqarah, synchronized shared playback and city-specific cues. Include validated compact start payloads, programme UI translations and regression checks."
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "docs/work-queue.md",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "scripts/build-radio-continuous.mjs",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "scripts/check-radio-continuous.mjs",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "scripts/check-radio-preview.mjs",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "scripts/check-radio-timeline.mjs",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "scripts/check-radio-windows.mjs",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "scripts/check-team-language.mjs",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "supabase/functions/radio-program/core.mjs",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "supabase/functions/radio-program/day.mjs",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
+    },
+    {
+      "path": "supabase/migrations/20261216200000_radio_continuous.sql",
+      "reason": "Radio SALAH optional continuous mode, daily rotation at full recitation boundaries, stable studio and city-specific prayer cues. Fixed durations remain available."
     }
   ],
   "generated": [
@@ -1603,7 +1543,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "0e7a9f2a1f45048704e95719422944dbc1b6f4c2"
+      "sha": "9c29ab2d87d0fe1ce368174011ce7d07a6219a0f"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2835,7 +2775,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "057ef9a8b61ef153afc9337bda633938f3ee2bf1"
+      "sha": "cfc8eb3e11cc1b0399ca1a43f49f677abd83834c"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3155,35 +3095,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "f53fc9fa5268b301222e5cf8fdd287732316d656"
+      "sha": "aec2febb3a9fe52125ebeeb9770cc5df1444b860"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "3c43a19e0df10f0067bc69c4908472743e7e97ca"
+      "sha": "ce624eb314898a2cc18a125823dcab7b21f63782"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "958bf0864e9c8cb0be3f7d9bb4cd50d5bd0e3f53"
+      "sha": "936a5655334ef41900bea650ba4c45308ef74dbf"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "dc55403c91ccb1599d0d326e95f9c03fa802419f"
+      "sha": "92100040ecb17cca1d7f05a6fbb96941cb9c857f"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "a6a8e1d7e7c81f27d311f7293c3106f9f70afe2f"
+      "sha": "1a54b10d5921f777c06250ab9ebeaba4165d13e5"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "53434035b081c7f11a5bdcb95d20c317a2ecaf55"
+      "sha": "596ff53f01ac2e547758f84be65d3665e4d5fdf5"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "839f33eac75023a2487010cbc9b50cdcdf18f5b8"
+      "sha": "d7c4c97a3d3407767419fbcee0548c52103d649c"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "ef8a96490cb32d2ac904b29ee7d3ea43ce1f3dba"
+      "sha": "3880e416ab56579b02afc7fbebba6983533fa279"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4131,19 +4071,19 @@
     },
     {
       "path": "dist/js/i18n/team/ar.js",
-      "sha": "b19392bde326e81f57f865110e237595ebbe46cc"
+      "sha": "a4123661aa7fcc7b908661b433cc3f1eb77dc402"
     },
     {
       "path": "dist/js/i18n/team/az.js",
-      "sha": "131c7f6be71802238de69294e00b5440482c1c19"
+      "sha": "2d4ca36eecabdf4439d1e4e9cb34f151679f5643"
     },
     {
       "path": "dist/js/i18n/team/de.js",
-      "sha": "727bdb5f76948b35598397345d641fb78c100eb5"
+      "sha": "34ac9f3badf2eb6193d43e4dc4af3be571b1d21e"
     },
     {
       "path": "dist/js/i18n/team/en.js",
-      "sha": "08ef157a8733a151c47ed5dd52153e58f6c5bb10"
+      "sha": "d2238b88c942fbe505b9175c4770a270523b6e3f"
     },
     {
       "path": "dist/js/i18n/team/index.js",
@@ -4151,19 +4091,19 @@
     },
     {
       "path": "dist/js/i18n/team/kk.js",
-      "sha": "0f768bde044554e78f563097126b6d7163d9df8c"
+      "sha": "f6db214cd129b247e347033b3c86cf9a2f9ffa79"
     },
     {
       "path": "dist/js/i18n/team/ru.js",
-      "sha": "5fa9da4b2d59633843b863a05ea6667ae5212bda"
+      "sha": "9b935dbbd62108531c0bc05ccbab32b12a174542"
     },
     {
       "path": "dist/js/i18n/team/tg.js",
-      "sha": "de9c0ff8c6eb2aefdbdf7ada3a3b25ac940e0fac"
+      "sha": "be83934ed0d78eef5b745e3c9df37a6ea2173bd8"
     },
     {
       "path": "dist/js/i18n/team/uz.js",
-      "sha": "ad9568e540cb0f92ad85cad535ba024bfbc53031"
+      "sha": "f09011261639d1bfa660ad6e8ae88b4df4c9cd01"
     },
     {
       "path": "dist/js/i18n/tg.js",
@@ -4887,11 +4827,11 @@
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "286b6ab8b1c52f9e7893a156922c6eb15a68141b"
+      "sha": "1022d17480f7883ab71aa54e43d335a1d70c61a0"
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "0d684e3dfdfb49162a309b08efcf7b3955ad027f"
+      "sha": "be19352bd12ac570c0e431b5e62520c6b14ed11d"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5403,7 +5343,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "ccd19efbacedbb83f2a677996abaca6afcfc5aeb"
+      "sha": "6dadc58f00f2d58b8c9e6472a1c560fb3e042058"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5975,7 +5915,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "58157ac89ced10ea254c81ea23bd799c16f31d2d"
+      "sha": "21629f7ea1453d1fc5b3d9f53a2047729420b64b"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6159,7 +6099,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "5c4b840cf79b8d06e2a2590e75f5bf746b92882c"
+      "sha": "45d3689d8758bf9ed0780b252201580c877c19be"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6519,7 +6459,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "57e7ad5436a4348434f71cde178ba2c591667007"
+      "sha": "a19064c5b1c25038a1139a4782a16db660f17e07"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7915,7 +7855,7 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "083a0f42739671724b74317f61ed3b06f597de66"
+      "sha": "11e9798edf2e6213958a450abff4660f473fe5be"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -8251,7 +8191,7 @@
     },
     {
       "path": "scripts/check-team-language.mjs",
-      "sha": "9523b6c3a13dccd638ab9673461b9dd41ba4158e"
+      "sha": "d1b387bc1e0f0697247d0194ed2f66bd82e19257"
     },
     {
       "path": "scripts/check-team-news-placement.mjs",
@@ -9147,7 +9087,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "c2af554dc92c1f72f0a60c56709c2b29d0409d72"
+      "sha": "435f6db981491ef19064d16178984ea8d052cafc"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9327,7 +9267,7 @@
     },
     {
       "path": "dist/js/radio-rotation.js",
-      "sha": "f70891cbafdda1a05a03e6a619dfa20e837ba7f1"
+      "sha": "c472a3e4c672825de06761ffd0d37d51ea8a98fe"
     },
     {
       "path": "docs/radio-nasheed-credits.md",
@@ -9351,7 +9291,7 @@
     },
     {
       "path": "scripts/check-radio-windows.mjs",
-      "sha": "0c43cbdc15b3d7c1cb0c3da5f63dc0e1f569b22b"
+      "sha": "b5d1c1cdb99575e4334bf6275afca111323d4465"
     },
     {
       "path": "dist/assets/radio-host/opening.mp3",
@@ -9359,7 +9299,7 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "2cce88d55e1c4442a2d8bcfe3c0cef24fa9db27f"
+      "sha": "61308854aaa4508e9f3cb79ba2eda47af82fb489"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -9379,7 +9319,7 @@
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "566abcb37ec51b82432303b4aa1a9df9e1268429"
+      "sha": "c2c69e67a7f19c71ed76f369f147187c21a9223c"
     },
     {
       "path": "scripts/check-radio-studio.mjs",
@@ -9387,7 +9327,7 @@
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "2cc871f30e2525c10321e381226e7bbe762522a2"
+      "sha": "5c0e91e62632c3bcf79a12c15d318926876e568f"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
@@ -9427,7 +9367,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "0b204d45353c6a457831e51e2ba03fcb8b646e79"
+      "sha": "67fff41d3a20746532650a5ec865e129bfc94edd"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9448,6 +9388,10 @@
     {
       "path": "dist/assets/radio-host/clear-tahajjud.mp3",
       "sha": "d543c7e2c89db106328b85394befc42152271706"
+    },
+    {
+      "path": "scripts/check-radio-day.mjs",
+      "sha": "31b257cb7ea86ebcf0845fc888a3ec94f5f20038"
     }
   ]
 }

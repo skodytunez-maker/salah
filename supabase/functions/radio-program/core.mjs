@@ -1,3 +1,48 @@
+import {continuousDay} from './day.mjs';
+
+function validStationZone(zone){
+ if(typeof zone!=='string'||zone.length>80||!/^[-A-Za-z0-9_+/]+$/.test(zone))return false;
+ try{new Intl.DateTimeFormat('en',{timeZone:zone});return true;}catch{return false;}
+}
+
+// No timer, external trigger or staff session is needed to keep the clock
+// running. Cache a single immutable day per worker, never viewer state.
+let cached;
+function build(start,zone,cursor){
+ const key=JSON.stringify([start,zone,cursor]);
+ if(cached?.key!==key)cached={key,plan:continuousDay(start,zone,cursor)};
+ return cached.plan;
+}
+async function resolveDay(state,programme){
+ for(let attempt=0;attempt<3;attempt++){
+  const live=state.live;
+  if(!live?.continuous)return state;
+  const {startedAt:start,zone}=live,day=86400000;
+  let cursor=live.cursor??{at:start,sequence:0};
+  const previous=cursor.sequence;
+  // Bound catch-up after multiple silent days. Replay the preceding day
+  // as well, so an overnight reading can still cross today's boundary.
+  const resume=Math.floor((state.now-start)/day)-1;
+  if(resume>previous+1)cursor={at:start+resume*day,sequence:resume};
+  let plan=build(start,zone,cursor);
+  while(plan.until<=state.now){
+   cursor=plan.next;
+   plan=build(start,zone,cursor);
+  }
+  if(cursor.sequence!==previous){
+   const saved=await programme('checkpoint',live.id,{previous,cursor});
+   if(saved.conflict){
+    state=await programme('state',null,null);
+    continue;
+   }
+  }
+  // Existing fixed-duration clients also understand a current-day clock.
+  return {now:state.now,live:{...live,cursor:undefined,startedAt:cursor.at,originAt:start,endsAt:plan.until+300000,
+   tracks:plan.tracks,dayUntil:plan.until,nextCursor:plan.next}};
+ }
+ throw Error('radio clock contention');
+}
+
 const sites=new Set(['https://skodytunez-maker.github.io','capacitor://localhost','http://localhost','https://localhost']);
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const keys=(obj,allowed)=>!!obj&&typeof obj==='object'&&Object.keys(obj).every(k=>allowed.includes(k));
@@ -27,6 +72,7 @@ function expandDay(b){
  return true;
 }
 function valid(b){
+ if(b?.action==='start'&&b.continuous===true)return keys(b,['action','hours','continuous','zone'])&&b.hours===24&&validStationZone(b.zone);
  if(b?.action==='start'&&'slots' in b)return expandDay(b);
  if(!b)return false;
  if(b.action==='state'||b.action==='headline')return keys(b,['action']);
@@ -76,10 +122,10 @@ export function createProgramHandler({gate,programme,alerts,notify}){
    if(b.action==='alerts')return await alerts(b)?reply(200,{enabled:b.enabled}):reply(403);
    // Temporarily keep nasheeds out of shared shows, including older clients' saved drafts.
    const {hours,tracks}=b;
-   const state=await programme(b.action,b.id??null,b.action==='start'?{hours,vocals:[],tracks}:b.action==='duration'?{hours,previousHours:b.previousHours}:null);
+   const state=await programme(b.action,b.id??null,b.action==='start'?(b.continuous?{hours,continuous:true,zone:b.zone,vocals:[]}:{hours,vocals:[],tracks}):b.action==='duration'?{hours,previousHours:b.previousHours}:null);
    if(state.conflict)return reply(409);
    if(b.action==='start'&&state.live)notify(state.live.id);
-   return reply(200,state);
+   return reply(200,b.action==='headline'?state:await resolveDay(state,programme));
   }catch{return reply(503);}
  };
 }

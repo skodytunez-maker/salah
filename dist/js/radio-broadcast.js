@@ -4,7 +4,7 @@ import {OWNER_PROJECT_URL,OWNER_PUBLIC_KEY} from './owner-auth.js';
 import {teamPreviewAccessToken} from './team-preview-access.js';
 import {teamLeaf,teamAttr} from './team-ui.js';
 
-const hours=[3,6,12,24],draftKey='salah:radio-show-draft',alertKey='salah:radio-show-alerts';
+const hours=[3,6,12,24,0],draftKey='salah:radio-show-draft',alertKey='salah:radio-show-alerts';
 function read(win,key){
  try{return JSON.parse(win.localStorage.getItem(key));}catch{return null;}
 }
@@ -31,7 +31,7 @@ export function packRadioDay(tracks){
  const voices=[...new Set(tracks.map(t=>t.reciter))];
  return {voices,slots:tracks.map(t=>[voices.indexOf(t.reciter),t.surah,Math.round(t.duration*1000)])};
 }
-export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepareDay,request=send,studioFactory=mountStudio,opening=null}){
+export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepareDay,stationZone,advanceDay,request=send,studioFactory=mountStudio,opening=null}){
  const doc=root.ownerDocument,win=doc.defaultView;
  const panel=doc.createElement('section'),items=station.vocals();
  const draft=staff&&read(win,draftKey);
@@ -41,9 +41,9 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
  const selected=new Set(items.map(t=>t.id).filter(id=>!Array.isArray(draft?.vocals)||draft.vocals.includes(id)));
  const get=s=>panel.querySelector(s);
  panel.className='rs-broadcast';
- panel.innerHTML='<div class="rb-head"><strong data-heading></strong><span data-end hidden>'+teamLeaf('rbUntil')+' <time></time></span></div>'+
+ panel.innerHTML='<div class="rb-head"><strong data-heading></strong><span data-end hidden>'+teamLeaf('rbUntil')+' <time></time></span><bdi data-continuous dir="ltr" hidden>24/7</bdi></div>'+
   (staff?'<div class="rb-timing"><span data-left hidden>'+teamLeaf('rbLeft')+' <bdi dir="ltr"></bdi></span></div>'+
-  '<details class="rb-plan" open><summary>'+teamLeaf('rbSettings')+'</summary><div class="rb-options"><small>'+teamLeaf('rbDuration')+'</small><div class="rb-hours" role="group" '+teamAttr('rbDuration')+'>'+hours.map(h=>'<button type="button" data-hours="'+h+'">'+h+' '+teamLeaf('rbHours')+'</button>').join('')+'</div>'+
+  '<details class="rb-plan" open><summary>'+teamLeaf('rbSettings')+'</summary><div class="rb-options"><small>'+teamLeaf('rbDuration')+'</small><div class="rb-hours" role="group" '+teamAttr('rbDuration')+'>'+hours.map(h=>'<button type="button" data-hours="'+h+'">'+(h?h+' '+teamLeaf('rbHours'):'<bdi dir="ltr">24/7</bdi>')+'</button>').join('')+'</div>'+
   items.map((item,i)=>'<div class="rb-song"><button type="button" data-rs-preview="'+i+'" aria-pressed="false" '+teamAttr('rbPreview')+'><i class="rs-play"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5L20 12 8 19Z"/></svg></i><span><bdi dir="rtl" lang="ar"></bdi><small>'+teamLeaf('rbPreview')+'</small></span></button>'+
    '<label><input type="checkbox" data-vocal-id="'+i+'">'+teamLeaf('rbInclude')+'</label></div>').join('')+
   '</div></details><button class="rb-action" type="button" data-broadcast></button>':'')+
@@ -76,16 +76,16 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
  const snapshot=()=>({hours:duration,vocals:[...selected]});
  function showTiming(){
   if(!staff||closed)return;
-  get('[data-left]').hidden=!live;
+  get('[data-left]').hidden=!live||!!live.continuous;
   const msLeft=live?Math.max(0,deadline-Date.now()):0;
-  if(live){
+  if(live&&!live.continuous){
    const seconds=Math.ceil(msLeft/1000);
    get('[data-left] bdi').textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
   }
   for(const option of panel.querySelectorAll('[data-hours]')){
    const h=Number(option.dataset.hours);
-   option.disabled=pending||!!live&&(!known||msLeft+(h-live.hours)*3600000<=0);
-   option.setAttribute('aria-pressed',String(h===(live?.hours||duration)));
+   option.disabled=pending||!!live&&(!known||live.continuous||!h||msLeft+(h-live.hours)*3600000<=0);
+   option.setAttribute('aria-pressed',String(h===(live?.continuous?0:live?.hours??duration)));
   }
  }
  function draw(){
@@ -101,8 +101,9 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
    }
   }
   panel.classList.toggle('on-air',!!live);
-  get('[data-end]').hidden=!live;
-  if(live)get('time').textContent=new Date(live.endsAt).toLocaleString(doc.documentElement.lang||'ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  get('[data-continuous]').hidden=!live?.continuous;
+  get('[data-end]').hidden=!live||!!live.continuous;
+  if(live&&!live.continuous)get('time').textContent=new Date(live.endsAt).toLocaleString(doc.documentElement.lang||'ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(!staff)return;
   button.disabled=pending||!known;
   button.innerHTML=teamLeaf(live?'rbStop':'rbStart');
@@ -117,15 +118,27 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
   });
  }
  function expire(){
-  if(!live||closed)return;
+  if(!live||closed||live.continuous)return;
   win.clearTimeout(expiry);
   if(Date.now()<deadline){expiry=win.setTimeout(expire,deadline-Date.now());return;}
   studio?.dispose();studio=null;station.setBroadcast(null);live=null;draw();
+ }
+ // Audio completion may precede the next network poll, especially when
+ // the host has left the studio. Continue on the same server-anchored grid.
+ function roll(current){
+  if(!valid()||!current.continuous||current.id!==live?.id||!advanceDay)return null;
+  const cursor=current.nextCursor;
+  const plan=advanceDay(current.originAt,current.zone,cursor);
+  const tracks=restoreTracks(plan.tracks);
+  if(!tracks.length||tracks.length!==plan.tracks.length)return null;
+  live={...live,startedAt:cursor.at,dayUntil:plan.until,nextCursor:plan.next,tracks:plan.tracks};
+  return {...live,tracks,roll};
  }
  function apply({live:next,now},monitor,roundTrip=0){
   if(!Number.isFinite(now))throw Error('clock');
   clockOffset=now-Date.now();
   if(next&&next.endsAt<=now)next=null;
+  if(live?.continuous&&next?.id===live.id&&next.startedAt<live.startedAt&&now<live.startedAt)return;
   const elapsed=next&&Math.max(0,(now-next.startedAt)/1000);
   const changedShow=next?.id!==live?.id;
   // A programme can be revised while the chat, deadline and show ID survive.
@@ -142,13 +155,13 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
     studio?.dispose();studio=null;win.clearTimeout(expiry);live=null;known=false;station.setBroadcast(null);status.innerHTML=teamLeaf('rbUnavailable');
     return;
    }
-   station.setBroadcast(next&&{...next,tracks,elapsed},monitor,!!revised);
+   station.setBroadcast(next&&{...next,tracks,elapsed,...(next.continuous?{roll}:{})},monitor,!!revised);
    if(next&&changedShow)studio=studioFactory(panel,{station,staff,id:next.id,allowed:valid});
   }else if(next)station.syncBroadcast?.(next.id,elapsed,roundTrip,next.hours);
   // An updated deadline for the same show must not restart audio.
   live=next;
   known=true;win.clearTimeout(expiry);
-  if(live){deadline=Date.now()+live.endsAt-now;expiry=win.setTimeout(expire,deadline-Date.now());}
+  if(live&&!live.continuous){deadline=Date.now()+live.endsAt-now;expiry=win.setTimeout(expire,deadline-Date.now());}
   if(live)startError=null;
   if(startError)status.innerHTML=teamLeaf(startError);
   else status.replaceChildren();
@@ -158,7 +171,9 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
   const body={action};
   if(action!=='state'){
    if(!staff||!known)return;
-   if(action==='start'&&prepareDay){
+   if(action==='start'&&duration===0){
+    Object.assign(body,{hours:24,continuous:true,zone:stationZone?.()||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'});
+   }else if(action==='start'&&prepareDay){
     try{Object.assign(body,{hours:duration},packRadioDay(prepareDay(Date.now()+clockOffset,duration)));}
     catch{status.innerHTML=teamLeaf('checkFailed');return;}
    }else if(action==='start')Object.assign(body,{hours:duration,vocals:vocalsPaused?[]:[...selected],tracks:station.readings().map(({reciter,surah,duration})=>({reciter,surah,duration}))});
@@ -166,7 +181,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
     if(!live)return;
     body.id=live.id;
     if(action==='duration'){
-     if(live.hours===hoursToSet||deadline+(hoursToSet-live.hours)*3600000<=Date.now())return;
+     if(live.continuous||!hoursToSet||live.hours===hoursToSet||deadline+(hoursToSet-live.hours)*3600000<=Date.now())return;
      body.previousHours=live.hours;body.hours=hoursToSet;
     }
    }
@@ -184,13 +199,17 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
     const age=Date.now()-sample.at;
     if(age>=0&&age<5000)state={...sample.state,now:sample.state.now+age};
    }
-   if(!state)state=await request(parked?{action:'headline'}:body,task.signal);
+   const headlineOnly=parked&&(!live?.continuous||Date.now()+clockOffset<live.dayUntil-30000);
+   if(!state)state=await request(headlineOnly?{action:'headline'}:body,task.signal);
    if(task!==controller||!valid())return;
-   if(parked){
+   if(parked&&live?.continuous&&!headlineOnly){
+    apply({now:state.now,live:state.live?.id===live.id?state.live:null},false,Date.now()-sent);
+   }else if(parked){
     // Only monitor the current public show's identity and deadline off screen.
     // Never start the replacement show or run staff actions in the background.
     const same=live&&state.live?.id===live.id;
-    apply({now:state.now,live:same?{...live,endsAt:state.live.endsAt}:null},false,Date.now()-sent);
+    if(!same||!live.continuous||state.now<live.dayUntil)
+     apply({now:state.now,live:same?{...live,endsAt:state.live.endsAt}:null},false,Date.now()-sent);
    }else apply(state,action==='start',Date.now()-sent);
   }catch(error){
    if(task!==controller||!valid())return;

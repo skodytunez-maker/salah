@@ -300,6 +300,8 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 .rs-broadcast [data-end]{font-size:13px;color:#99ebce}
 .rs-broadcast.on-air .rb-head strong:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#79edbe;box-shadow:0 0 12px #79edbe80;margin-inline-end:8px}
 .rb-hours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;background:#091322;border-radius:15px}
+.rb-hours [data-hours="0"]{grid-column:1/-1;min-height:44px;letter-spacing:.04em}
+.rb-head [data-continuous]:not([hidden]){color:var(--rs);font-weight:700;font-variant-numeric:tabular-nums}
 .rb-hours button{border-radius:12px;font-size:14px;color:#c6d4e5;overflow-wrap:anywhere}
 .rb-hours button[aria-pressed=true]{background:#35445d;box-shadow:inset 0 0 0 1px #e6c99380;color:var(--rs)}
 .rb-song button{text-align:start}

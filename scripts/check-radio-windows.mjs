@@ -110,6 +110,21 @@ try{
   }
   live.dispose();
  }
+ // A new daily grid can arrive while a city-specific adhan is playing.
+ win.localStorage.clear();t=at-90000;
+ const call=mountRadioStation(el('main'),{listener:true,host:{voice:()=>'off',stop(){}},
+  allowed:()=>true,readClock:()=>({date:'2026-12-16',city:'Тюмень',times:{Isha:at},format:String}),now:()=>t,createAudio:()=>audio});
+ const base={id:'continuous-adhan',continuous:true,vocals:[],hours:24};
+ call.setBroadcast({...base,startedAt:t-4833,elapsed:4.833,dayUntil:at+10000,tracks:[{...surah,duration:100}]});
+ el('[data-track=stream]').click();audio.duration=100;audio.onloadedmetadata();
+ t=at-1000;audio.currentTime=89;tick();
+ t=at+300;tick();assert.match(audio.src,/Muhammad_Ramadan/);
+ const during=played.length;
+ t=at+20000;
+ call.setBroadcast({...base,startedAt:at+10000,elapsed:10,dayUntil:at+314833,tracks:[{...surah,duration:300}]},false,true);
+ assert.match(audio.src,/Muhammad_Ramadan/);assert.equal(played.length,during);
+ audio.duration=300;finishCall(125.167);call.dispose();
+ console.log('PASS local Isha continues across the programme change, then rejoins the new clock');
  // A host can reopen the on-air studio without losing a manual setting.
  win.localStorage.clear();t=at-90000;
  const stationClock={...clock,times:{Isha:at}};

@@ -168,3 +168,18 @@ await listen(15000,24.833,({click,wait,ready,expect,audio,calls})=>{
  wait(2750);audio.currentTime=2.75;audio.onended();ready();expect('two',0);
  assert.deepEqual(calls,['v2','v3','two']);
 },{...multipart,tracks:[{...multipart.tracks[0],verseSeconds:[15,7.25,2.75]},multipart.tracks[1]]});
+
+// The next schedule can be reached from ended without any active tab poll.
+const night={id:'all-day',vocals:[],startedAt:10000,dayUntil:74833,continuous:true,
+ tracks:[track('one',60)],roll:()=>({...night,startedAt:74833,dayUntil:199666,tracks:[track('two',120)]})};
+await listen(4000,63.833,({click,wait,audio,ready,expect,calls,station})=>{
+ click();ready();expect('one',59);
+ wait(1000);audio.currentTime=60;audio.onended();ready();expect('opening.mp3',0);
+ wait(4833);audio.currentTime=4.833;audio.onended();ready();expect('two',0);
+ assert.deepEqual(calls,['one','opening.mp3','two']);
+ assert.equal(station.programme().startedAt,74833);
+},night);
+await listen(4000,63.833,({click,wait,ready,expect})=>{
+ wait(15833);click();ready();expect('two',10);
+},night);
+console.log('PASS 24/7 handoff during listening and delayed join without restarting the previous programme.');

@@ -28,7 +28,7 @@ export function fitTrack(queue,index,seconds){
 // The programme clock is shared. Only the server's published durations affect
 // slot boundaries. Local buffering, pauses and prayer calls never move them.
 export const RADIO_OPENING_MS=4833,RADIO_IDENT_MS=2403;
-export function radioTimeline(queue){
+export function radioTimeline(queue,limit=86400000+300000){
  const lengths=queue.map(track=>Math.round(track.duration*1000));
  if(!lengths.length||lengths.some(ms=>!Number.isSafeInteger(ms)||ms<1))throw Error('radio duration');
  const slots=[];
@@ -40,7 +40,7 @@ export function radioTimeline(queue){
  add('opening',RADIO_OPENING_MS);
  return seconds=>{
   const ms=Math.round(Math.max(0,seconds)*1000);
-  if(!Number.isFinite(ms)||ms>86400000+300000)return null;
+  if(!Number.isFinite(ms)||ms>limit)return null;
   // Extend once per boundary, even across many passes of a short programme.
   while(end<=ms){
    if(end>=hour){

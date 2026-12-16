@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '../tests/staff/node_modules/@electric-sql/pglite/dist/index.js';
+import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
+import {continuousDay} from '../dist/js/radio-candidates.js';
+import {radioTimeline} from '../dist/js/radio-rotation.js';
+import {mountBroadcast} from '../dist/js/radio-broadcast.js';
+import {setInterfaceLanguage} from '../dist/js/i18n.js';
+import {createProgramHandler} from '../supabase/functions/radio-program/core.mjs';
+import {continuousDay as edgeDay} from '../supabase/functions/radio-program/day.mjs';
+import {loadIndex} from '../dist/js/quran-data.js';
+import {reciterHasSurah,reciterIsAvailable,reciterInfo} from '../dist/js/quran-reciters.js';
+const source=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+const catalog=JSON.parse(await source('dist/data/quran-index.json'));
+const fetch0=globalThis.fetch;
+globalThis.fetch=async()=>Response.json(catalog);
+try{await loadIndex();}finally{globalThis.fetch=fetch0;}
+const zone='Asia/Yekaterinburg',day=86400000;
+for(const tz of [zone,'Europe/Berlin','Asia/Kathmandu']){
+ const start=Date.UTC(2026,2,26,tz===zone?19:17);
+ let c,last,voices=new Set(),evenings=new Set();
+ const clock=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ for(let i=0;i<6;i++){
+  const p=continuousDay(start,tz,c),at=c?.at??start;
+  assert.deepEqual(p,edgeDay(start,tz,c));
+  assert.ok(p.until>=start+(i+1)*day&&p.until<start+(i+1)*day+10800000);
+  assert.notEqual(p.tracks[0].reciter,last?.reciter);
+  assert.notEqual(p.tracks[0].surah,last?.surah);
+  const point=radioTimeline(p.tracks,p.until-at),seen=new Set();
+  for(let ms=0;ms<p.until-at;){
+   const slot=point(ms/1000);assert.equal(slot.from,ms);
+   if(slot.key==='stream'){
+    const t=p.tracks[slot.index],key=t.reciter+':'+t.surah;
+    assert.ok(!seen.has(key));seen.add(key);voices.add(t.reciter);
+    assert.ok(reciterHasSurah(t.reciter,t.surah)&&reciterIsAvailable(t.reciter)&&reciterInfo(t.reciter).id===t.reciter);
+    if(t.surah===2){
+     assert.match(clock.format(at+ms),/^23:/);
+     assert.ok(!evenings.has(p.next.lastEvening));evenings.add(p.next.lastEvening);
+    }else assert.ok(t.surah>=50&&t.duration<=300);
+   }
+   ms=slot.until;assert.ok(ms<=p.until-at);
+  }
+  assert.equal(seen.size,p.tracks.length);last=p.tracks.at(-1);c=p.next;
+ }
+ assert.equal(voices.size,78);assert.ok(evenings.size>=5);
+}
+console.log('PASS 18 days, complete track boundaries, DST, 78 voices, matching Edge and client schedules');
+const db=new PGlite();
+await db.exec('create role anon;create role authenticated;create schema salah_radio_private;create schema salah_push_private;create table salah_push_private.devices(id uuid primary key);');
+for(const m of ['20261216054000_radio_program','20261216200000_radio_continuous'])await db.exec(await source('supabase/migrations/'+m+'.sql'));
+const programme=async(cmd,id,value)=>(await db.query('select salah_radio_private.programme($1,$2,$3::jsonb) as result',[cmd,id,value?JSON.stringify(value):null])).rows[0].result;
+let actor={role:'owner',owner:true,mfaRequired:false};
+const notices=[];
+const handler=createProgramHandler({gate:async()=>actor,programme,notify:id=>notices.push(id)});
+const post=(body,authenticated=true)=>handler(new Request('https://example.test',{method:'POST',headers:{origin:'https://skodytunez-maker.github.io','content-type':'application/json',authorization:authenticated?'Bearer '+ 'x'.repeat(30):''},body:JSON.stringify(body)}));
+const request=async b=>{const r=await post(b);assert.equal(r.status,200);return r.json();};
+const start={action:'start',hours:24,continuous:true,zone},state={action:'state'},headline={action:'headline'};
+assert.equal((await post(start,false)).status,403);
+actor.mfaRequired=true;assert.equal((await post(start)).status,403);actor.mfaRequired=false;
+for(const invalid of [{zone:'Bad/City'},{hours:12},{tracks:[]},{cursor:{}},{continuous:false}])assert.equal((await post({...start,...invalid})).status,400);
+assert.equal((await post({action:'checkpoint'})).status,400);
+const first=await request(start),id=first.live.id;
+assert.equal((await post(start)).status,409);
+assert.equal((await post({action:'duration',hours:3,previousHours:24,id})).status,409);
+assert.equal((await request(headline)).live.startedAt,first.live.startedAt);
+const instant=Date.now()-day-4*3600000;
+await db.query('update salah_radio_private.broadcast set starts=to_timestamp($1::bigint/1000.0)',[instant]);
+const [a,b]=await Promise.all([request(state),request(state)]);
+assert.equal(a.live.id,id);assert.deepEqual(a.live,b.live);
+assert.equal(a.live.startedAt,continuousDay(instant,zone).until);
+assert.equal(a.live.nextCursor.sequence,2);
+assert.notDeepEqual(a.live.tracks,first.live.tracks);
+assert.equal((await request(headline)).live.startedAt,instant);
+assert.equal((await programme('checkpoint',id,{previous:0,cursor:{at:instant+1,sequence:1}})).conflict,true);
+await db.exec("update salah_radio_private.broadcast set starts=starts-interval '60 days',programme=programme-'cursor'");
+const far=await request(state);assert.ok(far.live.startedAt<=far.now&&far.live.dayUntil>far.now);
+assert.deepEqual(notices,[id]);
+actor={role:'admin',owner:false,mfaRequired:false};
+await request({action:'stop',id});
+assert.equal((await request(state)).live,null);
+assert.equal((await programme('checkpoint',id,{previous:0,cursor:{at:instant+1,sequence:1}})).conflict,true);
+console.log('PASS concurrent listeners, restart conflict, private cursor, 61 days without host, one alert, admin stop');
+setInterfaceLanguage('ru');
+const win=new Window({url:'https://example.test/'}),root=win.document.body;
+root.innerHTML='<section class="radio-station"><div class="rs-stream"><div class="rs-credit"></div></div></section>';
+let shown,action,done;
+const sent=new Promise(resolve=>{done=resolve;});
+const control=mountBroadcast(root,{station:{vocals:()=>[],setBroadcast:show=>{shown=show;}},staff:true,allowed:()=>true,stationZone:()=>zone,advanceDay:continuousDay,restoreTracks:t=>t,studioFactory:()=>null,request:async b=>{
+ if(b.action==='start'){action=b;done();return first;}
+ return {now:Date.now(),live:null};
+}});
+const find=s=>root.querySelector(s);
+await new Promise(r=>setTimeout(r,5));
+find('[data-hours="0"]').click();assert.equal(control.draftHours(),0);
+find('[data-broadcast]').click();await sent;await new Promise(r=>setTimeout(r,5));
+assert.deepEqual(action,start);assert.ok(shown.continuous);
+assert.equal(find('[data-continuous]').hidden,false);
+assert.ok(find('[data-left]').hidden&&find('[data-end]').hidden);
+assert.equal(shown.roll(shown).startedAt,shown.dayUntil);
+control.dispose();await win.happyDOM.abort();await db.close();
+console.log('PASS 24/7 launch control, persistent on-air badge, next schedule without a staff action');
+
