@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '../tests/staff/node_modules/@electric-sql/pglite/dist/index.js';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
-import {continuousDay} from '../dist/js/radio-candidates.js';
+import {planRadioDay,continuousDay} from '../dist/js/radio-candidates.js';
 import {radioTimeline} from '../dist/js/radio-rotation.js';
-import {mountBroadcast} from '../dist/js/radio-broadcast.js';
+import {packRadioDay,mountBroadcast} from '../dist/js/radio-broadcast.js';
 import {setInterfaceLanguage} from '../dist/js/i18n.js';
 import {createProgramHandler} from '../supabase/functions/radio-program/core.mjs';
 import {continuousDay as edgeDay} from '../supabase/functions/radio-program/day.mjs';
@@ -36,7 +36,7 @@ for(const tz of [zone,'Europe/Berlin','Asia/Kathmandu']){
     if(t.surah===2){
      assert.match(clock.format(at+ms),/^23:/);
      assert.ok(!evenings.has(p.next.lastEvening));evenings.add(p.next.lastEvening);
-    }else assert.ok(t.surah>=50&&t.duration<=300);
+    }else assert.ok(t.surah>=1&&t.surah<=114&&t.duration<=10800);
    }
    ms=slot.until;assert.ok(ms<=p.until-at);
   }
@@ -47,7 +47,7 @@ for(const tz of [zone,'Europe/Berlin','Asia/Kathmandu']){
 console.log('PASS 18 days, complete track boundaries, DST, 78 voices, matching Edge and client schedules');
 const db=new PGlite();
 await db.exec('create role anon;create role authenticated;create schema salah_radio_private;create schema salah_push_private;create table salah_push_private.devices(id uuid primary key);');
-for(const m of ['20261216054000_radio_program','20261216200000_radio_continuous'])await db.exec(await source('supabase/migrations/'+m+'.sql'));
+for(const m of ['20261216054000_radio_program','20261216200000_radio_continuous','20261216220000_radio_shuffle'])await db.exec(await source('supabase/migrations/'+m+'.sql'));
 const programme=async(cmd,id,value)=>(await db.query('select salah_radio_private.programme($1,$2,$3::jsonb) as result',[cmd,id,value?JSON.stringify(value):null])).rows[0].result;
 let actor={role:'owner',owner:true,mfaRequired:false};
 const notices=[];
@@ -79,6 +79,46 @@ actor={role:'admin',owner:false,mfaRequired:false};
 await request({action:'stop',id});
 assert.equal((await request(state)).live,null);
 assert.equal((await programme('checkpoint',id,{previous:0,cursor:{at:instant+1,sequence:1}})).conflict,true);
+const demo=await request(start);
+const change={action:'shuffle',id:demo.live.id,revision:0,zone};
+assert.equal((await post(change,false)).status,403);
+actor.mfaRequired=true;assert.equal((await post(change)).status,403);actor.mfaRequired=false;
+assert.equal((await post({...change,tracks:[]})).status,400);
+const changed=await request(change);
+assert.equal(changed.live.revision,1);
+assert.equal(changed.live.id,demo.live.id);
+assert.equal(changed.live.startedAt,demo.live.startedAt);
+assert.deepEqual(changed.live.tracks[0],demo.live.tracks[0]);
+assert.notDeepEqual(changed.live.tracks,demo.live.tracks);
+assert.deepEqual((await request(state)).live.tracks,changed.live.tracks);
+assert.equal((await request(headline)).live.revision,1);
+assert.equal((await post(change)).status,409);
+assert.deepEqual(notices,[id,demo.live.id]);
+await request({action:'stop',id:demo.live.id});
+// Previously running 24/7 shows retain the old clock until an explicit
+// shuffle, or until a complete new day actually starts.
+const oldDay=await programme('start',null,{hours:24,continuous:true,zone,vocals:[]});
+await db.exec("update salah_radio_private.broadcast set starts=starts-interval '4 hours'");
+const oldLive=(await request(state)).live;
+assert.deepEqual(oldLive.tracks,continuousDay(oldLive.startedAt,zone,{at:oldLive.startedAt,sequence:0,legacy:true}).tracks);
+assert.ok(oldLive.tracks.every(t=>t.surah===2||t.surah>=50));
+const tail=(await request({...change,id:oldDay.live.id})).live;
+const onAir=radioTimeline(oldLive.tracks)(14400);
+assert.deepEqual(tail.tracks.slice(0,onAir.index+1),oldLive.tracks.slice(0,onAir.index+1));
+assert.ok(tail.tracks.slice(onAir.index+1).some(t=>t.surah>2&&t.surah<50&&t.duration>900));
+await request({action:'stop',id:tail.id});
+for(const hours of [3,6,12,24]){
+ const body={action:'start',hours,...packRadioDay(planRadioDay(catalog,{startedAt:Date.now(),zone,hours}))};
+ const live=(await request(body)).live;
+ const shuffled=(await request({...change,id:live.id})).live;
+ assert.equal(shuffled.endsAt,live.endsAt);
+ assert.deepEqual(shuffled.tracks[0],live.tracks[0]);
+ assert.notDeepEqual(shuffled.tracks,live.tracks);
+ await request({action:'stop',id:live.id});
+}
+console.log('PASS 4h legacy upgrade and fixed 3/6/12/24 hour shows');
+
+console.log('PASS authorised shuffle with stable ID and prefix, stale request rejected, no second alert');
 console.log('PASS concurrent listeners, restart conflict, private cursor, 61 days without host, one alert, admin stop');
 setInterfaceLanguage('ru');
 const win=new Window({url:'https://example.test/'}),root=win.document.body;
@@ -100,6 +140,8 @@ find('[data-broadcast]').click();await sent;await new Promise(r=>setTimeout(r,5)
 assert.deepEqual(action,start);assert.ok(shown.continuous);assert.ok(find('[data-draft-length]').hidden);
 assert.equal(find('[data-continuous]').hidden,false);
 assert.ok(find('[data-left]').hidden&&find('[data-end]').hidden);
+assert.equal(find('[data-shuffle]').hidden,false);
+assert.ok(find('[data-shuffle]').textContent.includes('Перемешать'));
 assert.equal(shown.roll(shown).startedAt,shown.dayUntil);
 control.dispose();await win.happyDOM.abort();await db.close();
 console.log('PASS 24/7 launch control, persistent on-air badge, next schedule without a staff action');

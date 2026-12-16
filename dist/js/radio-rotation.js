@@ -45,7 +45,7 @@ export function radioTimeline(queue,limit=86400000+300000){
   while(end<=ms){
    if(end>=hour){
     // Coalesce missed IDs after a multi-hour recitation.
-    hour=(Math.floor(end/3600000)+1)*3600000;
+    hour=(Math.floor((end+RADIO_IDENT_MS)/3600000)+1)*3600000;
     add('station',RADIO_IDENT_MS);
    }else{
     add('stream',lengths[index]);

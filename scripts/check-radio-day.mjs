@@ -30,11 +30,11 @@ for(let seed=0;seed<48;seed++){
    assert.notEqual(t.reciter,p[i-1]?.reciter);
    if(seen.has(t.surah))shortestGap=Math.min(shortestGap,ms-seen.get(t.surah));
    seen.set(t.surah,slot.until);
-   if(t.surah<5){
+   if(t.surah===2){
     night++;assert.equal(t.surah,2,'Only Al-Baqarah in the evening slot');
     assert.match(times[i],/^23:/);
     if(ms<hours*3600000)assert.ok(slot.until<=hours*3600000);
-   }else assert.ok(t.duration<=300&&t.surah>=50);
+   }else assert.ok(t.surah>=1&&t.surah<=114&&t.duration<=10800);
    i++;
   }else assert.notEqual(last,'station');
   last=slot.key;ms=slot.until;
@@ -60,13 +60,17 @@ assert.equal(radioDayNumber(midnight-1,zone)+1,radioDayNumber(midnight,zone));
 assert.equal(radioDayNumber(midnight,'Europe/Moscow'),radioDayNumber(midnight-1,zone));
 const start=Date.parse('2026-12-16T13:00:00+05:00');
 let previous,first,lastEveningVoice;
-const measuredVoices=new Set();
+const allChapters=new Set(),measuredVoices=new Set();
 for(let d=0;d<12;d++){
  const startedAt=start+d*86400000;
  const p=planRadioDay(catalog,{startedAt,zone});
  const tracks=new Set(p.map(t=>t.reciter+':'+t.surah));
  const voices=new Set(p.map(t=>t.reciter));
  assert.equal(voices.size,52);
+ for(const t of p)allChapters.add(t.surah);
+ const firstHours=p.slice(0,radioOrder(p,startedAt,3,zone).length);
+ assert.ok(firstHours.some(t=>t.duration>900&&t.surah!==2));
+ assert.ok(firstHours.some(t=>t.duration<=300)&&firstHours.some(t=>t.duration>300&&t.duration<=900));
  const evening=p.findIndex(t=>t.surah===2);
  assert.ok(evening>=0);
  assert.match(radioOrder(p,startedAt,24,zone)[evening],/^23:0[0-5]:/);
@@ -93,6 +97,7 @@ for(let d=0;d<12;d++){
  }
  previous={voices,tracks};
 }
+assert.equal(allChapters.size,114);
 assert.equal(measuredVoices.size,5);
 console.log('PASS 12 daily draws, 78 voices across consecutive days, separate city midnight, measured verse boundaries');
 
@@ -109,7 +114,7 @@ for(const [zone,startISO,hours,expected] of [
 ]){
  const startedAt=Date.parse(startISO),tracks=planRadioDay(catalog,{startedAt,zone,hours});
  const times=radioOrder(tracks,startedAt,hours,zone);
- const specials=tracks.slice(0,times.length).filter(t=>t.surah<5);
+ const specials=tracks.slice(0,times.length).filter(t=>t.surah===2);
  assert.equal(specials.length,expected?1:0,startISO+' '+zone);
  if(!expected)continue;
  assert.equal(specials[0].surah,2);

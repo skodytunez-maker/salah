@@ -476,7 +476,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   panel.classList.toggle('is-playing',on);
  }
  function canContinue(job){
-  return job&&active===job&&playing&&ready()&&!foregroundAudioBusyExcept(job)&&!job.audio.ended&&!job.audio.error;
+  return job&&active===job&&playing&&ready()&&!foregroundAudioBusyExcept(job)&&(!job.audio.ended||!!job.slot)&&!job.audio.error;
  }
  function syncControls(job,state){
   if(active!==job||!playing)return;
@@ -501,12 +501,12 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   setForegroundAudio(job,true);if(active!==job)return;
   if(timeline){
    job.reanchor=true;
-   if(!job.slot){stop(true);return start('stream');}
+   if(!job.slot||job.audio.ended){stop(true);return start('stream');}
    if(!align(job,0))return;
   }
   describe();job.restart();
  }
- function stop(keepStream=false,identFinished=false){
+ function stop(keepStream=false,identFinished=false,handoff=false){
   const job=active;active=null;
   if(networkWait){networkWait.cancel();networkWait=null;report();}
   if(waiting){waiting.release();waiting=null;}
@@ -520,7 +520,11 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
     if(Number.isFinite(a.currentTime)&&(!job.failed||a.currentTime>0))countMusic(job);
     offset=job.position;
    }
-   try{a.pause();a.removeAttribute('src');a.load();}catch{}
+   // A completed live item is replaced synchronously on the same player.
+   // An empty source/load in between can drop the background media session.
+   if(!handoff||!job.slot||a!==player){
+    try{a.pause();a.removeAttribute('src');a.load();}catch{}
+   }
    setForegroundAudio(job,false);paint(job.key,false);
   }
   describe();
@@ -548,7 +552,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   const minimum=active?.slot?.until/1000||0;
   if(!queue.length)return;
   const afterSurah=completed&&queue[index]?.kind==='quran';
-  stop(true);index++;
+  stop(true,false,completed);index++;
   if(index>=queue.length){index=0;if(!timeline)queue=rotation();}
   part=offset=0;showProgress(0);
   const hourly=!timeline&&completed&&airSeconds>=3600;
@@ -652,8 +656,11 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    const audio=playing?(player??=createAudio()):createAudio();
    job=active={key,audio,automatic,presenter,fallback,slot:point?.slot,base:point?.base,position:point?.seconds??(song?offset:0),restoring:!!point||song&&offset>0,recording:row&&[row.id,row.ru,row.ar,row.en]};
    const end=()=>{if(active===job)stop();};
-   const finish=()=>{
-    if(active!==job)return;
+   const finish=event=>{
+    if(active!==job||job.held==='user')return;
+    // A queued event from the previous source can hit the new handler.
+    if(event?.type==='ended'&&audio.ended===false)return;
+    if(point&&interrupted())return holdStream(job,'system');
     if(song){
      if(!point)countMusic(job);
      if(part+1<(queue[index].urls?.length||1)){
@@ -664,13 +671,13 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
        parts.set(queue[index].urls[part],length);
        next=point.slot.from/1000+point.base+length;
       }
-      stop(true);part++;offset=0;return start('stream',false,0,{minimum:next});
+      stop(true,false,true);part++;offset=0;return start('stream',false,0,{minimum:next});
      }
      return advance(0,true);
     }
     const resume=automatic&&playing;
     // A city cue occupies only this listener's player. Rejoin by server time.
-    stop(resume,key==='station'&&job.began);if(resume)start('stream',false,0,{minimum:point?point.slot.until/1000:minimum});
+    stop(resume,key==='station'&&job.began,resume);if(resume)start('stream',false,0,{minimum:point?point.slot.until/1000:minimum});
    };
    const fail=error=>{
     if(active!==job)return;
@@ -698,11 +705,17 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    const watch=()=>{if(active!==job||job.held)return;win.clearTimeout(job.timer);job.timer=win.setTimeout(fail,18000);};
    job.off=registerPlayback(job,end);
    job.release=subscribeAudioOwners(()=>{if(foregroundAudioBusyExcept(job))end();});
+   const interrupted=()=>{try{return win.navigator.audioSession?.state==='interrupted';}catch{return false;}};
+   // A hidden player can deliver its final timeupdate or pause first.
+   // Only the actual media end qualifies, never an estimated slot boundary.
+   const atHiddenEnd=()=>doc.hidden&&active===job&&point&&playing&&job.began&&
+    !job.held&&!job.restoring&&!audio.error&&!audio.seeking&&!interrupted()&&
+    (audio.ended||Number.isFinite(audio.duration)&&audio.duration>0&&audio.currentTime>=audio.duration);
    audio.onpause=()=>{
-    if(active!==job||!audio.paused||audio.ended||audio.error||job.held)return;
-    let interrupted=false;
-    try{interrupted=win.navigator.audioSession?.state==='interrupted';}catch{}
-    if(playing&&job.began&&(interrupted||doc.hidden&&win.navigator.standalone===true))holdStream(job,'system');
+    if(active!==job||!audio.paused||audio.error||job.held)return;
+    if(atHiddenEnd())return finish();
+    if(audio.ended)return;
+    if(playing&&job.began&&(interrupted()||doc.hidden&&win.navigator.standalone===true))holdStream(job,'system');
     else end();
    };
    audio.onended=finish;audio.onerror=fail;
@@ -728,6 +741,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    if(point){
     audio.onloadedmetadata=()=>{if(active===job)align(job,0.08,true);};
     audio.ontimeupdate=()=>{
+     if(atHiddenEnd())return finish();
      if(active===job&&song&&!job.restoring)showProgress((point.base+audio.currentTime)/queue[index].duration);
     };
    }else if(song){
@@ -748,7 +762,11 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
     if(key==='station')reportIdent('loading');
     panel.classList.remove('is-playing');notifyDock?.();watch();
    };watch();audio.src=src;
-   if(point&&point.seconds>0){try{audio.currentTime=point.seconds;}catch{}}
+   // A reused player may still expose the previous file's end before
+   // metadata arrives, including when switching to a manual station ID.
+   if(point?.seconds>0||playing&&!job.restoring&&audio.currentTime>0){
+    try{audio.currentTime=point?.seconds??0;}catch{}
+   }
    setForegroundAudio(job,true);if(active!==job)return;
    paint(key,true);describe();panel.classList.remove('is-playing');
    Promise.resolve(audio.play()).catch(fail);
@@ -855,7 +873,24 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   draft=list;
   if(!broadcast)resetProgram(list);
  }
+ function replaceTail(state){
+  if(!state||!broadcast||state.id!==broadcast.id||state.startedAt!==broadcast.startedAt||
+     !timeline||broadcast.vocals.length||state.vocals.length||!!state.continuous!==!!broadcast.continuous)return false;
+  const point=timeline(state.elapsed);
+  if(!point)return false;
+  const last=Math.max(point.index,active?.slot?.index??0);
+  for(let i=0;i<=last;i++){
+   const a=queue[i],b=state.tracks[i];
+   if(!a||!b||a.surah!==b.surah||a.reciter!==b.reciter||a.duration!==b.duration||a.src!==b.src)return false;
+  }
+  broadcast=state;readings=state.tracks;queue=rotation();
+  timeline=radioTimeline(queue,state.continuous?windowLength():undefined);
+  if(active?.slot)active.slot=timeline(active.slot.from/1000);
+  syncBroadcast(state.id,state.elapsed);
+  describe();onProgramme?.();return true;
+ }
  function setBroadcast(state,monitor=false,revised=false){
+  if(revised&&replaceTail(state))return;
   if(revised&&state?.continuous&&broadcast?.continuous&&state.id===broadcast.id&&
     state.startedAt>broadcast.startedAt&&active?.automatic&&!active.slot){
    // A local adhan or reminder outlives the old programme. Replace only

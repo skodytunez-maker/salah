@@ -132,6 +132,52 @@ try{
  desk=reopen('replacement');press();metadata();
  assert.equal(audio.src,initial[2].src,'A long absence also rejoins the current slot');position(21);
  desk.dispose();
+ // When the display sleeps the last pause or timeupdate may arrive before
+ // ended. Do not rely on a polling timer, pageshow or a new user gesture.
+ t=at+600000; // Keep these checks outside local prayer and alert windows.
+ let source=audio.src,unloads=0;
+ Object.defineProperty(audio,'src',{get:()=>source,set:value=>{
+  source=value;audio.ended=false;audio.currentTime=0;audio.duration=NaN;
+ }});
+ audio.removeAttribute=key=>{if(key==='src')unloads++;};
+ for(const listener of [true,false]){
+  for(const signal of ['pause','timeupdate','ended','pause-ended','late-ended']){
+   hide(false);startedAt=t-64833; // 5 seconds into the second surah
+   desk=reopen('background-'+signal,listener);
+   press();metadata();assert.equal(audio.src,initial[1].src);position(5);
+   hide(true);
+   const count=plays.length,clears=unloads,lateEnd=audio.onended;
+   t+=50000;audio.currentTime=audio.duration;audio.paused=true;
+   audio.ended=signal==='ended'||signal==='pause-ended';
+   if(signal==='late-ended'){
+    audio.currentTime=54.95;audio.onpause();
+    assert.equal(plays.length,count,'a pause short of the end is not a transition');
+    audio.currentTime=55;audio.ended=true;audio.onended({type:'ended'});
+   }else if(signal==='pause-ended')audio.onpause();else audio['on'+signal]();
+   assert.equal(audio.src,initial[2].src,signal+' must hand off before unlocking');
+   assert.equal(unloads,clears,'no empty media source between recitations');
+   metadata();lateEnd();audio.onended({type:'ended'});position(0);
+   assert.equal(plays.length,count+1,'only one start per boundary');
+   assert.equal(media.playbackState,'playing');
+   t+=3100;audio.currentTime=3.1;hide(false);position(3.1);
+   assert.equal(plays.length,count+1,'no repeat on return');
+   desk.dispose();assert.ok(unloads>clears,'full stop releases the audio source');
+  }
+ }
+ startedAt=t-64833;desk=reopen('manual-pause');press();metadata();hide(true);
+ t+=50000;audio.currentTime=audio.duration;const manual=plays.length;
+ commands.get('pause')();audio.ended=true;audio.onended();hide(false);
+ assert.equal(plays.length,manual,'manual pause at the boundary wins');
+ commands.get('play')();metadata();assert.equal(audio.src,initial[2].src);
+ desk.dispose();
+ startedAt=t-64833;desk=reopen('call-at-boundary');press();metadata();hide(true);
+ t+=50000;const calls=plays.length;state('interrupted');
+ audio.currentTime=audio.duration;audio.paused=true;audio.ended=true;
+ audio.onpause();audio.onended();assert.equal(plays.length,calls);
+ state('active');await Promise.resolve();metadata();
+ assert.equal(plays.length,calls+1);assert.equal(audio.src,initial[2].src);
+ desk.dispose();delete session.state;hide(false);
+ console.log('PASS hidden broadcast handoff for studio and listener, no empty source or double start');
  console.log('PASS radio offline, exact verse and offset, bounded retry, local adhan, stale events, focus, stop, tabs, permission and disposal');
 }finally{
  win.setInterval=set;win.clearInterval=clear;await win.happyDOM.abort();

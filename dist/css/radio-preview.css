@@ -537,3 +537,7 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 .rs-studio .rs-broadcast:not(.on-air) .rb-action:before{content:'';border-inline-start:10px solid currentColor;border-block:6px solid transparent}
 @media(max-width:360px){.rs-studio .rb-options{padding-inline:7px}.rs-studio .rb-hours{gap:1px;padding:3px}}
 
+
+.rs-studio .rb-shuffle{min-height:44px;background:#253550;color:#f1d7a3;border:1px solid #e8c78844;border-radius:14px;font-weight:600}
+.rs-studio .rb-shuffle:disabled{opacity:.6}
+.rs-studio .rb-shuffle[hidden]{display:none}

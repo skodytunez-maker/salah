@@ -1,4 +1,4 @@
-import {continuousDay} from './day.mjs';
+import {continuousDay,measuredRadioLength,shuffleTail} from './day.mjs';
 
 function validStationZone(zone){
  if(typeof zone!=='string'||zone.length>80||!/^[-A-Za-z0-9_+/]+$/.test(zone))return false;
@@ -19,6 +19,7 @@ async function resolveDay(state,programme){
   if(!live?.continuous)return state;
   const {startedAt:start,zone}=live,day=86400000;
   let cursor=live.cursor??{at:start,sequence:0};
+  if(!live.mixed&&!cursor.mixed)cursor={...cursor,legacy:true};
   const previous=cursor.sequence;
   // Bound catch-up after multiple silent days. Replay the preceding day
   // as well, so an overnight reading can still cross today's boundary.
@@ -30,7 +31,7 @@ async function resolveDay(state,programme){
    plan=build(start,zone,cursor);
   }
   if(cursor.sequence!==previous){
-   const saved=await programme('checkpoint',live.id,{previous,cursor});
+   const saved=await programme('checkpoint',live.id,{previous,cursor,revision:live.revision??0});
    if(saved.conflict){
     state=await programme('state',null,null);
     continue;
@@ -59,13 +60,14 @@ function expandDay(b){
   if(!Array.isArray(slot)||slot.length!==3||!slot.every(Number.isSafeInteger)||ms>=86400000)return false;
   const [voice,surah,length]=slot,reciter=b.voices[voice],key=voice+':'+surah;
   if(!reciter||seen.has(key)||tracks.at(-1)?.reciter===reciter||length<10000)return false;
-  if(surah>=2&&surah<=4){
+  if(surah===2){
    if(long||length>10800000||ms+length>86400000)return false;
    long=true;
-  }else if(surah<50||surah>114||length>300000)return false;
+  }else if(surah<1||surah>114||length>10800000||
+    ((surah<50||length>300000)&&measuredRadioLength(reciter,surah)!==length))return false;
   seen.add(key);tracks.push({reciter,surah,duration:length/1000});
   ms+=length;
-  if(ms>=hour){hour=(Math.floor(ms/3600000)+1)*3600000;ms+=2403;}
+  if(ms>=hour){hour=(Math.floor((ms+2403)/3600000)+1)*3600000;ms+=2403;}
  }
  if(ms<86400000)return false;
  b.tracks=tracks;
@@ -76,6 +78,8 @@ function valid(b){
  if(b?.action==='start'&&'slots' in b)return expandDay(b);
  if(!b)return false;
  if(b.action==='state'||b.action==='headline')return keys(b,['action']);
+ if(b.action==='shuffle')return keys(b,['action','id','revision','zone'])&&typeof b.id==='string'&&uuid.test(b.id)&&
+  Number.isSafeInteger(b.revision)&&b.revision>=0&&validStationZone(b.zone);
  if(b.action==='duration')return keys(b,['action','id','hours','previousHours'])&&typeof b.id==='string'&&uuid.test(b.id)&&
   [3,6,12,24].includes(b.hours)&&[3,6,12,24].includes(b.previousHours);
  if(b.action==='stop')return keys(b,['action','id'])&&typeof b.id==='string'&&uuid.test(b.id);
@@ -113,7 +117,7 @@ export function createProgramHandler({gate,programme,alerts,notify}){
   }catch{return reply(400);}
   if(!valid(b))return reply(400);
   try{
-   if(['start','stop','duration'].includes(b.action)){
+   if(['start','stop','duration','shuffle'].includes(b.action)){
     const auth=req.headers.get('authorization')||'';
     if(!/^Bearer [A-Za-z0-9._-]{16,8192}$/.test(auth))return reply(403);
     const actor=await gate(auth,origin);
@@ -121,8 +125,17 @@ export function createProgramHandler({gate,programme,alerts,notify}){
    }
    if(b.action==='alerts')return await alerts(b)?reply(200,{enabled:b.enabled}):reply(403);
    // Temporarily keep nasheeds out of shared shows, including older clients' saved drafts.
+   if(b.action==='shuffle'){
+    const {now,live}=await programme('state',null,null);
+    if(live?.id!==b.id||(live.revision??0)!==b.revision||live.vocals?.length||(!live.continuous&&!live.mixed))return reply(409);
+    const change=shuffleTail(live,now,live.zone??b.zone);
+    if(!change)return reply(409);
+    const result=await programme('shuffle',b.id,{...change,revision:b.revision,hours:live.hours});
+    if(result.conflict)return reply(409);
+    return reply(200,await resolveDay(result,programme));
+   }
    const {hours,tracks}=b;
-   const state=await programme(b.action,b.id??null,b.action==='start'?(b.continuous?{hours,continuous:true,zone:b.zone,vocals:[]}:{hours,vocals:[],tracks}):b.action==='duration'?{hours,previousHours:b.previousHours}:null);
+   const state=await programme(b.action,b.id??null,b.action==='start'?(b.continuous?{hours,continuous:true,mixed:true,zone:b.zone,vocals:[]}:{hours,vocals:[],tracks,...(b.slots?{mixed:true}:{})}):b.action==='duration'?{hours,previousHours:b.previousHours}:null);
    if(state.conflict)return reply(409);
    if(b.action==='start'&&state.live)notify(state.live.id);
    return reply(200,b.action==='headline'?state:await resolveDay(state,programme));

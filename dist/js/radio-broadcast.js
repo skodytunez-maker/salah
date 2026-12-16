@@ -13,7 +13,7 @@ function save(win,key,value){
 }
 async function send(payload,signal){
  const headers={'Content-Type':'application/json',apikey:OWNER_PUBLIC_KEY};
- if(['start','stop','duration'].includes(payload.action))headers.Authorization='Bearer '+await teamPreviewAccessToken();
+ if(['start','stop','duration','shuffle'].includes(payload.action))headers.Authorization='Bearer '+await teamPreviewAccessToken();
  const response=await fetch(OWNER_PROJECT_URL+'/functions/v1/radio-program',{
   method:'POST',headers,body:JSON.stringify(payload),signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'
  });
@@ -46,7 +46,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
   '<details class="rb-plan" open><summary>'+teamLeaf('rbSettings')+'</summary><div class="rb-options"><small>'+teamLeaf('rbDuration')+'</small><div class="rb-hours" role="group" '+teamAttr('rbDuration')+'>'+hours.map(h=>'<button type="button" data-hours="'+h+'">'+(h?h+' '+teamLeaf('rbHours'):'<bdi dir="ltr">24/7</bdi>')+'</button>').join('')+'</div>'+
   items.map((item,i)=>'<div class="rb-song"><button type="button" data-rs-preview="'+i+'" aria-pressed="false" '+teamAttr('rbPreview')+'><i class="rs-play"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5L20 12 8 19Z"/></svg></i><span><bdi dir="rtl" lang="ar"></bdi><small>'+teamLeaf('rbPreview')+'</small></span></button>'+
    '<label><input type="checkbox" data-vocal-id="'+i+'">'+teamLeaf('rbInclude')+'</label></div>').join('')+
-  '</div></details><button class="rb-action" type="button" data-broadcast></button>':'')+
+  '<button type="button" class="rb-shuffle" data-shuffle hidden>'+uiLeaf('player.shuffleSurahs')+'</button></div></details><button class="rb-action" type="button" data-broadcast></button>':'')+
   '<label class="rb-alerts"><input type="checkbox" data-alerts>'+teamLeaf('rbAlerts')+'</label>'+
   '<small data-alert-status role="status"></small><small data-rb-status role="status"></small>';
  const stationPanel=root.querySelector('.radio-station');
@@ -111,6 +111,9 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
   get('[data-end]').hidden=!live||!!live.continuous;
   if(live&&!live.continuous)get('time').textContent=new Date(live.endsAt).toLocaleString(doc.documentElement.lang||'ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(!staff)return;
+  const shuffle=get('[data-shuffle]');
+  shuffle.hidden=!live||(!live.continuous&&!live.mixed)||!!live.vocals.length;
+  shuffle.disabled=pending||!known;
   button.disabled=pending||!known;
   button.innerHTML=teamLeaf(live?'rbStop':'rbStart');
   button.setAttribute('aria-busy',String(pending));
@@ -187,6 +190,10 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
    else {
     if(!live)return;
     body.id=live.id;
+    if(action==='shuffle'){
+     body.revision=live.revision??0;
+     body.zone=live.zone||stationZone?.()||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+    }
     if(action==='duration'){
      if(live.continuous||!hoursToSet||live.hours===hoursToSet||deadline+(hoursToSet-live.hours)*3600000<=Date.now())return;
      body.previousHours=live.hours;body.hours=hoursToSet;
@@ -209,7 +216,11 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
    const headlineOnly=parked&&(!live?.continuous||Date.now()+clockOffset<live.dayUntil-30000);
    if(!state)state=await request(headlineOnly?{action:'headline'}:body,task.signal);
    if(task!==controller||!valid())return;
-   if(parked&&live?.continuous&&!headlineOnly){
+   if(parked&&headlineOnly&&live&&state.live?.id===live.id&&(state.live.revision??0)>(live.revision??0)){
+    state=await request({action:'state'},task.signal);
+    if(task!==controller||!valid())return;
+    apply({now:state.now,live:state.live?.id===live.id?state.live:null},false,Date.now()-sent);
+   }else if(parked&&live?.continuous&&!headlineOnly){
     apply({now:state.now,live:state.live?.id===live.id?state.live:null},false,Date.now()-sent);
    }else if(parked){
     // Only monitor the current public show's identity and deadline off screen.
@@ -254,6 +265,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
   finally{win.clearTimeout(timer);alerts.disabled=false;}
  };
  if(staff){
+  get('[data-shuffle]').onclick=()=>sync('shuffle');
   button.onclick=()=>sync(live?'stop':'start');
   for(const option of panel.querySelectorAll('[data-hours]'))option.onclick=()=>{
    if(live)return sync('duration',+option.dataset.hours);

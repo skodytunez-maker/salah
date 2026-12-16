@@ -183,3 +183,15 @@ await listen(4000,63.833,({click,wait,ready,expect})=>{
  wait(15833);click();ready();expect('two',10);
 },night);
 console.log('PASS 24/7 handoff during listening and delayed join without restarting the previous programme.');
+
+const original={...programme,startedAt:1000,vocals:[]};
+await listen(3000,72.333,({station,audio,calls,click,ready,expect,wait})=>{
+ click();ready();expect('two',7.5);
+ const next={...original,elapsed:72.333,tracks:[...original.tracks.slice(0,2),track('v1',15)]};
+ station.setBroadcast(next,false,true);
+ expect('two',7.5);assert.deepEqual(calls,['two']);assert.ok(!audio.paused);
+ wait(112500);audio.onended();ready();expect('v1',0);
+ click();station.setBroadcast({...next,elapsed:184.833,tracks:[...next.tracks,track('v2',7.25)]},false,true);
+ assert.ok(audio.paused);assert.deepEqual(calls,['two','v1']);
+},original);
+console.log('PASS revised tail keeps active audio, follows replacement and respects pause');
