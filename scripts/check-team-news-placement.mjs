@@ -28,7 +28,7 @@ const sharedSubscribe=fn=>{sharedListeners.add(fn);return()=>sharedListeners.del
 const moreContext=vm.createContext({...language,...ui,app,document:doc,window:w,location:w.location,
  counterSyncStatus:()=>({signedIn:true,userId:sharedId,nickname:'Пользователь'}),ownerVerified:()=>sharedId==='owner',teamPreviewVerified:()=>sharedVerified,
  settingsIcon:()=>'<svg aria-hidden="true"></svg>',bindAppSharing(){},appSharingMarkup:()=>'',mountMenuAvatar(){},mountAccountReferrals,
- personalDataAllowed:()=>true,currentRoute:'more',settings:{onboarded:true},initTeamPreviewAccess:options=>{moreContext.accessChanged=options.onChange;},
+ personalDataAllowed:()=>true,currentRoute:'more',settings:{onboarded:true},studioIsPlaying:()=>false,initTeamPreviewAccess:options=>{assert.equal(options.isStudioPlaying,moreContext.studioIsPlaying);moreContext.accessChanged=options.onChange;},
  teamPreviewNews:{refresh:()=>automaticRefresh++,open:()=>{throw Error('Menu must not reopen the private news');}},stopRadioPreview(){},
  render:()=>{menuRefresh++;vm.runInContext('more()',moreContext);}
 });

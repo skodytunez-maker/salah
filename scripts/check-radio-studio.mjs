@@ -179,6 +179,13 @@ const background=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed
  station:{audible:()=>hearing,listening:()=>false},
  request:async body=>{if(fail)throw Error('offline');const result=await run(body.action,body.secret,body);return result.state||result;}});
 await sleep();
+// Moving to a different radio tab must keep the playback count alive.
+const airTab=doc.querySelector('.radio-station');
+airTab.hidden=true;hearing=true;await refresh();await sleep();
+assert.equal((await run('view',other)).state.listeners,1,'Playback in Programme counts');
+airTab.hidden=false;await sleep();
+hearing=false;await refresh();
+assert.equal((await run('view',other)).state.listeners,0);
 hidden=true;hearing=true;await refresh();await sleep();
 assert.equal((await run('view',other)).state.listeners,1);
 hidden=false;fail=true;await refresh();

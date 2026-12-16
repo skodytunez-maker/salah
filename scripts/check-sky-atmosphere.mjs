@@ -79,6 +79,23 @@ assert.equal(storm.moonGate,0);
 assert.equal(render({...twilight,fog:1}).moonGate,0);
 assert.ok(render({...twilight,veil:.15}).style.skyLight>storm.style.skyLight);
 assert.equal(render({...twilight,day:0,sun:{altitude:-14}}).moonGate,render({...twilight,day:0,sun:{altitude:-14},veil:0}).moonGate);
+const late={...twilight,day:.048,sun:{...twilight.sun,altitude:-4.47}};
+const violet=render(late).style;
+assert.ok(violet.middle[2]>160&&violet.middle[2]<blue.style.middle[2]);
+assert.ok(violet.zenith[2]-violet.zenith[1]>60&&violet.horizon[0]>violet.middle[0]+30);
+assert.ok(render({...late,veil:0}).style.middle[2]<violet.middle[2]);
+assert.ok(render({...late,day:.006,sun:{...late.sun,altitude:-6.13}}).style.middle[2]<80);
+// Late twilight over high, dry clouds retains a blue component instead
+// of turning neutral grey as the ground darkens.
+const deep={...twilight,day:.01858,sun:{...twilight.sun,altitude:-5.46}};
+const blueHour=render(deep).style;
+assert.ok(blueHour.middle[2]<violet.middle[2]&&blueHour.middle[2]>110);
+assert.ok(blueHour.middle[2]-blueHour.middle[0]>65);
+const pixels=cloudCanvas.context.pixels;
+let tint=0;
+for(let i=0;i<pixels.length;i+=4)tint+=pixels[i+2]-pixels[i];
+assert.ok(tint>pixels.length*12);
+for(const extra of [{day:0},{day:1},{veil:0},{fog:1}])assert.equal(skyAtmosphereStyle({...deep,...extra}).cloudTint,0);
 // Tyumen 15 Dec 2026, 19:34. Area coverage is not a lunar blackout.
 const winter={instant:Date.parse('2026-12-15T19:34:00+05:00'),latitude:57.15222,longitude:65.52722,day:0,sun:{...base.sun,altitude:-24}};
 for(const clouds of [.93,.94,.95,.96,.98,.99]){

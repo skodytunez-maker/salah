@@ -45,6 +45,14 @@ export function skyAtmosphereStyle(frame={}){
  zenith=rgbMix(zenith,[98,170,253],duskBlue);
  middle=rgbMix(middle,[126,187,255],duskBlue);
  horizon=rgbMix(horizon,[172,199,230],duskBlue);
+ // Deepening twilight. Let the horizon keep the last scattered light
+ // after the upper sky has shifted from pale blue towards indigo.
+ const indigo=smooth((-altitude-2.4)/2.05)*smooth((altitude+7.5)/3.1)*
+  smooth(day/.011)*(1-smooth((day-.64)/.36))*smooth(dry/.15)*(1-gray*.85);
+ const cloudTint=smooth((-altitude-2.3)/2.9)*smooth(dry/.74)*smooth(day/.004)*(1-smooth((day-.64)/.36));
+ zenith=rgbMix(zenith,[50,89,164],indigo);
+ middle=rgbMix(middle,[65,129,201],indigo);
+ horizon=rgbMix(horizon,[101,152,204],indigo);
  const fogColor=rgbMix([18,25,38],[165,174,183],skyLight);
  zenith=rgbMix(zenith,fogColor,fog*.86);middle=rgbMix(middle,fogColor,fog*.9);horizon=rgbMix(horizon,fogColor,fog*.94);
  const warmColor=rgbMix([255,173,88],[246,133,158],seed(9)),warmStrength=warmth*(1-fog)*(1-clouds*.72);
@@ -54,7 +62,7 @@ export function skyAtmosphereStyle(frame={}){
  // Coverage is an area fraction. Thin parts of a broken night cloud deck
  // still transmit light. Keep the existing daylight, fog and full cover.
  const nightGaps=smooth((-altitude-3)/6)*(1-smooth(skyLight/.16))*smooth((clouds-.72)/.215)*(1-smooth((clouds-.96)/.04))*(1-smooth(fog/.78));
- return {veil,lunarHaze,duskBlue,styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
+ return {veil,lunarHaze,cloudTint,duskBlue:Math.max(duskBlue,indigo),styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
   cropX:seed(1)*1.6,cropY:seed(2)*.5,scale:mix(.88,1.25,seed(3)),
   layerMix:mix(.22,.40,seed(4)),phase:seed(5)*TAU,
   // Positive base advection is continuous. The daily wind perturbation has
@@ -192,6 +200,15 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
     const warm=clamp(afterglow*litShape*style.edgeWarmth*style.lightStrength*(1-style.fog)*(1-style.clouds*.40)*denseShade);
     const luminance=mix((45+f.light*200)*light,200+f.light*50,style.veil)+edge*face*style.skyLight*18+afterglow*litShape*46*style.lightStrength*(1-style.fog)*(1-style.clouds*.55)*denseShade;
     data[i]=clamp(luminance*mix(.96,warmRGB[0],warm)+nightRelief*2,0,255);data[i+1]=clamp(luminance*mix(.99,warmRGB[1],warm)+nightRelief*5,0,255);data[i+2]=clamp(luminance*mix(1.045,warmRGB[2],warm)+nightRelief*10,0,255);
+    // Thin clouds take on the colour of the skylight as the Sun sinks.
+    // Leaving their daylight white in place turns the late sky grey.
+    if(style.cloudTint>0){
+     const glow=.82+.4*f.light;
+     for(let c=0;c<3;c++){
+      const ambient=v<.54?mix(style.zenith[c],style.middle[c],v/.54):mix(style.middle[c],style.horizon[c],(v-.54)/.46);
+      data[i+c]=mix(data[i+c],ambient*glow,style.cloudTint);
+     }
+    }
     // A translucent blue veil lets the real phase show through without
     // drawing an artificial opening around the Moon.
     let alpha=f.alpha*(1-style.veil*(.55+.33*style.duskBlue));

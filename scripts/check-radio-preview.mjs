@@ -41,9 +41,9 @@ for(let i=0;i<5;i++){state=stepRadioQuiz(state,{type:'show'});state=stepRadioQui
 assert.equal(state.phase,'finished');assert.deepEqual(state.scores,[3,2]);
 const source=await fs.readFile(new URL('../dist/js/radio-preview.js',import.meta.url),'utf8');
 const win=new Window(),host=win.document.createElement('main');win.document.body.append(host);
-let owner=false,radioHint=false,listener=null,loads=0,played=0;const timers=new Set();
+let unavailable=false,owner=false,radioHint=false,listener=null,loads=0,played=0;const timers=new Set();
 const context=vm.createContext({watchRadioHome:()=>()=>{},mountBroadcast:()=>({dispose(){}}),mountRadioStation,mountRadioHost,reciterIsAvailable,visibleReciters,...teamUi,subscribeLanguage,translateUi,uiLeaf,setUiMessage,console,URLSearchParams,AbortController,Set,Map,Math,Number,String,Array,Promise,
- ownerVerified:()=>owner,teamPreviewRadioHint:()=>radioHint,verifyOwner:async()=>owner,onOwnerChange:fn=>{listener=fn;return()=>{if(listener===fn)listener=null;}},
+ ownerVerified:()=>owner,teamPreviewUnavailable:()=>unavailable,teamPreviewRadioHint:()=>radioHint,verifyOwner:async()=>owner,onOwnerChange:fn=>{listener=fn;return()=>{if(listener===fn)listener=null;}},
  loadIndex:async()=>{loads++;return index;},audioUrl,reciterInfo,reciterHasSurah,reciterRecording,
  quranPlayback:{start:async()=>{played++;}},reciterImageUrl:p=>'./'+p,
  esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
@@ -86,6 +86,30 @@ assert.equal(host.querySelector('.radio-header'),stableHeader);
 for(let i=0;i<stableTabs.length;i++)assert.equal(host.querySelectorAll('[data-radio-tab]')[i],stableTabs[i]);
 stableTabs[2].dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));assert.equal(stableTabs[1].getAttribute('aria-selected'),'true');assert.equal(win.document.activeElement,stableTabs[1]);
 stableTabs[1].dispatchEvent(new win.KeyboardEvent('keydown',{key:'End',bubbles:true}));assert.equal(stableTabs[2].getAttribute('aria-selected'),'true');assert.ok(host.querySelector('[data-quiz="next"]'));
+assert.equal(host.querySelectorAll('.radio-host').length,1);
+assert.ok(host.querySelector('.radio-station .rs-voice-setting .radio-host'));
+assert.equal(host.querySelector('.rs-voice-setting').open,false);
+for(const tab of ['program','quiz','air']){
+ host.querySelector('[data-radio-tab="'+tab+'"]').click();
+ assert.equal(host.querySelector('.radio-host').closest('.radio-station').hidden,tab!=='air');
+ assert.equal(host.querySelectorAll('[data-host-play]').length,1);
+ assert.equal(!!host.querySelector('[data-host-play]').closest('.radio-station'),tab!=='quiz');
+}
+unavailable=true;owner=false;radioHint=true;listener();
+assert.equal(host.querySelector('.radio-preview,a[href="#staff"]'),null);
+assert.ok(host.querySelector('a[href="#radio?listen=1"]'));
+unavailable=false;owner=true;radioHint=false;
+host.querySelector('[data-radio-check]').click();
+await new Promise(resolve=>setTimeout(resolve,0));
+assert.ok(host.querySelector('.radio-preview'));
+owner=false;radioHint=true;let checks=0;
+context.verifyOwner=async()=>{checks++;owner=true;return true;};
+[...timers][0]();
+assert.equal(host.querySelector('.radio-preview'),null);
+await new Promise(resolve=>setTimeout(resolve,0));
+assert.equal(checks,1);
+assert.ok(host.querySelector('.radio-preview'));
+context.verifyOwner=async()=>owner;radioHint=false;
 // The router tears down the old controls before the access subscriber runs.
 context.stopRadioPreview();
 assert.equal(host.querySelector('.radio-preview'),null,'no orphaned programme/quiz shell');

@@ -2,7 +2,7 @@ import{mountBroadcast,watchRadioHome}from './radio-broadcast.js';
 import{mountRadioStation}from './radio-station.js';
 import{mountRadioHost}from './radio-host.js';
 import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack}from './radio-candidates.js';
-import{teamPreviewVerified as ownerVerified,teamPreviewRadioHint,verifyTeamPreviewAccess as verifyOwner,onTeamPreviewChange as onOwnerChange}from './team-preview-access.js';
+import{teamPreviewVerified as ownerVerified,teamPreviewRadioHint,teamPreviewUnavailable,verifyTeamPreviewAccess as verifyOwner,onTeamPreviewChange as onOwnerChange}from './team-preview-access.js';
 import{loadIndex,audioUrl}from './quran-data.js';
 import{reciterInfo,reciterHasSurah,reciterIsAvailable}from './quran-reciters.js';
 import{reciterRecording}from './quran-reciter-recording.js';
@@ -84,27 +84,45 @@ export async function showRadioListener(host,{readClock,allowed,load=loadIndex})
  }
  return dispose;
 }
+export const studioIsPlaying=()=>activeDispose?.isStudioPlaying?.()===true;
 export function stopRadioPreview(){activeDispose?.();activeDispose=null;}
-export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verifyOwner({verifySession:true}),isOwner=ownerVerified,subscribe=onOwnerChange,load=loadIndex,probe=probeRadioDuration,play=(catalog,track)=>quranPlayback.start(reciterRecording(catalog,track.surah),track.reciter)}={}){
+export async function showRadioPreview(host,options={}){
+ const {readClock=()=>({}),verify=()=>verifyOwner(),isOwner=ownerVerified,subscribe=onOwnerChange,load=loadIndex,probe=probeRadioDuration,play=(catalog,track)=>quranPlayback.start(reciterRecording(catalog,track.surah),track.reciter)}=options;
  stopRadioPreview();
  let alive=true,guard=null,controller=null,tab='air',catalog=null,questions=[],quiz=initialRadioQuiz(),program=null,busy=false,measured=0,total=0,notice='',root=null,voiceQuery='';
  let off=null,station=null,broadcast=null,hostVoice=null;
  const selected=new Set(),durations=new Map(),dirty=new Set(['air','program','quiz']);
  const current=()=>alive&&host.isConnected;
  const stopLocale=subscribeLanguage(()=>{if(current())translateUi(host);});
- const dispose=()=>{stopLocale();alive=false;broadcast?.dispose();station?.dispose();hostVoice?.dispose();clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);root?.remove();};
+ const dispose=()=>{if(!alive)return;stopLocale();alive=false;broadcast?.dispose();station?.dispose();hostVoice?.dispose();clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);root?.remove();};
+ dispose.isStudioPlaying=()=>current()&&station?.listening()===true;
  activeDispose=dispose;
- const denied=message=>{controller?.abort();host.innerHTML='<section class="panel radio-private" data-radio-retry><h1>'+teamLeaf('radioTitle')+'</h1><p>'+teamMarkup(message)+'</p><a href="#staff">'+teamLeaf('teamLogin')+'</a></section>';};
+ const denied=message=>{
+  controller?.abort();
+  const temporary=teamPreviewUnavailable();
+  const actions=temporary?'<div class="rb-recover"><button type="button" class="button secondary" data-radio-check>'+teamLeaf('rbRetry')+'</button><a href="#radio?listen=1">'+teamLeaf('rsListen')+'</a></div>':'<a href="#staff">'+teamLeaf('teamLogin')+'</a>';
+  host.innerHTML='<section class="panel radio-private" data-radio-retry><h1>'+teamLeaf('radioTitle')+'</h1><p role="status">'+teamMarkup(temporary?teamMessage('rbCheck'):message)+'</p>'+actions+'</section>';
+  const retry=host.querySelector('[data-radio-check]');
+  if(retry)retry.onclick=()=>{if(activeDispose===dispose&&retry.isConnected)void showRadioPreview(host,options);};
+ };
+ const accessChanged=()=>{
+  if(!current()||isOwner())return;
+  // Close the private controls first. A remembered identity only permits
+  // a fresh check, never a protected mount without a current grant.
+  dispose();
+  if(teamPreviewRadioHint()&&!teamPreviewUnavailable())void showRadioPreview(host,options);
+  else denied(teamMessage('verifyAgain'));
+ };
  host.innerHTML='<section class="panel radio-private"><p role="status">'+teamLeaf('opening')+'</p></section>';
  try{
   if(!await verify()||!isOwner()){if(current())denied(teamMessage('access'));return dispose;}
   if(!current())return dispose;
   RADIO_VOICES.filter(reciterIsAvailable).forEach(id=>selected.add(id));
-  off=subscribe(()=>{if(current()&&!isOwner()){dispose();denied(teamMessage('verifyAgain'));}});
+  off=subscribe(accessChanged);
   catalog=await load();if(!current())return dispose;
-  if(!isOwner()){dispose();denied(teamMessage('verifyAgain'));return dispose;}
+  if(!isOwner()){accessChanged();return dispose;}
   questions=radioQuizQuestions(catalog);
-  guard=setInterval(()=>{if(current()&&!isOwner()){dispose();denied(teamMessage('verifyAgain'));}},5000);
+  guard=setInterval(accessChanged,5000);
  }catch{if(current())denied(teamMessage('openFailed'));return dispose;}
  const time=seconds=>{const s=Math.floor(seconds);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
  const VOICES=RADIO_VOICES.filter(reciterIsAvailable);
@@ -133,7 +151,7 @@ export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verif
  }
  function draw(){
   if(!current())return;
-  if(!isOwner()){dispose();denied(teamMessage('verifyAgain'));return;}
+  if(!isOwner()){accessChanged();return;}
   if(!root){
    host.innerHTML='<section class="radio-preview"><a class="radio-back" href="#home">'+teamLeaf('backHome')+'</a><header class="radio-header"><div class="radio-brand"><span class="radio-brand-mark" aria-hidden="true">'+radioBeacon()+'</span><h1>'+teamLeaf('radio')+' <span>SALAH</span></h1></div><p class="radio-subtitle">'+teamLeaf('radioSubtitle')+'</p></header><nav class="radio-tabs" role="tablist" '+teamAttr('radioSections',{},'aria-label')+'>'+TABS.map(([key,label])=>'<button type="button" role="tab" id="radio-tab-'+key+'" data-radio-tab="'+key+'" aria-controls="radio-pane-'+key+'" aria-selected="'+(tab===key)+'" aria-pressed="'+(tab===key)+'" tabindex="'+(tab===key?'0':'-1')+'">'+label+'</button>').join('')+'</nav><div class="radio-pages">'+TABS.map(([key])=>'<div id="radio-pane-'+key+'" role="tabpanel" aria-labelledby="radio-tab-'+key+'" '+(tab===key?'':'hidden')+'></div>').join('')+'</div></section>';
    root=host.querySelector('.radio-preview');root.addEventListener('click',onClick);root.addEventListener('change',onChange);root.addEventListener('keydown',onKey);root.addEventListener('input',onVoiceSearch);
@@ -147,7 +165,7 @@ export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verif
   if(!current()||!root)return;const status=root.querySelector('.radio-progress'),bar=root.querySelector('[data-radio-progress]');
   if(status)setUiMessage(status,progressText());if(bar){bar.max=Math.max(1,total);bar.value=measured;}
  }
- function switchTab(next){if(!TABS.some(([key])=>key===next)||tab===next)return;hostVoice.stop();station.tab(next);tab=next;draw();}
+ function switchTab(next){if(!TABS.some(([key])=>key===next)||tab===next)return;hostVoice.stop();hostVoice.rehearsal(next==='quiz');station.tab(next);tab=next;draw();}
  function reflectVoices(){const count=root.querySelector('[data-voice-count]');if(count)setUiMessage(count,teamMessage('voiceCount',{count:selected.size,total:VOICES.length}));for(const input of root.querySelectorAll('[name="radio-voice"]'))input.checked=selected.has(input.value);}
  function onVoiceSearch(event){if(!event.target.matches('[data-voice-search]'))return;voiceQuery=event.target.value.trim().toLocaleLowerCase();for(const row of root.querySelectorAll('.radio-voice'))row.hidden=!!voiceQuery&&!row.textContent.toLocaleLowerCase().includes(voiceQuery);}
  function onChange(event){const input=event.target;if(!busy&&input?.matches('[name="radio-voice"]')&&VOICES.includes(input.value)){if(input.checked)selected.add(input.value);else selected.delete(input.value);reflectVoices();}}
@@ -168,7 +186,7 @@ export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verif
   if(action){
    // The tab itself is not a start command. Recheck access on every quiz action.
    if(!current()||tab!=='quiz'||!root.querySelector('#radio-pane-quiz')?.contains(button))return;
-   if(!isOwner()){dispose();denied(teamMessage('verifyAgain'));return;}
+   if(!isOwner()){accessChanged();return;}
    const next=stepRadioQuiz(quiz,action);if(next===quiz)return;
    hostVoice.stop();quiz=next;dirty.add('quiz');draw();
    if(quiz.phase==='question'||quiz.phase==='review')hostVoice.play();

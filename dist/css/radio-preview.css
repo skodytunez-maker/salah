@@ -123,13 +123,25 @@
 .radio-station :is(button,label){border:0;background:none;color:inherit;box-shadow:none;padding:0;cursor:pointer;min-height:44px;font:inherit;touch-action:manipulation}
 .radio-station :is(button,label):active{opacity:.78}
 .rs-dial,.rs-controls,.rs-file{background:#121e33;border:1px solid #ffffff20;border-radius:24px;min-width:0;overflow:hidden}
-.rs-sky{background:linear-gradient(90deg,#06162ae0,transparent 95%),linear-gradient(0deg,#121e33,transparent 38%),url('../wallpapers/madinah/night-phone-v1.webp') center 62%/cover;padding:22px 20px 8px}
+.rs-dial{border-radius:20px;border-color:#e4c78b4a;container-type:inline-size}
+.rs-dial>.rs-sky{display:grid;grid-template-columns:52px minmax(0,1fr) 12px;gap:4px 14px;align-items:center;list-style:none;padding:14px 17px;cursor:pointer;background:radial-gradient(ellipse at 2% 110%,#344b694d,transparent 58%),linear-gradient(112deg,#1d304b,#111d33)}
+.rs-dial>.rs-sky::-webkit-details-marker{display:none}
+.rs-mosque{grid-area:1/1/3/2;width:100%;color:#f4d49b;filter:drop-shadow(0 2px 6px #f4c27422)}
+.rs-dial>.rs-sky:after{content:"";grid-area:1/3/3/4;width:8px;height:8px;border:solid #d2bf98;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.rs-dial[open]>.rs-sky:after{transform:rotate(225deg)}
+.rs-dial[open]>.rs-sky{border-bottom:1px solid #abc8f124}
+.rs-dial>.rs-sky:focus-visible{outline:2px solid var(--rs);outline-offset:-3px;border-radius:20px}
 .rs-caption,.rs-hero,.rs-controls [data-auto]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.rs-caption{font-size:13px;font-weight:550;color:var(--rs)}
-.rs-caption bdi{color:#fff;overflow-wrap:anywhere;max-width:65%;border-radius:16px;padding:4px 11px;background:#06122194;border:1px solid #fff3}
-.rs-hero{margin:10px 0 14px;text-shadow:0 2px 6px #0008}
-.rs-hero strong{font:400 clamp(25px,7vw,34px)/1.15 Georgia,serif;color:#fff;overflow-wrap:anywhere}
-.rs-hero time{font:500 clamp(31px,9vw,44px)/1.15 system-ui;letter-spacing:-.04em;color:var(--rs)}
+.rs-caption{grid-column:2;font:500 13px/1.35 system-ui;color:#cedeef;align-self:end}
+.rs-caption bdi{color:#c3d0e5;overflow-wrap:anywhere;max-width:100%;font-weight:400}
+.rs-hero{grid-column:2;align-self:start}
+.rs-hero strong{font:500 26px/1.2 Georgia,serif;color:#fff;overflow-wrap:anywhere}
+.rs-hero time{font:600 27px/1.2 system-ui;font-variant-numeric:tabular-nums;color:var(--rs)}
+@container (max-width:325px){
+ .rs-dial>.rs-sky{grid-template-columns:40px minmax(0,1fr) 10px;column-gap:9px;padding:12px}
+ .rs-caption{font-size:12px}
+ .rs-hero strong,.rs-hero time{font-size:23px}
+}
 .rs-meter{height:20px;display:flex;gap:3px;align-items:center;justify-content:space-between;color:var(--rs);opacity:.74}
 .rs-meter i{width:2px;height:var(--h);border-radius:4px;background:currentColor}
 @media(prefers-reduced-motion:no-preference){
@@ -316,11 +328,13 @@
 
 /* Listener view. Keep the programme and its controls in the studio. */
 .rs-live-player [data-index]:empty{display:none}
-.radio-listener .rs-live-player{
- padding:0;overflow:hidden;
- background:linear-gradient(180deg,#07112bab,#0c192ed4 41%,#0c192e95 62%,#101d34 96%),url('../wallpapers/madinah/night-phone-v1.webp') center 55%/cover
+.radio-listener .rs-live-player{padding:0;overflow:hidden;background:#0e1b31}
+.rs-panorama{
+ aspect-ratio:1.75;
+ background:linear-gradient(180deg,#0b2044,transparent 14%,transparent 79%,#0e1b31 100%),url('../wallpapers/madinah/night-v1.webp') center 87%/cover
 }
-.rs-live-player .rs-song{margin:0;padding:28px 18px 21px;flex-direction:column;gap:21px}
+.rs-live-player .rs-song{margin:0;padding:0 18px 20px;flex-direction:column;gap:14px}
+.rs-live-player .rs-song .rs-meter{order:-1}
 .rs-live-player .rs-song>div{max-width:100%}
 .rs-live-player .rs-song [data-title]{display:block;font:500 clamp(26px,7vw,34px)/1.35 Georgia,serif;text-shadow:0 2px 6px #030817}
 .rs-live-player .rs-song [data-artist]{color:#e1e9f4;font-size:15px;margin-top:5px;text-shadow:0 1px 5px #030817}
@@ -389,3 +403,71 @@
 .rb-audience:not([hidden]){display:flex;align-items:center;gap:7px;color:#c5d2e7;font-size:13px;font-weight:500;line-height:1.45}
 .rb-audience svg{width:16px;height:16px;fill:none;stroke:#f3d9a8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rb-audience bdi{font-variant-numeric:tabular-nums;font-weight:700;color:#f3d9a8}
+
+/* Studio: monitor and chat first. Keep setup controls out of the live transport. */
+.radio-preview:has(.rs-studio) .radio-subtitle,.rs-studio .radio-host-heading>strong{display:none}
+.rs-studio .rs-broadcast{grid-template-columns:minmax(0,1fr);gap:16px;padding:0;border:0;background:none}
+.rs-studio .rb-deck,.rs-studio .rb-chat{min-width:0;border:1px solid #97b5e13d;border-radius:22px;box-shadow:0 6px 16px #02081529}
+.rs-studio .rb-deck{display:grid;gap:10px;padding:13px 16px;background:linear-gradient(125deg,#243851,#101d32 86%);border-color:#e4c78b61}
+.rs-studio .rb-deck .rb-head{padding:0}
+.rs-studio .on-air .rb-deck,.rs-studio .rs-broadcast:not(.on-air)>.rs-stream{
+ background:linear-gradient(180deg,#0d1930,#0b2044 66px,#0e1b31 180px);overflow:hidden
+}
+.rs-studio .rs-stream{display:flex;flex-direction:column;min-width:0}
+.rs-studio .rs-panorama{margin-inline:-16px;flex:none}
+.rs-studio .rs-station-brand{order:-2;margin-bottom:8px}
+.rs-studio .rs-stream .rs-meter{order:-1;width:100%;height:22px;gap:2px;color:#f5d399;opacity:1;margin:0 auto}
+.rs-studio .rs-stream .rs-panorama{order:-2}
+.rs-studio .rs-stream .rs-meter i{box-shadow:0 0 6px #ffdc9138}
+.rs-studio .rs-song{margin:10px 0}
+.rs-studio .rs-song [data-title]{display:block;font:500 24px/1.24 Georgia,serif}
+.rs-studio .rs-song [data-artist]{font-size:14px;color:#c5d5ec;margin-top:4px}
+.rs-studio .rs-song [data-skip] svg{background:#1b2b44;border-color:#ecd09769}
+.rs-studio .rs-song .rs-play{background:linear-gradient(145deg,#ffe6b4,#e8c081);box-shadow:0 3px 14px #ebbf7521}
+.rs-studio .rs-stream [data-upcoming]{margin:3px 0 0;text-align:center;color:#c9d6ec}
+.rs-studio .rs-list{padding:5px 8px 8px}
+.rs-studio .rs-list button{min-height:44px;padding:5px 10px 0;grid-template-columns:54px minmax(0,1fr) 32px;border-radius:13px 13px 0 0}
+.rs-studio .rs-list button.is-next{box-shadow:none;background:#d7ad6118}
+.rs-studio .rs-list button>span{font-size:16px}
+.rs-studio .rs-list button>time{font-size:14px}
+.rs-studio .rs-list select[data-muezzin]{min-width:0;margin:0;color:#c3d4ed;background-color:#121e33;padding:3px 6px 6px;border:0;border-inline-end:12px solid transparent;border-radius:0 0 13px 13px;cursor:pointer}
+.rs-studio .rs-list .is-next+select[data-muezzin]{background-color:#d7ad6118;color:#f4dcaf}
+.rs-studio .rs-list select[data-muezzin] option{color:#eef2fa;background:#121e33}
+.rs-studio .rs-list select[data-muezzin]+button{margin-top:4px}
+.rs-studio .rs-list select[data-muezzin]+button:not(.is-next){box-shadow:0 -1px #dce5fe1c}
+
+.rs-studio .rb-chat{background:#121f34;padding:0 14px}
+.rs-studio .rb-chat[open]{padding-bottom:14px}
+.rs-studio .rb-chat>summary{min-height:54px;margin:0;padding:0 2px;font-size:17px;border-radius:0}
+.rs-studio .rb-chat[open]>summary{margin-bottom:10px;border-bottom:1px solid #abc8f126}
+.rs-studio .rb-chat .rb-tools button{margin:0 0 6px}
+.rs-studio .rb-voice{container-type:inline-size}
+.rs-studio .rb-voice .rb-ident{background:#121e30;border-color:#94afda33;padding:12px 14px;gap:12px}
+.rs-studio .rb-ident b{font-size:15px;line-height:1.35}
+@container (min-width:330px){
+ .rs-studio .rb-voice .rb-ident{grid-template-columns:minmax(0,1fr) minmax(110px,40%)}
+ .rs-studio .rb-voice .rb-ident button{font-size:13px;padding:6px;line-height:1.28}
+}
+.rs-studio .rb-unavailable{padding-inline:6px}
+.rs-studio .rb-timing{align-items:center}
+.radio-preview>[data-host-play]{display:block;margin:10px auto;min-height:44px;background:transparent;color:var(--gold,#efdaaf);border:0;font:inherit;cursor:pointer}
+.rs-studio .rb-timing:has([data-left][hidden]),.rs-studio.rs-speaking .rs-stream{display:none}
+.rs-studio .rb-deck .rs-stream{border:0;border-radius:0;padding:0;background:none}
+.rs-studio .on-air .rs-station-brand,.rs-studio .on-air .rs-stream progress+small:not([data-upcoming]){display:none}
+.rs-studio .rs-stream progress{margin:6px 0;height:3px}
+.rs-studio .rs-credit{font-size:13px;margin:0}
+.rs-studio .rs-credit summary{padding:7px 0}
+.rs-studio .rb-studio{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:0;border:0}
+.rs-studio .rb-plan,.rs-studio .rs-voice-setting{border:1px solid #bbd0ea30;border-radius:16px;background:#0d192c;min-width:0}
+.rs-studio :is(.rb-plan,.rs-voice-setting)>summary{color:#edd8ad;font-size:15px;line-height:20px;cursor:pointer;padding:14px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rs-studio :is(.rb-plan,.rs-voice-setting)>summary::-webkit-details-marker{display:none}
+.rs-studio :is(.rb-plan,.rs-voice-setting)>summary:after{content:"";flex:none;width:8px;height:8px;margin-inline-end:6px;border:solid #d2bf98;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.rs-studio :is(.rb-plan,.rs-voice-setting)[open]>summary:after{transform:rotate(225deg)}
+.rs-studio .rb-options{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 10px 12px}
+.rs-studio .rb-song{flex-wrap:wrap}
+.rs-studio .rb-song button{min-width:0}
+.rs-studio .radio-host{border-radius:0 0 16px 16px;border:0;padding:0 12px 12px;background:none}
+.rs-studio .radio-host-heading{justify-content:flex-end}
+.rs-studio .rs-broadcast.on-air .rb-action{background:none;border:1px solid #df989340;font-size:14px;min-height:44px}
+.radio-private .rb-recover{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.radio-private .rb-recover a{color:var(--gold,#efdaaf);padding-block:12px}

@@ -67,6 +67,8 @@ try{
  const initial=wait();
  const dispose=mountLiveQuiz(root,{request,player:one,staff:()=>true,watch:()=>()=>{}});
  await initial;
+ assert.equal(root.querySelector('[data-host-voice]'),null);
+ assert.ok(root.querySelector('[data-host-play]'));
  const start=root.querySelector('[data-control]');
  assert.equal(start.disabled,false,'idle without a timer must allow staff to start');
  assert.equal(root.querySelector('progress').value,0);

@@ -1,4 +1,7 @@
 export default Object.freeze({
+  "teamUi.rbSettings": "إعدادات البث",
+  "teamUi.rbCheck": "تعذّر التحقق من صلاحية دخول الاستوديو حاليًا. يمكنك الاستماع إلى البث المباشر.",
+  "teamUi.rbRetry": "إعادة المحاولة",
   "teamUi.studioAudience": "يستمع الآن",
   "teamUi.studioChat": "دردشة البث",
   "teamUi.studioPhrases": "عبارات سريعة",

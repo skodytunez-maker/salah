@@ -5,17 +5,24 @@ class Events{
  listeners=new Map();addEventListener(k,f){if(!this.listeners.has(k))this.listeners.set(k,new Set());this.listeners.get(k).add(f)}removeEventListener(k,f){this.listeners.get(k)?.delete(f)}emit(k,e={}){for(const fn of [...this.listeners.get(k)||[]])fn(e)}
 }
 const classes=()=>({add(){},remove(){}});
-function harness({allow=()=>true,reduced=false,preview=false}={}){
+function harness({allow=()=>true,reduced=false,preview=false,travelScale}={}){
  let time=0,selection='';const frames=new Map(),timers=new Map(),moves=[],animations=[],ghosts=[];let seq=0;
  const win=new Events();Object.assign(win,{getSelection:()=>({toString:()=>selection}),matchMedia:()=>({matches:reduced}),requestAnimationFrame:f=>{frames.set(++seq,f);return seq},cancelAnimationFrame:id=>frames.delete(id),setTimeout:f=>{timers.set(++seq,f);return seq},clearTimeout:id=>timers.delete(id)});
  const doc=new Events();doc.documentElement={classList:classes()};
  const node=new Events();Object.assign(node,{ownerDocument:doc,isConnected:true,style:{removeProperty(k){delete this[k]}},classList:classes(),getBoundingClientRect:()=>({left:16,top:140,width:360}),setPointerCapture(){},releasePointerCapture(){},parentNode:{append(){}},animate(keyframes,options){const a={keyframes,options,cancel(){this.cancelled=true}};animations.push(a);return a}});
- const dispose=bindSwipeMotion(node,{win,now:()=>time,canMove:allow,reduced:()=>reduced,commit:d=>moves.push(d),preview:preview?direction=>{const g={dataset:{},classList:classes(),style:{},setAttribute(){},querySelectorAll:()=>[],remove(){this.removed=true},animate:node.animate};ghosts.push(g);return g}:undefined});
+ const dispose=bindSwipeMotion(node,{win,travelScale,now:()=>time,canMove:allow,reduced:()=>reduced,commit:d=>moves.push(d),preview:preview?direction=>{const g={dataset:{},classList:classes(),style:{},setAttribute(){},querySelectorAll:()=>[],remove(){this.removed=true},animate:node.animate};ghosts.push(g);return g}:undefined});
  const pointer=(x,y=100,extra={})=>({clientX:x,clientY:y,pointerId:1,pointerType:'touch',isPrimary:true,button:0,target:{closest:()=>null},preventDefault(){},...extra});
  return{node,win,doc,moves,frames,timers,animations,ghosts,dispose,selection:t=>selection=t,emit:(type,x,y,extra)=>node.emit(type,pointer(x,y,extra)),time:n=>time=n,paint(){for(const[id,f]of [...frames]){frames.delete(id);f()}},complete(){animations.findLast(a=>a.onfinish)?.onfinish()},click(){let blocked=false;node.emit('click',{isTrusted:true,preventDefault(){blocked=true},stopImmediatePropagation(){}});return blocked}};
 }
 // Drag is interactive, frame-coalesced, and does not navigate until the release settles.
 let h=harness({preview:true});h.emit('pointerdown',220);h.time(40);h.emit('pointermove',170);h.time(80);h.emit('pointermove',100);assert.equal(h.frames.size,1);h.paint();assert.match(h.node.style.transform,/-120px/);assert.match(h.ghosts[0].style.transform,/240px/);assert.deepEqual(h.moves,[]);h.time(90);h.emit('pointerup',100);assert.deepEqual(h.moves,[]);assert.equal(h.click(),true);h.node.emit('click',{isTrusted:false,preventDefault(){assert.fail('Internal navigation click must stay available')},stopImmediatePropagation(){}});h.complete();assert.deepEqual(h.moves,[-1]);assert.equal(h.node.style.transform,undefined);assert.equal(h.ghosts[0].removed,true);assert.equal(h.timers.size,0);h.dispose();
+// Keep a fixed private screen on stage when its parent is not mounted.
+for(const end of ['pointerup','pointercancel']){
+ h=harness({travelScale:()=>.15});h.emit('pointerdown',0);h.time(180);h.emit('pointermove',360);h.paint();
+ assert.match(h.node.style.transform,/54px/);h.emit(end,360);
+ assert.equal(h.animations.at(-1).keyframes[1].transform,'translate3d(0px,0,0)');
+ h.complete();assert.deepEqual(h.moves,end==='pointerup'?[1]:[]);assert.equal(h.node.style.transform,undefined);h.dispose();
+}
 // A slow short drag cancels. A deliberate fast flick of 40px completes.
 h=harness();h.emit('pointerdown',220);h.time(250);h.emit('pointermove',180);h.paint();h.time(400);h.emit('pointerup',180);h.complete();assert.deepEqual(h.moves,[]);assert.equal(h.node.style.transform,undefined);h.time(1000);h.emit('pointerdown',220);h.time(1040);h.emit('pointermove',180);h.paint();h.time(1050);h.emit('pointerup',180);h.complete();assert.deepEqual(h.moves,[-1]);h.dispose();
 // Reversing the finger back near the start cancels; an unavailable previous card resists.

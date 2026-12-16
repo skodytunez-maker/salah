@@ -6,7 +6,7 @@ export function swipeDecision({dx,dy,width,velocity=0,minDistance=64,maxDistance
  if(Math.abs(dx)>=distance||(Math.abs(dx)>=flingDistance&&Math.abs(velocity)>=flingVelocity&&Math.sign(velocity)===Math.sign(dx)))return Math.sign(dx);
  return 0;
 }
-export function bindSwipeMotion(target,{surface=()=>target,canStart=()=>true,canMove=()=>true,commit,preview,onSuppress=()=>{},reduced=()=>false,win=window,now=()=>performance.now(),ignoreControls=true,swipeThreshold={}}={}){
+export function bindSwipeMotion(target,{surface=()=>target,canStart=()=>true,canMove=()=>true,commit,preview,onSuppress=()=>{},reduced=()=>false,win=window,now=()=>performance.now(),ignoreControls=true,swipeThreshold={},travelScale=()=>1}={}){
  let epoch=0,gesture=null,frame=0,settling=false,timer=0,animation=null,ghost=null,suppressUntil=0,disposed=false,painted=null;
  const listeners=[];
  const listen=(node,type,fn,options)=>{node.addEventListener(type,fn,options);listeners.push(()=>node.removeEventListener(type,fn,options));};
@@ -22,7 +22,7 @@ export function bindSwipeMotion(target,{surface=()=>target,canStart=()=>true,can
  }
  function draw(){frame=0;if(!gesture||!gesture.locked)return;const g=gesture;
   const direction=Math.sign(g.dx),allowed=canMove(direction);
-  const x=allowed?g.dx:g.dx*.16;
+  const x=g.scale*(allowed?g.dx:g.dx*.16);
   painted=g.node;painted.classList.add('swipe-moving');target.ownerDocument?.documentElement?.classList.add('swipe-in-progress');
   painted.style.transform='translate3d('+x+'px,0,0)';
   if(preview&&allowed&&direction&&ghost?.dataset.direction!==String(direction)){
@@ -37,7 +37,7 @@ export function bindSwipeMotion(target,{surface=()=>target,canStart=()=>true,can
   try{target.releasePointerCapture?.(g.id)}catch{}
   if(!g.locked){clear();return;}
   suppress();settling=true;
-  const from=g.dx*(canMove(Math.sign(g.dx))?1:.16),to=direction?direction*g.width:0;
+  const from=g.scale*g.dx*(canMove(Math.sign(g.dx))?1:.16),to=direction&&g.scale===1?direction*g.width:0;
   const expectedEpoch=epoch;
   const complete=()=>{if(disposed||epoch!==expectedEpoch)return;clear();if(direction&&g.node.isConnected!==false)commit(direction);};
   if(reducedMotion()||!g.node.animate){complete();return;}
@@ -53,7 +53,7 @@ export function bindSwipeMotion(target,{surface=()=>target,canStart=()=>true,can
   if(gesture){cancel();return;}
   if(disposed||e.isPrimary===false||e.button>0||e.pointerType==='mouse'||(ignoreControls&&e.target.closest?.(controls))||!canStart(e)||win.getSelection?.()?.toString())return;
   const node=surface();if(!node)return;const rect=node.getBoundingClientRect();
-  gesture={id:e.pointerId,node,rect,width:Math.max(1,rect.width),x:e.clientX,y:e.clientY,dx:0,dy:0,locked:false,lastX:e.clientX,lastTime:now(),velocity:0};
+  gesture={id:e.pointerId,node,rect,scale:travelScale(node),width:Math.max(1,rect.width),x:e.clientX,y:e.clientY,dx:0,dy:0,locked:false,lastX:e.clientX,lastTime:now(),velocity:0};
  });
  function update(e){
   const g=gesture;if(!g||g.id!==e.pointerId)return false;

@@ -10,7 +10,10 @@ let tick,online=true,allowed=true,begin=true;
 Object.defineProperty(win.navigator,'onLine',{get:()=>online});
 const set=win.setInterval.bind(win),clear=win.clearInterval.bind(win);
 win.setInterval=fn=>{tick=fn;return 101;};win.clearInterval=()=>{};
-const session={type:'auto'};
+const session=Object.assign(new win.EventTarget(),{type:'auto'});
+Object.defineProperty(doc,'hasFocus',{value:()=>true});
+const commands=new Map(),media={setActionHandler:(name,fn)=>commands.set(name,fn)};
+Object.defineProperty(win.navigator,'mediaSession',{value:media});
 Object.defineProperty(win.navigator,'standalone',{value:true});
 Object.defineProperty(win.navigator,'audioSession',{value:session});
 const hide=value=>{
@@ -24,8 +27,8 @@ const track=n=>({title:'Surah '+n,kind:'quran',duration:55,src:'https://example.
 const initial=[track(1),track(2),track(3),track(4)];
 initial[0].urls=[initial[0].src,'https://example.test/verse-2'];
 const plays=[],el=s=>doc.querySelector(s);
-const audio={duration:30,currentTime:0,pause(){},removeAttribute(){},load(){this.currentTime=0;},
- play(){plays.push(this.src);if(begin)this.onplaying();return Promise.resolve();}};
+const audio={duration:30,currentTime:0,pause(){this.paused=true;this.onpause?.();},removeAttribute(){},load(){this.currentTime=0;},
+ play(){this.paused=false;plays.push(this.src);if(begin)this.onplaying();return Promise.resolve();}};
 const radio=mountRadioStation(el('main'),{initial,listener:true,host:{voice:()=>'warm',stop(){}},
  allowed:()=>allowed,readClock:()=>clock,now:()=>t,createAudio:()=>audio});
 const stream=el('[data-track=stream]'),status=el('.rs-status');
@@ -73,6 +76,23 @@ try{
  for(let i=0;i<3;i++)audio.onerror();
  assert.equal(plays.length,count+3);assert.ok(!started());
  radio.setProgram(initial);stream.click();audio.onerror({name:'NotAllowedError'});assert.ok(!started());
+ begin=true;radio.setProgram(initial);stream.click();
+ const first=plays.length;
+ audio.currentTime=9.25;hide(true);audio.pause();
+ assert.equal(audio.currentTime,9.25,'A lock interruption must not unload the verse');
+ assert.equal(plays.length,first,'Never loop play() while iOS holds the session');
+ hide(false);win.dispatchEvent(new win.Event('focus'));await Promise.resolve();
+ assert.equal(plays.length,first+1);assert.equal(audio.currentTime,9.25);assert.equal(audio.src,initial[0].src);
+ assert.equal(media.playbackState,'playing');
+ hide(true);commands.get('pause')();hide(false);await Promise.resolve();
+ assert.equal(plays.length,first+1,'Deliberate Control Center pause wins on return');assert(!started());
+ commands.get('play')();assert.equal(plays.length,first+2);assert.equal(audio.currentTime,9.25);
+ const state=value=>{session.state=value;session.dispatchEvent(new win.Event('statechange'));};
+ hide(true);state('interrupted');audio.pause();state('active');await Promise.resolve();
+ assert.equal(plays.length,first+3,'Confirmed session recovery resumes while locked');
+ state('interrupted');audio.pause();state('active');claimPlayback({});await Promise.resolve();
+ assert.equal(plays.length,first+3,'Another player takes precedence over pending recovery');
+ assert.equal(media.metadata,null);delete session.state;hide(false);
  stream.click();drop();const before=plays.length;radio.dispose();recover();assert.equal(plays.length,before);
  assert.equal(session.type,'auto');
  console.log('PASS radio offline, exact verse and offset, bounded retry, local adhan, stale events, focus, stop, tabs, permission and disposal');

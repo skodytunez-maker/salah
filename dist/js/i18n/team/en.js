@@ -1,4 +1,7 @@
 export default Object.freeze({
+  "teamUi.rbSettings": "Broadcast settings",
+  "teamUi.rbCheck": "We couldn’t verify studio access yet. You can still listen live.",
+  "teamUi.rbRetry": "Try again",
   "teamUi.studioAudience": "Listening now",
   "teamUi.studioChat": "Live chat",
   "teamUi.studioPhrases": "Quick phrases",

@@ -102,8 +102,14 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  phrases.hidden=form.hidden=true;
  chat.append(summary,toolbar,feed,phrases,form);
  if(staff)chat.append(restricted);
- root.append(voice,queue,chat,note,media);panel.append(root);
- if(header)header.after(audience);else root.prepend(audience);
+ const unavailable=el('small','','rb-unavailable');
+ unavailable.hidden=true;
+ root.append(voice,queue,chat,note,media);
+ if(staff)root.append(unavailable);
+ const controls=staff&&panel.querySelector('.rb-action,.rb-plan');
+ if(controls)controls.before(root);else panel.append(root);
+ const timing=staff&&panel.querySelector('.rb-timing');
+ if(timing)timing.prepend(audience);else if(header)header.after(audience);else root.prepend(audience);
  let lastIdent=0,identPhase='idle',localIdent=0,finishedIdent=0;
  let current=null,dead=false,busy=false,poll=null,session=null,mic=null,resume=false,silent=false;
  let lastOk=Date.now(),generation=0,unregister=null,attached=false,locked=false,signature='',chatSignature='',asked=false;
@@ -232,9 +238,10 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
      trigger.dataset.ident='';
      cue.append(label,trigger);voice.append(cue);
     }
-    if(!s.media)voice.append(el('small',tr('Unavailable')));
-    else if(!s.room)voice.append(button('Mic',()=>act('mic'),"rb-primary"),el('small',tr('Public')));
-    else voice.append(button('Close',()=>{
+    unavailable.hidden=!!s.media;
+    unavailable.textContent=s.media?'':tr('Unavailable');
+    if(s.media&&!s.room)voice.append(button('Mic',()=>act('mic'),"rb-primary"),el('small',tr('Public')));
+    else if(s.media)voice.append(button('Close',()=>{
      if(s.host){leave(true);return;}
      void act('close');
     },'rb-danger'));
@@ -313,7 +320,8 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  async function sync(){
   if(!valid()){
    if(session||mic||asked||attached)leave(false);
-   if(!dead&&doc.hidden&&allowed()&&root.isConnected&&Date.now()-lastPulse>=12000){
+   // A live listener can keep hearing the stream in Programme or Quiz.
+   if(!dead&&allowed()&&root.isConnected&&Date.now()-lastPulse>=12000){
     const was=reported;
     if(sample()||was)pulse(reported);
    }
@@ -325,7 +333,7 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
   try{
    const state=await api(staff?'desk':'view',{audible:sample()},task.signal);
    if(task.signal.aborted||!valid())return;
-   apply(state);
+   apply(state);lastPulse=0;
    if(state.room&&!silent&&!session&&station.listening())void act('listen');
   }catch{audience.hidden=true;if(!dead&&!busy)note.textContent=tr('Error');}
   finally{win.clearTimeout(timeout);if(task===poll)poll=null;}

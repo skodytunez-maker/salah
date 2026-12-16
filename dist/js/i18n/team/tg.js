@@ -1,5 +1,8 @@
 // Interface labels only; Quran content, reciter names and protected team access stay unchanged.
 export default Object.freeze({
+  "teamUi.rbSettings": "Танзимоти пахш",
+  "teamUi.rbCheck": "Ҳоло дастрасӣ ба студияро санҷида натавонистем. Шумо метавонед пахши мустақимро гӯш кунед.",
+  "teamUi.rbRetry": "Санҷиши дубора",
   "teamUi.studioAudience": "Ҳоло гӯш мекунанд",
   "teamUi.studioChat": "Чати эфир",
   "teamUi.studioPhrases": "Ибораҳои зуд",

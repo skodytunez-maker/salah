@@ -1,4 +1,5 @@
 import{ownerErrorLeaf,uiNumberSet,ownerMessage,ownerLeaf,ownerText,ownerMarkup,ownerError,ownerHeading,ownerDate,ownerDateLeaf,ownerPaint,watchOwnerUi,stopOwnerUi,uiMessage,uiLeaf,uiSet,uiRaw,uiAttrs,uiAttribute,uiAttributeAttrs,t,getLocale}from './owner-i18n.js';
+import{openRankMessage}from './support.js';
 import{mountOwnerReturnCampaign}from './owner-return.js';
 import{mountOwnerVisitors}from './owner-visitors.js';
 import{mountOwnerCurrentActivity}from './owner-current-activity.js';
@@ -110,7 +111,18 @@ export async function showAdmin(app,options={}){
  const rankPreview=listenerId?ownerUserCardPreview(competitionProfilePreview(listenerId)):'';
  let privateProfile={};
  const profileDetail=createOwnerUserDetail({isActive:active,onChange:state=>{privateProfile=state;renderCard();}});
- const renderCard=()=>{if(!selectedUser)return;const focused=document.activeElement?.id==='owner-user-name',markup=listenerId&&!privateProfile.details&&!privateProfile.error?rankPreview:ownerUserCard(selectedUser,listenerId?{...privateProfile,loading:false}:privateProfile);if(card.innerHTML!==markup){const top=card.scrollTop;ownerPaint(card,markup);bindOwnerNotificationInfo(card);bindOwnerAwardHistory(card,privateProfile.details?.awards);if(focused)card.querySelector('#owner-user-name').focus({preventScroll:true});card.scrollTop=top;}};
+ const bindRankMessage=()=>{
+  if(!listenerId)return;
+  const write=card.querySelector('.owner-user-write'),recipient=selectedUser.id;
+  if(!write)return;
+  write.href='#support?owner=1';
+  write.onclick=event=>{
+   event.preventDefault();
+   if(!active()||returningToRank||location.hash!==entryHash||selectedUser?.id!==recipient||!ownerVerified())return;
+   if(!openRankMessage(app,recipient))uiSet(cardStatus,'supportUi.openFailed','Не удалось открыть обращения.');
+  };
+ };
+ const renderCard=()=>{if(!selectedUser)return;const focused=document.activeElement?.id==='owner-user-name',markup=listenerId&&!privateProfile.details&&!privateProfile.error?rankPreview:ownerUserCard(selectedUser,listenerId?{...privateProfile,loading:false}:privateProfile);if(card.innerHTML!==markup){const top=card.scrollTop;ownerPaint(card,markup);bindOwnerNotificationInfo(card);bindOwnerAwardHistory(card,privateProfile.details?.awards);bindRankMessage();if(focused)card.querySelector('#owner-user-name').focus({preventScroll:true});card.scrollTop=top;}};
  let listPosition=null;
  const closeCard=()=>{const previous=selectedUser?.id;profileDetail.reset();privateProfile={};selectedUser=null;detail.hidden=true;ownerPaint(card,'');uiRaw(cardStatus,'');app.classList.remove('owner-profile-open');document.body?.classList.remove('owner-profile-page');app.querySelector('#owner-users-list').hidden=false;if(profileOpener?.isConnected!==false&&profileOpener?.focus)profileOpener.focus({preventScroll:true});else Array.from(app.querySelectorAll('[data-user]')).find(button=>button.dataset.user===previous)?.focus({preventScroll:true});profileOpener=null;if(listPosition)window.scrollTo?.({...listPosition,behavior:'instant'});};
  const cardHistory=createOwnerCardHistory({dismiss:closeCard,isActive:active,win:window,profileUrl:href=>href.split('#')[0]+'#admin?view=profile',onRoute:()=>window.dispatchEvent?.(new Event('salah:route-history'))});

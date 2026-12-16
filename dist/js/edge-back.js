@@ -30,6 +30,8 @@ export function initEdgeBack(app,{reduced=()=>false,win=window,doc=document}={})
  const update=()=>{for(const item of edges){const{edge,resolve,direction}=item,hidden=blocked()||!resolve();if(edge.hidden!==hidden)edge.hidden=hidden;
   if(hidden){item.disposeMotion?.();item.disposeMotion=null;continue;}
   if(!item.disposeMotion){let action=null;item.disposeMotion=bindSwipeMotion(edge,{ignoreControls:false,reduced,win,surface,canStart:()=>{action=blocked()?null:resolve();return !!action;},canMove:d=>!blocked()&&d===direction,
+   // A rank profile is fixed over a hidden workspace. Keep it visible until the route changes.
+   travelScale:node=>node.id==='owner-user-detail'&&win.history.state?.salahRankProfileBack?.startsWith?.('#quran?') ? 0.15 : 1,
    commit:()=>{const navigate=action;action=null;if(!blocked())navigate?.();update();}});}
  }};
  const observer=new (doc.defaultView?.MutationObserver||MutationObserver)(update);observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});

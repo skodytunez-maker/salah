@@ -29,11 +29,11 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  const get=s=>panel.querySelector(s);
  panel.className='rs-broadcast';
  panel.innerHTML='<div class="rb-head"><strong data-heading></strong><span data-end hidden>'+teamLeaf('rbUntil')+' <time></time></span></div>'+
-  (staff?'<div class="rb-timing"><span>'+teamLeaf('rbDuration')+'</span><span data-left hidden>'+teamLeaf('rbLeft')+' <bdi dir="ltr"></bdi></span></div>'+
-  '<div class="rb-hours" role="group" '+teamAttr('rbDuration')+'>'+hours.map(h=>'<button type="button" data-hours="'+h+'">'+h+' '+teamLeaf('rbHours')+'</button>').join('')+'</div>'+
+  (staff?'<div class="rb-timing"><span data-left hidden>'+teamLeaf('rbLeft')+' <bdi dir="ltr"></bdi></span></div>'+
+  '<details class="rb-plan" open><summary>'+teamLeaf('rbSettings')+'</summary><div class="rb-options"><small>'+teamLeaf('rbDuration')+'</small><div class="rb-hours" role="group" '+teamAttr('rbDuration')+'>'+hours.map(h=>'<button type="button" data-hours="'+h+'">'+h+' '+teamLeaf('rbHours')+'</button>').join('')+'</div>'+
   items.map((item,i)=>'<div class="rb-song"><button type="button" data-rs-preview="'+i+'" aria-pressed="false" '+teamAttr('rbPreview')+'><i class="rs-play"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5L20 12 8 19Z"/></svg></i><span><bdi dir="rtl" lang="ar"></bdi><small>'+teamLeaf('rbPreview')+'</small></span></button>'+
    '<label><input type="checkbox" data-vocal-id="'+i+'">'+teamLeaf('rbInclude')+'</label></div>').join('')+
-  '<button class="rb-action" type="button" data-broadcast></button>':'')+
+  '</div></details><button class="rb-action" type="button" data-broadcast></button>':'')+
   '<label class="rb-alerts"><input type="checkbox" data-alerts>'+teamLeaf('rbAlerts')+'</label>'+
   '<small data-alert-status role="status"></small><small data-rb-status role="status"></small>';
  const stationPanel=root.querySelector('.radio-station');
@@ -41,12 +41,23 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  if(staff)stationPanel.prepend(panel);else stationPanel.querySelector('.rs-stream').after(panel);
  const button=get('[data-broadcast]'),alerts=get('[data-alerts]'),status=get('[data-rb-status]');
  const alertsNotice=get('[data-alert-status]');
- const footer=!staff&&doc.createElement('div');
- if(footer){
-  footer.className='rb-listener-alerts';
-  footer.append(get('.rb-alerts'),alertsNotice);
-  root.append(footer);
- }
+ const plan=get('.rb-plan'),player=staff&&stationPanel.querySelector('.rs-stream');
+ const footer=doc.createElement('div');
+ footer.className='rb-listener-alerts';
+ footer.append(get('.rb-alerts'),alertsNotice);
+ if(staff){
+  const deck=doc.createElement('div');
+  deck.className='rb-deck';
+  deck.append(get('.rb-head'),get('.rb-timing'));
+  panel.prepend(deck);
+  if(player){
+   button.after(player);
+   const credit=player.querySelector('.rs-credit');
+   if(credit)get('.rb-options').append(credit);
+  }
+  plan.before(status);
+  stationPanel.append(footer);
+ }else root.append(footer);
  let studio=null,live=null,closed=false,pending=false,controller,expiry,deadline=0,known=false,startError=null;
  const valid=()=>!closed&&allowed();
  const snapshot=()=>({hours:duration,vocals:[...selected]});
@@ -66,6 +77,16 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  }
  function draw(){
   get('[data-heading]').innerHTML=staff?teamLeaf('rbTitle'):live?uiLeaf('quranUi.broadcastLive'):teamLeaf(known?'rbLocal':'opening');
+  if(staff&&panel.classList.contains('on-air')!==!!live){
+   plan.open=!live;
+   if(live){
+    if(player)get('.rb-deck').append(player);
+    plan.before(button);
+   }else{
+    plan.after(button);
+    if(player)button.after(player);
+   }
+  }
   panel.classList.toggle('on-air',!!live);
   get('[data-end]').hidden=!live;
   if(live)get('time').textContent=new Date(live.endsAt).toLocaleString(doc.documentElement.lang||'ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -180,7 +201,13 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request
  const timer=win.setInterval(check,30000);
  return {dispose(){
   closed=true;studio?.dispose();controller?.abort();alertTask?.abort();win.clearInterval(clock);win.clearInterval(timer);win.clearTimeout(expiry);
-  doc.removeEventListener('visibilitychange',check);win.removeEventListener('online',check);if(footer)footer.remove();panel.remove();
+  doc.removeEventListener('visibilitychange',check);win.removeEventListener('online',check);footer.remove();
+  if(player){
+   const credit=get('.rs-credit');
+   if(credit)player.append(credit);
+   panel.after(player);
+  }
+  panel.remove();
  }};
 }
 

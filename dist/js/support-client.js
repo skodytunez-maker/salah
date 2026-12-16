@@ -25,7 +25,7 @@ function supportErrorMessage(error){
  return uiMessage('supportUi.failed');
 }
 export function supportError(error){const message=supportErrorMessage(error);return t(message.key,message.params);}
-export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref='#account',createDiagnostics,preparePhoto,recipientId=null,initialThreadId=null,enableNotifications,setTeamVisibility,loadSupportAvatar,loadOwnerUsers,onOpenProfile,resumeThread=null,groupConversations=false}={}){
+export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref='#account',createDiagnostics,preparePhoto,recipientId=null,recipientActor=null,onRecipientBack,initialThreadId=null,enableNotifications,setTeamVisibility,loadSupportAvatar,loadOwnerUsers,onOpenProfile,resumeThread=null,groupConversations=false}={}){
  const grouped=app==='salah'&&groupConversations&&!!root.ownerDocument;let historyBefore=null,historyAround=null,listScroll=0;
  let emojiCleanup=null,chatView=null,inboxAvatars=null,inboxActions=null,userDirectory=null,openingConversation=null,threadPollBusy=false;const mutationAttempts=new Map();
  let view=null,disposed=false,revision=0,accountId=null,rows=[],filter=app,before=null,more=false,thread=null,threadData=null,draft={subject:'',body:'',id:null,diagnostics:'',photo:null},reply={body:'',id:null},locked=false,diagnostics=null,photoBusy=false,photoRevision=0,recipient=null;
@@ -66,7 +66,10 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
  const requests=new Set(),replyDrafts=new Map(),fieldPrefix='support-'+app+'-'+(owner?'owner':'user');
  // Native iPhone edge Back must consume the open conversation before the route.
  // Only an opaque marker is persisted; account IDs, messages and drafts stay in memory.
- const chatHistory=grouped?createOwnerCardHistory({win:root.ownerDocument.defaultView,key:'salahSupportConversation',isActive:()=>!disposed&&root.isConnected,dismiss:returnToInbox}):null;
+ // A conversation opened directly from a profile uses the route itself as its Back step.
+ const fromProfile=grouped&&owner&&recipientId&&recipientActor&&typeof onRecipientBack==='function';
+ const backLabelKey=fromProfile?'common.back':'supportUi.allRequests';
+ const chatHistory=grouped&&!fromProfile?createOwnerCardHistory({win:root.ownerDocument.defaultView,key:'salahSupportConversation',isActive:()=>!disposed&&root.isConnected,dismiss:returnToInbox}):null;
  let returningToInbox=false;
  function returnToInbox(){if(disposed)return;const startingConversation=owner&&view==='new';revision++;historyBefore=historyAround=null;returningToInbox=true;try{listView();}finally{returningToInbox=false;}globalThis.window?.scrollTo?.({top:listScroll,behavior:'instant'});if(startingConversation)void loadList();}
  const live=id=>!disposed&&root.isConnected&&id===revision;
@@ -131,7 +134,7 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
    if(!data||data.id!==target||typeof data.nickname!=='string')throw Error();
    recipient=data;draft.subject=t('supportUi.defaultSubject',{app:app.toUpperCase()});newView();return true;
   }catch(error){
-   if(live(id)&&!keepDirectory){shell('<button type="button" class="button secondary" data-support-recipient-retry>'+uiLeaf('common.retry')+'</button><button type="button" class="text-button" data-support-back>'+uiLeaf('supportUi.allRequests')+'</button>');notice(supportErrorMessage(error),true);}
+   if(live(id)&&!keepDirectory){shell('<button type="button" class="button secondary" data-support-recipient-retry>'+uiLeaf('common.retry')+'</button><button type="button" class="text-button" data-support-back>'+uiLeaf(backLabelKey)+'</button>');notice(supportErrorMessage(error),true);}
    return false;
   }
  }
@@ -139,9 +142,9 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
   if(owner){
    if(!recipient)return;
    if(grouped){
-    revision++;view='new';root.setAttribute('data-support-view','new');root.parentElement?.classList.add('support-route-chat');thread=threadData=null;chatHistory.open();
+    revision++;view='new';root.setAttribute('data-support-view','new');root.parentElement?.classList.add('support-route-chat');thread=threadData=null;chatHistory?.open();
     const nickname=esc(recipient.nickname),initials=esc(Array.from(recipient.nickname.trim()||'?').slice(0,2).join('').toLocaleUpperCase(getLocale()));
-    const header='<div class="support-actions support-chat-header"><button type="button" class="text-button support-chat-back" data-support-back '+uiAttribute('supportUi.allRequests',{},'aria-label')+'>‹</button><span class="support-inbox-avatar support-person-avatar" data-member-avatar="'+esc(recipient.id)+'" aria-hidden="true">'+initials+'</span><div class="support-chat-person"><strong dir="auto">'+nickname+'</strong></div></div>';
+    const header='<div class="support-actions support-chat-header"><button type="button" class="text-button support-chat-back" data-support-back '+uiAttribute(backLabelKey,{},'aria-label')+'>‹</button><span class="support-inbox-avatar support-person-avatar" data-member-avatar="'+esc(recipient.id)+'" aria-hidden="true">'+initials+'</span><div class="support-chat-person"><strong dir="auto">'+nickname+'</strong></div></div>';
     const form='<form data-support-create data-support-owner-compose><label class="support-owner-topic"><span>'+uiLeaf('supportUi.subject')+'</span><input name="subject" maxlength="120" required dir="auto" value="'+esc(draft.subject)+'"></label><label for="'+fieldPrefix+'-body">'+uiLeaf('supportUi.message')+'</label><textarea id="'+fieldPrefix+'-body" name="body" maxlength="3000" rows="1" dir="auto" required>'+esc(draft.body)+'</textarea><button type="submit" class="button">'+uiLeaf('supportUi.send')+'</button></form>';
     shell(header+'<div class="support-owner-compose-space" aria-hidden="true"></div><div class="support-chat-footer">'+form+'</div>');
     const composeRecipient=recipient,composeActor=accountId;
@@ -171,7 +174,7 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
   if(chatView&&(grouped?threadData?.conversationId===data.conversationId:thread?.id===data.thread.id)&&(thread.status==='closed')===(data.thread.status==='closed')&&typeof data.visibilityVersion==='string'){thread=data.thread;threadData=data;const status=root.querySelector('[data-support-thread-status]');if(status){status.innerHTML=threadStatusKey(thread)?uiLeaf(threadStatusKey(thread)):'';status.dataset.awaiting=String(owner&&thread.awaiting_owner===true);}chatView.render(data);if(reply.replyTo&&!data.messages.some(m=>m.id===reply.replyTo)){reply.replyTo=null;reply.id=null;}paintReplyQuote();globalThis.window?.dispatchEvent?.(new Event('salah:support-status-refresh'));return;}
 
   if(view!=='thread')chatHistory?.open();view='thread';thread=data.thread;threadData=data;reply=replyDrafts.get(thread.id)||{body:'',id:null};replyDrafts.set(thread.id,reply);shell('<div class="support-actions"><button type="button" class="text-button" data-support-back>'+uiLeaf('supportUi.allRequests')+'</button><button type="button" class="text-button" data-support-reload>'+uiLeaf('settingsExtra.update')+'</button>'+((owner&&app==='salah'&&setTeamVisibility)?'<button type="button" class="text-button" data-support-team>'+uiLeaf(thread.team_visible?'supportUi.privateAgain':'supportUi.shareTeam')+'</button>':'')+'</div><h3>'+esc(thread.subject)+'</h3><p class="muted support-note"><span data-support-thread-status data-awaiting="'+Boolean(owner&&thread.awaiting_owner)+'">'+(threadStatusKey(thread)?uiLeaf(threadStatusKey(thread)):'')+'</span>'+' · '+esc(thread.app.toUpperCase())+' '+esc(thread.version)+(owner?' · '+(thread.nickname?esc(thread.nickname):uiLeaf('supportUi.noNickname')):'')+'</p><div class="support-messages">'+data.messages.map(message=>'<article class="support-message'+(message.owner_reply?' is-answer':'')+'"><div><strong>'+(message.owner_reply?uiLeaf('supportUi.supportReply'):owner?(thread.nickname?esc(thread.nickname):uiLeaf('supportUi.user')):uiLeaf('supportUi.you'))+'</strong><time data-support-date datetime="'+esc(message.created_at)+'">'+esc(date(message.created_at))+'</time></div><p>'+messageTextMarkup(message.body)+'</p>'+photoMarkup(data,message.id)+'</article>').join('')+'</div>'+(thread.status==='closed'?closedThreadMarkup(data):'<form data-support-reply>'+(grouped&&preparePhoto?replyPhotoControls:'')+'<label for="'+fieldPrefix+'-reply">'+uiLeaf(owner?'supportUi.replyLabel':'supportUi.addDetails')+'</label><textarea id="'+fieldPrefix+'-reply" name="body" maxlength="3000" rows="4" required>'+esc(reply.body)+'</textarea><button type="submit" class="button">'+uiLeaf(owner?'supportUi.reply':'supportUi.send')+'</button></form>'+(owner?'<button type="button" class="text-button support-close" data-support-close>'+uiLeaf(app==='salah'&&typeof data.visibilityVersion==='string'?'supportConversationUi.end':'supportUi.close')+'</button>':'')));
-  if(app==='salah'&&typeof data.visibilityVersion==='string'&&root.ownerDocument){chatView=mountSupportChatView(root,{data,actorId:accountId,owner,photoMarkup,setSharedTheme:grouped?(theme,signal)=>rpc('support_conversation_theme',{p_app:app,p_thread:data.anchorId||data.thread.id,p_owner:owner,p_theme:theme},{signal}):null,onOpenProfile:owner?onOpenProfile:null,isActive:()=>!disposed&&view==='thread'&&(grouped?threadData?.conversationId===data.conversationId:thread?.id===data.thread.id),onReply:message=>{if(locked||(message.thread_status||thread.status)==='closed')return;reply.replyTo=message.id;reply.id=null;paintReplyQuote();root.querySelector('[data-support-reply] textarea')?.focus({preventScroll:true});},onSource:grouped?(messageId=>{historyBefore=null;historyAround=messageId;void readThread(threadData.anchorId||thread.id).then(ok=>{if(ok)chatView?.jumpToSource(messageId);});}):null,onDelete:(message,scope)=>void mutateChat('delete',scope,message),onClear:(_room,scope)=>void mutateChat('clear',scope),onNotice:(key,alert=false)=>notice(uiMessage(key),alert)});hydrateSupportAvatars();paintReplyQuote();paintReplyPhotos();}
+  if(app==='salah'&&typeof data.visibilityVersion==='string'&&root.ownerDocument){chatView=mountSupportChatView(root,{data,backLabelKey,actorId:accountId,owner,photoMarkup,setSharedTheme:grouped?(theme,signal)=>rpc('support_conversation_theme',{p_app:app,p_thread:data.anchorId||data.thread.id,p_owner:owner,p_theme:theme},{signal}):null,onOpenProfile:owner?onOpenProfile:null,isActive:()=>!disposed&&view==='thread'&&(grouped?threadData?.conversationId===data.conversationId:thread?.id===data.thread.id),onReply:message=>{if(locked||(message.thread_status||thread.status)==='closed')return;reply.replyTo=message.id;reply.id=null;paintReplyQuote();root.querySelector('[data-support-reply] textarea')?.focus({preventScroll:true});},onSource:grouped?(messageId=>{historyBefore=null;historyAround=messageId;void readThread(threadData.anchorId||thread.id).then(ok=>{if(ok)chatView?.jumpToSource(messageId);});}):null,onDelete:(message,scope)=>void mutateChat('delete',scope,message),onClear:(_room,scope)=>void mutateChat('clear',scope),onNotice:(key,alert=false)=>notice(uiMessage(key),alert)});hydrateSupportAvatars();paintReplyQuote();paintReplyPhotos();}
  }
  async function readThread(threadId){
   const keepInbox=grouped&&view==='list';
@@ -183,7 +186,13 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
    const row=[...root.querySelectorAll('[data-support-thread]')].find(item=>item.dataset.supportThread===threadId);
    row?.setAttribute('aria-busy','true');
    opening={threadId,row};openingConversation=opening;
-  }else if(!previous||!chatView)shell('<p class="muted">'+uiLeaf('supportUi.loadingThread')+'</p>');
+  }else if(!previous||!chatView){
+   if(fromProfile){
+    view='loading';root.setAttribute('data-support-view','loading');
+    root.parentElement?.classList.remove('support-route-chat');
+   }
+   shell('<p class="muted">'+uiLeaf('supportUi.loadingThread')+'</p>');
+  }
   try{
    const data=await rpc(grouped?'support_conversation_request':'support_read',grouped?{p_app:app,p_owner:owner,p_action:'read',p_args:{threadId,before:historyBefore,...(historyAround?{around:historyAround}:{})}}:{p_id:threadId,p_app:app,p_owner:owner});
    if(!live(id))return false;
@@ -192,8 +201,16 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
    threadView(data);return true;
   }catch(error){
    if(live(id)){
-    if(app==='salah'&&error.code==='42501'){clearPrivateState();rows=[];listView();}
+    if(app==='salah'&&error.code==='42501'){
+     clearPrivateState();rows=[];
+     if(fromProfile)shell('<p>'+uiLeaf('supportUi.ownerSignIn')+'</p>');else listView();
+    }
     else if(previous)threadView(previous);
+    else if(fromProfile){
+     // Creation already succeeded. Retry only the read, never the send.
+     shell('<button type="button" class="button secondary" data-support-thread-retry>'+uiLeaf('common.retry')+'</button>');
+     root.querySelector('[data-support-thread-retry]').onclick=()=>{if(live(id)&&accountId===recipientActor)void readThread(threadId);};
+    }
     else if(!keepInbox)listView();
     notice(supportErrorMessage(error),true);
    }
@@ -318,6 +335,7 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
  async function account(){
   clearPrivateState();accountId=null;const id=revision;shell('<p class="muted">'+uiLeaf('accountUi.checkingSignIn')+'</p>');
   try{const {data,error}=await auth.auth.getSession();if(!live(id))return;if(error)throw error;accountId=data.session?.user?.id||null;
+   if(fromProfile&&recipientActor!==accountId){shell('<p class="muted">'+uiLeaf('supportUi.ownerSignIn')+'</p>');return}
    if(!accountId){shell('<p class="muted">'+uiLeaf('supportUi.signInNote')+'</p><a class="button" href="'+esc(signInHref)+'">'+uiLeaf('supportUi.signIn')+'</a>');return}const saved=resumeThread;resumeThread=null;if(saved&&saved.actorId===accountId&&saved.owner===owner&&grouped&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.threadId||'')){historyBefore=saved.historyBefore;historyAround=saved.historyAround;listScroll=saved.listScroll||0;rows=saved.rows||[];before=saved.before||null;more=!!saved.more;for(const [key,value]of saved.replyDrafts)replyDrafts.set(key,{...value});await readThread(saved.threadId);}else if(owner&&recipientId)await loadRecipient();else if(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(initialThreadId||''))await readThread(initialThreadId);else await loadList();
   }catch(error){if(live(id))notice(supportErrorMessage(error),true)}
  }
@@ -356,7 +374,7 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
   else if(button.hasAttribute('data-support-photo-remove')){photoRevision++;photoBusy=false;const photos=draftPhotos().slice(),index=Number(button.dataset?.supportPhotoRemove||0);if(Number.isInteger(index)&&index>=0&&index<photos.length)photos.splice(index,1);draft.photos=photos;draft.photo=photos[0]||null;draft.id=null;newView()}
   else if(button.hasAttribute('data-support-new')&&!owner)newView();
   else if(button.hasAttribute('data-support-recipient-retry')&&owner&&recipientId)void loadRecipient();
-  else if(button.hasAttribute('data-support-back')){if(grouped){chatHistory.back();}else void loadList();}
+  else if(button.hasAttribute('data-support-back')){if(fromProfile)onRecipientBack();else if(grouped){chatHistory.back();}else void loadList();}
   else if(button.hasAttribute('data-support-refresh'))void loadList();
   else if(button.hasAttribute('data-support-more'))void loadList(true);
   else if(button.dataset.supportThread){if(view==='list')listScroll=globalThis.window?.scrollY||0;historyBefore=historyAround=null;void readThread(button.dataset.supportThread);}

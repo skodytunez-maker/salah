@@ -1,5 +1,8 @@
 // Interface labels only; Quran content, reciter names and protected team access stay unchanged.
 export default Object.freeze({
+  "teamUi.rbSettings": "Yayım ayarları",
+  "teamUi.rbCheck": "Studiyaya giriş hələ təsdiqlənməyib. Canlı yayımı dinləyə bilərsiniz.",
+  "teamUi.rbRetry": "Yenidən yoxla",
   "teamUi.studioAudience": "İndi dinləyirlər",
   "teamUi.studioChat": "Yayım söhbəti",
   "teamUi.studioPhrases": "Hazır ifadələr",

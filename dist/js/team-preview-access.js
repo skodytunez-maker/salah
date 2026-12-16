@@ -18,9 +18,15 @@ export function createTeamPreviewAccess({checkSession=checkAccountSession,reques
  const radioHint=()=>Boolean(actor&&now()>=at);
  const temporarilyUnavailable=()=>{if(unavailable)return;unavailable=true;if(actor)emit();};
  async function verify({force=false}={}){
-  const began=revision,checked=await checkSession({force});
+  const began=revision;
+  let checked=await checkSession({force});
   if(began!==revision)return false;
-  if(checked.state==='unavailable'){temporarilyUnavailable();return false;}
+  // A concurrent SDK token change invalidates the first check. Require a fresh result and the same server gate.
+  if(checked.state==='changed'){
+   checked=await checkSession({force:true});
+   if(began!==revision)return false;
+  }
+  if(checked.state==='unavailable'||checked.state==='changed'){temporarilyUnavailable();return false;}
   const session=checked.session;
   if(checked.state!=='valid'||!session?.access_token||!session.user?.id||!session.user.email_confirmed_at||session.user.is_anonymous){clear();return false;}
   if(actor&&actor.id!==session.user.id)clear();
@@ -47,6 +53,7 @@ export function createTeamPreviewAccess({checkSession=checkAccountSession,reques
 }
 const shared=createTeamPreviewAccess();
 export const teamPreviewVerified=()=>shared.verified();
+export const teamPreviewUnavailable=()=>shared.unavailable();
 export const teamPreviewRadioHint=()=>shared.radioHint();
 // Keep navigation stable for the same known account; protected mounts still require a current grant.
 export const teamPreviewKnowledgeHint=userId=>Boolean(userId&&shared.knownActor()?.id===userId);
@@ -62,11 +69,12 @@ function privateKnowledgeRoute(hash){
  return ['online-lessons','muallim','live-stream','teacher-preview'].includes(params.get('preview')||params.get('view'));
 }
 let stopInit=null;
-export function initTeamPreviewAccess({getAccount,onChange=()=>{},doc=document,win=window,interval=setInterval,cancel=clearInterval,scheduleRetry=setTimeout,cancelRetry=clearTimeout}={}){
+export function initTeamPreviewAccess({getAccount,isStudioPlaying=()=>false,onChange=()=>{},doc=document,win=window,interval=setInterval,cancel=clearInterval,scheduleRetry=setTimeout,cancelRetry=clearTimeout}={}){
  stopInit?.();
  let userId=null,lastAttempted=null,working=null,retryEligible=false,routeRetry=null;
  let lastRoute=(win.location?.hash||'#home').split('?')[0];
- const active=()=>!doc.hidden&&['#home','#knowledge','#radio','#more','#staff'].includes((win.location?.hash||'#home').split('?')[0]);
+ // Only renew an existing grant for an actively playing studio. The public listener never needs this.
+ const active=()=>doc.hidden?win.location?.hash==='#radio'&&shared.verified()&&isStudioPlaying():['#home','#knowledge','#radio','#more','#staff'].includes((win.location?.hash||'#home').split('?')[0]);
  const clearRouteRetry=()=>{
   if(routeRetry?.timer!=null)cancelRetry(routeRetry.timer);
   routeRetry=null;
@@ -74,7 +82,7 @@ export function initTeamPreviewAccess({getAccount,onChange=()=>{},doc=document,w
  function retryPrivateRoute(){
   const hash=win.location?.hash||'';
   const home=(hash||'#home').split('?')[0]==='#home';
-  if(!active()||!userId||!shared.unavailable()||(!home&&!privateKnowledgeRoute(hash))||routeRetry?.hash===hash)return;
+  if(!active()||!userId||!shared.unavailable()||(!home&&hash!=='#radio'&&!privateKnowledgeRoute(hash))||routeRetry?.hash===hash)return;
   const attempt={hash,userId,timer:null};
   routeRetry=attempt;
   attempt.timer=scheduleRetry(()=>{

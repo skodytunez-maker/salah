@@ -1,5 +1,8 @@
 // Interface labels only; Quran content, reciter names and protected team access stay unchanged.
 export default Object.freeze({
+  "teamUi.rbSettings": "Efir sozlamalari",
+  "teamUi.rbCheck": "Studiyaga kirish huquqini hozircha tekshirib bo‘lmadi. Jonli efirni tinglashingiz mumkin.",
+  "teamUi.rbRetry": "Qayta tekshirish",
   "teamUi.studioAudience": "Hozir tinglayotganlar",
   "teamUi.studioChat": "Efir suhbati",
   "teamUi.studioPhrases": "Tayyor iboralar",

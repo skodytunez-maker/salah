@@ -15,11 +15,19 @@ export function mountRadioHost(root,{allowed,readState,createAudio=()=>new Audio
   '<small role="status" aria-live="polite"></small>';
  if(!root.classList.contains('radio-listener'))root.querySelector('.radio-pages').after(panel);
  const button=panel.querySelector('[data-host-play]'),hint=panel.querySelector('small');
+ const heading=button.parentElement,choices=panel.querySelector('.radio-host-options');
+ const replayOnly=root.classList.contains('rq-live');
+ if(replayOnly)choices.remove();
+ // Only the playback button follows the presenter to quiz rehearsal.
+ function rehearsal(open){
+  if(open)root.querySelector('.radio-pages').after(button);
+  else if(button.parentElement!==heading)heading.append(button);
+ }
  function update(message){
   for(const item of panel.querySelectorAll('[data-host-voice]'))item.setAttribute('aria-pressed',String(item.dataset.hostVoice===voice));
   button.disabled=voice==='off';
   button.innerHTML='<span aria-hidden="true">'+(active?'■':'▶')+'</span> '+teamLeaf(active?'hostStop':'hostListen');
-  hint.innerHTML=teamLeaf(message||'hostHint');
+  hint.innerHTML=message||!replayOnly?teamLeaf(message||'hostHint'):'';
  }
  function stop(message){
   const job=active;active=null;
@@ -72,10 +80,10 @@ export function mountRadioHost(root,{allowed,readState,createAudio=()=>new Audio
   if(voice!=='off')play();
  }
  const visibility=()=>{if(doc.hidden)stop();};
- panel.addEventListener('click',choose);
+ choices.addEventListener('click',choose);button.addEventListener('click',choose);
  doc.addEventListener('visibilitychange',visibility);
  update();
- return {stop,play,voice:()=>voice,dispose(){
-  closed=true;stop();panel.removeEventListener('click',choose);doc.removeEventListener('visibilitychange',visibility);
+ return {stop,play,rehearsal,voice:()=>voice,dispose(){
+  closed=true;stop();choices.removeEventListener('click',choose);button.removeEventListener('click',choose);button.remove();doc.removeEventListener('visibilitychange',visibility);
  }};
 }

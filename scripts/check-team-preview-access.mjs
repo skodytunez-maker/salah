@@ -51,6 +51,11 @@ radioAccount={state:'valid',session};radioReply=responseActor;assert.equal(await
 radioReply=null;assert.equal(await radioGate.verify({force:true}),false);assert.equal(radioGate.radioHint(),false,'Explicit denial removes the Radio label immediately');
 radioReply=responseActor;assert.equal(await radioGate.verify({force:true}),true);radioAccount={state:'signed-out'};assert.equal(await radioGate.verify({force:true}),false);assert.equal(radioGate.radioHint(),false);
 
+let cycle=0;
+const renewal=createTeamPreviewAccess({checkSession:async()=>++cycle===2?{state:'changed'}:{state:'valid',session},requestActor:async()=>responseActor});
+assert.equal(await renewal.verify(),true);
+assert.equal(await renewal.verify({force:true}),true,'Recheck a concurrent SDK renewal once, without losing the verified role');
+assert.equal(cycle,3);
 const originalWindow=globalThis.window,originalFetch=globalThis.fetch;
 const retryDocument=Object.assign(new EventTarget(),{hidden:false});
 const retryWindow=Object.assign(new EventTarget(),{
@@ -61,6 +66,7 @@ const retryWindow=Object.assign(new EventTarget(),{
   onAuthStateChange(){}
  }})}
 });
+let intervalCheck,radioPlaying=false;
 let authUnavailable=false,gateStatus=503,gateRequests=0,signedIn=true,stop;
 const retryCallbacks=new Set();
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -72,7 +78,7 @@ function begin(hash){
  gateRequests=0;
  stop=initTeamPreviewAccess({
   getAccount:()=>({signedIn,userId:signedIn?uid:null}),
-  doc:retryDocument,win:retryWindow,interval:()=>1,cancel:()=>{},
+  doc:retryDocument,win:retryWindow,isStudioPlaying:()=>radioPlaying,interval:fn=>{intervalCheck=fn;return 1;},cancel:()=>{},
   scheduleRetry:callback=>{retryCallbacks.add(callback);return callback;},
   cancelRetry:callback=>retryCallbacks.delete(callback)
  });
@@ -91,6 +97,29 @@ globalThis.fetch=async(url)=>{
  return gateStatus===200?Response.json({data:responseActor}):new Response('',{status:gateStatus});
 };
 try{
+ begin('#radio');
+ await settle();
+ assert.equal(teamPreviewVerified(),false);
+ gateStatus=200;
+ await retry();
+ assert.equal(teamPreviewVerified(),true);
+ retryDocument.hidden=true;
+ const baseline=gateRequests;intervalCheck();await settle();
+ assert.equal(gateRequests,baseline,'Hidden idle studio does not poll');
+ radioPlaying=true;intervalCheck();await settle();
+ assert.equal(gateRequests,baseline+1,'A playing studio must refresh its short-lived grant while locked');
+ assert(teamPreviewVerified());
+ gateStatus=403;intervalCheck();await settle();assert(!teamPreviewVerified(),'A hidden studio still closes on denial');
+ intervalCheck();await settle();assert.equal(gateRequests,baseline+2);
+ radioPlaying=false;retryDocument.hidden=false;
+ for(const [hash,code] of [['#radio',403],['#radio?listen=1',503],['#radio?quiz=live',503]]){
+  gateStatus=code;
+  begin(hash);
+  await settle();
+  assert.equal(teamPreviewVerified(),false);
+  assert.equal(retryCallbacks.size,0);
+ }
+ gateStatus=503;
  begin('#home');
  await settle();
  assert.equal(gateRequests,1);

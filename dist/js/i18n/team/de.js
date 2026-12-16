@@ -1,4 +1,7 @@
 export default Object.freeze({
+  "teamUi.rbSettings": "Sendeeinstellungen",
+  "teamUi.rbCheck": "Der Studiozugang konnte noch nicht geprüft werden. Du kannst weiterhin live zuhören.",
+  "teamUi.rbRetry": "Erneut prüfen",
   "teamUi.studioAudience": "Hören gerade zu",
   "teamUi.studioChat": "Livechat",
   "teamUi.studioPhrases": "Schnellantworten",

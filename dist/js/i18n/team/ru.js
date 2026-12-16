@@ -1,4 +1,7 @@
 export default Object.freeze({
+  "teamUi.rbSettings": "Настройки эфира",
+  "teamUi.rbCheck": "Пока не удалось проверить доступ к студии. Вы можете слушать эфир.",
+  "teamUi.rbRetry": "Проверить снова",
   "teamUi.studioAudience": "Сейчас слушают",
   "teamUi.studioChat": "Чат эфира",
   "teamUi.studioPhrases": "Быстрые фразы",
