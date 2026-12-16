@@ -36,6 +36,10 @@
     {
       "path": "dist/owner.html",
       "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
+    },
+    {
+      "path": "dist/share.html",
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
     }
   ],
   "generated": [
