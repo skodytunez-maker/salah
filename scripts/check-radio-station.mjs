@@ -11,14 +11,21 @@ const tomorrow=Object.fromEntries(keys.map(k=>[k,times[k]+86400000]));
 const clock={times,tomorrow,date:'2026-12-15',city:'Тюмень',format:t=>new Date(t).toISOString().slice(11,16)};
 const rows=radioDay(clock);
 const radioDue=(_,p,n)=>dueEvent(clock,p,n)?.key;
-assert.deepEqual(rows.map(r=>r.id),['mansour-fajr','mansour','mansour','mansour','mansour']);
-assert.equal(new Set(rows.map(r=>r.en)).size,1);
+assert.deepEqual(rows.map(r=>r.id),['mansour-fajr','nafees','qatami','mulla','saad']);
+assert.equal(new Set(rows.map(r=>r.en)).size,5);
+assert.equal(new Set(rows.map(r=>r.src)).size,5);
+const approved='https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/';
+assert.ok((await readFile(new URL('../dist/index.html',import.meta.url),'utf8')).includes('media-src '+approved+' '));
 for(const row of rows){
  assert.equal(radioDue(rows,row.at-1000,row.at),row.key);
  assert.equal(radioDue(rows,row.at,row.at+2000),undefined);
  assert.equal(radioDue(rows,row.at-20000,row.at),undefined);
  assert.equal(radioDue(rows,null,row.at),undefined);
- const b=await readFile(new URL('../dist/'+row.src,import.meta.url));
+ if(row.key!=='Fajr'){
+  assert.ok(row.src.startsWith(approved)&&row.src.endsWith('.mp3'));
+  assert.ok(decodeURIComponent(row.src).includes(({nafees:'Ahmad_Al_Nafees',qatami:'Nasser_Al_Qatami',mulla:'Ali_Ibn_Ahmad_Mala',saad:'Muhammad_Ramadan_Saad'})[row.id]));
+ }
+ const b=await readFile(new URL('../dist/'+(row.key==='Fajr'?row.src:'assets/audio/adhan-mansour.mp3'),import.meta.url));
  assert.ok(b.length>1000000);
 }
 for(const v of ['warm','clear'])for(const k of ['morning','evening']){
@@ -42,17 +49,17 @@ clock.reminders={enabled:true,prayers:{Dhuhr:{adhan:true}}};
 const at=stamp=>{t=stamp-1000;tick();t+=2000;tick();};
 at(times.Dhuhr);assert.equal(played.length,2,'existing adhan takes priority');
 setForegroundAudio('Quran',true);at(times.Asr);assert.equal(played.length,2);setForegroundAudio('Quran',false);
-at(times.Maghrib);assert.ok(last().src.endsWith('mansour.mp3'));end();
+at(times.Maghrib);assert.equal(last().src,rows[3].src);end();
 voice='clear';at(times.Maghrib+300000);assert.ok(last().src.endsWith('clear-evening.mp3'));end();
 at(times.Maghrib+300000);assert.equal(played.length,4,'no duplicate');
 radio.tab('quiz');at(times.Isha);radio.tab('air');tick();assert.equal(played.length,4);
 assert.equal(el('.rs-hero time').textContent,'06:59');
-el('[data-track="Isha"]').click();assert.ok(last().src.endsWith('mansour.mp3'));
-const stale=last().onended;el('[data-track="Asr"]').click();stale();assert.ok(last().src.endsWith('mansour.mp3')&&!last().paused);
+el('[data-track="Isha"]').click();assert.equal(last().src,rows[4].src);
+const stale=last().onended;el('[data-track="Asr"]').click();stale();assert.ok(last().src===rows[2].src&&!last().paused);
 last().onerror();assert.equal(foregroundAudioBusy(),false);
 voice='off';clock.date='2026-12-16';at(times.Fajr+300000);assert.equal(played.length,6);
 toggle();at(times.Isha);assert.equal(played.length,6);
-el('[data-track="Dhuhr"]').click();assert.ok(last().src.endsWith('mansour.mp3'));
+el('[data-track="Dhuhr"]').click();assert.equal(last().src,rows[1].src);
 allowed=false;tick();assert.ok(last().paused);
 radio.dispose();assert.ok(stopped);assert.equal(foregroundAudioBusy(),false);
 import {dateKey,formatTime,addDays} from '../dist/js/prayers.js';
@@ -167,6 +174,13 @@ const stoppedCount=played.length;at(times.Isha);assert.equal(played.length,stopp
 hourly.dispose();assert.equal(revoked,32);
 console.log('PASS: hourly station ID between tracks, prayer priority, presenter off, Isha, stop and recovery.');
 console.log('PASS: 6 cities, DST, local Friday, short Asr, midnight, five advance announcements, queue, focus, resume, stop, bounded errors.');
+let offline;
+const backup=mountRadioStation(doc.querySelector('main'),{host:{stop(){},voice:()=>voice},readClock:()=>clock,now:()=>t,allowed:()=>true,createAudio:()=>offline={...createAudio(),play(){return Promise.resolve()}}});
+el('[data-track="Isha"]').click();assert.equal(offline.src,rows[4].src);
+offline.onerror();assert.equal(offline.src,'./assets/audio/adhan-mansour.mp3');
+assert.match(el('[data-artist]').textContent,/Mansour/);offline.onerror();assert.equal(foregroundAudioBusy(),false);
+el('[data-track="Asr"]').click();offline.onerror({name:'NotAllowedError'});assert.equal(foregroundAudioBusy(),false);
+backup.dispose();
 win.setInterval=set;win.clearInterval=clear;await win.happyDOM.abort();
 console.log('PASS: five adhan assignments, 4 adhkar files, city times, next day, reminders, off, focus, deduplication, navigation, errors and teardown.');
 

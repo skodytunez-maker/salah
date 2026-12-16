@@ -6,14 +6,24 @@ import{normalizeReminders}from './reminder-events.js';
 
 export const calls=[
  ['Fajr','mansour-fajr','Мансур аз-Захрани','منصور الزهراني','Mansour Al-Zahrani'],
- ...['Dhuhr','Asr','Maghrib','Isha'].map(key=>[key,'mansour','Мансур аз-Захрани','منصور الزهراني','Mansour Al-Zahrani'])
+ ['Dhuhr','nafees','Ахмад ан-Нафис','أحمد النفيس','Ahmad Al-Nafees'],
+ ['Asr','qatami','Насир аль-Катами','ناصر القطامي','Nasser Al-Qatami'],
+ ['Maghrib','mulla','Али Ахмад Мулла','علي أحمد ملا','Ali Ahmad Mulla'],
+ ['Isha','saad','Мухаммад Рамадан Саад','محمد رمضان سعد','Muhammad Ramadan Saad']
 ];
+// Pinned unmodified recordings for Islamic app use. No copies in the app archive.
+const sources=Object.freeze({
+  "saad": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Muhammad_Ramadan_Saad_-_Al_Haram_Al_Maki_(%D9%85%D8%AD%D9%85%D8%AF_%D8%B1%D9%85%D8%B6%D8%A7%D9%86_%D8%B3%D8%B9%D8%AF_-_%D8%A7%D9%84%D8%AD%D8%B1%D9%85_%D8%A7%D9%84%D9%85%D9%83%D9%8A).mp3",
+  "nafees": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Ahmad_Al_Nafees_(%D8%A3%D8%AD%D9%85%D8%AF_%D8%A7%D9%84%D9%86%D9%81%D9%8A%D8%B3).mp3",
+  "mulla": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Ali_Ibn_Ahmad_Mala_HQ.mp3",
+  "qatami": "https://raw.githubusercontent.com/Kiwifu/adhan-mp3/b9180a2bb769f74cff8e378ef2cc7aaf8db5cd5b/Nasser_Al_Qatami_1_-_Saudi_Arabia_(%D9%86%D8%A7%D8%B5%D8%B1_%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D9%85%D9%8A_-_%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9).mp3"
+});
 export function radioDay({times,tomorrow,reminders}={}){
  const p=normalizeReminders(reminders);
  const rows=calls.map(([key,id,ru,ar,en])=>({
   key,id,ru,ar,en,at:times?.[key],next:tomorrow?.[key],
   regular:p.enabled&&p.prayers[key].adhan,
-  src:'./assets/audio/adhan-'+id+'.mp3'
+  src:sources[id]||'./assets/audio/adhan-'+id+'.mp3'
  }));
  return rows;
 }
@@ -84,7 +94,7 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
    const call=rows.find(r=>r.key===key),before=rows.find(r=>'before-'+r.key.toLowerCase()===key);
    title.removeAttribute('lang');title.dir=artist.dir='auto';
    title.innerHTML=call?prayer(key):before?prayer(before.key):teamLeaf(key==='station'?'radioTitle':key==='friday'?'rsFriday':'rsDhikr');
-   if(call)artist.innerHTML=button(key).querySelector('small').innerHTML;
+   if(call)artist.innerHTML=button(active.fallback?'Fajr':key).querySelector('small').innerHTML;
    else artist.innerHTML=teamLeaf(before?'rsFive':key==='station'||key==='friday'?(active.presenter==='clear'?'hostClear':'hostWarm'):'rs'+key);
   }else{
    title.removeAttribute('lang');title.dir=artist.dir='auto';
@@ -163,6 +173,13 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
    };
    const fail=error=>{
     if(active!==job)return;
+    if(row&&sources[row.id]&&!job.fallback&&!job.began&&error?.name!=='NotAllowedError'&&ready()){
+     job.fallback=true;
+     try{
+      audio.src='./assets/audio/adhan-mansour.mp3';
+      describe();watch();Promise.resolve(audio.play()).catch(fail);return;
+     }catch{}
+    }
     if(key==='station'&&playing){stop(true);return start('stream');}
     if(song&&error?.name!=='NotAllowedError'&&failures+1<nasheeds.length)return advance(failures+1);
     stop();report('rsError');
@@ -171,7 +188,7 @@ export function mountRadioStation(root,{allowed,readClock,host,createAudio=()=>n
    job.off=registerPlayback(job,end);
    job.release=subscribeAudioOwners(()=>{if(foregroundAudioBusyExcept(job))end();});
    audio.onpause=()=>{if(audio.paused&&!audio.ended)end();};audio.onended=finish;audio.onerror=fail;
-   audio.onplaying=()=>{if(active===job){win.clearTimeout(job.timer);panel.classList.add('is-playing');}};
+   audio.onplaying=()=>{if(active===job){job.began=true;win.clearTimeout(job.timer);panel.classList.add('is-playing');}};
    if(song){
     audio.onloadedmetadata=()=>{if(active===job&&offset>0&&offset<audio.duration)audio.currentTime=offset;};
     audio.onseeked=()=>{if(active===job)job.position=audio.currentTime;};

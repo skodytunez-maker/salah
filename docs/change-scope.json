@@ -1,37 +1,41 @@
 {
   "schema": 1,
-  "version": 606,
-  "baseCommit": "2cd656caf116f33164f1a820225bbb33b8e93139",
-  "note": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant.",
-  "previousReleaseSource": "export const APP_VERSION=605;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 607,
+  "baseCommit": "025a38ce8360519d33eb6dac3068f02ec4235047",
+  "note": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders.",
+  "previousReleaseSource": "export const APP_VERSION=606;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/js/qibla.js",
-      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
+      "path": "dist/js/radio-station.js",
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
     },
     {
-      "path": "dist/js/qibla-access.js",
-      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
+      "path": "dist/index.html",
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
     },
     {
-      "path": "scripts/check-qibla-current-location.mjs",
-      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
+      "path": "scripts/check-radio-station.mjs",
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
+    },
+    {
+      "path": "docs/work-queue.md",
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
     },
     {
-      "path": "scripts/check-practice-i18n.mjs",
-      "reason": "Exercise the existing location grant in the practice translation test and assert language changes never trigger a new permission lookup."
+      "path": "dist/owner.html",
+      "reason": "Radio only: distinct adhan per prayer, app-use sources pinned to a single revision, built-in fallback. No external file redistribution, no change to system reminders."
     }
   ],
   "generated": [
@@ -2727,7 +2731,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "6c3b49d7575fa8fab3db58d670d97748d811c14f"
+      "sha": "8b065914ca4900e7b03f233b7bb4e4279b13be20"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4495,7 +4499,7 @@
     },
     {
       "path": "dist/js/qibla-access.js",
-      "sha": "3642674d12582735aada9f13833a1e86a4414b2b"
+      "sha": "4426a4f3afeb3afba27ed33145a5eabbccb0ec1a"
     },
     {
       "path": "dist/js/qibla-map-core.js",
@@ -4527,7 +4531,7 @@
     },
     {
       "path": "dist/js/qibla.js",
-      "sha": "b058c1cfb03b40bec601f837fd595206564da585"
+      "sha": "3a43b9e6f6a82e8fbe3e655d803fd4a9feea0807"
     },
     {
       "path": "dist/js/qr-login.js",
@@ -5295,7 +5299,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "2c7853db4f81e5c00b70d0de2f6912ad3dbd8ce7"
+      "sha": "354f80e14498ddcd8f829593e47c1d20eb5ffb6d"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5867,7 +5871,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "f4ea94ae5bcfbacecb7230fd547fb48565a445d9"
+      "sha": "5a056314e7932457bec429db071e630f19d36436"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -7527,7 +7531,7 @@
     },
     {
       "path": "scripts/check-practice-i18n.mjs",
-      "sha": "fa744c0f669520feb08b021ac345ed24d58e0a7b"
+      "sha": "f9c248b98a421401d31c26b44dd8315731fb88b9"
     },
     {
       "path": "scripts/check-prayer-offline.mjs",
@@ -7575,7 +7579,7 @@
     },
     {
       "path": "scripts/check-qibla-current-location.mjs",
-      "sha": "44bdb9079318f0d62b24f5e82c6c9bb0829d4b2d"
+      "sha": "81d3bedce65d94564fdd213b08944bbd496f8874"
     },
     {
       "path": "scripts/check-qibla-location.mjs",
