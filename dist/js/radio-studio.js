@@ -1,0 +1,282 @@
+import {OWNER_PROJECT_URL,OWNER_PUBLIC_KEY,checkAccountSession} from './owner-auth.js';
+import {teamPreviewAccessToken} from './team-preview-access.js';
+import {registerPlayback} from './media-playback-focus.js';
+import {foregroundAudioBusy,setForegroundAudio} from './audio-focus.js';
+import {teamText,teamMessage} from './team-ui.js';
+
+async function send(payload,signal){
+ const headers={apikey:OWNER_PUBLIC_KEY,'Content-Type':'application/json'};
+ if(['post','call','confirm'].includes(payload.action)){
+  const session=await checkAccountSession();
+  if(session.state!=='valid'||!session.session?.access_token)return {reason:'account'};
+  headers.Authorization='Bearer '+session.session.access_token;
+ }else if(!['view','listen','leave'].includes(payload.action))headers.Authorization='Bearer '+await teamPreviewAccessToken();
+ const response=await fetch(OWNER_PROJECT_URL+'/functions/v1/radio-studio',{method:'POST',headers,body:JSON.stringify(payload),
+  credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,keepalive:payload.action==='leave'});
+ if(response.status===401||response.status===403)return {reason:'account'};
+ if(!response.ok)throw Error('studio');
+ return response.json();
+}
+
+// WebRTC is loaded only while a microphone is active. Only the two approved
+// identity slots may be heard, even if a revoked publisher reconnects.
+async function connect(info,track,container,blocked,disconnected){
+ const {Room,RoomEvent,Track}=await import('./vendor/livekit.js');
+ const room=new Room(),elements=new Set();
+ let caller=info.caller,closed=false;
+ const wanted=p=>p.identity==='host'||!!caller&&p.identity===caller;
+ function subscribe(publication,participant){
+  if(publication.source===Track.Source.Microphone)publication.setSubscribed(wanted(participant));
+ }
+ function detach(t){for(const node of t.detach()){node.remove();elements.delete(node);}}
+ room.on(RoomEvent.TrackPublished,subscribe);
+ room.on(RoomEvent.TrackSubscribed,(t,p,user)=>{
+  if(closed||!wanted(user)||t.kind!==Track.Kind.Audio){p.setSubscribed(false);return;}
+  const node=t.attach();node.hidden=true;node.autoplay=true;elements.add(node);container.append(node);
+  node.play().catch(blocked);
+ });
+ room.on(RoomEvent.TrackUnsubscribed,detach);
+ room.on(RoomEvent.Disconnected,()=>{if(!closed)disconnected();});
+ const update=who=>{
+  caller=who;
+  for(const user of room.remoteParticipants.values())for(const p of user.audioTrackPublications.values()){
+   if(!wanted(user)&&p.track)detach(p.track);
+   subscribe(p,user);
+  }
+ };
+ const close=()=>{closed=true;for(const e of elements){e.pause();e.srcObject=null;e.remove();}elements.clear();void room.disconnect();};
+ try{
+  await room.connect(info.url,info.token,{autoSubscribe:false});
+  update(caller);
+  if(track)await room.localParticipant.publishTrack(track,{source:Track.Source.Microphone});
+  return {close,update,play:()=>room.startAudio()};
+ }catch(error){close();throw error;}
+}
+
+export function mountStudio(panel,{station,staff,id,allowed,request=send,transport=connect}){
+ const doc=panel.ownerDocument,win=doc.defaultView,secret=win.crypto.randomUUID();
+ const root=doc.createElement('section');root.className='rb-studio';
+ const tr=k=>teamText(teamMessage('studio'+k));
+ const el=(name,text='',cls='')=>{const e=doc.createElement(name);e.textContent=text;e.className=cls;return e;};
+ const voice=el('div','','rb-voice'),queue=el('div','','rb-queue'),feed=el('div','','rb-feed'),toolbar=el('div','','rb-tools');
+ const chat=el('details'),summary=el('summary',tr('Chat')),form=el('form'),input=el('input'),note=el('small'),media=el('div');
+ const restricted=el('details'),list=el('div');
+ restricted.append(el('summary',tr('Restrictions')),list);
+ input.type='text';input.maxLength=300;input.placeholder=tr('Write');input.setAttribute('aria-label',tr('Write'));input.autocomplete='off';
+ note.setAttribute('role','status');feed.setAttribute('role','log');
+ const submit=el('button',tr('Send'));submit.type='submit';form.append(input,submit);
+ chat.append(summary,toolbar,feed,form);
+ if(staff)chat.append(restricted);
+ root.append(voice,queue,chat,note,media);panel.append(root);
+ let lastIdent=0,identPhase='idle',localIdent=0,finishedIdent=0;
+ let current=null,dead=false,busy=false,poll=null,session=null,mic=null,resume=false,silent=false;
+ let lastOk=Date.now(),generation=0,unregister=null,attached=false,locked=false,signature='',chatSignature='',asked=false;
+ const owner={};
+ const valid=()=>!dead&&allowed()&&root.isConnected&&!doc.hidden&&!root.closest('.radio-station')?.hidden;
+ const api=(action,params={},signal=AbortSignal.timeout(11000))=>request({id,secret,action,...params},signal);
+ const name=row=>{
+  const n=row.author??row.number;
+  return n?(row.nickname||tr('Listener')+' '+n):tr('Host');
+ };
+ function button(key,run,cls=''){
+  const b=el('button',tr(key),cls);b.type='button';b.onclick=run;return b;
+ }
+ function disconnect(restore){
+  generation++;
+  mic?.stop();mic=null;session?.close();session=null;
+  unregister?.();unregister=null;setForegroundAudio(owner,false);
+  if(attached){attached=false;station.releaseSpeech(restore&&resume&&valid());}
+  if(restore)resume=false;
+  locked=false;
+ }
+ function leave(restore=true){
+  const tell=!!mic||asked||current?.mine||current?.host;
+  asked=false;silent=true;disconnect(restore);
+  if(tell)void api('leave').then(()=>{if(valid())void sync();}).catch(()=>{if(!dead)note.textContent=tr('Error');});
+  if(current){current={...current,...(current.host?{room:null,queue:[]}:{}),mine:null,host:false};signature='';draw();}
+ }
+ function renderMessages(){
+  const s=current;
+  const next=JSON.stringify([s.chat,s.messages,s.blocked,doc.documentElement.lang]);
+  if(chatSignature===next)return;
+  chatSignature=next;toolbar.replaceChildren();
+  summary.textContent=tr('Chat')+' · '+s.messages.length;
+  if(staff)toolbar.append(button(s.chat?'Pause':'Enable',()=>act('chat',{enabled:!s.chat})));
+  if(!s.chat)toolbar.append(el('small',tr('Paused')));
+  form.hidden=!s.chat;
+  const open=feed.querySelector('details[open]')?.dataset.id;
+  const bottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<35,top=feed.scrollTop;
+  feed.replaceChildren();
+  for(const m of s.messages){
+   const row=el('article'),text=el('p',m.body);text.dir='auto';row.append(el('strong',name(m)),text);
+   if(staff){
+    const menu=el('details');menu.dataset.id=String(m.id);menu.open=open===menu.dataset.id;
+    const actions=el('div','','rb-moderation');
+    menu.append(el('summary',tr('Manage')),actions);
+    actions.append(button('Delete',()=>act('remove',{target:m.id})));
+    if(m.author)for(const [label,action] of [['Hour','hour'],['Day','day'],['Ban','ban']]){
+     actions.append(button(label,()=>act(action,{target:m.author})));
+    }
+    row.append(menu);
+   }
+   feed.append(row);
+  }
+  feed.scrollTop=bottom?feed.scrollHeight:top;
+  if(staff){
+   list.replaceChildren();restricted.hidden=!s.blocked.length;
+   for(const user of s.blocked){
+    const line=el('div',name(user)+' · '+(user.banned?tr('Banned'):new Date(user.until).toLocaleString()));
+    line.append(button('Restore',()=>act('restore',{target:user.number})));list.append(line);
+   }
+  }
+ }
+ // The server holds a cue for 16 seconds so a second admin cannot duplicate
+ // it. Only this device's audio events can say whether it is actually playing.
+ function drawIdent(){
+  if(!staff||!current||dead)return;
+  const trigger=voice.querySelector('[data-ident]');
+  if(!trigger)return;
+  const local={queued:'Queued',loading:'IdentLoad',playing:'IdentPlaying'}[identPhase];
+  const message=local||(current.ident?(current.ident===finishedIdent?'IdentDone':'IdentSent'):'Cue');
+  const hint=voice.querySelector('.rb-ident small');
+  const subtitle=tr(local||message==='IdentDone'?'IdentLocal':'Hourly');
+  if(hint.textContent!==subtitle)hint.textContent=subtitle;
+  const label=tr(message);
+  if(trigger.textContent!==label)trigger.textContent=label;
+  trigger.disabled=busy||message!=='Cue';
+ }
+ const offIdent=staff&&station.onIdentChange?.(phase=>{
+  if(phase==='queued')localIdent=lastIdent;
+  if(phase==='finished')finishedIdent=localIdent;
+  if(phase==='idle'||phase==='finished')localIdent=0;
+  identPhase=phase;
+  drawIdent();
+ });
+ function draw(){
+  if(!current||dead)return;
+  const s=current;
+  const next=JSON.stringify([s.room,s.media,s.host,s.mine,s.queue,s.speaker,!!session,!!mic,locked,busy,doc.documentElement.lang]);
+  if(signature!==next){
+   signature=next;voice.replaceChildren();queue.replaceChildren();
+   if(s.room){
+    voice.append(el('strong',tr('Live')));
+    if(s.speaker&&!staff)voice.append(el('strong',tr('onair')+' · '+name(s.speaker)));
+    if(!s.host&&!session&&!mic)voice.append(button('Listen',()=>{silent=false;void act('listen');}));
+    if(session&&!mic)voice.append(button('Stop',()=>leave(false)));
+    if(locked&&session)voice.append(button('Sound',async()=>{try{await session?.play();locked=false;draw();}catch{}}));
+   }
+   if(staff){
+    if(!s.room){
+     const cue=el('div','','rb-ident');
+     const label=el('div');
+     label.append(el('b',tr('Ident')),el('small',tr('Hourly')));
+     const trigger=button('Cue',()=>act('ident'));
+     trigger.setAttribute('aria-live','polite');
+     trigger.dataset.ident='';
+     cue.append(label,trigger);voice.append(cue);
+    }
+    if(!s.media)voice.append(el('small',tr('Unavailable')));
+    else if(!s.room)voice.append(button('Mic',()=>act('mic'),"rb-primary"),el('small',tr('Public')));
+    else voice.append(button('Close',()=>{
+     if(s.host){leave(true);return;}
+     void act('close');
+    },'rb-danger'));
+    for(const c of s.queue){
+     const line=el('div');line.append(el('strong',name(c)+' · '+tr(c.phase)));
+     if(s.host&&c.phase==='waiting'&&!s.queue.some(x=>x.phase!=='waiting'))line.append(button('Accept',()=>act('accept',{ticket:c.ticket})));
+     line.append(button(c.phase==='waiting'?'Decline':'End',()=>act('decline',{ticket:c.ticket})));queue.append(line);
+    }
+   }else if(s.room){
+    if(!s.mine)voice.append(button('Call',()=>act('call'),'rb-primary'));
+    else{
+     if(s.mine.phase!=='onair')voice.append(el('small',tr(s.mine.phase)+' · '+name(s.mine)));
+     if(s.mine.phase==='invited')voice.append(el('small',tr('Public')),button('Join',()=>act('confirm',{ticket:s.mine.ticket}),'rb-primary'));
+     voice.append(button(s.mine.phase==='onair'?'End':'Cancel',()=>leave(true),'rb-danger'));
+    }
+   }
+   for(const b of root.querySelectorAll('button'))b.disabled=(busy&&!(b.classList.contains('rb-danger')&&!!mic));
+  }
+  drawIdent();
+  renderMessages();
+ }
+ function apply(s){
+  if(s.ended){close();return;}
+  if(s.reason){note.textContent=tr(s.reason);if(s.reason==='account'&&mic)leave(true);return;}
+  if(Number.isSafeInteger(s.ident)&&s.ident>lastIdent){
+   // First sync establishes a baseline. Never replay a cue on late entry.
+   lastIdent=s.ident;
+   if(current&&!s.room)station.queueIdent(id);
+  }
+  lastOk=Date.now();
+  if(current?.room!==s.room){silent=false;if(attached)disconnect(true);}
+  if(mic&&!s.host&&s.mine?.phase!=='onair')disconnect(true);
+  if(current?.caller!==s.caller)session?.update(s.caller);
+  current=s;asked=!!s.mine||s.host;
+  draw();
+ }
+ async function act(action,params={}){
+  if(busy||!valid())return;
+  busy=true;poll?.abort();note.textContent='';draw();
+  const publish=action==='mic'||action==='confirm',join=publish||action==='listen';
+  let token=generation,local;
+  try{
+   if(publish){
+    const stream=await win.navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    local=stream.getAudioTracks()[0];
+    if(!local||!valid()||token!==generation){local?.stop();return;}
+    local.enabled=false;asked=true;
+   }
+   if((publish||action==='call')&&(!valid()||token!==generation))return;
+   const state=await api(action,params);
+   if(!valid()||token!==generation){if(publish||action==='call')void api('leave').catch(()=>{});return;}
+   if(state.reason||state.ended){apply(state);return;}
+   if(action==='post'||action==='announce')input.value='';
+   apply(state);
+   if(join&&!state.token){if(publish)leave(true);return;}
+   if(join&&state.token){
+    disconnect(false);token=generation;
+    resume=station.holdSpeech()||resume;attached=true;
+    if(foregroundAudioBusy())throw Error('audio');
+    unregister=registerPlayback(owner,()=>leave(false));setForegroundAudio(owner,true);
+    mic=local;local=null;
+    if(mic){mic.onended=()=>leave(true);mic.enabled=true;draw();}
+    const link=await transport(state,mic,media,()=>{if(token===generation){locked=true;draw();}},()=>{if(token===generation)leave(true);});
+    if(!valid()||token!==generation){link.close();return;}
+    session=link;
+   }
+  }catch{
+   if(!dead&&token===generation){
+    if(join)leave(true);
+    note.textContent=tr(publish?'MicError':'Error');
+   }
+  }finally{local?.stop();busy=false;draw();}
+ }
+ form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(body)void act(staff?'announce':'post',{body});};
+ async function sync(){
+  if(!valid()){if(session||mic||asked||attached)leave(false);return;}
+  if(Date.now()-lastOk>20000&&attached)leave(true);
+  if(poll||busy)return;
+  const task=poll=new AbortController(),timeout=win.setTimeout(()=>task.abort(),9000);
+  try{
+   const state=await api(staff?'desk':'view',{},task.signal);
+   if(task.signal.aborted||!valid())return;
+   apply(state);
+   if(state.room&&!silent&&!session&&station.listening())void act('listen');
+  }catch{if(!dead&&!busy)note.textContent=tr('Error');}
+  finally{win.clearTimeout(timeout);if(task===poll)poll=null;}
+ }
+ chat.ontoggle=()=>{if(chat.open)feed.scrollTop=feed.scrollHeight;};
+ const onHide=e=>{if(doc.hidden||e.type==='pagehide')leave(false);else void sync();};
+ const tabs=new win.MutationObserver(()=>{if(!valid())leave(false);else void sync();});
+ tabs.observe(panel.closest('.radio-station'),{attributes:true,attributeFilter:['hidden']});
+ const timer=win.setInterval(sync,4000);
+ doc.addEventListener('visibilitychange',onHide);win.addEventListener('pagehide',onHide);
+ function close(){
+  if(dead)return;dead=true;if(offIdent)offIdent();tabs.disconnect();poll?.abort();win.clearInterval(timer);
+  doc.removeEventListener('visibilitychange',onHide);win.removeEventListener('pagehide',onHide);
+  leave(false);root.remove();
+ }
+ void sync();
+ return {dispose:close};
+}
+

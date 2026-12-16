@@ -1,0 +1,198 @@
+import {mountStudio} from './radio-studio.js';
+import {OWNER_PROJECT_URL,OWNER_PUBLIC_KEY} from './owner-auth.js';
+import {teamPreviewAccessToken} from './team-preview-access.js';
+import {teamLeaf,teamAttr} from './team-ui.js';
+
+const hours=[3,6,12,24],draftKey='salah:radio-show-draft',alertKey='salah:radio-show-alerts';
+function read(win,key){
+ try{return JSON.parse(win.localStorage.getItem(key));}catch{return null;}
+}
+function save(win,key,value){
+ try{win.localStorage.setItem(key,JSON.stringify(value));}catch{}
+}
+async function send(payload,signal){
+ const headers={'Content-Type':'application/json',apikey:OWNER_PUBLIC_KEY};
+ if(['start','stop','duration'].includes(payload.action))headers.Authorization='Bearer '+await teamPreviewAccessToken();
+ const response=await fetch(OWNER_PROJECT_URL+'/functions/v1/radio-program',{
+  method:'POST',headers,body:JSON.stringify(payload),signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'
+ });
+ if(!response.ok)throw Object.assign(Error('broadcast'),{status:response.status});
+ return response.json();
+}
+export function mountBroadcast(root,{station,staff,allowed,restoreTracks,request=send,studioFactory=mountStudio}){
+ const doc=root.ownerDocument,win=doc.defaultView;
+ const panel=doc.createElement('section'),items=station.vocals();
+ const draft=staff&&read(win,draftKey);
+ let duration=hours.includes(draft?.hours)?draft.hours:24;
+ const selected=new Set(items.map(t=>t.id).filter(id=>!Array.isArray(draft?.vocals)||draft.vocals.includes(id)));
+ const get=s=>panel.querySelector(s);
+ panel.className='rs-broadcast';
+ panel.innerHTML='<div class="rb-head"><strong data-heading></strong><span data-end hidden>'+teamLeaf('rbUntil')+' <time></time></span></div>'+
+  (staff?'<div class="rb-timing"><span>'+teamLeaf('rbDuration')+'</span><span data-left hidden>'+teamLeaf('rbLeft')+' <bdi dir="ltr"></bdi></span></div>'+
+  '<div class="rb-hours" role="group" '+teamAttr('rbDuration')+'>'+hours.map(h=>'<button type="button" data-hours="'+h+'">'+h+' '+teamLeaf('rbHours')+'</button>').join('')+'</div>'+
+  items.map((item,i)=>'<div class="rb-song"><button type="button" data-rs-preview="'+i+'" aria-pressed="false" '+teamAttr('rbPreview')+'><i class="rs-play"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5L20 12 8 19Z"/></svg></i><span><bdi dir="rtl" lang="ar"></bdi><small>'+teamLeaf('rbPreview')+'</small></span></button>'+
+   '<label><input type="checkbox" data-vocal-id="'+i+'">'+teamLeaf('rbInclude')+'</label></div>').join('')+
+  '<button class="rb-action" type="button" data-broadcast></button>':'')+
+  '<label class="rb-alerts"><input type="checkbox" data-alerts>'+teamLeaf('rbAlerts')+'</label>'+
+  '<small data-alert-status role="status"></small><small data-rb-status role="status"></small>';
+ const stationPanel=root.querySelector('.radio-station');
+ if(staff)stationPanel.classList.add('rs-studio');
+ stationPanel.prepend(panel);
+ const button=get('[data-broadcast]'),alerts=get('[data-alerts]'),status=get('[data-rb-status]');
+ let studio=null,live=null,closed=false,pending=false,controller,expiry,deadline=0,known=false;
+ const valid=()=>!closed&&allowed();
+ const snapshot=()=>({hours:duration,vocals:[...selected]});
+ function showTiming(){
+  if(!staff||closed)return;
+  get('[data-left]').hidden=!live;
+  const msLeft=live?Math.max(0,deadline-Date.now()):0;
+  if(live){
+   const seconds=Math.ceil(msLeft/1000);
+   get('[data-left] bdi').textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+  }
+  for(const option of panel.querySelectorAll('[data-hours]')){
+   const h=Number(option.dataset.hours);
+   option.disabled=pending||!!live&&(!known||msLeft+(h-live.hours)*3600000<=0);
+   option.setAttribute('aria-pressed',String(h===(live?.hours||duration)));
+  }
+ }
+ function draw(){
+  get('[data-heading]').innerHTML=teamLeaf(staff||live?'rbTitle':'rbLocal');
+  panel.classList.toggle('on-air',!!live);
+  get('[data-end]').hidden=!live;
+  if(live)get('time').textContent=new Date(live.endsAt).toLocaleString(doc.documentElement.lang||'ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  if(!staff)return;
+  button.disabled=pending||!known;
+  button.innerHTML=teamLeaf(live?'rbStop':'rbStart');
+  button.setAttribute('aria-busy',String(pending));
+  showTiming();
+  items.forEach((item,i)=>{
+   const box=get('[data-vocal-id="'+i+'"]'),preview=get('[data-rs-preview="'+i+'"]');
+   preview.querySelector('bdi').textContent=item.title;
+   box.checked=live?live.vocals.includes(item.id):selected.has(item.id);
+   box.disabled=preview.disabled=pending||!!live;
+  });
+ }
+ function expire(){
+  if(!live||closed)return;
+  win.clearTimeout(expiry);
+  if(Date.now()<deadline){expiry=win.setTimeout(expire,deadline-Date.now());return;}
+  studio?.dispose();studio=null;station.setBroadcast(null);live=null;draw();
+ }
+ function apply({live:next,now},monitor){
+  if(!Number.isFinite(now))throw Error('clock');
+  if(next&&next.endsAt<=now)next=null;
+  if(next?.id!==live?.id){
+   studio?.dispose();studio=null;
+   const tracks=next&&restoreTracks(next.tracks);
+   if(next&&!tracks.length){
+    win.clearTimeout(expiry);live=null;known=false;station.setBroadcast(null);status.innerHTML=teamLeaf('rbUnavailable');
+    return;
+   }
+   station.setBroadcast(next&&{...next,tracks,elapsed:Math.max(0,(now-next.startedAt)/1000)},monitor);
+   if(next)studio=studioFactory(panel,{station,staff,id:next.id,allowed:valid});
+  }
+  // An updated deadline for the same show must not restart audio.
+  live=next;
+  known=true;win.clearTimeout(expiry);
+  if(live){deadline=Date.now()+live.endsAt-now;expiry=win.setTimeout(expire,deadline-Date.now());}
+  status.replaceChildren();
+ }
+ async function sync(action='state',hoursToSet){
+  if(!valid()||pending||action==='state'&&(controller||doc.hidden))return;
+  const body={action};
+  if(action!=='state'){
+   if(!staff||!known)return;
+   if(action==='start')Object.assign(body,snapshot(),{tracks:station.readings().map(({reciter,surah,duration})=>({reciter,surah,duration}))});
+   else {
+    if(!live)return;
+    body.id=live.id;
+    if(action==='duration'){
+     if(live.hours===hoursToSet||deadline+(hoursToSet-live.hours)*3600000<=Date.now())return;
+     body.previousHours=live.hours;body.hours=hoursToSet;
+    }
+   }
+   pending=true;controller?.abort();draw();
+  }
+  const task=controller=new AbortController(),timer=win.setTimeout(()=>task.abort(),13000);
+  try{
+   const state=await request(body,task.signal);
+   if(task===controller&&valid())apply(state,action==='start');
+  }catch(error){
+   if(task!==controller||!valid())return;
+   status.innerHTML=teamLeaf(error?.status===409?'rbChanged':'rbError');
+   if(action!=='state'){
+    known=false;
+    win.setTimeout(()=>sync(),600);
+   }
+  }finally{
+   win.clearTimeout(timer);
+   if(task===controller){controller=null;pending=false;if(valid())draw();}
+  }
+ }
+ const device=()=>read(win,'salah:push-install-v1');
+ alerts.checked=!!device()?.id&&read(win,alertKey)===device().id;
+ let alertTask;
+ alerts.onchange=async()=>{
+  const state=device(),enable=alerts.checked,notice=get('[data-alert-status]');
+  notice.replaceChildren();
+  if(!state?.saved||!state.token||state.pendingRemoval||enable&&win.Notification?.permission!=='granted'){
+   alerts.checked=false;notice.innerHTML=teamLeaf('rbEnable');return;
+  }
+  alerts.disabled=true;alertTask=new AbortController();
+  const timer=win.setTimeout(()=>alertTask.abort(),13000);
+  try{
+   if(!valid())return;
+   await request({action:'alerts',id:state.id,token:state.token,enabled:enable},alertTask.signal);
+   save(win,alertKey,enable?state.id:null);
+  }catch{alerts.checked=!enable;notice.innerHTML=teamLeaf('rbError');}
+  finally{win.clearTimeout(timer);alerts.disabled=false;}
+ };
+ if(staff){
+  button.onclick=()=>sync(live?'stop':'start');
+  for(const option of panel.querySelectorAll('[data-hours]'))option.onclick=()=>{
+   if(live)return sync('duration',+option.dataset.hours);
+   duration=+option.dataset.hours;save(win,draftKey,snapshot());draw();
+  };
+  for(const box of panel.querySelectorAll('[data-vocal-id]'))box.onchange=()=>{
+   const {id}=items[+box.dataset.vocalId];if(box.checked)selected.add(id);else selected.delete(id);
+   save(win,draftKey,snapshot());
+  };
+ }
+ const check=()=>{if(!doc.hidden){expire();sync();}};
+ doc.addEventListener('visibilitychange',check);win.addEventListener('online',check);
+ draw();sync();
+ const clock=staff?win.setInterval(()=>{if(live&&!doc.hidden&&!stationPanel.hidden)showTiming();},1000):null;
+ const timer=win.setInterval(check,30000);
+ return {dispose(){
+  closed=true;studio?.dispose();controller?.abort();alertTask?.abort();win.clearInterval(clock);win.clearInterval(timer);win.clearTimeout(expiry);
+  doc.removeEventListener('visibilitychange',check);win.removeEventListener('online',check);panel.remove();
+ }};
+}
+
+// A single, silent, tappable notice on the home screen, independent of Web Push.
+export function watchRadioHome(host,request=send){
+ const doc=host.ownerDocument,win=doc.defaultView,key='salah:radio-show-seen';
+ let task,link,hide,closed=false;
+ function remove(){link?.remove();link=null;}
+ async function check(){
+  if(closed||doc.hidden||!host.isConnected||task)return;
+  task=new AbortController();
+  const timeout=win.setTimeout(()=>task.abort(),10000);
+  try{
+   const {live,now}=await request({action:'headline'},task.signal);
+   if(closed||doc.hidden||!host.isConnected)return;
+   if(!live||live.endsAt<=now){remove();return;}
+   if(now-live.startedAt>300000||read(win,key)===live.id)return;
+   const device=read(win,'salah:push-install-v1');
+   if(device?.saved&&device.id===read(win,alertKey)&&win.Notification?.permission==='granted')return;
+   remove();save(win,key,live.id);
+   link=doc.createElement('a');link.className='rs-announcement';link.href='#radio?listen=1';
+   link.innerHTML=teamLeaf('radioTitle')+' · '+teamLeaf('rbLive')+' <strong>'+teamLeaf('rbListen')+'</strong>';
+   doc.body.append(link);win.clearTimeout(hide);hide=win.setTimeout(remove,9000);
+  }catch{}finally{win.clearTimeout(timeout);task=null;}
+ }
+ const timer=win.setInterval(check,60000);
+ doc.addEventListener('visibilitychange',check);check();
+ return ()=>{closed=true;task?.abort();win.clearInterval(timer);win.clearTimeout(hide);remove();doc.removeEventListener('visibilitychange',check);};
+}

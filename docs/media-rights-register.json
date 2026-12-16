@@ -4353,6 +4353,16 @@
       "note": "SALAH Russian radio station ID, prayer announcements, adhkar reminders and quiz narration. Generated locally with Supertonic 3 stock voice M2, normalized and encoded as mono MP3. No recitation or voice cloning."
     },
     {
+      "path": "dist/assets/radio-host/opening.mp3",
+      "gitBlobSha": "f25b3ded80fe65d3960c3c08c09745d6f8012301",
+      "bytes": 58349,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH Russian radio station ID, prayer announcements, adhkar reminders and quiz narration. Generated locally with Supertonic 3 stock voice M2, normalized and encoded as mono MP3. No recitation or voice cloning."
+    },
+    {
       "path": "dist/assets/radio-host/warm-a1.mp3",
       "gitBlobSha": "fc9beb5ed0a482df8bf3ed76d3fd11835129f300",
       "bytes": 15404,

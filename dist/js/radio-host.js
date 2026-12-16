@@ -6,7 +6,7 @@ const voices=['off','warm','clear'];
 const key='salah:radio-host-v1';
 export function mountRadioHost(root,{allowed,readState,createAudio=()=>new Audio()}){
  const doc=root.ownerDocument,win=doc.defaultView;
- let voice='warm',active=null,closed=false;
+ let voice='clear',active=null,closed=false;
  try{const saved=win.localStorage.getItem(key);if(voices.includes(saved))voice=saved;}catch{}
  const panel=doc.createElement('section');
  panel.className='radio-host';

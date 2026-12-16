@@ -7,7 +7,7 @@
 #home-scene .scene-atmosphere-sky,#home-scene .scene-atmosphere-clouds{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .scene-sky-fallback-cover{display:none;position:absolute;inset:0;background:radial-gradient(ellipse at calc(var(--sky-sunX,50)*1%) calc(var(--sky-horizonY,58)*1%),rgba(255,185,126,calc(var(--sky-warm,0)*var(--scene-direct-light,1)*.46)),transparent 55%),linear-gradient(180deg,rgb(var(--sky-zenith,3,10,25)),rgb(var(--sky-middle,9,23,43)) 68%,rgb(var(--sky-horizon,20,34,53)));filter:brightness(calc(1 - var(--scene-clouds,0)*.17)) saturate(calc(1 - var(--scene-clouds,0)*.4))}
 #home-scene[data-wallpaper=mosque]:not([data-unified-sky=ready]) .scene-sky-fallback-cover{display:block}
-#home-scene>.scene-foreground{display:none;position:absolute;pointer-events:none;filter:brightness(calc((1 - var(--scene-day)*.06)*var(--scene-photo-exposure,1))) saturate(calc(.92 + var(--scene-day)*.01))}
+#home-scene>.scene-foreground{display:none;position:absolute;pointer-events:none;filter:brightness(calc((1 - var(--scene-day)*.06)*var(--scene-photo-exposure,1)*(1 - var(--scene-cloud-shade,0)*.10))) saturate(calc(.92 + var(--scene-day)*.01 - var(--scene-cloud-shade,0)*.24))}
 #home-scene[data-unified-sky=ready] .scene-atmosphere-sky,#home-scene[data-unified-sky=ready] .scene-atmosphere-clouds,#home-scene[data-unified-sky=ready]>.scene-foreground{display:block}
 #home-scene[data-unified-sky=ready]>.scene-night,#home-scene[data-unified-sky=ready]>.scene-day,#home-scene[data-unified-sky=ready]>.scene-dawn,#home-scene[data-unified-sky=ready]>.scene-dusk{visibility:hidden}
 #home-scene[data-unified-sky=ready] .scene-sky{-webkit-mask-image:none!important;mask-image:none!important;opacity:1}

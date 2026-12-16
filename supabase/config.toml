@@ -72,3 +72,11 @@ verify_jwt = false
 [functions.radio-quiz]
 # Public quiz state and device votes. Start and stop require staff-cabinet role and MFA verification.
 verify_jwt = false
+
+[functions.radio-program]
+# Public schedule, staff gate for mutations and per-install secrets for alerts.
+verify_jwt = false
+
+[functions.radio-studio]
+# Read-only guests. Verified user for participation, staff gate for moderation.
+verify_jwt = false

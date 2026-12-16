@@ -1,3 +1,4 @@
+import{mountBroadcast,watchRadioHome}from './radio-broadcast.js';
 import{mountRadioStation}from './radio-station.js';
 import{mountRadioHost}from './radio-host.js';
 import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack}from './radio-candidates.js';
@@ -33,8 +34,9 @@ export function mountHomeRadioEntry(host,{publicQuiz=false}={}){
   if(verified){entry.href='#radio';entry.removeAttribute('aria-disabled');}
   else{entry.removeAttribute('href');entry.setAttribute('aria-disabled','true');}
  };
+ const unwatch=publicQuiz?watchRadioHome(host):null;
  draw();translateUi(host);const off=onOwnerChange(draw),stopLocale=subscribeLanguage(()=>translateUi(host)),timer=setInterval(draw,15000);
- return()=>{stopLocale();off();clearInterval(timer);host.innerHTML='';host.hidden=true;};
+ return()=>{unwatch?.();stopLocale();off();clearInterval(timer);host.innerHTML='';host.hidden=true;};
 }
 // Conservative seconds from byte lengths and MP3 frame rates for the catalogue below.
 // Already streamed by the Quran player. No copies of readings in the installation.
@@ -49,12 +51,21 @@ function starterReadings(catalog){
   return {surah,duration,reciter,url:audioUrl(1,reciter,surah)};
  }).filter(x=>reciterIsAvailable(x.reciter)&&reciterHasSurah(x.reciter,x.surah)&&catalog.surahs[x.surah-1]));
 }
+function connectBroadcast(station,root,catalog,staff,allowed){
+ return mountBroadcast(root,{station,staff,allowed,restoreTracks:rows=>radioReadings(catalog,rows.flatMap(({surah,reciter,duration})=>{
+  let info;try{info=reciterInfo(reciter);}catch{return [];}
+  if(info?.id!==reciter||!catalog.surahs[surah-1]||!reciterIsAvailable(reciter)||!reciterHasSurah(reciter,surah))return [];
+  const {verses}=reciterRecording(catalog,surah);
+  const urls=(info.format==='verse'?verses:verses.slice(0,1)).map(v=>audioUrl(v.number,reciter,surah));
+  return [{surah,reciter,duration,url:urls[0],urls}];
+ }))});
+}
 let activeDispose=null;
 export async function showRadioListener(host,{readClock,allowed,load=loadIndex}){
  stopRadioPreview();
- let live=true,station,speaker;
+ let live=true,station,speaker,broadcast;
  const valid=()=>live&&host.isConnected&&allowed();
- const dispose=()=>{if(!live)return;live=false;station?.dispose();speaker?.dispose();};
+ const dispose=()=>{if(!live)return;live=false;broadcast?.dispose();station?.dispose();speaker?.dispose();};
  activeDispose=dispose;
  if(!valid())return dispose;
  host.innerHTML='<section class="radio-preview radio-listener"><a class="radio-back" href="#home">'+teamLeaf('backHome')+'</a><h1>'+teamLeaf('radioTitle')+'</h1><div class="radio-pages"><a class="rq-entry" href="#radio?quiz=live">'+teamLeaf('quiz')+' →</a><p role="status">'+teamLeaf('opening')+'</p></div></section>';
@@ -68,6 +79,7 @@ export async function showRadioListener(host,{readClock,allowed,load=loadIndex})
   root.querySelector('.radio-pages p').remove();
   speaker=mountRadioHost(root,{allowed:valid,readState:()=>({tab:'air'})});
   station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,initial,listener:true});
+  broadcast=connectBroadcast(station,root,catalog,false,valid);
   translateUi(root);
  }catch{
   if(valid())root.querySelector('.radio-pages').innerHTML='<p role="status">'+teamLeaf('openFailed')+'</p>';
@@ -78,11 +90,11 @@ export function stopRadioPreview(){activeDispose?.();activeDispose=null;}
 export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verifyOwner({verifySession:true}),isOwner=ownerVerified,subscribe=onOwnerChange,load=loadIndex,probe=probeRadioDuration,play=(catalog,track)=>quranPlayback.start(reciterRecording(catalog,track.surah),track.reciter)}={}){
  stopRadioPreview();
  let alive=true,guard=null,controller=null,tab='air',catalog=null,questions=[],quiz=initialRadioQuiz(),program=null,busy=false,measured=0,total=0,notice='',root=null,voiceQuery='';
- let off=null,station=null,hostVoice=null;
+ let off=null,station=null,broadcast=null,hostVoice=null;
  const selected=new Set(),durations=new Map(),dirty=new Set(['air','program','quiz']);
  const current=()=>alive&&host.isConnected;
  const stopLocale=subscribeLanguage(()=>{if(current())translateUi(host);});
- const dispose=()=>{stopLocale();alive=false;station?.dispose();hostVoice?.dispose();clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);};
+ const dispose=()=>{stopLocale();alive=false;broadcast?.dispose();station?.dispose();hostVoice?.dispose();clearInterval(guard);controller?.abort();off?.();root?.removeEventListener('click',onClick);root?.removeEventListener('change',onChange);root?.removeEventListener('keydown',onKey);root?.removeEventListener('input',onVoiceSearch);};
  activeDispose=dispose;
  const denied=message=>{controller?.abort();host.innerHTML='<section class="panel radio-private"><h1>'+teamLeaf('radioTitle')+'</h1><p>'+teamMarkup(message)+'</p><a href="#staff">'+teamLeaf('teamLogin')+'</a></section>';};
  host.innerHTML='<section class="panel radio-private"><p role="status">'+teamLeaf('opening')+'</p></section>';
@@ -178,7 +190,7 @@ export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verif
   try{
    const tracks=await measureRadioCandidates(candidates,{signal,minimumCandidates:selected.size,targetDuration:5400,measure:(track,abort)=>measureRadioTrack(track,{probe,signal:abort,cache:durations}),onProgress:done=>{measured=done;updateProgress();}});
    if(!current()||!isOwner())return;
-   const result=selectRadioProgram(tracks);
+   const result=selectRadioProgram(tracks,{target:null});
    if(!result.tracks.length)notice=teamMessage('checkFailed');
    else if(new Set(result.tracks.map(x=>x.reciter)).size<2)notice=teamMessage('oneVoice');
    else{program=result;station.setProgram(radioReadings(catalog,result.tracks));dirty.add('air');notice=result.complete?teamMessage('programReady'):teamMessage('programShort');}
@@ -188,6 +200,7 @@ export async function showRadioPreview(host,{readClock=()=>({}),verify=()=>verif
  draw();
  hostVoice=mountRadioHost(root,{allowed:()=>current()&&isOwner(),readState:()=>({tab,quiz})});
  station=mountRadioStation(root,{readClock,initial:starterReadings(catalog),host:hostVoice,allowed:()=>current()&&isOwner()});
+ broadcast=connectBroadcast(station,root,catalog,true,()=>current()&&isOwner());
  translateUi(host);
  return dispose;
 }

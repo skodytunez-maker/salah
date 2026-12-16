@@ -42,7 +42,7 @@ assert.equal(state.phase,'finished');assert.deepEqual(state.scores,[3,2]);
 const source=await fs.readFile(new URL('../dist/js/radio-preview.js',import.meta.url),'utf8');
 const win=new Window(),host=win.document.createElement('main');win.document.body.append(host);
 let owner=false,radioHint=false,listener=null,loads=0,played=0;const timers=new Set();
-const context=vm.createContext({mountRadioStation,mountRadioHost,reciterIsAvailable,visibleReciters,...teamUi,subscribeLanguage,translateUi,uiLeaf,setUiMessage,console,URLSearchParams,AbortController,Set,Map,Math,Number,String,Array,Promise,
+const context=vm.createContext({watchRadioHome:()=>()=>{},mountBroadcast:()=>({dispose(){}}),mountRadioStation,mountRadioHost,reciterIsAvailable,visibleReciters,...teamUi,subscribeLanguage,translateUi,uiLeaf,setUiMessage,console,URLSearchParams,AbortController,Set,Map,Math,Number,String,Array,Promise,
  ownerVerified:()=>owner,teamPreviewRadioHint:()=>radioHint,verifyOwner:async()=>owner,onOwnerChange:fn=>{listener=fn;return()=>{if(listener===fn)listener=null;}},
  loadIndex:async()=>{loads++;return index;},audioUrl,reciterInfo,reciterHasSurah,reciterRecording,
  quranPlayback:{start:async()=>{played++;}},reciterImageUrl:p=>'./'+p,
@@ -100,7 +100,14 @@ const busyButton=host.querySelector('[data-build]');assert.equal(busyButton.disa
 const pendingPane=host.querySelector('#radio-pane-program');
 host.querySelector('[data-radio-tab="quiz"]').click();host.querySelector('[data-radio-tab="program"]').click();assert.equal(host.querySelector('#radio-pane-program'),pendingPane);assert.equal(host.querySelector('[data-build]'),busyButton,'In-flight work does not rebuild the active controls on a tab switch');
 host.querySelector('[data-cancel]').click();await new Promise(resolve=>setImmediate(resolve));assert.equal(host.querySelector('[data-build]').disabled,false);assert.ok(host.querySelector('.radio-progress').textContent.includes('отменён'));
-holdProbes=false;host.querySelector('[data-build]').click();await new Promise(resolve=>setTimeout(resolve,50));assert.ok(host.querySelector('.radio-program-summary'));assert.ok(host.textContent.includes('60:00'));assert.equal(played,0);for(let i=0;i<operationTabs.length;i++)assert.equal(host.querySelectorAll('[data-radio-tab]')[i],operationTabs[i]);host.querySelector('[data-audition]').click();await Promise.resolve();assert.equal(played,1);
+holdProbes=false;host.querySelector('[data-build]').click();await new Promise(resolve=>setTimeout(resolve,50));assert.ok(host.querySelector('.radio-program-summary'));
+const times=Array.from(host.querySelectorAll('.radio-tracks li > span[dir=ltr]'),node=>node.textContent);
+assert.ok(times.length>0);
+assert.equal(times.length,host.querySelector('.radio-tracks').children.length);
+// The fixture is one minute per file. Verse-based reciters have multiple files per surah.
+assert.ok(times.every(time=>/^[1-4]:00$/.test(time)));
+assert.equal(host.querySelector('.radio-program-summary strong').textContent,times.reduce((sum,time)=>sum+parseInt(time,10),0)+':00');
+assert.equal(played,0);for(let i=0;i<operationTabs.length;i++)assert.equal(host.querySelectorAll('[data-radio-tab]')[i],operationTabs[i]);host.querySelector('[data-audition]').click();await Promise.resolve();assert.equal(played,1);
 context.stopRadioPreview();assert.equal(timers.size,0);
 owner=true;await context.showRadioPreview(host);
 host.querySelector('[data-radio-tab="quiz"]').click();
@@ -116,10 +123,11 @@ const latest=()=>clips.at(-1),expectClip=name=>assert.equal(latest().src,'./asse
 const playedBefore=played;
 owner=true;
 await context.showRadioPreview(host);
-assert.equal(host.querySelector('[data-host-voice="warm"]').getAttribute('aria-pressed'),'true');
+assert.equal(host.querySelector('[data-host-voice="clear"]').getAttribute('aria-pressed'),'true');
 assert.equal(clips.length,0);
-radioClick('[data-host-play]');expectClip('warm-intro');
+radioClick('[data-host-play]');expectClip('clear-intro');
 const stale=latest().onended;
+voice('warm');expectClip('warm-intro');
 voice('clear');expectClip('clear-intro');
 assert.ok(clips[0].paused);stale();assert.ok(!latest().paused);
 const beforeQuiz=clips.length;
@@ -150,6 +158,12 @@ radioClick('[data-host-play]');voice('off');assert.ok(latest().paused);
 voice('warm');owner=false;listener();assert.ok(latest().paused);assert.equal(host.querySelector('.radio-host'),null);
 assert.equal(played,playedBefore);
 context.stopRadioPreview();owner=true;
+await context.showRadioPreview(host);
+assert.equal(host.querySelector('[data-host-voice="warm"]').getAttribute('aria-pressed'),'true');
+voice('off');context.stopRadioPreview();
+await context.showRadioPreview(host);
+assert.equal(host.querySelector('[data-host-voice="off"]').getAttribute('aria-pressed'),'true');
+context.stopRadioPreview();
 assert.deepEqual(radioQuizQuestions(index).map(q=>q.answer),['114','30','Аль-Фатиха','Ан-Нас','3']);
 for(const kind of ['warm','clear'])for(const clip of ['intro','q1','q2','q3','q4','q5','a1','a2','a3','a4','a5']){
  const audio=await fs.readFile(new URL('../dist/assets/radio-host/'+kind+'-'+clip+'.mp3',import.meta.url));

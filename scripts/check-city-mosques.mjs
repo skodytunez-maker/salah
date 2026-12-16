@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createLandmarkLoader} from '../dist/js/landmarks.js';
-import {skyMatteEntry} from '../dist/js/sky-matte.js';
+import {skyMatteEntry,decodeForegroundAlpha} from '../dist/js/sky-matte.js';
 import {createHash} from 'node:crypto';
+// The tower's edges shift a few pixels between the two exposures.
+for(const phase of ['day','night']){
+ const {entry}=skyMatteEntry('wallpapers/tyumen/'+phase+'-mosque-v1.webp');
+ const alpha=decodeForegroundAlpha(entry);
+ const at=(x,y)=>alpha[y*entry.width+x];
+ assert.equal(at(151,1100),0,phase+' sky at left of minaret');
+ assert.equal(at(154,1100),phase==='day'?0:255,phase+' independent minaret edge');
+ assert.equal(at(158,1100),255,phase+' left wall');
+ assert.equal(at(229,1100),255,phase+' right wall');
+ assert.equal(at(234,1100),0,phase+' sky at right of minaret');
+ assert.equal(at(135,1019),255,phase+' loudspeaker');
+}
 const hash = data => createHash('sha256').update(Buffer.from(data)).digest('hex');
 for(const [id,latitude,longitude] of [['tyumen',57.15,65.53],['omsk',54.99,73.36]]){
  const cache=new Map(),cacheStorage={open:async()=>({

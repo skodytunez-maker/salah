@@ -5,12 +5,14 @@ export function shuffleRadio(items,random=Math.random){
  return result;
 }
 export function selectRadioProgram(recordings,{target=3600,random=Math.random}={}){
- if(!Number.isInteger(target)||target<60||target>7200)throw Error('Неверная длительность программы');
+ if(target!==null&&(!Number.isInteger(target)||target<60||target>7200))throw Error('Неверная длительность программы');
  const seen=new Set(),tracks=shuffleRadio(recordings,random).filter(track=>{
   const key=track.reciter+':'+track.surah;
   if(seen.has(key)||typeof track.reciter!=='string'||!Number.isInteger(track.surah)||track.surah<78||track.surah>114||!Number.isFinite(track.duration)||track.duration<10||track.duration>240)return false;
   seen.add(key);return true;
  }).slice(0,180);
+ // Shared broadcasts repeat a full cycle until their wall-clock deadline.
+ if(target===null)return {tracks,duration:tracks.reduce((sum,t)=>sum+t.duration,0),target,complete:tracks.length>0};
  // Immutable paths keep each recording in the solution at most once.
  const paths=Array(target+1).fill(null);paths[0]={track:null,previous:null};
  for(const track of tracks){const seconds=Math.ceil(track.duration);for(let total=target;total>=seconds;total--)if(!paths[total]&&paths[total-seconds])paths[total]={track,previous:paths[total-seconds]};}

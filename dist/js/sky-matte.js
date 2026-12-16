@@ -40,6 +40,25 @@ function sourceMatches(image,entry){
  return image?.complete!==false&&width===entry.width&&height===entry.height;
 }
 
+// Remove the original sky before resizing. At a solid silhouette, the
+// outermost texel can already contain blue sky from camera antialiasing.
+// Borrow colour inward only where there is room, preserving narrow details.
+export function compositeSkyEdge(data,alpha,w,h){
+ for(let i=0;i<alpha.length;i++){
+  const p=i*4;
+  if(!alpha[i]){data[p+3]=0;continue;}
+  if(i<w||i>=alpha.length-w)continue;
+  const dx=Math.sign(alpha[i+1]-alpha[i-1]),dy=Math.sign(alpha[i+w]-alpha[i-w]);
+  if(!dx&&!dy)continue;
+  const x=i%w,y=Math.floor(i/w);
+  if(x<2||x>=w-2||y+2*dy<0||y+2*dy>=h)continue;
+  const step=dy*w+dx,inside=i+step;
+  if(!alpha[inside]||!alpha[inside+step]||!alpha[inside-1]||!alpha[inside+1]||!alpha[inside-w]||!alpha[inside+w])continue;
+  for(let c=0;c<3;c++)data[p+c]=(data[p+c]+7*data[inside*4+c])/8;
+  data[p+3]=Math.round(data[p+3]*(dx&&dy ? .68 : .84));
+ }
+}
+
 function makeForeground(found,image,{canvasFactory,maxDimension,signal}){
  abort(signal);const{entry,key}=found,scale=Math.min(1,maxDimension/Math.max(entry.width,entry.height));
  const width=Math.max(1,Math.round(entry.width*scale)),height=Math.max(1,Math.round(entry.height*scale));
@@ -50,11 +69,12 @@ function makeForeground(found,image,{canvasFactory,maxDimension,signal}){
   mask=canvasFactory(entry.maskWidth,entry.maskHeight);if(!mask||mask===foreground)throw Error('canvas-unavailable');mask.width=entry.maskWidth;mask.height=entry.maskHeight;
   const context=foreground.getContext('2d'),maskContext=mask.getContext('2d');
   if(!context||!maskContext)throw Error('canvas-unavailable');
-  const pixels=maskContext.createImageData(entry.maskWidth,entry.maskHeight);
-  for(let i=0;i<alpha.length;i++){const p=i*4;pixels.data[p]=pixels.data[p+1]=pixels.data[p+2]=255;pixels.data[p+3]=alpha[i];}
+  maskContext.drawImage(image,0,0,entry.maskWidth,entry.maskHeight);
+  const pixels=maskContext.getImageData(0,0,entry.maskWidth,entry.maskHeight);
+  compositeSkyEdge(pixels.data,alpha,entry.maskWidth,entry.maskHeight);
   maskContext.putImageData(pixels,0,0);abort(signal);
-  context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.drawImage(image,0,0,width,height);
-  context.globalCompositeOperation='destination-in';context.drawImage(mask,0,0,width,height);context.globalCompositeOperation='source-over';abort(signal);
+  context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
+  context.drawImage(mask,0,0,width,height);abort(signal);
   return{canvas:foreground,metrics:Object.freeze({sourceKey:key,sourceSha256:entry.sourceSha256,sourceWidth:entry.width,sourceHeight:entry.height,width,height,scale,horizonY:Math.min(height,entry.horizonY*height/entry.height)})};
  }catch(error){if(foreground){foreground.width=foreground.height=0;}throw error;}
  finally{if(mask){mask.width=mask.height=0;}}

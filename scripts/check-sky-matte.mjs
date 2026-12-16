@@ -3,7 +3,7 @@ import{readFile}from 'node:fs/promises';
 import{createHash}from 'node:crypto';
 import{SKY_CITY_MATTE_ATLAS}from '../dist/js/sky-city-matte-data.js';
 import{SKY_MATTE_ATLAS as legacy,SKY_MATTE_VERSION}from '../dist/js/sky-matte-data.js';
-import{skyMatteEntry,decodeForegroundAlpha,loadSkyMattes}from '../dist/js/sky-matte.js';
+import{skyMatteEntry,decodeForegroundAlpha,loadSkyMattes,compositeSkyEdge}from '../dist/js/sky-matte.js';
 
 const SKY_MATTE_ATLAS={...legacy,...SKY_CITY_MATTE_ATLAS};
 const hash=value=>createHash('sha256').update(value).digest('hex'),dist=new URL('../dist/',import.meta.url);
@@ -103,16 +103,31 @@ for(const bad of[{...SKY_MATTE_ATLAS['assets/day-mosque.webp'],runs:'0'},{...SKY
 
 // A small software canvas exercises actual alpha compositing/independent source
 // dimensions without a browser/GPU or downloading images in the test runner.
+// Bright blue fringe on a flat wall, plus a one-pixel wire over open sky.
+{
+ const w=12,alpha=new Uint8ClampedArray(w*w),data=new Uint8ClampedArray(w*w*4);
+ for(let i=0;i<alpha.length;i++){
+  const x=i%w;
+  alpha[i]=x===2||x>=6?255:0;
+  data.set(x===6?[100,160,240,255]:[110,102,90,255],i*4);
+ }
+ compositeSkyEdge(data,alpha,w,w);
+ const rgba=x=>Array.from(data.slice((w*5+x)*4,(w*5+x+1)*4));
+ assert.equal(rgba(5)[3],0);
+ assert.deepEqual(rgba(2),[110,102,90,255]);
+ assert.deepEqual(rgba(8),[110,102,90,255]);
+ assert.ok(rgba(6)[2]<115&&rgba(6)[3]>200&&rgba(6)[3]<255);
+}
 class PixelCanvas{
  width=0;height=0;pixels=null;globalCompositeOperation='source-over';
  getContext(){return this;}
- createImageData(width,height){return{width,height,data:new Uint8ClampedArray(width*height*4)};}
+ getImageData(){return{data:this.pixels};}
  putImageData(data){this.pixels=data.data;}
  drawImage(source,_x,_y,width,height){
   const pixels=this.pixels||new Uint8ClampedArray(this.width*this.height*4);
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
    const p=(y*this.width+x)*4;
-   if(source instanceof PixelCanvas){const q=(Math.min(source.height-1,Math.floor(y*source.height/height))*source.width+Math.min(source.width-1,Math.floor(x*source.width/width)))*4;assert.equal(this.globalCompositeOperation,'destination-in');pixels[p+3]=Math.round(pixels[p+3]*source.pixels[q+3]/255);if(!pixels[p+3])pixels.fill(0,p,p+4);}
+   if(source instanceof PixelCanvas){const q=(Math.min(source.height-1,Math.floor(y*source.height/height))*source.width+Math.min(source.width-1,Math.floor(x*source.width/width)))*4;assert.equal(this.globalCompositeOperation,'source-over');if(source.pixels[q+3])pixels.set(source.pixels.subarray(q,q+4),p);}
    else pixels.set(source.color,p);
   }this.pixels=pixels;
  }
@@ -127,7 +142,7 @@ try{
   assert.equal(metrics.sourceKey,key);assert.ok(metrics.horizonY>0&&metrics.horizonY<=canvas.height);
   for(const[x,y]of[[2,2],[Math.floor(canvas.width/2),Math.floor(canvas.height*.9)]]){
    const sx=Math.floor(x*SKY_MATTE_ATLAS[key].width/canvas.width),sy=Math.floor(y*SKY_MATTE_ATLAS[key].height/canvas.height),alpha=pixel(key,sx,sy),p=(y*canvas.width+x)*4;
-   assert.equal(canvas.pixels[p+3],alpha);assert.deepEqual([...canvas.pixels.slice(p,p+4)],alpha?[37,83,141,255]:[0,0,0,0],'FG keeps source color; SKY becomes transparent');
+   assert.equal(!!canvas.pixels[p+3],!!alpha);assert.deepEqual([...canvas.pixels.slice(p,p+3)],alpha?[37,83,141]:[0,0,0],'FG keeps source color; SKY becomes transparent');
   }
  }
  assert.ok(made.filter(x=>x!==pair.dayFG&&x!==pair.nightFG).every(x=>x.width===0&&x.height===0),'Temporary native mask canvases are released');pair.dispose();pair.dispose();assert.ok(made.every(x=>x.width===0&&x.height===0));
