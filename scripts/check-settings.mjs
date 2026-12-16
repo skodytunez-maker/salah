@@ -5,6 +5,46 @@ const chosen={city:{name:'Тюмень',country:'Россия',latitude:57.1522,
 data.set('salah:settings',JSON.stringify(chosen));
 data.set('salah:adhkar-stats-v2',JSON.stringify({version:2,totals:{shared:25},days:{}}));
 const first=await import('../dist/js/storage.js?settings-release-first');
+// App defaults apply on both a clean install and a saved city with no choices.
+{
+ const {buildReminderEvents,normalizeReminders}=await import('../dist/js/reminder-events.js');
+ const {buildNativeReminderPlan}=await import('../dist/js/native-reminder-plan.js');
+ const {pushPreferences}=await import('../dist/js/push-reminders.js');
+ const today='2026-12-18',now=Date.parse(today+'T00:00:00+05:00');
+ const keys=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+ const times=Object.fromEntries([...keys,'Sunrise'].map((key,i)=>[key,now+[7,12,14,16,18,9][i]*3600000]));
+ const context={today,cityKey:'test',timeZone:'Asia/Yekaterinburg',timingsFor:day=>day===today?times:{}};
+ const events=value=>buildReminderEvents(value,context);
+ const oldCity=first.normalizeSettings({city:chosen.city,onboarded:true});
+ for(const prefs of [first.normalizeSettings({}),oldCity,first.settings,first.normalizeSettings({reminders:{}})]){
+  const prayerEvents=events(prefs.reminders);
+  assert.deepEqual(prayerEvents.map(e=>e.key),keys);
+  assert.ok(prayerEvents.every(e=>e.phase==='at'&&e.at===times[e.key]&&!e.adhan));
+  assert.deepEqual(events(pushPreferences(prefs).reminders).map(e=>e.key),keys);
+  const native=buildNativeReminderPlan(prefs.reminders,context,{now,days:1});
+  assert.deepEqual(native.events.map(e=>e.key),keys);
+  assert.ok(native.events.every(e=>!e.adhan));
+ }
+ assert.equal(normalizeReminders(oldCity.reminders).browserNotifications,true);
+ assert.deepEqual(events(first.normalizeSettings({reminders:{enabled:false}}).reminders),[]);
+ const selective=first.normalizeSettings({reminders:{enabled:true,browserNotifications:false,prayers:{Asr:{atTime:false}}}});
+ assert.deepEqual(events(selective.reminders).map(e=>e.key),keys.filter(k=>k!=='Asr'));
+ assert.equal(selective.reminders.browserNotifications,false);
+ const {readNotificationSnapshot}=await import('../dist/js/notification-status.js');
+ const originalSettings=data.get('salah:settings');
+ for(const [suffix,reminders,expected] of [
+  ['unset',undefined,keys],['disabled',{enabled:false},[]],
+  ['selective',selective.reminders,keys.filter(k=>k!=='Asr')]
+ ]){
+  data.set('salah:settings',JSON.stringify({city:chosen.city,reminders}));
+  const loaded=await import('../dist/js/storage.js?prayer-default-'+suffix);
+  assert.deepEqual(events(loaded.settings.reminders).map(e=>e.key),expected);
+  assert.equal((await readNotificationSnapshot()).enabled,expected.length>0);
+ }
+ data.set('salah:settings',originalSettings);
+ console.log('PASS five daily prayer alerts in local, native and Web Push plans, opt-outs and status on reload');
+ assert.equal(settingsWrites,0);
+}
 assert.equal(first.defaults.liveSky,false);assert.equal(first.settings.liveSky,false,'Old weather/motion choices do not opt into live sky');assert.equal(settingsWrites,0,'Reading the new default does not write a migration');
 assert.equal(first.settings.school,0,'Legacy three-imam choice must not fall back to Hanafi');
 assert.equal(first.settings.highLatitude,2);assert.equal(first.settings.hijriOffset,-1);

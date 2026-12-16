@@ -106,8 +106,16 @@ export function normalizeSettings(value,{strict=false,warnings=[]}={}){
  }
  // Retain legacy fields for backup compatibility; the removed manual schedule is inactive.
  result.mosque=false;
- if(Object.hasOwn(value,'reminders')){
-  try{if(!isRecord(value.reminders))throw Error();result.reminders=jsonCopy(value.reminders)}catch{bad('Некорректные настройки напоминаний.')}
+ // Default only the app's own preferences. The event planner supplies the
+ // five at-time rows. An explicit off (including a single prayer) always wins.
+ const alerts={enabled:true,browserNotifications:true};
+ if(!Object.hasOwn(value,'reminders'))result.reminders=alerts;
+ else{
+  try{
+   if(!isRecord(value.reminders))throw Error();
+   const saved=jsonCopy(value.reminders);
+   result.reminders=Object.hasOwn(saved,'enabled')?saved:{...alerts,...saved};
+  }catch{bad('Некорректные настройки напоминаний.')}
  }
  return result;
 }

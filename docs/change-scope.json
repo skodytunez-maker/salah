@@ -1,85 +1,37 @@
 {
   "schema": 1,
-  "version": 617,
-  "baseCommit": "3082e7e6260759cfbb68b3b9d421ce27feb4c06d",
-  "note": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox. Show the live running order in the staff programme tab.",
-  "previousReleaseSource": "export const APP_VERSION=616;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 618,
+  "baseCommit": "367e5aa32684bba3f1e89838e1fddfda44e77b43",
+  "note": "Enable on-time notifications for the five daily prayers by default. Keep saved notification and audio choices, radio behaviour and system permission flows unchanged.",
+  "previousReleaseSource": "export const APP_VERSION=617;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/assets/radio-host/clear-tahajjud.mp3",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
+      "path": "dist/js/notification-status.js",
+      "reason": "Enable on-time notifications for the five daily prayers by default. Keep saved notification and audio choices, radio behaviour and system permission flows unchanged."
     },
     {
-      "path": "dist/css/radio-preview.css",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "dist/css/support.css",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "dist/home-selected.css",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "dist/js/app.js",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "dist/js/radio-broadcast.js",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "dist/js/radio-preview.js",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
+      "path": "dist/js/storage.js",
+      "reason": "Enable on-time notifications for the five daily prayers by default. Keep saved notification and audio choices, radio behaviour and system permission flows unchanged."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
+      "reason": "Enable on-time notifications for the five daily prayers by default. Keep saved notification and audio choices, radio behaviour and system permission flows unchanged."
     },
     {
-      "path": "docs/radio-program.md",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "scripts/check-city-mosques.mjs",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "scripts/check-radio-preview.mjs",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "scripts/check-radio-windows.mjs",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
+      "path": "scripts/check-settings.mjs",
+      "reason": "Enable on-time notifications for the five daily prayers by default. Keep saved notification and audio choices, radio behaviour and system permission flows unchanged."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
+      "reason": "Enable on-time notifications for the five daily prayers by default. Keep saved notification and audio choices, radio behaviour and system permission flows unchanged."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
+      "reason": "Enable on-time notifications for the five daily prayers by default. Keep saved notification and audio choices, radio behaviour and system permission flows unchanged."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
+      "reason": "Enable on-time notifications for the five daily prayers by default. Keep saved notification and audio choices, radio behaviour and system permission flows unchanged."
     }
   ],
   "generated": [
@@ -1543,7 +1495,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "305b9fe5d77089d12ad713c7dbdfc6b879acd6f2"
+      "sha": "0e7a9f2a1f45048704e95719422944dbc1b6f4c2"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -1559,7 +1511,7 @@
     },
     {
       "path": "dist/css/support.css",
-      "sha": "acef7a6e4f7bc7c10a1ee2a95adfd199d66c0ff7"
+      "sha": "23197c38c62f2efe57c6c6b898bb124cfccfccf0"
     },
     {
       "path": "dist/css/team-preview.css",
@@ -2627,7 +2579,7 @@
     },
     {
       "path": "dist/home-selected.css",
-      "sha": "5e121e0025fbdd13d5df1737931d0cbfdd791cf8"
+      "sha": "43709087ce540e382872fb8788a53e502286b0e0"
     },
     {
       "path": "dist/icon-180.png",
@@ -2775,7 +2727,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "9484bf15ea9ce80cf81c862fed3aca9d58be87d7"
+      "sha": "e775f1dc2dd8efe4a5bbe84559d863818d455ac7"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2795,7 +2747,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "7633dd556aefc58107678134fddb0a1639a3c89a"
+      "sha": "3db2d8dba33aac17b3bb72990416b5fc3db7772b"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -4831,7 +4783,7 @@
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "6800fb2c6c4c27a56098c9085857baf1746aca52"
+      "sha": "0d684e3dfdfb49162a309b08efcf7b3955ad027f"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5343,7 +5295,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "1f55b0c53ae730620669467b124332576b2735ac"
+      "sha": "b2308e0962b5ac78aa0bfa8849f68bc73c454ab9"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5915,7 +5867,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "0dc266f1065b48f59bb9c7af61b02017f113a52b"
+      "sha": "06bbae689227179f9205596867d4ed4f254b1736"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6459,7 +6411,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "7a139c80fd09e72abd5b22a5c3381a94c48f6beb"
+      "sha": "28e09fd50df16155cd521f3fd9a1e4d5c6fdb69c"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7027,7 +6979,7 @@
     },
     {
       "path": "scripts/check-city-mosques.mjs",
-      "sha": "0760349f6f609a51e8b8c3c19170cc4fe9a4d72e"
+      "sha": "b4a65fd9ee17c226c34377e840fb03fe035b4dfc"
     },
     {
       "path": "scripts/check-city.mjs",
@@ -7855,7 +7807,7 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "beff131a6dd4e584e4439f9a3e7c3621eeca48ab"
+      "sha": "083a0f42739671724b74317f61ed3b06f597de66"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -9087,7 +9039,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "1763158ed46433aa31a48ba2966a83c06f176c75"
+      "sha": "c2af554dc92c1f72f0a60c56709c2b29d0409d72"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9291,7 +9243,7 @@
     },
     {
       "path": "scripts/check-radio-windows.mjs",
-      "sha": "99ac2c65410636b46a8c9c0955832ce330ab1daa"
+      "sha": "0c43cbdc15b3d7c1cb0c3da5f63dc0e1f569b22b"
     },
     {
       "path": "dist/assets/radio-host/opening.mp3",
@@ -9299,7 +9251,7 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "4db865428dfa85ebabb73473cbe765da5437cc65"
+      "sha": "2cce88d55e1c4442a2d8bcfe3c0cef24fa9db27f"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -9315,11 +9267,11 @@
     },
     {
       "path": "docs/radio-program.md",
-      "sha": "ac44b2bfa7759ab44cb994133dca2c92887cda41"
+      "sha": "97e63bd74cb16187b637c2c2e1f4a4829e8b21eb"
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "7d68ac993f20df8d3d44f07ab8b3cce8dbd03a40"
+      "sha": "566abcb37ec51b82432303b4aa1a9df9e1268429"
     },
     {
       "path": "scripts/check-radio-studio.mjs",
@@ -9327,7 +9279,7 @@
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "06252cfb208ff1c74a720e4c861b3d0adbc1d95f"
+      "sha": "2cc871f30e2525c10321e381226e7bbe762522a2"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
@@ -9367,7 +9319,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "59bfdd2a10e0ca1baa010e8c6d5f06a0f2b880fd"
+      "sha": "0b204d45353c6a457831e51e2ba03fcb8b646e79"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9384,6 +9336,10 @@
     {
       "path": "supabase/migrations/20261216141509_staff_reactions.sql",
       "sha": "66b2e7b154d43ff344972f2a54477b782d624954"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-tahajjud.mp3",
+      "sha": "d543c7e2c89db106328b85394befc42152271706"
     }
   ]
 }

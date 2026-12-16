@@ -1,5 +1,5 @@
 import {normalizeReminders,PRAYER_KEYS} from './reminder-events.js';
-import {read,settings} from './storage.js';
+import {read,settings,normalizeSettings} from './storage.js';
 import {t,getLocale} from './i18n.js';
 const PUSH_KEY='salah:push-install-v1';
 export function notificationSnapshot(value,{permission='unsupported',device=null,subscription=false}={}){
@@ -11,7 +11,7 @@ export function notificationSnapshot(value,{permission='unsupported',device=null
 export async function readNotificationSnapshot(){
  const permission=typeof Notification==='undefined'?'unsupported':Notification.permission;let device=null,subscription=false;
  try{device=JSON.parse(localStorage.getItem(PUSH_KEY)||'null');if(permission==='granted'&&device?.saved&&!device.pendingRemoval){const registration=await navigator.serviceWorker?.getRegistration();subscription=!!await registration?.pushManager?.getSubscription();}}catch{}
- return notificationSnapshot(read('settings',settings),{permission,device,subscription});
+ return notificationSnapshot(normalizeSettings(read('settings',settings)),{permission,device,subscription});
 }
 const date=value=>Number.isFinite(Date.parse(value))?new Date(value).toLocaleString(getLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 export function notificationLabels(value){
