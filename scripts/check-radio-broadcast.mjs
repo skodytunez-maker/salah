@@ -3,7 +3,7 @@ import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createProgramHandler} from '../supabase/functions/radio-program/core.mjs';
-import {mountBroadcast,watchRadioHome} from '../dist/js/radio-broadcast.js';
+import {mountBroadcast,watchRadioHome,prepareRadioState} from '../dist/js/radio-broadcast.js';
 import {mountStudio} from '../dist/js/radio-studio.js';
 import {mountRadioStation} from '../dist/js/radio-station.js';
 import {setInterfaceLanguage} from '../dist/js/i18n.js';
@@ -46,6 +46,8 @@ for(const hours of [3,6,12,24]){
  const results=await Promise.all([post({...plan,hours}),post({...plan,hours})]);
  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
  const {live}=await request({action:'state'});
+ assert.deepEqual(live.vocals,[],'A saved nasheed from an older client cannot enter a shared broadcast');
+ assert.deepEqual(live.tracks,[item]);
  assert.equal(live.endsAt-live.startedAt,hours*3600000);
  assert.equal(notices.at(-1),live.id);
  assert.equal((await post({action:'stop',id:crypto.randomUUID()})).status,409);
@@ -90,11 +92,11 @@ function finish(el=player){
  el.currentTime=el.duration;el.onended();
 }
 const restoreTracks=list=>list.map(t=>({...t,kind:'quran',src:'sample',title:'Ан-Нас',artist:'Мишари'}));
-function mount(staff,send=request){
+function mount(staff,send=request,opening=null){
  time=0;
  root.innerHTML='<div class="radio-pages"></div>';
  const station=mountRadioStation(root,{initial:staff?restoreTracks([item]):[],host:{voice:()=>'warm',stop(){}},allowed:()=>true,readClock:()=>({}),createAudio:audio,listener:!staff,now:()=>time});
- const broadcast=mountBroadcast(root,{studioFactory:()=>null,station,staff,allowed:()=>true,restoreTracks,request:async b=>{
+ const broadcast=mountBroadcast(root,{opening,studioFactory:()=>null,station,staff,allowed:()=>true,restoreTracks,request:async b=>{
   if(b.action==='start')starts++;
   const result=await send(b);
   // Keep the database fixture and the synthetic player clock in lockstep.
@@ -102,11 +104,25 @@ function mount(staff,send=request){
  }});
  return ()=>{broadcast.dispose();station.dispose();};
 }
+let firstReads=0;
+const readFirst=async b=>{firstReads++;assert.equal(b.action,'state');return {now:12000,live:{id:'public',startedAt:1000,endsAt:300000,vocals:[],tracks:[item]}};};
+const opening=prepareRadioState(win,readFirst);
+const sample=await opening.result;
+sample.at-=2000;
+const closeFirst=mount(false,readFirst,opening);await flush();
+assert.equal(firstReads,1);
+find('[data-track=stream]').click();
+assert.ok(player.currentTime>=8.167&&player.currentTime<9.167);
+closeFirst();heard.length=0;
+const pending=prepareRadioState(win,(_,signal)=>new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(Error('cancelled')))));
+pending.cancel();assert.equal((await pending.result).error.message,'cancelled');
 let dispose=mount(true);await flush();
 assert.ok(find('[data-hours="24"][aria-pressed=true]'));
 find('[data-rs-preview]').click();
 assert.match(heard.at(-1),/ya-mannan/);assert.equal(notices.length,5);
 find('[data-rs-preview]').click();
+assert.equal(find('[data-vocal-id]').disabled,true);
+assert.equal(find('[data-vocal-id]').checked,false);
 find('[data-hours="6"]').click();find('[data-vocal-id]').click();
 dispose();dispose=mount(true);await flush();
 assert.equal(find('[data-vocal-id]').checked,false);
@@ -173,6 +189,17 @@ lock(true);current.paused=true;current.onpause();lock(false);await flush();
 assert.equal(heard.length,playingCount+1,'A genuine native pause remains stopped');
 assert.equal(find('[data-track=stream]').getAttribute('aria-pressed'),'false');
 dispose();delete doc.hidden;
+// A programme revision must be noticed even when the show ID is unchanged.
+let songs=['ya-mannan'];
+dispose=mount(false,async()=>({...state,now:state.live.startedAt+54000,live:{...state.live,vocals:songs}}));await flush();
+find('[data-track=stream]').click();assert.match(heard.at(-1),/ya-mannan/);
+const beforeRevision=heard.length;
+songs=[];win.dispatchEvent(new win.Event('online'));await flush();
+assert.equal(heard.at(-1),'sample','A removed nasheed cannot remain in the queue');
+assert.equal(heard.length,beforeRevision+1);
+win.dispatchEvent(new win.Event('online'));await flush();
+assert.equal(heard.length,beforeRevision+1,'Identical polls must not reload the player');
+dispose();
 const unwatch=watchRadioHome(root,request);await flush();
 assert.equal(doc.querySelector('.rs-announcement').getAttribute('href'),'#radio?listen=1');unwatch();
 const stop=watchRadioHome(root,request);await flush();

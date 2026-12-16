@@ -280,10 +280,7 @@ body.home-page.has-quran-audio .app-home-shell .home-prayer-center:has(.central-
  .home-status-row .home-listening-now[data-activity-metrics="3"] svg{width:16px;height:16px}
 }
 
-/* Leave space for the Tyumen tower beside the countdown only. */
-.home-page:has(#home-scene[data-raised-mosque="tyumen"]) .central-prayer.focus .central-next{
- position:relative;left:6vw
-}
+/* Keep the standard centered countdown and compact digits on narrow screens. */
 .home-page:has(#home-scene[data-raised-mosque="tyumen"]) .central-prayer.focus .central-digits{
  font-size:min(12vw,58px)
 }

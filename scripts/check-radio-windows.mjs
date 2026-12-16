@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {mountRadioStation,nextRadioEvent} from '../dist/js/radio-station.js';
 import {fitTrack} from '../dist/js/radio-rotation.js';
@@ -109,6 +110,78 @@ try{
   }
   live.dispose();
  }
+ // A host can reopen the on-air studio without losing a manual setting.
+ win.localStorage.clear();t=at-90000;
+ const stationClock={...clock,times:{Isha:at}};
+ const mountStudio=()=>{
+  const station=mountRadioStation(el('main'),{host:{voice:()=>'clear',stop(){}},
+   allowed:()=>true,readClock:()=>stationClock,now:()=>t,createAudio:()=>audio});
+  station.setBroadcast({id:'reopen',elapsed:4.833,vocals:[],tracks:[{...surah,duration:150}]});
+  return station;
+ };
+ const enabled=()=>el('[data-auto]').getAttribute('aria-checked');
+ let studio=mountStudio();
+ if(enabled()==='false')el('[data-auto]').click();
+ else{el('[data-auto]').click();el('[data-auto]').click();}
+ assert.equal(enabled(),'true');studio.dispose();
+ studio=mountStudio();
+ assert.equal(enabled(),'true','Reopening an active studio must remember the enabled adhan');
+ const quiet=played.length;
+ t=at-1000;tick();t=at;tick();assert.equal(played.length,quiet,'Remembered preference never autoplays audio');
+ t=at-90000;
+ el('[data-track=stream]').click();el('[data-track=stream]').click();
+ assert.equal(enabled(),'true','Stopping the local player cannot clear the switch');
+ stationClock.times={};tick();assert.equal(enabled(),'true');
+ stationClock.times={Isha:at};tick();studio.syncBroadcast('reopen',5);
+ assert.equal(enabled(),'true');
+ el('[data-auto]').click();assert.equal(enabled(),'false');studio.dispose();
+ studio=mountStudio();el('[data-track=stream]').click();tick();
+ assert.equal(enabled(),'false','Explicit off survives remount and live startup');
+ t=at-1000;tick();const mutedCount=played.length;t=at;tick();
+ assert.equal(played.length,mutedCount,'No disabled adhan');
+ el('[data-auto]').click();assert.equal(enabled(),'true');
+ t+=1000;stationClock.times={Isha:t+2000};tick();t+=2000;tick();
+ assert.match(audio.src,/Muhammad_Ramadan/,'The enabled adhan actually starts');
+ studio.dispose();
+ // Local Tahajjud plays only between full readings, independent of home settings.
+ const nightFile=await readFile(new URL('../dist/assets/radio-host/clear-tahajjud.mp3',import.meta.url));
+ assert.ok(nightFile.length>40000);
+ for(const mode of ['overnight','already','off','missing','late','before','evening','error']){
+  if(mode!=='already')win.localStorage.clear();
+  const early=mode==='evening',zone=early?'-04:00':'+05:00';
+  const sunset=Date.parse('2026-12-31T'+(early?'15:00:00':'18:00:00')+zone);
+  const dawn=Date.parse('2027-01-01T'+(early?'03:00:00':'06:00:00')+zone);
+  const cue=sunset+8*60*min;
+  const settings={city:'Test',date:early?'2026-12-31':'2027-01-01',format:String,
+   yesterday:mode==='missing'?{}:{Maghrib:sunset},times:early?{Fajr:dawn-86400000,Maghrib:sunset,Isha:sunset+90*min}:{Fajr:dawn},
+   tomorrow:early?{Fajr:dawn}:null,reminders:{enabled:false},showTahajjud:false};
+  t=cue-20000+(mode==='late'?300000:mode==='before'?-35000:0);
+  const live=mountRadioStation(el('main'),{listener:true,host:{voice:()=>mode==='off'?'off':'warm',stop(){}},
+   allowed:()=>true,readClock:()=>settings,now:()=>t,createAudio:()=>audio});
+  const id='night-'+mode;
+  live.setBroadcast({id,elapsed:4.833,vocals:[],tracks:[{...surah,duration:50}]});
+  const play=el('[data-track=stream]');play.click();audio.duration=50;audio.onloadedmetadata();
+  const initial=played.length;
+  t+=20000;audio.currentTime=20;tick();assert.equal(played.length,initial,'No mid-surah speech');
+  t+=30000;audio.currentTime=50;audio.onended();
+  if(['overnight','evening','error'].includes(mode)){
+   assert.match(audio.src,/clear-tahajjud.mp3$/,mode);
+   assert.match(el('[data-title]').textContent,/Тахаджуд/);
+   if(mode==='error')audio.onerror();
+   else{
+    t+=6100;audio.currentTime=6.1;audio.onended();audio.onloadedmetadata();
+    assert.equal(audio.currentTime,0,'Preserve the first words of the following surah');
+    live.syncBroadcast(id,60.933);tick();assert.equal(audio.currentTime,0);
+    t+=50000;audio.currentTime=50;audio.onended();
+    assert.equal(played.slice(initial).filter(s=>s.includes('tahajjud')).length,1);
+    play.click();play.click();audio.onloadedmetadata();
+    assert.ok(Math.abs(audio.currentTime-6.1)<.01,'Rejoin actual live position on restart');
+   }
+  }
+  assert.equal(audio.src,'reading',mode);
+  live.dispose();
+ }
+ console.log('PASS local Tahajjud before/after midnight, disabled voice, missing data, duplicate, error and live rejoin');
  // The ordinary alarm preference must not silence any of the five live calls.
  for(const key of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){
   win.localStorage.clear();t=at-90000;

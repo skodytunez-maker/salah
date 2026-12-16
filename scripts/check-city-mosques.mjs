@@ -12,6 +12,11 @@ assert.equal(haze(sea,0,{clouds:1}),0);
 assert.equal(haze(sea,1,{clouds:.2}),0);
 assert.equal(haze(sea,1,{clouds:.6}),.5);
 assert.equal(haze('wallpapers/madinah/day-v1.webp',1,{clouds:1}),0);
+const homeStyle=await readFile(new URL('../dist/home-selected.css',import.meta.url),'utf8');
+for(const [,selector,body] of homeStyle.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+ if(selector.includes('data-raised-mosque="tyumen"')&&/\.central-(?:prayer|next|digits)/.test(selector))
+  assert.doesNotMatch(body,/(?:^|;)\s*(?:left|right|inset[\w-]*|transform|translate)\s*:/,'Tyumen must use the same center line for the title and countdown');
+}
 const photo={width:853,height:1844};
 for(const [width,height]of [[320,568],[375,667],[393,852],[430,932]]){
  const frame={width,height,wallpaper:'landmark',landmark:'tyumen'};

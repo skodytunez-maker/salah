@@ -48,8 +48,9 @@ export function createProgramHandler({gate,programme,alerts,notify}){
     if(!actor||actor.mfaRequired!==false||!(actor.owner===true&&actor.role==='owner'||actor.owner===false&&actor.role==='admin'))return reply(403);
    }
    if(b.action==='alerts')return await alerts(b)?reply(200,{enabled:b.enabled}):reply(403);
-   const {hours,vocals,tracks}=b;
-   const state=await programme(b.action,b.id??null,b.action==='start'?{hours,vocals,tracks}:b.action==='duration'?{hours,previousHours:b.previousHours}:null);
+   // Temporarily keep nasheeds out of shared shows, including older clients' saved drafts.
+   const {hours,tracks}=b;
+   const state=await programme(b.action,b.id??null,b.action==='start'?{hours,vocals:[],tracks}:b.action==='duration'?{hours,previousHours:b.previousHours}:null);
    if(state.conflict)return reply(409);
    if(b.action==='start'&&state.live)notify(state.live.id);
    return reply(200,state);

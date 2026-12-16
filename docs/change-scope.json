@@ -1,285 +1,85 @@
 {
   "schema": 1,
-  "version": 616,
-  "baseCommit": "5811854e067f3142d63c16fa49f80194852b802e",
-  "note": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions.",
-  "previousReleaseSource": "export const APP_VERSION=615;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 617,
+  "baseCommit": "3082e7e6260759cfbb68b3b9d421ce27feb4c06d",
+  "note": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox. Show the live running order in the staff programme tab.",
+  "previousReleaseSource": "export const APP_VERSION=616;\nexport const APP_UPDATED_AT='2026-12-16';\nexport const APP_UPDATE_DATE='16 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/radio-preview.css",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "path": "dist/assets/radio-host/clear-tahajjud.mp3",
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
-      "path": "dist/css/staff-messenger.css",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "path": "dist/css/radio-preview.css",
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "dist/css/support.css",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "dist/home-selected.css",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "dist/js/app.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n/team/ar.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n/team/az.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n/team/de.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n/team/en.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n/team/kk.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n/team/ru.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n/team/tg.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/i18n/team/uz.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/media-session.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/message-emojis.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/playback-audio-session.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/quran-audio.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/quran-player-bar.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/quran-session.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "dist/js/radio-preview.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/radio-rotation.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "dist/js/radio-station.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/radio-studio.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/reminders.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/staff-cabinet.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/staff-markup.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/staff-message-actions.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/staff-messenger.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/support-chat-view.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/support-client.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/js/weather.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/quran-player.css",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "dist/style.css",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
+    },
+    {
+      "path": "docs/radio-program.md",
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "scripts/check-city-mosques.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-daily-reminder-ui.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-interface-selection.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-quran-background-transition.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-quran-lockscreen.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-quran-player-cascade.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-quran-source-handoff-ui.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-radio-reconnect.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-radio-studio.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "scripts/check-radio-windows.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
-      "path": "scripts/check-staff-message-actions.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-staff-reactions.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-support-chat-client.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-support-conversation-ui.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-support-reactions.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "scripts/check-updates.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "supabase/functions/staff-cabinet/core.mjs",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "supabase/functions/support-messages/index.ts",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "supabase/migrations/20261216141507_support_reactions.sql",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
-    },
-    {
-      "path": "supabase/migrations/20261216141509_staff_reactions.sql",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "path": "supabase/functions/radio-program/core.mjs",
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Synchronize Radio SALAH with programme time, continue audio in background, improve lock-screen and adhan handoff, update the Tyumen framing, handle touch selection and support quoted chat replies and reactions."
+      "reason": "Fix repeated radio starts and live resume, refresh revised programmes, add the spoken Tahajjud cue, preserve scheduled adhan and pause nasheeds, center the timer and refine radio navigation and the support inbox."
     }
   ],
   "generated": [
@@ -1743,7 +1543,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "15d222011511ad99455508074bf7d368630bb177"
+      "sha": "305b9fe5d77089d12ad713c7dbdfc6b879acd6f2"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -1755,11 +1555,11 @@
     },
     {
       "path": "dist/css/staff-messenger.css",
-      "sha": "50bc89490571ac9c060e19957eb08fb3a32f250f"
+      "sha": "734f35307b7e7bf01a1de770ea55c0cc6206068d"
     },
     {
       "path": "dist/css/support.css",
-      "sha": "86039039d0c75cc0c851c558d4f6c8c0d15efec2"
+      "sha": "acef7a6e4f7bc7c10a1ee2a95adfd199d66c0ff7"
     },
     {
       "path": "dist/css/team-preview.css",
@@ -2827,7 +2627,7 @@
     },
     {
       "path": "dist/home-selected.css",
-      "sha": "b448fff00f4ce9c682ca0a17cf63a567bdfa7027"
+      "sha": "5e121e0025fbdd13d5df1737931d0cbfdd791cf8"
     },
     {
       "path": "dist/icon-180.png",
@@ -2975,7 +2775,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "2c6187f452299cfe0751d39c452adb4319ffe6d7"
+      "sha": "9484bf15ea9ce80cf81c862fed3aca9d58be87d7"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2995,7 +2795,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "0bd157fa2f43214626aa88f954651dba3a97ed57"
+      "sha": "7633dd556aefc58107678134fddb0a1639a3c89a"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3295,35 +3095,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "8798a7a816941768386711b332e7a3b54fba77ff"
+      "sha": "f53fc9fa5268b301222e5cf8fdd287732316d656"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "ab51adeb42cb78814e59fbf24a0941b15f9a3800"
+      "sha": "3c43a19e0df10f0067bc69c4908472743e7e97ca"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "9bfdd3e5c76e8d0ed9c1387c48f0c8a3a1c994d5"
+      "sha": "958bf0864e9c8cb0be3f7d9bb4cd50d5bd0e3f53"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "7e55ad339c1eb649da504d7fa1956a46c43ef5e6"
+      "sha": "dc55403c91ccb1599d0d326e95f9c03fa802419f"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "bfb1b215d3f4d5e968f078b3620faad4cef4635b"
+      "sha": "a6a8e1d7e7c81f27d311f7293c3106f9f70afe2f"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "425b5e1ec2359828a206d5088d5f8e139668612a"
+      "sha": "53434035b081c7f11a5bdcb95d20c317a2ecaf55"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "498ca870015b7bffdcc39c6d54929620915390e2"
+      "sha": "839f33eac75023a2487010cbc9b50cdcdf18f5b8"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "a99619eed31270aa10d09fa858a62d446f67c108"
+      "sha": "ef8a96490cb32d2ac904b29ee7d3ea43ce1f3dba"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4271,19 +4071,19 @@
     },
     {
       "path": "dist/js/i18n/team/ar.js",
-      "sha": "f78e4606b74bf1446b2f15c1564bf6b1e33ed37b"
+      "sha": "b19392bde326e81f57f865110e237595ebbe46cc"
     },
     {
       "path": "dist/js/i18n/team/az.js",
-      "sha": "995f01b3ccf13a02abb00ede1c627739fa206275"
+      "sha": "131c7f6be71802238de69294e00b5440482c1c19"
     },
     {
       "path": "dist/js/i18n/team/de.js",
-      "sha": "f1ef86d8cea572f82721b8b61f6720a4ea47710d"
+      "sha": "727bdb5f76948b35598397345d641fb78c100eb5"
     },
     {
       "path": "dist/js/i18n/team/en.js",
-      "sha": "b8e64f1199bed8759d2e47d3e588553864c41deb"
+      "sha": "08ef157a8733a151c47ed5dd52153e58f6c5bb10"
     },
     {
       "path": "dist/js/i18n/team/index.js",
@@ -4291,19 +4091,19 @@
     },
     {
       "path": "dist/js/i18n/team/kk.js",
-      "sha": "9ec3c336085d0ebfea028eeace7b9f40daf46f1f"
+      "sha": "0f768bde044554e78f563097126b6d7163d9df8c"
     },
     {
       "path": "dist/js/i18n/team/ru.js",
-      "sha": "1cb8e472cc3d1444953dc6b4c73e90b72d1c13b5"
+      "sha": "5fa9da4b2d59633843b863a05ea6667ae5212bda"
     },
     {
       "path": "dist/js/i18n/team/tg.js",
-      "sha": "5ebd0c25a432231518bb95a686615ec49c1092ee"
+      "sha": "de9c0ff8c6eb2aefdbdf7ada3a3b25ac940e0fac"
     },
     {
       "path": "dist/js/i18n/team/uz.js",
-      "sha": "37ea95f2091847efbc70f9c8eec2abc9460e2828"
+      "sha": "ad9568e540cb0f92ad85cad535ba024bfbc53031"
     },
     {
       "path": "dist/js/i18n/tg.js",
@@ -4515,11 +4315,11 @@
     },
     {
       "path": "dist/js/media-session.js",
-      "sha": "e4fe35ec24a2377cdcb8fa2e250819baafe66662"
+      "sha": "6e01823df0e9cc9e226574763f2c69771d91ada4"
     },
     {
       "path": "dist/js/message-emojis.js",
-      "sha": "edbce30df90e764d11da0a6a2ae817c49bb96942"
+      "sha": "fa6c552fe3b6ce0133b6ab93ef4aa4a6bbafd1a0"
     },
     {
       "path": "dist/js/message-scroll.js",
@@ -4707,7 +4507,7 @@
     },
     {
       "path": "dist/js/playback-audio-session.js",
-      "sha": "5021ff0ba705dc8c6d2902f7fa6b9450c37fad83"
+      "sha": "fd9bd27ab765b9a438d0ad8dd8d201f52d546616"
     },
     {
       "path": "dist/js/practice-i18n.js",
@@ -4787,7 +4587,7 @@
     },
     {
       "path": "dist/js/quran-audio.js",
-      "sha": "0e93903e389816de6626b25142ba65f54be68f97"
+      "sha": "66ba7cf1e5b1c9073222e2d5495f9320dab1379b"
     },
     {
       "path": "dist/js/quran-award-history.js",
@@ -4907,7 +4707,7 @@
     },
     {
       "path": "dist/js/quran-player-bar.js",
-      "sha": "1ce33b020a484de08fd125589608b65d383b8e59"
+      "sha": "a4d9af58456eaf840e952acba351d95c9fd8602a"
     },
     {
       "path": "dist/js/quran-player-extras.js",
@@ -4991,7 +4791,7 @@
     },
     {
       "path": "dist/js/quran-session.js",
-      "sha": "133cb979ddc7ec0c4ccb41f70f503f4d4c404710"
+      "sha": "cf9c22620e5ad9c1bdfd00cf625966808c600f1b"
     },
     {
       "path": "dist/js/quran-sleep-timer.js",
@@ -5031,7 +4831,7 @@
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "a7e3ee2b6fdc6d6dfde294ca74343f7ed03de5c4"
+      "sha": "6800fb2c6c4c27a56098c9085857baf1746aca52"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5095,7 +4895,7 @@
     },
     {
       "path": "dist/js/reminders.js",
-      "sha": "27592b40d75f82c9f14c13409f2cf19c4140baaa"
+      "sha": "f1446699c8a9e4d086bc4042e1974666bc134b28"
     },
     {
       "path": "dist/js/ruqyah-catalog.js",
@@ -5167,15 +4967,15 @@
     },
     {
       "path": "dist/js/staff-cabinet.js",
-      "sha": "0dba416eb6391c8d3d5f937370e62d2a33d12d68"
+      "sha": "f63cc0636ebba9bbbb93cd9da6f41dd6b8cd22fb"
     },
     {
       "path": "dist/js/staff-markup.js",
-      "sha": "dd89dadd444873e1fb4040ae07e9dd56f1d0ae8d"
+      "sha": "423261876d1c75cca0b6aa824f262708b8aec2d5"
     },
     {
       "path": "dist/js/staff-message-actions.js",
-      "sha": "ffc256d0a48e54885fc306de0731ff20cfddc92d"
+      "sha": "e566a0f427ab4d45fa050846097223e3e3b9bedc"
     },
     {
       "path": "dist/js/staff-message-status.js",
@@ -5183,7 +4983,7 @@
     },
     {
       "path": "dist/js/staff-messenger.js",
-      "sha": "9f3b0def30dfaf694c89733a2987323ef14b0fa3"
+      "sha": "f113d39db574d2c162ba15fb2eaf9601e0f4a948"
     },
     {
       "path": "dist/js/staff-push-core.js",
@@ -5223,11 +5023,11 @@
     },
     {
       "path": "dist/js/support-chat-view.js",
-      "sha": "b2bd403715ab5f819195bfc1c460eca7bf38bb27"
+      "sha": "55345f8b9720402467fa68131abc9213c9b38873"
     },
     {
       "path": "dist/js/support-client.js",
-      "sha": "a5ee8a2f7177a9b1540bb0551f714e4a87a39a3f"
+      "sha": "977a71162917a69931c0bd5eca7ed585070a86b1"
     },
     {
       "path": "dist/js/support-diagnostics.js",
@@ -5471,7 +5271,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "3f9aa86c944136593b9ae03befb7f82fa7b32ecf"
+      "sha": "87484a930795611cde5f3299b5a04fe275769240"
     },
     {
       "path": "dist/knowledge.css",
@@ -5511,7 +5311,7 @@
     },
     {
       "path": "dist/quran-player.css",
-      "sha": "60a9864fb4b3c1071deb928d1162749feb053587"
+      "sha": "7178114014476d2a002236c68bbffca7d38934d9"
     },
     {
       "path": "dist/quran.css",
@@ -5539,11 +5339,11 @@
     },
     {
       "path": "dist/style.css",
-      "sha": "499754e864cb07ab1f55db8f23636bfc63d7fc29"
+      "sha": "f5ffcd503375bccbb75c789c8cb799203b7232e3"
     },
     {
       "path": "dist/sw.js",
-      "sha": "f50ec9532b42cc8b5e7d7586b6ce4aa551ff1749"
+      "sha": "1f55b0c53ae730620669467b124332576b2735ac"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6115,7 +5915,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "813d6b07b7fcb03d402b558e8960855c21913dbe"
+      "sha": "0dc266f1065b48f59bb9c7af61b02017f113a52b"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6659,7 +6459,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "a496f58f4bc4a0210a5bd9fa015648a244c4f56b"
+      "sha": "7a139c80fd09e72abd5b22a5c3381a94c48f6beb"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7227,7 +7027,7 @@
     },
     {
       "path": "scripts/check-city-mosques.mjs",
-      "sha": "dcb9491b5f7e85c404cc89b7744257fdadb37ad6"
+      "sha": "0760349f6f609a51e8b8c3c19170cc4fe9a4d72e"
     },
     {
       "path": "scripts/check-city.mjs",
@@ -7307,7 +7107,7 @@
     },
     {
       "path": "scripts/check-daily-reminder-ui.mjs",
-      "sha": "70a2013ce9a25a9a0b0fa94a61c37303d2f4f49a"
+      "sha": "13da0b589e73e398642f4852b9117b8d28b1659a"
     },
     {
       "path": "scripts/check-device-location.mjs",
@@ -7863,7 +7663,7 @@
     },
     {
       "path": "scripts/check-quran-background-transition.mjs",
-      "sha": "8d44d01f45b2ee7d042c136a02151820f7c66d48"
+      "sha": "6dc8cf93e36a7dce454757c5541e455a442f107f"
     },
     {
       "path": "scripts/check-quran-broadcast.mjs",
@@ -7903,7 +7703,7 @@
     },
     {
       "path": "scripts/check-quran-lockscreen.mjs",
-      "sha": "7dc1f6a8b02ad8eef1409dcfa157077f87e6e76a"
+      "sha": "9a677a6ae8c0e8fd7ccfe5579c1cf84dbf14446c"
     },
     {
       "path": "scripts/check-quran-mini-dismiss.mjs",
@@ -7939,7 +7739,7 @@
     },
     {
       "path": "scripts/check-quran-player-cascade.mjs",
-      "sha": "ff37cd9573b9b274977cd0b46f09e3cd8f2fdff0"
+      "sha": "6686056d043a54800812d7a5913364fc9ddf87bc"
     },
     {
       "path": "scripts/check-quran-player-dock.mjs",
@@ -8019,7 +7819,7 @@
     },
     {
       "path": "scripts/check-quran-source-handoff-ui.mjs",
-      "sha": "cd721df219a315713a33d1ebd4826196fdae832a"
+      "sha": "8451fe8366edcf7906bec9a05d11b6f739dcb229"
     },
     {
       "path": "scripts/check-quran-streaming-reciters.mjs",
@@ -8055,7 +7855,7 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "08dae0943cd28ac75447fb077e96b9735f256d5c"
+      "sha": "beff131a6dd4e584e4439f9a3e7c3621eeca48ab"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -8219,7 +8019,7 @@
     },
     {
       "path": "scripts/check-staff-message-actions.mjs",
-      "sha": "cd20e1bfdd55d709fd7ed87bc8452ad046485812"
+      "sha": "b880701460be77d920dde930c87f28dffd61cd84"
     },
     {
       "path": "scripts/check-staff-message-deletion.mjs",
@@ -8263,7 +8063,7 @@
     },
     {
       "path": "scripts/check-support-chat-client.mjs",
-      "sha": "a55788fddb958f607e44fe3ec830078de18cd467"
+      "sha": "541df4cf4a12da7020a8491dd7534592bb218e7c"
     },
     {
       "path": "scripts/check-support-chat-database.mjs",
@@ -8291,7 +8091,7 @@
     },
     {
       "path": "scripts/check-support-conversation-ui.mjs",
-      "sha": "e1344b99d7aa2dc46cb7f8168526afee746b16b7"
+      "sha": "1d0b3283cdedd6f5c1d9ac38dc9c88ebf1de208b"
     },
     {
       "path": "scripts/check-support-diagnostics.mjs",
@@ -8459,7 +8259,7 @@
     },
     {
       "path": "scripts/check-updates.mjs",
-      "sha": "abf405e12f565e8dfdd62f8622964f2f88714726"
+      "sha": "396b19c0e516ed8c7f6b227a8359ea9bfc55d81c"
     },
     {
       "path": "scripts/check-user-support.mjs",
@@ -8823,7 +8623,7 @@
     },
     {
       "path": "supabase/functions/staff-cabinet/core.mjs",
-      "sha": "13ea52884c70c2adb2a05779f11e8622316aa922"
+      "sha": "70cbd5ecd87f0dc18bba060be5aaa801eefc03ea"
     },
     {
       "path": "supabase/functions/staff-cabinet/index.ts",
@@ -8867,7 +8667,7 @@
     },
     {
       "path": "supabase/functions/support-messages/index.ts",
-      "sha": "1b0459ae7e2b32b97ab0e6cde1a0d28692bb7793"
+      "sha": "2bb00b22c0e8190172efa04b716b265e74f99b6a"
     },
     {
       "path": "supabase/functions/video-stories/core.mjs",
@@ -9287,7 +9087,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "e5f55a6af919a0ffed94cae746ecaee57cf4a90e"
+      "sha": "1763158ed46433aa31a48ba2966a83c06f176c75"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9467,7 +9267,7 @@
     },
     {
       "path": "dist/js/radio-rotation.js",
-      "sha": "198e9a55df7690a9edd444c52e02c6ad7dd9634d"
+      "sha": "f70891cbafdda1a05a03e6a619dfa20e837ba7f1"
     },
     {
       "path": "docs/radio-nasheed-credits.md",
@@ -9483,7 +9283,7 @@
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "sha": "319eb40a6cbe922a9f25860031baa35262b26b88"
+      "sha": "f43e1f8bbe0ec79cc1bde9b1f1e1493c83034c42"
     },
     {
       "path": "scripts/check-radio-rotation.mjs",
@@ -9491,7 +9291,7 @@
     },
     {
       "path": "scripts/check-radio-windows.mjs",
-      "sha": "329defe84319c08a0374b365332d38946bf3893a"
+      "sha": "99ac2c65410636b46a8c9c0955832ce330ab1daa"
     },
     {
       "path": "dist/assets/radio-host/opening.mp3",
@@ -9499,11 +9299,11 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "936aeb2007b9f181d8bf44e7143f7a96e88aeb25"
+      "sha": "4db865428dfa85ebabb73473cbe765da5437cc65"
     },
     {
       "path": "dist/js/radio-studio.js",
-      "sha": "586aad87e9cb9ed736d4d79cb8593af1f1bc855d"
+      "sha": "93bf65038e0cf1e7de3fc546cbd857f18d9f6903"
     },
     {
       "path": "dist/js/vendor/livekit-LICENSE.txt",
@@ -9519,11 +9319,11 @@
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "1346a1d8cf7a55af63cf09cd899e948e6ca55718"
+      "sha": "7d68ac993f20df8d3d44f07ab8b3cce8dbd03a40"
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "sha": "4725763da8de9da1aa047e71c5a92f1004177bf1"
+      "sha": "30f163511891c212685ba5e3a32dbae4d3066fbf"
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
@@ -9560,6 +9360,30 @@
     {
       "path": "supabase/migrations/20261216105924_radio_audience.sql",
       "sha": "18a9ea6626c0763e3192520d4215278ef3369e02"
+    },
+    {
+      "path": "scripts/check-interface-selection.mjs",
+      "sha": "71bb065c65cef1ce412e924b93cdd7cdbb8d7eaf"
+    },
+    {
+      "path": "scripts/check-radio-timeline.mjs",
+      "sha": "59bfdd2a10e0ca1baa010e8c6d5f06a0f2b880fd"
+    },
+    {
+      "path": "scripts/check-staff-reactions.mjs",
+      "sha": "5bfa054636f3cf4d0e379a17875b6240fe478b3a"
+    },
+    {
+      "path": "scripts/check-support-reactions.mjs",
+      "sha": "a162ae21dc815e4a9ed064a654ea2e9030e16e0b"
+    },
+    {
+      "path": "supabase/migrations/20261216141507_support_reactions.sql",
+      "sha": "d3668c7871aca892e11a0d3667803759b7220d9b"
+    },
+    {
+      "path": "supabase/migrations/20261216141509_staff_reactions.sql",
+      "sha": "66b2e7b154d43ff344972f2a54477b782d624954"
     }
   ]
 }

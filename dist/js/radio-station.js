@@ -6,6 +6,7 @@ import{foregroundAudioBusy,setForegroundAudio,subscribeAudioOwners,foregroundAud
 import{personalAlbum,unpackAlbum,paintPersonalList}from './radio-personal.js';
 import{teamLeaf,teamMessage,teamText}from './team-ui.js';
 import{uiLeaf}from './ui.js';
+import{tahajjudFor}from './tahajjud.js';
 import{normalizeReminders}from './reminder-events.js';
 
 export const calls=[
@@ -91,6 +92,14 @@ const extra=[
  ]
 ];
 const pref='salah:radio-muezzin:';
+const scheduleKey='salah:radio-adhan-schedule-v1';
+function readScheduleChoice(win){
+ try{
+  const value=win.localStorage.getItem(scheduleKey);
+  if(value==='on'||value==='off')return value==='on';
+ }catch{}
+ return null;
+}
 export function voicesFor(key){
  const base=calls.find(c=>c[0]===key);
  if(!base)return [];
@@ -215,7 +224,7 @@ export function nextRadioEvent(clock,now,voice){
   .sort((a,b)=>a.at-b.at||b.priority-a.priority)[0];
 }
 
-export function mountRadioStation(root,{allowed,readClock,host,initial=[],listener=false,onListen=()=>{},onIdle=()=>{},createAudio=()=>new Audio(),now=Date.now}){
+export function mountRadioStation(root,{allowed,readClock,host,initial=[],listener=false,onProgramme=null,onListen=()=>{},onIdle=()=>{},createAudio=()=>new Audio(),now=Date.now}){
  const doc=root.ownerDocument,win=doc.defaultView,panel=doc.createElement('section');
  panel.className='radio-station';
  const prayer=key=>uiLeaf('home.'+key.toLowerCase());
@@ -292,21 +301,38 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  libraryPanel.className='rs-personal';libraryPanel.hidden=true;
  if(!listener)get('.rs-stream').after(libraryPanel);
  if(!listener)get('.rs-credit').insertAdjacentHTML('beforebegin','<button type="button" class="rs-vocal" data-vocal>'+mark+'<bdi>يا منان</bdi> · '+teamLeaf('rsNasheed')+'</button>');
- let index=0,offset=0,airSeconds=0,playing=false,automaticChosen=false,player=null;
+ let index=0,offset=0,airSeconds=0,playing=false,player=null;
+ // Only the studio has a switch. Listeners retain their independent live default.
+ let scheduleChoice=listener?null:readScheduleChoice(win);
  // Anchor to the server's elapsed time, not the listener's time zone,
  // the moment Listen was pressed, or a previous tab's playback cursor.
- let timeline=null,origin=0;
+ let timeline=null,origin=0,localBreak=0,lastNight=null;
+ // Only a completed surah in a running broadcast may introduce this local cue.
+ // The longest shared reading is four minutes. Never replay a stale cue.
+ function nightCue(){
+  if(!broadcast||!timeline||!playing||!scheduled||host.voice()==='off')return;
+  const stamp=now(),local=readClock()||{};
+  const night=tahajjudFor(stamp,{previous:local.yesterday,today:local.times,next:local.tomorrow});
+  if(!night||stamp<night.time||stamp-night.time>=5*minute||lastNight===night.time)return;
+  const next=nextRadioEvent(local,stamp,host.voice());
+  if(next&&next.at-stamp<=10000)return;
+  try{if(win.localStorage.getItem('salah:radio-day:tahajjud')===String(night.time))return;}catch{}
+  return night.time;
+ }
  const parts=new Map();
  function elapsed(){return Math.max(0,(now()-origin)/1000);}
- function syncBroadcast(id,seconds){
+ function syncBroadcast(id,seconds,roundTrip=0){
   if(!timeline||broadcast?.id!==id||!Number.isFinite(seconds))return;
   const anchor=now()-seconds*1000;
+  // A state poll is stamped before the response reaches this device.
+  // Ignore apparent negative drift inside the measured network delay.
+  if(playing&&anchor>origin&&anchor-origin<=roundTrip+100)return;
   if(active?.slot&&Math.abs(anchor-origin)>1500)active.reanchor=true;
   origin=anchor;
   if(!playing)showLive();
  }
  function livePoint(minimum=0){
-  const at=Math.max(elapsed(),minimum);
+  const at=Math.max(elapsed()-localBreak,minimum);
   let slot=timeline(at);
   if(slot&&slot.key!=='stream'&&host.voice()==='off')slot=timeline(slot.until/1000);
   if(!slot)return null;
@@ -336,18 +362,21 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    const urls=queue[index].urls;
    if(urls?.length>1)parts.set(urls[part],a.duration);
   }
-  if(!metadata&&a.seeking)return true;
+  if(!metadata&&a.seeking&&!job.reanchor)return true;
   // A file can end just ahead of its rounded broadcast boundary.
   // Never replay its tail on the next timer tick.
   const minimum=job.reanchor?0:slot.from/1000+job.base;
   const point=livePoint(minimum);
   if(!point){stop();return false;}
   if(point.slot!==slot||point.part!==part){
-   if(!job.reanchor&&tolerance>=1&&point.slot!==slot&&elapsed()-slot.until/1000<1)return true;
+   if(!job.reanchor&&tolerance>=1&&point.slot!==slot&&elapsed()-localBreak-slot.until/1000<1)return true;
    stop(true);start('stream',false,0,{minimum});return false;
   }
+  const pos=point.seconds,reset=job.reanchor;
   job.reanchor=false;
-  const pos=point.seconds;
+  // Do not repeat words already heard after an early transition, a delayed
+  // metadata event or a buffering recovery. Resume still seeks to live.
+  if(job.began&&!reset&&a.currentTime>pos)return true;
   if(metadata&&Number.isFinite(a.duration)&&a.duration>0&&pos>=a.duration){
    stop(true);start('stream',false,0,{minimum:slot.until/1000});return false;
   }
@@ -408,9 +437,9 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   }else if(interlude){
    const call=rows.find(r=>r.key===key),before=rows.find(r=>'before-'+r.key.toLowerCase()===key);
    title.removeAttribute('lang');title.dir=artist.dir='auto';
-   title.innerHTML=call?prayer(key):before?prayer(before.key):teamLeaf(key==='station'||key==='opening'?'radioTitle':key==='friday'?'rsFriday':'rsDhikr');
+   title.innerHTML=call||key==='tahajjud'?prayer(key):before?prayer(before.key):teamLeaf(key==='station'||key==='opening'?'radioTitle':key==='friday'?'rsFriday':'rsDhikr');
    if(call)artist.innerHTML=names(active.fallback?calls[0].slice(1):active.recording);
-   else artist.innerHTML=teamLeaf(before?'rsFive':key==='station'||key==='opening'||key==='friday'?(active.presenter==='clear'?'hostClear':'hostWarm'):'rs'+key);
+   else artist.innerHTML=teamLeaf(before?'rsFive':key==='station'||key==='opening'||key==='friday'||key==='tahajjud'?(active.presenter==='clear'?'hostClear':'hostWarm'):'rs'+key);
   }else{
    title.removeAttribute('lang');title.dir=artist.dir='auto';
    const shown=key==='local'?preview:queue[index];title.textContent=shown.title;artist.textContent=shown.artist;
@@ -456,6 +485,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   playbackSession.setIntent(true,{reacquire:explicit});
   setForegroundAudio(job,true);if(active!==job)return;
   if(timeline){
+   localBreak=0;job.reanchor=true;
    if(!job.slot){stop(true);return start('stream');}
    if(!align(job,0))return;
   }
@@ -466,7 +496,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(networkWait){networkWait.cancel();networkWait=null;report();}
   if(waiting){waiting.release();waiting=null;}
   if(job?.key==='station'||!keepStream)reportIdent(identFinished?'finished':'idle');
-  if(!keepStream){if(playing)Promise.resolve().then(()=>{if(!closed&&!playing)onIdle();});media.clear();playing=false;identPending=false;playbackSession.setIntent(false);}
+  if(!keepStream){localBreak=0;if(playing)Promise.resolve().then(()=>{if(!closed&&!playing)onIdle();});media.clear();playing=false;identPending=false;playbackSession.setIntent(false);}
   if(job){
    win.clearTimeout(job.timer);job.off?.();job.release?.();
    const a=job.audio;
@@ -483,8 +513,14 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  // Visibility alone is not a stop command. Only an already started
  // programme may continue through a lock, never an audition or idle alarm.
  function ready(){return !speech&&!closed&&allowed()&&(!panel.hidden||(broadcast&&playing))&&(!doc.hidden||playing);}
+ // A preference persists across mounts. Arming playback still needs a gesture.
+ function scheduleEnabled(){return scheduleChoice??(!!broadcast||scheduled);}
+ function paintSchedule(){
+  const checked=String(scheduleEnabled());
+  if(toggle&&toggle.getAttribute('aria-checked')!==checked)toggle.setAttribute('aria-checked',checked);
+ }
  function setSchedule(value){
-  scheduled=value;previous=now();toggle?.setAttribute('aria-checked',String(scheduled));
+  scheduled=value;previous=now();paintSchedule();
  }
  // Count played media only, never wall time while stopped or buffering.
  function countMusic(job){
@@ -500,6 +536,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   stop(true);index++;
   if(index>=queue.length){index=0;if(!timeline)queue=rotation();}
   part=offset=0;showProgress(0);
+  const nightAt=afterSurah&&nightCue();
+  if(nightAt)return start('tahajjud',true,0,{nightAt,minimum});
   const hourly=!timeline&&completed&&airSeconds>=3600;
   if(hourly||afterSurah&&identPending){
    const voice=host.voice(),stamp=now();
@@ -566,7 +604,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   win.addEventListener('online',reconnect);
   describe();report('rsOffline');
  }
- function start(key,automatic=false,failures=0,{retried=false,requested=false,minimum=0}={}){
+ function start(key,automatic=false,failures=0,{retried=false,requested=false,minimum=0,nightAt=null}={}){
   if(!ready()){stop();return;}
   if(key==='stream'&&active&&active.key!=='stream')stop();
   let point;
@@ -581,7 +619,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   const row=day.find(r=>r.key===key),voice=host.voice(),song=key==='stream';
   if(song&&!queue.length)return;
   if(!row&&automatic&&voice==='off')return;
-  const presenter=key==='friday'||key==='opening'?'clear':(voice==='off'?'warm':voice);
+  const presenter=key==='friday'||key==='opening'||key==='tahajjud'?'clear':(voice==='off'?'warm':voice);
   const pending=song&&!requested&&prepareTrack(now(),voice);
   if(pending)return waitForEvent(pending);
   const backup=row&&sources[row.id]?(key==='Fajr'?'./assets/audio/adhan-mansour-fajr.mp3':'./assets/audio/adhan-mansour.mp3'):null;
@@ -616,7 +654,10 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
      return advance(0,true);
     }
     const resume=automatic&&playing;
-    stop(resume,key==='station'&&job.began);if(resume)start('stream',false,0,{minimum:point?point.slot.until/1000:0});
+    // Keep the first words of the following reading. The common server
+    // clock stays unchanged. A new listen or a local adhan rejoins live.
+    if(nightAt&&resume)localBreak=Math.min(10,Math.max(0,elapsed()-minimum));
+    stop(resume,key==='station'&&job.began);if(resume)start('stream',false,0,{minimum:point?point.slot.until/1000:minimum});
    };
    const fail=error=>{
     if(active!==job)return;
@@ -659,9 +700,20 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    audio.onplaying=()=>{if(active===job){
     if(job.held==='user'){if(!audio.paused)audio.pause();return;}
     if(playing){
-     if(job.held){job.held=null;setForegroundAudio(job,true);if(active!==job)return;describe();}
+     if(job.held){
+      job.held=null;previous=now();
+      if(timeline){
+       localBreak=0;job.reanchor=true;
+       if(!job.slot){stop(true);return start('stream');}
+      }
+      setForegroundAudio(job,true);if(active!==job)return;describe();
+     }
      if(point&&!align(job,0.35))return;
      playbackSession.notifyPlaying();syncControls(job,'playing');
+    }
+    if(nightAt&&!job.began){
+     lastNight=nightAt;
+     try{win.localStorage.setItem('salah:radio-day:tahajjud',String(nightAt));}catch{}
     }
     if(key==='station')reportIdent('playing');job.began=true;win.clearTimeout(job.timer);panel.classList.add('is-playing');notifyDock?.();}};
    if(point){
@@ -699,6 +751,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(lastCall?.key===key&&lastCall.at===at)return true;
   if(!broadcast||!playing||active?.held||!scheduled||!ready()||
      !Number.isFinite(at)||now()<at||now()-at>60000||!day.some(row=>row.key===key&&row.at===at&&!(clock.nativeAdhan&&row.regular)))return false;
+  localBreak=0;
   start(key,true);
   if(active?.key!==key)return false;
   lastCall={key,at};
@@ -710,8 +763,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(active?.held){previous=null;return;}
   const stamp=now();clock=readClock()||{};day=radioDay(clock,choices);
   canSchedule=day.some(r=>Number.isFinite(r.at));
-  if(broadcast&&playing&&canSchedule&&!automaticChosen&&!scheduled)setSchedule(true);
-  if(toggle)toggle.disabled=!canSchedule;
+  if(broadcast&&playing&&canSchedule&&scheduleChoice!==false&&!scheduled)setSchedule(true);
+  if(toggle&&toggle.disabled===canSchedule)toggle.disabled=!canSchedule;
   const next=day.flatMap(r=>[r,{...r,at:r.next}]).filter(r=>Number.isFinite(r.at)&&r.at>=stamp).sort((a,b)=>a.at-b.at)[0];
   const sig=JSON.stringify([!!broadcast,!!clock.nativeAdhan,clock.city,clock.zone,day.map(r=>[r.at,r.next,r.regular]),next?.key,next?.at]);
   if(!listener&&signature!==sig){
@@ -728,7 +781,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   }
   const id=JSON.stringify([clock.city,clock.zone,clock.place]);
   if(city!==id){if(city!==null&&active?.automatic)stop();city=id;previous=null;}
-  const event=scheduled&&dueEvent(clock,previous,stamp,!!broadcast&&playing),due=event?.key;previous=stamp;
+  const event=scheduled&&(!broadcast||playing)&&dueEvent(clock,previous,stamp,!!broadcast&&playing),due=event?.key;previous=stamp;
   if(!due){
    if(timeline&&!playing&&!active)showLive();
    if(active?.slot&&active.began&&!active.audio.paused&&!active.audio.ended)align(active,1.5);
@@ -756,13 +809,15 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    preview=item;start('local');return;
   }
   if(b===toggle&&canSchedule){
-   automaticChosen=true;setSchedule(!scheduled);
+   scheduleChoice=!scheduleEnabled();
+   try{win.localStorage.setItem(scheduleKey,scheduleChoice?'on':'off');}catch{}
+   setSchedule(scheduleChoice);
    if(!scheduled&&waiting&&playing){start('stream');return;}
    if(!scheduled&&active?.automatic&&!['opening','station'].includes(active.key)){const resume=playing&&!active.held;stop(resume);if(resume)start('stream');}if(!networkWait)report();return;
   }
-  if(b.hasAttribute('data-skip')){if(broadcast)return;if(!playing&&!automaticChosen&&canSchedule)setSchedule(true);advance();return;}
+  if(b.hasAttribute('data-skip')){if(broadcast)return;if(!playing&&scheduleChoice!==false&&canSchedule)setSchedule(true);advance();return;}
   if(!broadcast&&b.hasAttribute('data-vocal')&&readings.length&&!b.disabled){
-   if(!automaticChosen&&canSchedule)setSchedule(true);
+   if(scheduleChoice!==false&&canSchedule)setSchedule(true);
    stop();offset=part=0;showProgress(0);
    const at=queue.indexOf(featured);
    if(at>=0)queue.splice(at,1);
@@ -771,9 +826,9 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   }
   if(b===stream){
    if(active?.held)return continueStream(active,true);
-   if(playing){stop();if(!automaticChosen)setSchedule(false);return;}
+   if(playing){stop();setSchedule(false);return;}
    if(broadcast)onListen();
-   if(!automaticChosen&&canSchedule)setSchedule(true);
+   if(scheduleChoice!==false&&canSchedule)setSchedule(true);
    start('stream');return;
   }
   const key=b.dataset.track;
@@ -784,8 +839,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   draft=list;
   if(!broadcast)resetProgram(list);
  }
- function setBroadcast(state,monitor=false){
-  if(state?.id===broadcast?.id){if(state)syncBroadcast(state.id,state.elapsed);return;}
+ function setBroadcast(state,monitor=false,revised=false){
+  if(!revised&&state?.id===broadcast?.id){if(state)syncBroadcast(state.id,state.elapsed);return;}
   const resume=monitor||playing&&!active?.held;
   ++loadToken;
   broadcast=state;
@@ -793,12 +848,10 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(!listener)get('.rs-file').hidden=!!state;
   libraryPanel.hidden=!!state||!library.length;
   resetProgram(state?state.tracks:draft);
-  if(!state){
-   if(!automaticChosen)setSchedule(false);
-   return;
-  }
+  setSchedule(false);
+  if(!state){onProgramme?.();return;}
   timeline=radioTimeline(queue);
-  syncBroadcast(state.id,state.elapsed);
+  syncBroadcast(state.id,state.elapsed);onProgramme?.();
   if(resume&&ready())stream.click();
  }
  function resetProgram(list){
@@ -846,7 +899,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  panel.addEventListener('click',click);file?.addEventListener('change',choose);
  doc.addEventListener('visibilitychange',visibility);
  const detach=listener?()=>{}:pickers(panel,choices,key=>{if(active?.key===key&&!active.automatic)stop();day=radioDay(clock,choices);});
- refresh();const timer=win.setInterval(refresh,2000);
+ paintSchedule();refresh();const timer=win.setInterval(()=>{refresh();if(!doc.hidden&&timeline)onProgramme?.();},2000);
  let sampled=null,position=0;
  function audible(id){
   const job=active,a=job?.audio;
@@ -892,6 +945,11 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   releaseSpeech(resume){
    speech=false;panel.classList.remove('rs-speaking');previous=null;
    if(resume&&ready()&&broadcast)stream.click();
+  },
+  programme(){
+   // Follow the shared clock even if this device is paused or just monitoring.
+   const slot=timeline?.(elapsed());
+   return {tracks:readings,live:!!broadcast,current:slot?.key==='stream'?queue[slot.index]:null};
   },
   readings:()=>draft,vocals:()=>[featured],tab(key){panel.hidden=key!=='air';visibility();},dispose(){
   notifyDock=null;closed=true;identListener=null;detach();stop();playbackSession.destroy();win.clearInterval(timer);libraryPanel.removeEventListener('change',updateSelection);releaseFiles(library.length?library:personal);library=[];personal=[];queue=[];

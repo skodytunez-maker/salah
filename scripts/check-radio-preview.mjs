@@ -42,7 +42,8 @@ assert.equal(state.phase,'finished');assert.deepEqual(state.scores,[3,2]);
 const source=await fs.readFile(new URL('../dist/js/radio-preview.js',import.meta.url),'utf8');
 const win=new Window(),host=win.document.createElement('main');win.document.body.append(host);
 let unavailable=false,owner=false,radioHint=false,listener=null,loads=0,played=0;const timers=new Set();
-const context=vm.createContext({watchRadioHome:()=>()=>{},mountBroadcast:()=>({dispose(){}}),mountRadioStation,mountRadioHost,reciterIsAvailable,visibleReciters,...teamUi,subscribeLanguage,translateUi,uiLeaf,setUiMessage,console,URLSearchParams,AbortController,Set,Map,Math,Number,String,Array,Promise,
+let preloads=0;
+const context=vm.createContext({prepareRadioState:()=>{preloads++;return null;},watchRadioHome:()=>()=>{},mountBroadcast:()=>({dispose(){}}),mountRadioStation,mountRadioHost,reciterIsAvailable,visibleReciters,...teamUi,subscribeLanguage,translateUi,uiLeaf,setUiMessage,console,URLSearchParams,AbortController,Set,Map,Math,Number,String,Array,Promise,
  ownerVerified:()=>owner,teamPreviewUnavailable:()=>unavailable,teamPreviewRadioHint:()=>radioHint,verifyOwner:async()=>owner,onOwnerChange:fn=>{listener=fn;return()=>{if(listener===fn)listener=null;}},
  loadIndex:async()=>{loads++;return index;},audioUrl,reciterInfo,reciterHasSurah,reciterRecording,
  quranPlayback:{start:async()=>{played++;}},reciterImageUrl:p=>'./'+p,
@@ -50,6 +51,10 @@ const context=vm.createContext({watchRadioHome:()=>()=>{},mountBroadcast:()=>({d
  RADIO_VOICES,radioCandidateBatch,measureRadioTrack,shuffleRadio,selectRadioProgram,measureRadioCandidates,probeRadioDuration,radioQuizQuestions,initialRadioQuiz,stepRadioQuiz,
  setInterval:fn=>{timers.add(fn);return fn;},clearInterval:fn=>timers.delete(fn)});
 vm.runInContext(source.replace(/^import[^\n]*\n/gm,'').replace(/export /g,''),context);
+const oldStarter=JSON.parse(source.match(/const starter=(\[.*\]);/)[1]).map(([surah,_,duration])=>({surah,duration,reciter:surah%2?'ar.mahermuaiqlycontinuous':'ar.alafasycontinuous'}));
+assert.equal(context.restoreProgramme(oldStarter).find(t=>t.surah===95).duration,75.233);
+oldStarter[0].duration=130;
+assert.equal(context.restoreProgramme(oldStarter),oldStarter,'Never change a custom plan');
 const entryHost=win.document.createElement('span');win.document.body.append(entryHost);
 const stopEntry=context.mountHomeRadioEntry(entryHost);assert.equal(entryHost.hidden,true);
 owner=true;radioHint=true;listener();const radioEntry=entryHost.querySelector('.home-radio-beacon');assert.equal(radioEntry.getAttribute('href'),'#radio');
@@ -57,7 +62,7 @@ owner=false;listener();assert.equal(entryHost.hidden,false);assert.equal(entryHo
 owner=true;listener();assert.equal(radioEntry.getAttribute('href'),'#radio');assert.equal(radioEntry.hasAttribute('aria-disabled'),false);
 owner=false;radioHint=false;listener();assert.equal(entryHost.hidden,true);assert.equal(entryHost.firstElementChild,null);stopEntry();
 const publicPane=win.document.createElement('main');win.document.body.append(publicPane);
-const listen=await context.showRadioListener(publicPane,{allowed:()=>true,load:async()=>index,readClock:()=>({})});
+const listen=await context.showRadioListener(publicPane,{allowed:()=>true,load:async()=>{assert.equal(preloads,1);return index;},readClock:()=>({})});
 assert.ok(publicPane.querySelector('[data-track="stream"]'));
 assert.ok(publicPane.querySelector('a[href="#radio?quiz=live"]'));
 assert.ok(publicPane.querySelector('.rs-stream').hidden,'No local playlist before a live programme is confirmed');
@@ -121,7 +126,10 @@ owner=true;let resolveLoad;const opening=context.showRadioPreview(host,{verify:a
 owner=true;let holdProbes=true,probeCalls=0;
 await context.showRadioPreview(host,{probe:async(_url,signal)=>{probeCalls++;if(!holdProbes)return 60;return new Promise(resolve=>signal.addEventListener('abort',()=>resolve(null),{once:true}));}});
 const operationTabs=[...host.querySelectorAll('[data-radio-tab]')];
-host.querySelector('[data-radio-tab="program"]').click();host.querySelector('[data-build]').click();
+host.querySelector('[data-radio-tab="program"]').click();
+assert.equal(host.querySelectorAll('[data-programme] li').length,35);
+assert.equal(host.querySelector('[data-programme] [aria-current]'),null);
+host.querySelector('[data-build]').click();
 const busyButton=host.querySelector('[data-build]');assert.equal(busyButton.disabled,true);assert.equal(busyButton.getAttribute('aria-busy'),'true');assert.ok(busyButton.textContent.includes('Подбираем'));assert.ok(host.querySelector('[data-radio-progress]'));const startedCalls=probeCalls;busyButton.click();assert.equal(probeCalls,startedCalls,'A repeated tap cannot start another metadata scan');
 const pendingPane=host.querySelector('#radio-pane-program');
 host.querySelector('[data-radio-tab="quiz"]').click();host.querySelector('[data-radio-tab="program"]').click();assert.equal(host.querySelector('#radio-pane-program'),pendingPane);assert.equal(host.querySelector('[data-build]'),busyButton,'In-flight work does not rebuild the active controls on a tab switch');
@@ -244,6 +252,15 @@ context.stopRadioPreview();
   now+=4833;element.currentTime=element.duration;element.onended();
   const song=element.src,original=element,n=plays.length;
   now+=12500;element.currentTime=12.5;element.ontimeupdate();
+  if(staff){
+   host.querySelector('[data-radio-tab="program"]').click();
+   assert.equal(host.querySelectorAll('[data-programme] li').length,1);
+   const liveRow=host.querySelector('[data-programme] [aria-current=true]');
+   assert.ok(liveRow.textContent.includes(index.surahs[78].name));
+   assert.ok(liveRow.textContent.includes('1:00'));
+   host.querySelector('[data-radio-tab="air"]').click();
+   assert.equal(plays.length,n);assert.equal(element.paused,false);
+  }else assert.equal(host.querySelector('[data-programme]'),null);
   open=false;context.stopRadioPreview({keepLive:true});host.textContent='home';
   assert.equal(element.paused,false,'Leaving radio while listening must retain the playing element');
   assert.equal(parked,true);assert.equal(host.querySelector('.radio-preview'),null);

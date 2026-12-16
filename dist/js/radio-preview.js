@@ -1,4 +1,4 @@
-import{mountBroadcast,watchRadioHome}from './radio-broadcast.js';
+import{mountBroadcast,watchRadioHome,prepareRadioState}from './radio-broadcast.js';
 import{mountRadioStation}from './radio-station.js';
 import{mountRadioHost}from './radio-host.js';
 import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack}from './radio-candidates.js';
@@ -48,19 +48,27 @@ export function mountHomeRadioEntry(host,{publicQuiz=false}={}){
 }
 // Conservative seconds from byte lengths and MP3 frame rates for the catalogue below.
 // Already streamed by the Quran player. No copies of readings in the installation.
-const starter=[[79,199],[80,221],[81,118],[82,138],[83,195],[84,161],[86,101],[87,84],[88,135],[89,159],[90,121],[91,67],[92,113],[93,53],[94,44],[95,115],[96,96],[97,37],[98,127],[99,50],[100,71],[101,49],[102,64],[103,25],[104,59],[105,35],[106,43],[107,37],[108,25],[109,38],[110,36],[111,36],[112,23],[113,29],[114,51]];
+// [surah, MPEG audio duration (s), legacy rounded programme value].
+// Match only the original starter plan, never override a custom measured recording.
+const starter=[[79,195.056,199],[80,220.421,221],[81,114.051,118],[82,136.777,138],[83,191.06,195],[84,160.209,161],[86,100.232,101],[87,80.039,84],[88,134.165,135],[89,155.063,159],[90,120.033,121],[91,63.06,67],[92,111.621,113],[93,49.058,53],[94,43.024,44],[95,75.233,115],[96,95.138,96],[97,33.045,37],[98,126.459,127],[99,46.054,50],[100,70.034,71],[101,45.061,49],[102,62.616,64],[103,21.055,25],[104,58.044,59],[105,31.06,35],[106,42.553,43],[107,33.045,37],[108,24.529,25],[109,34.038,38],[110,34.952,36],[111,32.052,36],[112,21.708,23],[113,25.051,29],[114,50.051,51]];
+const starterVoice=surah=>surah%2?'ar.mahermuaiqlycontinuous':'ar.alafasycontinuous';
+function restoreProgramme(rows){
+ const legacy=rows.length===starter.length&&rows.every(({surah,reciter,duration},i)=>
+  surah===starter[i][0]&&reciter===starterVoice(surah)&&duration===starter[i][2]);
+ return legacy?rows.map((r,i)=>({...r,duration:starter[i][1]})):rows;
+}
 function radioReadings(catalog,tracks){
  return tracks.map(track=>({...track,kind:'quran',src:track.url,title:catalog.surahs[track.surah-1].name,
   artist:reciterInfo(track.reciter).name.replace(' · сура целиком','')}));
 }
 function starterReadings(catalog){
  return radioReadings(catalog,starter.map(([surah,duration])=>{
-  const reciter=surah%2?'ar.mahermuaiqlycontinuous':'ar.alafasycontinuous';
+  const reciter=starterVoice(surah);
   return {surah,duration,reciter,url:audioUrl(1,reciter,surah)};
  }).filter(x=>reciterIsAvailable(x.reciter)&&reciterHasSurah(x.reciter,x.surah)&&catalog.surahs[x.surah-1]));
 }
-function connectBroadcast(station,root,catalog,staff,allowed){
- return mountBroadcast(root,{station,staff,allowed,restoreTracks:rows=>radioReadings(catalog,rows.flatMap(({surah,reciter,duration})=>{
+function connectBroadcast(station,root,catalog,staff,allowed,opening){
+ return mountBroadcast(root,{station,staff,allowed,opening,restoreTracks:rows=>radioReadings(catalog,restoreProgramme(rows).flatMap(({surah,reciter,duration})=>{
   let info;try{info=reciterInfo(reciter);}catch{return [];}
   if(info?.id!==reciter||!catalog.surahs[surah-1]||!reciterIsAvailable(reciter)||!reciterHasSurah(reciter,surah))return [];
   const {verses}=reciterRecording(catalog,surah);
@@ -142,24 +150,27 @@ function idleRadio(dispose){
 export async function showRadioListener(host,{readClock,allowed,allowBackground=()=>false,load=loadIndex}){
  if(allowed()&&activeDispose?.resume?.(host,false))return activeDispose;
  stopRadioPreview();
- let live=true,station,speaker,broadcast,root;
+ let live=true,station,speaker,broadcast,root,opening;
  const valid=()=>live&&host.isConnected&&(dispose.parked?allowBackground():allowed());
- const dispose=()=>{if(!live)return;live=false;broadcast?.dispose();station?.dispose();speaker?.dispose();root?.remove();};
+ const dispose=()=>{if(!live)return;live=false;opening?.cancel();broadcast?.dispose();station?.dispose();speaker?.dispose();root?.remove();};
  activeDispose=dispose;
  if(!valid())return dispose;
  host.innerHTML='<section class="radio-preview radio-listener"><a class="radio-back" href="#home">'+teamLeaf('backHome')+'</a><h1>'+teamLeaf('radioTitle')+'</h1><div class="radio-pages"><a class="rq-entry" href="#radio?quiz=live">'+teamLeaf('quiz')+' →</a><p role="status">'+teamLeaf('opening')+'</p></div></section>';
  root=host.querySelector('.radio-listener');
  translateUi(root);
  try{
+  if(!host.ownerDocument.hidden)opening=prepareRadioState(host.ownerDocument.defaultView);
   const catalog=await load();
-  if(!valid()||!root.isConnected)return dispose;
+  if(!valid()||!root.isConnected){opening?.cancel();return dispose;}
   root.querySelector('.radio-pages p').remove();
   speaker=mountRadioHost(root,{allowed:valid,readState:()=>({tab:'air'})});
   station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,listener:true,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
-  broadcast=connectBroadcast(station,root,catalog,false,valid);
+  broadcast=connectBroadcast(station,root,catalog,false,valid,opening);
+  opening=null;
   attachPlayback(dispose,{host,root,station,broadcast,staff:false,allowBackground,canReturn:allowed});
   translateUi(root);
  }catch{
+  opening?.cancel();
   if(valid())root.querySelector('.radio-pages').innerHTML='<p role="status">'+teamLeaf('openFailed')+'</p>';
  }
  return dispose;
@@ -223,8 +234,36 @@ export async function showRadioPreview(host,options={}){
   return '<article class="radio-air-card"><div class="radio-air-label">'+radioBeacon()+'<span>'+teamLeaf('readingProgram')+'</span></div><img class="radio-air-portrait" src="'+esc(reciterImageUrl(cover.portrait))+'" alt="'+esc(cover.name)+'"><h2>'+teamLeaf('quranRecitation')+'</h2><p>'+esc(voiceName(cover.id))+'</p><div class="radio-wave" aria-hidden="true">'+Array.from({length:17},(_,i)=>'<i style="--bar:'+((i*7)%11+5)+'"></i>').join('')+'</div><button type="button" class="button" data-open-program>'+teamLeaf('buildProgram')+'</button><small>'+teamLeaf('shortDifferent')+'</small></article><section class="panel radio-next"><span class="eyebrow">'+teamLeaf('quizBrand')+'</span><h2>'+teamLeaf('testKnowledge')+'</h2><p class="muted">'+teamLeaf('quizDescription')+'</p><button type="button" class="button secondary" data-open-quiz>'+teamLeaf('openQuiz')+'</button></section>';
  }
  const progressText=()=>busy?teamMessage('checking',{done:measured,total}):notice;
+ let shownList,shownTracks,shownCurrent,shownLive;
+ function refreshProgramme(){
+  if(tab!=='program'||!station||!current()||!isOwner())return;
+  const list=root.querySelector('[data-programme]');
+  if(!list)return;
+  const view=station.programme();
+  // A freshly built draft already has its own interactive audition list.
+  list.hidden=!view.tracks.length||(!view.live&&!!program);
+  if(list.hidden){list.replaceChildren();shownList=shownTracks=shownCurrent=null;return;}
+  const changed=shownList!==list||shownTracks!==view.tracks||shownLive!==view.live;
+  if(changed){
+   shownList=list;shownTracks=view.tracks;shownLive=view.live;
+   list.innerHTML='<header><strong>'+(view.live?uiLeaf('quranUi.broadcastLive'):teamLeaf('quranRecitation'))+'</strong><span>'+teamLeaf('recordings',{count:view.tracks.length})+'</span></header>'+
+    '<ol class="radio-tracks" tabindex="0">'+view.tracks.map((t,i)=>
+     '<li><span class="radio-track-number">'+(i+1)+'</span><div><strong><bdi>'+esc(t.title)+'</bdi></strong><small><bdi>'+esc(t.artist)+'</bdi></small></div><div class="radio-slot"><bdi dir="ltr">'+time(Math.round(t.duration))+'</bdi><small>'+teamLeaf('studioonair')+'</small></div></li>').join('')+'</ol>';
+   translateUi(list);
+  }
+  if(!changed&&!tabEntry&&shownCurrent===view.current)return;
+  shownCurrent=view.current;
+  list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  const body=list.querySelector('ol'),row=body.children[view.tracks.indexOf(view.current)];
+  if(row){
+   row.setAttribute('aria-current','true');
+   // Position only the inner list on entry. Never move the surrounding page.
+   if(changed||tabEntry)body.scrollTop=Math.max(0,row.offsetTop-body.clientHeight/3);
+  }
+ }
+ let tabEntry=false;
  function programMarkup(){
-  return '<section class="panel radio-program"><div class="radio-program-heading"><span class="eyebrow">'+teamLeaf('yourProgram')+'</span><h2>'+teamLeaf('shortHour')+'</h2><p class="muted">'+teamLeaf('programDescription')+'</p></div><fieldset '+(busy?'disabled':'')+'><legend>'+teamLeaf('chooseReciters')+' · <span data-voice-count>'+teamLeaf('voiceCount',{count:selected.size,total:VOICES.length})+'</span></legend><div class="radio-voice-tools"><input type="search" data-voice-search '+teamAttr('searchRadio',{},'aria-label')+' '+teamAttr('findReciter',{},'placeholder')+' value="'+esc(voiceQuery)+'"><div><button type="button" data-voices="all">'+teamLeaf('selectAll')+'</button><button type="button" data-voices="none">'+teamLeaf('clearSelection')+'</button></div></div><div class="radio-voices">'+VOICES.map(id=>'<label class="radio-voice" '+(voiceQuery&&!voiceName(id).toLocaleLowerCase().includes(voiceQuery)?'hidden':'')+'><input type="checkbox" name="radio-voice" value="'+id+'" '+(selected.has(id)?'checked':'')+'><img src="'+esc(reciterImageUrl(reciterInfo(id).portrait))+'" alt="" width="42" height="42" loading="lazy" decoding="async"><span>'+esc(voiceName(id))+'</span></label>').join('')+'</div></fieldset><div class="radio-build-status" '+(!busy&&!notice?'hidden':'')+'><p role="status" aria-live="polite" class="radio-progress">'+teamMarkup(progressText())+'</p><progress data-radio-progress max="'+Math.max(1,total)+'" value="'+measured+'" '+teamAttr('checked',{},'aria-label')+' '+(busy?'':'hidden')+'></progress></div><div class="radio-program-actions"><button type="button" class="button radio-build-button" data-build aria-busy="'+busy+'" '+(busy?'disabled':'')+'>'+(busy?'<span class="radio-button-spinner" aria-hidden="true"></span>'+teamLeaf('building'):program?teamLeaf('reshuffle'):teamLeaf('buildHour'))+'</button>'+(busy?'<button type="button" class="button secondary" data-cancel>'+uiLeaf('common.cancel')+'</button>':'')+'</div>'+(program?'<button type="button" class="button" data-to-air>'+teamLeaf('air')+' →</button><div class="radio-program-summary"><strong dir="ltr">'+time(program.duration)+'</strong><span>'+teamLeaf('recordings',{count:program.tracks.length})+' · '+teamLeaf(program.complete?'aboutHour':'partialProgram')+'</span></div><ol class="radio-tracks">'+program.tracks.map(trackMarkup).join('')+'</ol><p class="radio-program-hint">'+teamLeaf('auditionHint')+'</p>':'')+'</section>';
+  return '<section class="radio-running-order" data-programme hidden></section><section class="panel radio-program"><div class="radio-program-heading"><span class="eyebrow">'+teamLeaf('yourProgram')+'</span><h2>'+teamLeaf('shortHour')+'</h2><p class="muted">'+teamLeaf('programDescription')+'</p></div><fieldset '+(busy?'disabled':'')+'><legend>'+teamLeaf('chooseReciters')+' · <span data-voice-count>'+teamLeaf('voiceCount',{count:selected.size,total:VOICES.length})+'</span></legend><div class="radio-voice-tools"><input type="search" data-voice-search '+teamAttr('searchRadio',{},'aria-label')+' '+teamAttr('findReciter',{},'placeholder')+' value="'+esc(voiceQuery)+'"><div><button type="button" data-voices="all">'+teamLeaf('selectAll')+'</button><button type="button" data-voices="none">'+teamLeaf('clearSelection')+'</button></div></div><div class="radio-voices">'+VOICES.map(id=>'<label class="radio-voice" '+(voiceQuery&&!voiceName(id).toLocaleLowerCase().includes(voiceQuery)?'hidden':'')+'><input type="checkbox" name="radio-voice" value="'+id+'" '+(selected.has(id)?'checked':'')+'><img src="'+esc(reciterImageUrl(reciterInfo(id).portrait))+'" alt="" width="42" height="42" loading="lazy" decoding="async"><span>'+esc(voiceName(id))+'</span></label>').join('')+'</div></fieldset><div class="radio-build-status" '+(!busy&&!notice?'hidden':'')+'><p role="status" aria-live="polite" class="radio-progress">'+teamMarkup(progressText())+'</p><progress data-radio-progress max="'+Math.max(1,total)+'" value="'+measured+'" '+teamAttr('checked',{},'aria-label')+' '+(busy?'':'hidden')+'></progress></div><div class="radio-program-actions"><button type="button" class="button radio-build-button" data-build aria-busy="'+busy+'" '+(busy?'disabled':'')+'>'+(busy?'<span class="radio-button-spinner" aria-hidden="true"></span>'+teamLeaf('building'):program?teamLeaf('reshuffle'):teamLeaf('buildHour'))+'</button>'+(busy?'<button type="button" class="button secondary" data-cancel>'+uiLeaf('common.cancel')+'</button>':'')+'</div>'+(program?'<button type="button" class="button" data-to-air>'+teamLeaf('air')+' →</button><div class="radio-program-summary"><strong dir="ltr">'+time(program.duration)+'</strong><span>'+teamLeaf('recordings',{count:program.tracks.length})+' · '+teamLeaf(program.complete?'aboutHour':'partialProgram')+'</span></div><ol class="radio-tracks">'+program.tracks.map(trackMarkup).join('')+'</ol><p class="radio-program-hint">'+teamLeaf('auditionHint')+'</p>':'')+'</section>';
  }
  function quizMarkup(){
   if(quiz.phase==='finished')return '<div class="radio-quiz-card"><span class="eyebrow">'+teamLeaf('quizResults')+'</span><h2>'+teamLeaf('thanks')+'</h2><p class="radio-quiz-result">'+quiz.scores[0]+' : '+quiz.scores[1]+'</p><button type="button" class="button secondary" data-quiz="reset">'+teamLeaf('restart')+'</button></div>';
@@ -249,13 +288,13 @@ export async function showRadioPreview(host,options={}){
   // Keep the header, tabs and visited panes mounted. No reveal animation or
   // re-parsing the whole page on a tab tap; form choices and focus survive.
   for(const[key]of TABS){const active=tab===key,button=root.querySelector('[data-radio-tab="'+key+'"]'),pane=root.querySelector('#radio-pane-'+key);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;pane.hidden=!active;if(active&&dirty.has(key)){pane.innerHTML=key==='air'?airMarkup():key==='program'?programMarkup():'<a class="rq-entry" href="#radio?quiz=live">Викторина для всех слушателей →</a><h3>Репетиция на этом устройстве</h3>'+quizMarkup();dirty.delete(key);}}
-  if(tab==='program'&&busy)updateProgress();translateUi(host);
+  if(tab==='program'){refreshProgramme();if(busy)updateProgress();}translateUi(host);
  }
  function updateProgress(){
   if(!current()||!root)return;const status=root.querySelector('.radio-progress'),bar=root.querySelector('[data-radio-progress]');
   if(status)setUiMessage(status,progressText());if(bar){bar.max=Math.max(1,total);bar.value=measured;}
  }
- function switchTab(next){if(!TABS.some(([key])=>key===next)||tab===next)return;hostVoice.stop();hostVoice.rehearsal(next==='quiz');station.tab(next);tab=next;draw();}
+ function switchTab(next){if(!TABS.some(([key])=>key===next)||tab===next)return;hostVoice.stop();hostVoice.rehearsal(next==='quiz');station.tab(next);tab=next;tabEntry=true;draw();tabEntry=false;}
  function reflectVoices(){const count=root.querySelector('[data-voice-count]');if(count)setUiMessage(count,teamMessage('voiceCount',{count:selected.size,total:VOICES.length}));for(const input of root.querySelectorAll('[name="radio-voice"]'))input.checked=selected.has(input.value);}
  function onVoiceSearch(event){if(!event.target.matches('[data-voice-search]'))return;voiceQuery=event.target.value.trim().toLocaleLowerCase();for(const row of root.querySelectorAll('.radio-voice'))row.hidden=!!voiceQuery&&!row.textContent.toLocaleLowerCase().includes(voiceQuery);}
  function onChange(event){const input=event.target;if(!busy&&input?.matches('[name="radio-voice"]')&&VOICES.includes(input.value)){if(input.checked)selected.add(input.value);else selected.delete(input.value);reflectVoices();}}
@@ -309,7 +348,7 @@ export async function showRadioPreview(host,options={}){
  const grant=()=>typeof verifiedTeamPreviewId==='function'?verifiedTeamPreviewId():null;
  const actor=grant();
  const allowed=()=>alive&&(dispose.parked?allowBackground():current()&&isOwner());
- station=mountRadioStation(root,{readClock,initial:starterReadings(catalog),host:hostVoice,allowed,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
+ station=mountRadioStation(root,{readClock,initial:starterReadings(catalog),host:hostVoice,allowed,onProgramme:refreshProgramme,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
  broadcast=connectBroadcast(station,root,catalog,true,allowed);
  attachPlayback(dispose,{host,root,station,broadcast,staff:true,allowBackground,
   canReturn:()=>alive&&isOwner()&&actor===grant(),

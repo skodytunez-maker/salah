@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {mountRadioStation} from '../dist/js/radio-station.js';
 
@@ -10,7 +11,8 @@ const durations={one:60,two:120,three:25,v1:15,v2:7.25,v3:2.75,
 async function listen(local,seconds,run,show=programme){
  const win=new Window({url:'https://example.test/'}),doc=win.document;
  doc.body.innerHTML='<main><div class="radio-pages"></div></main>';
- const calls=[];
+ const calls=[],commands=new Map();
+ Object.defineProperty(win.navigator,'mediaSession',{value:{setActionHandler:(key,handler)=>commands.set(key,handler)}});
  let tick,online=true;
  Object.defineProperty(win.navigator,'onLine',{get:()=>online});
  win.setInterval=fn=>{tick=fn;return 101;};win.clearInterval=()=>{};
@@ -40,7 +42,7 @@ async function listen(local,seconds,run,show=programme){
  try{
   station.setBroadcast({...show,elapsed:seconds});
   assert.equal(calls.length,0);
-  return run({click,wait,tick,audio,station,calls,ready,expect,connect});
+  return run({click,commands,wait,tick,audio,station,calls,ready,expect,connect});
  }finally{station.dispose();await win.happyDOM.abort();}
 }
 
@@ -66,6 +68,16 @@ await listen(Date.UTC(2026,11,16),72.333,({wait,tick,click,ready,audio,station,e
  click();wait(20000);tick();assert.ok(audio.paused);
  click();ready();expect('ya-mannan.mp3',5);
  assert.ok(!calls.includes('opening.mp3'));
+});
+
+// Resume always joins the current broadcast, even across track boundaries.
+await listen(8000,52.833,({click,commands,ready,wait,tick,audio,station,expect})=>{
+ click();ready();expect('one',48);
+ station.toggleListening();wait(20000);tick();assert.ok(audio.paused);
+ station.toggleListening();ready();expect('two',8);
+ commands.get('pause')();wait(120000);tick();assert.ok(audio.paused);
+ commands.get('play')();ready();expect('three',8);
+ commands.get('pause')();wait(5000);tick();click();ready();expect('three',13);
 });
 
 // A metadata wait can itself cross a boundary. A stale event from the previous
@@ -103,6 +115,42 @@ await listen(8000,52.833,({click,wait,tick,station,ready,expect})=>{
  click();ready();expect('one',48);
  wait(20000);tick();ready();expect('two',8);
  station.syncBroadcast('show',54.833);tick();ready();expect('one',50);
+});
+// At 20:25 a 75 s file occupied a 115 s slot. The next recording must
+// continue forward through the two-second alignment checks.
+await listen(0,94.833,({click,ready,audio,expect,tick,wait,calls})=>{
+ click();ready();ready();expect('two',0);
+ for(let i=1;i<=16;i++){wait(2000);audio.currentTime=i*2;tick();expect('two',i*2);}
+ assert.deepEqual(calls,['one','two']);
+},{...programme,vocals:[],tracks:[track('one',115),track('two',120)]});
+// Run the entire default rotation. Check the first ten seconds of every
+// source through metadata, repeated playing events and two-second polls.
+const source=await readFile(new URL('../dist/js/radio-preview.js',import.meta.url),'utf8');
+const starter=JSON.parse(source.match(/const starter=(\[.*\]);/)[1]);
+assert.equal(starter.length,35);
+const readings=starter.map(([n,d])=>{durations['s'+n]=d;return track('s'+n,d);});
+await listen(0,4.833,({click,ready,audio,expect,tick,wait,calls,station})=>{
+ let start=4.833;
+ click();
+ for(const {title,duration} of readings){
+  ready();expect(title,0);
+  for(let i=1;i<=5;i++){
+   wait(2000);audio.currentTime+=2;
+   station.syncBroadcast('show',start+i*2-2.3,2400);
+   tick();audio.onplaying();expect(title,i*2);
+  }
+  start+=duration;
+  wait(Math.round((duration-10)*1000));audio.currentTime=duration;audio.onended();
+ }
+ ready();expect(readings[0].title,0);
+ assert.deepEqual(calls,[...readings.map(t=>t.title),readings[0].title]);
+},{...programme,vocals:[],tracks:readings});
+// A late clock sample around a boundary must not replay the basmala.
+await listen(0,64.833,({click,ready,audio,expect,tick,wait,station,calls})=>{
+ click();ready();wait(2200);audio.currentTime=2.2;
+ station.syncBroadcast('show',64.933,2200);tick();audio.onplaying();expect('two',2.2);
+ wait(2000);audio.currentTime=4.2;tick();expect('two',4.2);
+ assert.deepEqual(calls,['two']);
 });
 const multipart={...programme,tracks:[{...track('v1',25),urls:['v1','v2','v3']},track('two',120)],vocals:[]};
 await listen(15000,24.833,({click,wait,ready,expect,audio,calls})=>{
