@@ -168,6 +168,10 @@
     {
       "path": "docs/change-scope.json",
       "reason": "Radio listener and automatic programme, prayer windows, streaming recovery, per-prayer voices, licensed vocal and device-local review. Personal Adjr invitations and guest sharing."
+    },
+    {
+      "path": "mobile/tests/licenses.mjs",
+      "reason": "Verify both radio voices and the nasheed use hosted audio in the mobile package."
     }
   ],
   "generated": [

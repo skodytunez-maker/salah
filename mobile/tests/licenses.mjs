@@ -68,7 +68,12 @@ await fs.rename(path.join(root,'node_modules/@capacitor/core/missing-license-fix
 const success=sync();assert.equal(success.status,0,success.stderr);
 const voiceRoot='https://skodytunez-maker.github.io/salah/assets/radio-host/';
 assert.ok((await fs.readFile(path.join(root,'www/index.html'),'utf8')).includes('media-src '+voiceRoot));
-for(const mod of ['radio-station','radio-host'])assert.ok((await fs.readFile(path.join(root,'www/js/'+mod+'.js'),'utf8')).includes(voiceRoot));
+for(const mod of ['radio-station','radio-host']){
+ const built=await fs.readFile(path.join(root,'www/js/'+mod+'.js'),'utf8');
+ assert.ok(built.includes(voiceRoot));
+ assert.ok(!built.includes('./assets/radio-host/'),'Every radio clip must resolve to the hosted directory in mobile builds');
+ if(mod==='radio-station')assert.ok(built.includes('ya-mannan.mp3'));
+}
 await assert.rejects(fs.access(path.join(root,'www/assets/radio-host/warm-intro.mp3')),error=>error.code==='ENOENT');
 assert.match(await fs.readFile(path.join(root,'www/index.html'),'utf8'),/js\/native-entry.js/);
 await assert.rejects(fs.access(path.join(root,'www/themes/ornament.webp')),error=>error.code==='ENOENT');

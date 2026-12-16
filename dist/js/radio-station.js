@@ -229,7 +229,9 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   '<div class="rs-song"><button type="button" data-track="stream" aria-pressed="false">'+mark+'<span data-action></span></button><div><bdi lang="ar" dir="rtl" data-title></bdi><small dir="ltr" data-artist></small></div><button type="button" data-skip><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14l11-7zM17 5h2v14h-2z"/></svg><span>'+teamLeaf('rsSkip')+'</span></button></div>'+
   '<progress value="0" max="1" aria-hidden="true"></progress><small>'+teamLeaf('rsFlow')+'</small></section>');
  get('.rs-controls strong').insertAdjacentHTML('beforebegin','<div class="rs-reminders rs-preview">'+['before-maghrib','friday'].map((k,i)=>'<button type="button" data-track="'+k+'" aria-pressed="false">'+mark+teamLeaf(i?'rsFriday':'rsFive')+'</button>').join('')+'</div>');
- const featured={kind:'vocal',title:'يا منان',artist:'فهد طه · Fahd Taha · AI',duration:155,src:'./assets/radio-host/ya-mannan.mp3'};
+ // Mobile packaging rewrites this one root for all hosted radio audio.
+ const radioAudioRoot='./assets/radio-host/';
+ const featured={kind:'vocal',title:'يا منان',artist:'فهد طه · Fahd Taha · AI',duration:155,src:radioAudioRoot+'ya-mannan.mp3'};
  let library=[],preview=null,loadToken=0;
  let readings=initial,personal=[],cycle=0,part=0,waiting=null,networkWait=null;
  function rotation(){
@@ -408,7 +410,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(pending)return waitForEvent(pending);
   const backup=row&&sources[row.id]?(key==='Fajr'?'./assets/audio/adhan-mansour-fajr.mp3':'./assets/audio/adhan-mansour.mp3'):null;
   const fallback=!!backup&&win.navigator.onLine===false;
-  const src=fallback?backup:key==='local'?preview?.src:song?(queue[index].urls?.[part]||queue[index].src):row?.src||'./assets/radio-host/'+presenter+'-'+key+'.mp3';
+  const src=fallback?backup:key==='local'?preview?.src:song?(queue[index].urls?.[part]||queue[index].src):row?.src||radioAudioRoot+presenter+'-'+key+'.mp3';
   if(!src)return;
   if(automatic&&active&&!['stream','local','station'].includes(active.key)&&(!row||day.some(r=>r.key===active.key)))return;
   stop(automatic||song);host.stop();report();
