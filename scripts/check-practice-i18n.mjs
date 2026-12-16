@@ -17,7 +17,8 @@ const environment={supported:()=>true,requestPermission:async()=>{sensorPermissi
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 const city=Object.freeze({name:'Тюмень <img src=x onerror=alert(1)>',latitude:57.1522,longitude:65.5272}),savedCity=JSON.stringify(city);
 setInterfaceLanguage('ru');
-const handle=mountQibla(host,{city,environment,haptics:()=>false,locationOptions:{geolocation,getPosition,allowed:()=>true,now:()=>clock},mountMap(element,options){const row={element,options,destroyed:0};maps.push(row);return{setPosition(){},destroy(){row.destroyed++;}};}});
+let locationChecks=0;
+const handle=mountQibla(host,{city,environment,haptics:()=>false,locationOptions:{geolocation,getPosition,permissions:{async query({name}){assert.equal(name,'geolocation');locationChecks++;return {state:'granted'};}},allowed:()=>true,now:()=>clock},mountMap(element,options){const row={element,options,destroyed:0};maps.push(row);return{setPosition(){},destroy(){row.destroyed++;}};}});
 await flush();const stage=host.querySelector('#qibla-stage'),controller=handle.controller,permissions=sensorPermissions,subscriptions=sensorSubscriptions;
 assert.equal(requests.length,1);assert.ok(controller);
 setInterfaceLanguage('en');
@@ -26,7 +27,7 @@ assert.equal(host.querySelector('.qibla-location').textContent,'Selected city ce
 assert.equal(host.querySelector('.qibla-location img'),null,'A city parameter remains text, never HTML');
 assert.equal(host.querySelector('#qibla-locate').textContent,'My location');
 assert.equal(host.querySelector('#qibla-stage'),stage);assert.equal(handle.controller,controller);
-assert.equal(requests.length,1);assert.equal(sensorPermissions,permissions);assert.equal(sensorSubscriptions,subscriptions);
+assert.equal(locationChecks,1,'Language change reuses the active location grant');assert.equal(requests.length,1);assert.equal(sensorPermissions,permissions);assert.equal(sensorSubscriptions,subscriptions);
 const point={coords:{latitude:55.7558,longitude:37.6173,accuracy:18},timestamp:clock};requests[0].resolve(point);await flush();
 assert.equal(watches.size,1);assert.equal(host.querySelector('.qibla-location').textContent,'Your location');assert.match(host.querySelector('#qibla-location-state').textContent,/Device accuracy ±18 m/);
 const heading=(bearing(point.coords.latitude,point.coords.longitude)-magneticDeclination(point.coords.latitude,point.coords.longitude)+360)%360;

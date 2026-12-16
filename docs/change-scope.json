@@ -28,6 +28,10 @@
     {
       "path": "docs/change-scope.json",
       "reason": "Qibla auto location only with current OS grant. Keep explicit manual location and restricted-mode protections. Reuse an existing compass grant."
+    },
+    {
+      "path": "scripts/check-practice-i18n.mjs",
+      "reason": "Exercise the existing location grant in the practice translation test and assert language changes never trigger a new permission lookup."
     }
   ],
   "generated": [
