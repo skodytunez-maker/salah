@@ -43,6 +43,7 @@ try{
  await db.exec(await read('supabase/guest-competition.sql'));
  await db.exec(`create table salah_competition_private.listener_presence(user_id uuid,session_id uuid,playing boolean,reported_at timestamptz);
  create table salah_competition_private.guest_aliases(guest_id uuid primary key,nickname text);`);
+ await db.exec(await read('supabase/migrations/20261217191029_radio_listener_badge.sql'));
  await db.exec(await read('supabase/migrations/20261126223230_account_referrals.sql'));
  await db.exec(await read('supabase/migrations/20261127074807_second_level_referral_listening.sql'));
  await db.exec(await read('supabase/migrations/20261127075031_adjr_reciter_recommendations.sql'));

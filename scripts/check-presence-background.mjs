@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import{randomUUID}from 'node:crypto';
 import{Window}from '../tests/staff/node_modules/happy-dom/lib/index.js';
+import{radioListeningState,subscribeRadioListening}from '../dist/js/radio-listening.js';
 import{createPlaybackPresenceReporter}from '../dist/js/listener-presence-core.js';
 import{createActivityReporter,activityView,guestActivityId}from '../dist/js/activity-presence-core.js';
 import{createListeningCreditPolicy}from '../dist/js/listening-credit-core.js';
@@ -19,10 +20,11 @@ for(const person of ['account','guest'])for(const hold of ['manual','night']){
  Object.defineProperty(doc,'hidden',{value:false,writable:true,configurable:true});
  doc.body.innerHTML='<main id="app"><div class="quran-reader"><article class="quran-verse"></article></div></main>';
  w.localStorage.setItem('salah:guest-device-v1',id);
+ let detach;
  const callbacks=[],timers=[],sent=[],state={status:'paused',reciter:'ar.alafasy',surah:{number:2},trackPositionSeconds:0};
  const playback={state,subscribe:fn=>callbacks.push(fn)},account={identityKnown:true,signedIn:person==='account',userId:person==='account'?id:null};
  const core=options=>createPlaybackPresenceReporter({...options,now:()=>clock,schedule:()=>1,cancel(){}});
- const context=vm.createContext({createPlaybackPresenceReporter:core,createActivityReporter,activityView,guestActivityId,guestSelectedContext,
+ const context=vm.createContext({radioListeningState,subscribeRadioListening:fn=>{detach=subscribeRadioListening(fn);return detach;},createPlaybackPresenceReporter:core,createActivityReporter,activityView,guestActivityId,guestSelectedContext,
   personalDataAllowed:()=>true,competitionOwn:()=>({enabled:true,mode:'profile',creditPaused:true}),popularityEnabled:()=>true,credit,
   counterSyncStatus:()=>account,settings:{city:{name:'Тюмень',country:'Россия'}},OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture',
   accountAuthClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:null}})}}),
@@ -51,7 +53,7 @@ for(const person of ['account','guest'])for(const hold of ['manual','night']){
  state.status='playing';await emit();clock+=1000;state.trackPositionSeconds++;await emit();assert.equal(active(audio().at(-1)),true);
  state.status='idle';state.reciter=null;await emit();assert.equal(active(audio().at(-1)),false,'An actual stop clears presence too');
  if(person==='guest')assert.ok(sent.filter(row=>row.packet.kind==='reading').every((row,index)=>index===0?row.packet.active===true:row.packet.active===false),'Mounted text stays inactive during listening and while hidden');
- await w.happyDOM.close();
+ detach?.();await w.happyDOM.close();
 }
 
 let clock=1000;const state={status:'playing',reciter:'ar.alafasy',trackPositionSeconds:0},pending=[];

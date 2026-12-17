@@ -178,7 +178,19 @@
       "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
+      "path": "docs/change-scope.json",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
       "path": "docs/work-queue.md",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "scripts/check-account-referrals.mjs",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "scripts/check-competition-fast-progress.mjs",
       "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
@@ -195,6 +207,10 @@
     },
     {
       "path": "scripts/check-listener-presence.mjs",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "scripts/check-presence-background.mjs",
       "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
@@ -239,10 +255,6 @@
     },
     {
       "path": "supabase/migrations/20261217191029_radio_listener_badge.sql",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "docs/change-scope.json",
       "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     }
   ],
