@@ -196,6 +196,7 @@ export default Object.freeze({
  "supportUi.videoSeparate": "Бейнені бөлек хабарламамен жіберіңіз.",
  "supportUi.videoSending": "Бейне жүктелуде…",
  "supportUi.videoUnavailable": "Бейне әзірге қолжетімсіз.",
+ "supportUi.voiceLock": "Бекіту",
  "supportUi.voiceDenied": "SALAH қолданбасына микрофонға рұқсат беріп, қайталап көріңіз.",
  "supportUi.voiceSeparate": "Дауыстық хабарламаны басқа тіркемелерден бөлек жіберіңіз.",
  "supportUi.voiceUnavailable": "Дауыстық хабарлама әзірге қолжетімсіз.",

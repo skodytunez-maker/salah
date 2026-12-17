@@ -15,22 +15,40 @@ const label=p=>p.mode==='profile'?p.nickname:p.initial;
 export function competitionProfilePreview(id){const entry=entries.find(row=>row.id===id);return entry&&['profile','initial'].includes(entry.mode)?label(entry):'';}
 const medalRings={gold:'#d8be88',silver:'#c2cbd8',bronze:'#bf926c'};
 const listening=p=>['initial','profile'].includes(p.mode)&&Number.isFinite(p.listeningUntil)&&p.listeningUntil>Date.now();
-const headphones=p=>"<span class=\"competition-listening\" role=\"img\" "+uiAttribute("rankingUi.listeningQuran",{},"aria-label")+" "+(listening(p)?'':'hidden')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v8H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 1-2Zm16 0h-3v8h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-1-2Z"/></svg></span>';
-const avatar=p=>'<span class="competition-user-face" data-listening-person="'+esc(p.id)+'" style="--listener-ring:'+(medalRings[medalForRank(p.rank)]||rings[p.id]||listenerRing(p.id))+'"><span>'+esc(p.initial)+'</span>'+(p.mode==='profile'&&p.hasPhoto?'<img src="'+esc(competitionAvatar(p.id))+'" alt="" loading="lazy">':'')+headphones(p)+'</span>';
+const headphones='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v8H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 1-2Zm16 0h-3v8h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-1-2Z"/></svg>';
+const radioSignal='<svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"><circle cx="14" cy="14" r="3.15" fill="currentColor" stroke="none"/><path d="M8.5 8.5a7.8 7.8 0 0 0 0 11m11-11a7.8 7.8 0 0 1 0 11M5 5a12.7 12.7 0 0 0 0 18M23 5a12.7 12.7 0 0 1 0 18"/></svg>';
+const badgeKey=radio=>radio?'teamUi.radioTitle':'rankingUi.listeningQuran';
+const playbackBadge=p=>{
+ const radio=p.activeRadio===true&&listening(p);
+ return '<span class="competition-listening" role="img" '+uiAttribute(badgeKey(radio),{},'aria-label')+(radio?' data-on-radio':'')+(listening(p)?'':' hidden')+'>'+(radio?radioSignal:headphones)+'</span>';
+};
+const avatar=p=>'<span class="competition-user-face" data-listening-person="'+esc(p.id)+'" style="--listener-ring:'+(medalRings[medalForRank(p.rank)]||rings[p.id]||listenerRing(p.id))+'"><span>'+esc(p.initial)+'</span>'+(p.mode==='profile'&&p.hasPhoto?'<img src="'+esc(competitionAvatar(p.id))+'" alt="" loading="lazy">':'')+playbackBadge(p)+'</span>';
 const leaderAwards=p=>{const kinds=[...new Set(Array.isArray(p.awards)?p.awards:[])].filter(k=>k==='week'||k==='month');return kinds.length?'<span class="competition-award-badges" data-count="'+kinds.length+'">'+kinds.map(k=>'<span class="competition-leader-award"><span class="competition-leader-picture competition-leader-'+k+'"><img src="'+awardArtwork(k)+'" alt=""></span><small>'+uiLeaf(k==='week'?'rankingUi.weekLeader':'rankingUi.monthLeader')+'</small></span>').join('')+'</span>':'';};
 const person=(p,access)=>{
  const content='<span class="competition-person-identity">'+avatar(p)+'<strong>'+esc(label(p))+'</strong></span>'+leaderAwards(p);
  if(p.guest||!access.owner&&p.id!==access.ownId)return '<span class="competition-person" style="cursor:default">'+content+'</span>';
  return '<button type="button" class="competition-person" data-competition-person="'+esc(p.id)+'" '+uiAttribute(p.mode==='profile'?'rankingUi.profileName':'rankingUi.listenerCard',p.mode==='profile'?{name:p.nickname}:{})+'>'+content+'</button>';
 };
-const picture=p=>p.reciter==='@together'?'<span class="competition-reciter"><svg class="reciter-portrait" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#19273c"/><g stroke="#f4d89b" stroke-width="3" fill="none" stroke-linecap="round"><path d="M15 37v-6a17 17 0 0 1 34 0v6"/><rect x="14" y="32" width="8" height="14" rx="3"/><rect x="42" y="32" width="8" height="14" rx="3"/><path d="M28 34v5m4-9v13m4-9v5"/></g></svg><small>'+uiLeaf('rankingUi.total')+'</small></span>':'<a class="competition-reciter" href="#quran?view=reciters&reciter='+encodeURIComponent(p.reciter)+'" '+uiAttribute('rankingUi.listenName',{name:reciterInfo(p.reciter).name})+'><img class="reciter-portrait" data-image-pending src="./'+esc(reciterInfo(p.reciter).portrait||'assets/person.svg')+'" alt="'+esc(reciterInfo(p.reciter).name)+'" loading="lazy"><small>'+esc(reciterInfo(p.reciter).name)+'</small></a>';
+// Public non-reciter totals combine radio and group listening. This is a
+// shortcut to the station, never a public claim about anyone's listening time.
+function picture(p,access){
+ if(p.reciter!=='@together')return '<a class="competition-reciter" href="#quran?view=reciters&reciter='+encodeURIComponent(p.reciter)+'" '+uiAttribute('rankingUi.listenName',{name:reciterInfo(p.reciter).name})+'><img class="reciter-portrait" data-image-pending src="./'+esc(reciterInfo(p.reciter).portrait||'assets/person.svg')+'" alt="'+esc(reciterInfo(p.reciter).name)+'" loading="lazy"><small>'+esc(reciterInfo(p.reciter).name)+'</small></a>';
+ const mine=p.id===access.ownId;
+ if(mine&&!p.radioSeconds)return '<span class="competition-reciter"><svg class="reciter-portrait" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#19273c"/><g stroke="#f4d89b" stroke-width="3" fill="none" stroke-linecap="round"><path d="M15 37v-6a17 17 0 0 1 34 0v6"/><rect x="14" y="32" width="8" height="14" rx="3"/><rect x="42" y="32" width="8" height="14" rx="3"/><path d="M28 34v5m4-9v13m4-9v5"/></g></svg><small>'+uiLeaf('rankingUi.total')+'</small></span>';
+ return '<a class="competition-reciter competition-radio-link" href="#radio?listen=1" '+uiAttribute('teamUi.rsListen',{},'aria-label')+'>'+
+  '<svg class="reciter-portrait" viewBox="-6 -6 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'+
+  '<circle cx="14" cy="14" r="5" fill="currentColor" fill-opacity=".12" stroke="none"/>'+
+  '<circle cx="14" cy="14" r="2.5" fill="currentColor" stroke="none"/>'+
+  '<path d="M8.5 8.5a7.8 7.8 0 0 0 0 11m11-11a7.8 7.8 0 0 1 0 11M5 5a12.7 12.7 0 0 0 0 18M23 5a12.7 12.7 0 0 1 0 18"/></svg>'+
+  '<small>'+uiLeaf('teamUi.radioTitle')+(mine?'':'<span class="competition-radio-cta">'+uiLeaf('teamUi.rsListen')+'</span>')+'</small></a>';
+}
 const podiumTime=seconds=>{const value=Math.max(0,Math.floor(seconds||0));return Math.floor(value/3600)+':'+String(Math.floor(value%3600/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');};
 const score=(person,mode)=>mode==='total'?person.totalSeconds??person.seconds:person.seconds;
 const reciterTime=item=>'<span class="competition-reciter-time" data-competition-reciter-time="'+esc(item.reciter)+'" data-rank-ui-seconds="'+item.seconds+'" data-rank-ui-aria aria-label="'+esc(rankingTime(item.seconds))+'">'+esc(podiumTime(item.seconds))+'</span>';
-function podiumReciters(person,mode){
- if(person.totalSeconds===undefined||person.reciter==='@together')return picture(person);
+function podiumReciters(person,mode,access){
+ if(person.totalSeconds===undefined||person.reciter==='@together')return picture(person,access);
  const items=mode==='total'&&person.reciters?.length?person.reciters:[person];
- const slides=items.map((item,index)=>'<div class="competition-reciter-slide" data-reciter-slide="'+esc(item.reciter)+'" '+uiAttribute('rankingUi.reciterIndex',{index:index+1,count:items.length})+'>'+picture(item)+(mode==='total'?reciterTime(item):"<span class=\"competition-reciter-time\">"+uiLeaf("rankingUi.favoriteReciter")+"</span>")+'</div>').join('');
+ const slides=items.map((item,index)=>'<div class="competition-reciter-slide" data-reciter-slide="'+esc(item.reciter)+'" '+uiAttribute('rankingUi.reciterIndex',{index:index+1,count:items.length})+'>'+picture(item,access)+(mode==='total'?reciterTime(item):"<span class=\"competition-reciter-time\">"+uiLeaf("rankingUi.favoriteReciter")+"</span>")+'</div>').join('');
  const pager=items.length>5?"<button type=\"button\" data-slide-step=\"-1\" "+uiAttribute("rankingUi.previousReciter",{},"aria-label")+">‹</button><span data-slide-count></span><button type=\"button\" data-slide-step=\"1\" "+uiAttribute("rankingUi.nextReciter",{},"aria-label")+">›</button>":items.length>1?items.map((_,index)=>'<button type="button" class="competition-reciter-dot" data-slide-index="'+index+'" '+uiAttribute('rankingUi.reciterIndex',{index:index+1,count:items.length})+'></button>').join(''):'';
  return '<div class="competition-reciter-carousel" data-podium-reciter="'+esc(person.id)+"\"><div class=\"competition-reciter-track\" dir=\"ltr\" "+uiAttribute("rankingUi.participantReciters",{},"aria-label")+">"+slides+'</div><div class="competition-reciter-pager">'+pager+'</div></div>';
 }
@@ -54,10 +72,10 @@ function bindPodiumReciters(host,selected){
  });
 }
 export const competitionScoreModeButton=mode=>'<button type="button" class="competition-score-mode" data-competition-score-mode aria-pressed="'+(mode==='favorite')+'" '+uiAttribute('rankingUi.favoriteMode')+' '+uiAttribute(mode==='total'?'rankingUi.totalTime':'rankingUi.favoriteReciter',{},'title')+'><svg class="'+(mode==='total'?'is-active':'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><svg class="'+(mode==='favorite'?'is-active':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.4 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>';
-const row=(p,access,mode)=>'<article class="competition-list-row" data-competition-entry="'+esc(p.id)+'" data-competition-rank="'+p.rank+'" data-competition-reciter="'+esc(p.reciter)+'"><b class="competition-place">'+p.rank+'</b>'+picture(p)+'<div>'+person(p,access)+'<span class="competition-time" data-rank-ui-seconds="'+score(p,mode)+'" data-rank-ui-text>'+esc(rankingTime(score(p,mode)))+'</span></div></article>';
+const row=(p,access,mode)=>'<article class="competition-list-row" data-competition-entry="'+esc(p.id)+'" data-competition-rank="'+p.rank+'" data-competition-reciter="'+esc(p.reciter)+'"><b class="competition-place">'+p.rank+'</b>'+picture(p,access)+'<div>'+person(p,access)+'<span class="competition-time" data-rank-ui-seconds="'+score(p,mode)+'" data-rank-ui-text>'+esc(rankingTime(score(p,mode)))+'</span></div></article>';
 function radioTime(p,access,mode){
  if(mode!=='total'||p.id!==access.ownId||!Number.isSafeInteger(p.radioSeconds)||p.radioSeconds<=0)return '';
- return '<span class="competition-radio-time">'+uiLeaf('ownerUi.radio')+' <bdi dir="ltr" data-radio-seconds>'+podiumTime(p.radioSeconds)+'</bdi></span>';
+ return '<span class="competition-radio-time">'+(p.reciter==='@together'?'':uiLeaf('ownerUi.radio')+' ')+'<bdi dir="ltr" data-radio-seconds>'+podiumTime(p.radioSeconds)+'</bdi></span>';
 }
 export function competitionMarkup(rows,access={},mode='total',showModeSwitch=true){
  entries=rows.slice();const saved=read('listener-ring-colors-v1',{});rings=assignListenerRings(entries,saved);if(Object.keys(rings).length)write('listener-ring-colors-v1',Object.fromEntries(Object.entries({...saved,...rings}).slice(-512)));
@@ -65,7 +83,7 @@ export function competitionMarkup(rows,access={},mode='total',showModeSwitch=tru
  const top=entries.slice(0,3),hasTotals=top.every(person=>person.totalSeconds!==undefined),showModes=hasTotals||mode==='favorite';
  const podium=top.map((p,i)=>{
   const time=score(p,mode),label=showModes?(mode==='total'?'rankingUi.total':'rankingUi.atThisReciter'):'',full=esc(rankingTime(time));
-  return '<article class="competition-card competition-slot-'+(i+1)+' rank-medal-'+medalForRank(p.rank)+'" data-competition-entry="'+esc(p.id)+'" data-competition-rank="'+p.rank+'" data-competition-reciter="'+esc(p.reciter)+'"><span class="competition-place" '+uiTextAttributes('rankingUi.place',{rank:p.rank})+'>'+esc(t('rankingUi.place',{rank:p.rank}))+'</span>'+podiumReciters(p,mode)+radioTime(p,access,mode)+person(p,access)+'<b class="competition-time'+(label?' competition-time-emphasis':'')+'" data-rank-ui-seconds="'+time+'" data-rank-ui-aria aria-label="'+full+'" title="'+full+'">'+(label?'<small>'+uiLeaf(label)+'</small>':'')+'<span data-competition-score>'+esc(podiumTime(time))+'</span></b></article>';
+  return '<article class="competition-card competition-slot-'+(i+1)+' rank-medal-'+medalForRank(p.rank)+'" data-competition-entry="'+esc(p.id)+'" data-competition-rank="'+p.rank+'" data-competition-reciter="'+esc(p.reciter)+'"><span class="competition-place" '+uiTextAttributes('rankingUi.place',{rank:p.rank})+'>'+esc(t('rankingUi.place',{rank:p.rank}))+'</span>'+podiumReciters(p,mode,access)+radioTime(p,access,mode)+person(p,access)+'<b class="competition-time'+(label?' competition-time-emphasis':'')+'" data-rank-ui-seconds="'+time+'" data-rank-ui-aria aria-label="'+full+'" title="'+full+'">'+(label?'<small>'+uiLeaf(label)+'</small>':'')+'<span data-competition-score>'+esc(podiumTime(time))+'</span></b></article>';
  }).join('');
  return "<section class=\"competition-showcase\" "+uiAttribute("rankingUi.firstFiveListeners",{},"aria-label")+"><div class=\"competition-podium competition-podium-"+top.length+'">'+podium+'</div><div class="competition-next">'+entries.slice(3,5).map(p=>row(p,access,mode)).join('')+'</div>'+(top.some((p,i)=>i&&p.rank===top[i-1].rank)?'<p class="rank-tie-note">'+uiLeaf(mode==='total'&&hasTotals?'rankingUi.tiesTotalTime':'rankingUi.tiesTime')+'</p>':'')+"<div class=\"competition-rating-actions\"><button type=\"button\" class=\"button secondary rank-open-all\" id=\"competition-all\">"+uiLeaf("rankingUi.allRanking")+"<span>"+entries.length+'</span></button>'+(showModeSwitch&&showModes?competitionScoreModeButton(mode):'')+'</div></section>';
 }
@@ -107,7 +125,15 @@ export function updateCompetitionTimes(host,rows,mode='total'){
  for(const root of [host,document.getElementById('modal-content')]){
   if(!root)continue;
   for(const face of root.querySelectorAll('[data-listening-person]')){
-   const p=results.get(face.dataset.listeningPerson),badge=face.querySelector('.competition-listening');if(badge)badge.hidden=!p||!listening(p);
+   const p=results.get(face.dataset.listeningPerson),badge=face.querySelector('.competition-listening');if(!badge)continue;
+   badge.hidden=!p||!listening(p);
+   const radio=!badge.hidden&&p.activeRadio===true;
+   if(radio!==badge.hasAttribute('data-on-radio')){
+    badge.toggleAttribute('data-on-radio',radio);
+    badge.setAttribute('data-i18n-aria-label',badgeKey(radio));
+    badge.setAttribute('aria-label',t(badgeKey(radio)));
+    badge.innerHTML=radio?radioSignal:headphones;
+   }
   }
   for(const card of root.querySelectorAll('[data-competition-entry]')){
    const person=results.get(card.dataset.competitionEntry),time=card.querySelector('.competition-time');

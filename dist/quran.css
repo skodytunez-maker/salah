@@ -556,3 +556,11 @@ body.mushaf-reading .mushaf-print-line{border-bottom:0}body.mushaf-reading .mush
  .quran-reader:not(.hide-transliteration) .quran-verse>p.quran-translation,
  .quran-reader .quran-verse>.quran-translation-notes{margin-top:4px}
 }
+
+.competition-radio-link .reciter-portrait{display:block;color:#ff6066;background:radial-gradient(circle,#382338 0%,#19283f 57%,#101b2f 100%)}
+.competition-card .competition-radio-link small{color:var(--gold,#f0d7a1);font-weight:600;min-height:0}
+.competition-radio-cta{display:block;font-weight:400;color:var(--muted);margin-top:3px}
+.competition-radio-link:focus-visible{outline:2px solid var(--gold,#f0d7a1);outline-offset:3px;border-radius:12px}
+
+.competition-user-face .competition-listening[data-on-radio]{right:-7px;bottom:-6px;width:16px;height:16px;color:#ff6066;background:#131e30;border-color:#ff73756b}
+.competition-listening[data-on-radio] svg{width:12px;height:12px}

@@ -23,7 +23,7 @@ async function send(payload,signal){
 async function connect(info,track,container,blocked,disconnected){
  const {Room,RoomEvent,Track}=await import('./vendor/livekit.js');
  const room=new Room(),elements=new Set();
- let caller=info.caller,closed=false;
+ let caller=info.caller,closed=false,muted=false;
  const wanted=p=>p.identity==='host'||!!caller&&p.identity===caller;
  function subscribe(publication,participant){
   if(publication.source===Track.Source.Microphone)publication.setSubscribed(wanted(participant));
@@ -32,7 +32,7 @@ async function connect(info,track,container,blocked,disconnected){
  room.on(RoomEvent.TrackPublished,subscribe);
  room.on(RoomEvent.TrackSubscribed,(t,p,user)=>{
   if(closed||!wanted(user)||t.kind!==Track.Kind.Audio){p.setSubscribed(false);return;}
-  const node=t.attach();node.hidden=true;node.autoplay=true;elements.add(node);container.append(node);
+  const node=t.attach();node.muted=muted;node.hidden=true;node.autoplay=true;elements.add(node);container.append(node);
   node.play().catch(blocked);
  });
  room.on(RoomEvent.TrackUnsubscribed,detach);
@@ -49,7 +49,7 @@ async function connect(info,track,container,blocked,disconnected){
   await room.connect(info.url,info.token,{autoSubscribe:false});
   update(caller);
   if(track)await room.localParticipant.publishTrack(track,{source:Track.Source.Microphone});
-  return {close,update,play:()=>room.startAudio(),audible:()=>[...elements].some(e=>!e.paused&&!e.muted&&e.volume>0&&e.readyState>=2)};
+  return {close,update,mute(value){muted=value;for(const e of elements)e.muted=value;},play:()=>room.startAudio(),audible:()=>[...elements].some(e=>!e.paused&&!e.muted&&e.volume>0&&e.readyState>=2)};
  }catch(error){close();throw error;}
 }
 
@@ -115,7 +115,9 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
  if(staff)chat.append(restricted);
  const unavailable=el('small','','rb-unavailable');
  unavailable.hidden=true;
- root.append(voice,queue,chat,note,media);
+ root.append(voice,queue,chat,note);
+ // Keep inbound media connected while the radio page moves in and out of the DOM.
+ media.hidden=true;doc.body.append(media);
  if(staff)root.append(unavailable);
  const controls=staff&&panel.querySelector('.rb-action,.rb-plan');
  if(controls)controls.before(root);else panel.append(root);
@@ -127,14 +129,75 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
  const owner={};
  const valid=()=>!dead&&!parked&&allowed()&&root.isConnected&&!doc.hidden&&!root.closest('.radio-station')?.hidden;
  const api=(action,params={},signal=AbortSignal.timeout(11000))=>request({id,secret,action,...params},signal);
- let reported=false,lastPulse=0;
+ let reported=false,lastPulse=0,receiving=false,muted=false;
+ const canReceive=()=>receiving&&!dead&&!mic&&allowed();
+ const receiver={
+  paused:()=>muted||locked,
+  toggle(){
+   muted=!muted;
+   if(locked){muted=false;locked=false;void session?.play().catch(()=>{locked=true;draw();});}
+   session?.mute?.(muted);draw();
+  }
+ };
+ let testTrack=null,testPending=false,testId=0,testTimer,clearLevel=null,pendingTrack=null,joining=null;
+ const level=el('meter','','rb-mic-level');
+ level.min=0;level.max=1;level.hidden=true;
+ const capture=()=>win.navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ function meter(stream,track){
+  clearLevel?.();
+  const Context=win.AudioContext||win.webkitAudioContext;
+  if(!Context)return;
+  let context,timer;
+  clearLevel=()=>{
+   win.clearTimeout(timer);level.hidden=true;level.value=0;
+   void context?.close().catch(()=>{});clearLevel=null;
+  };
+  try{
+   context=new Context();
+   const analyser=context.createAnalyser();
+   analyser.fftSize=512;
+   const samples=new Uint8Array(analyser.fftSize);
+   // No destination or recorder. Only a local, short-lived input level.
+   context.createMediaStreamSource(stream).connect(analyser);
+   void context.resume().catch(()=>{});
+   level.setAttribute('aria-label',tr('Level'));level.hidden=false;
+   const sample=()=>{
+    analyser.getByteTimeDomainData(samples);
+    let sum=0;
+    for(const n of samples)sum+=(n-128)**2;
+    level.value=track.enabled?Math.min(1,Math.sqrt(sum/samples.length)/24):0;
+    timer=win.setTimeout(sample,100);
+   };
+   sample();
+  }catch{clearLevel();}
+ }
+ function endTest(){
+  testId++;testPending=false;win.clearTimeout(testTimer);
+  if(testTrack){testTrack.onended=null;testTrack.stop();testTrack=null;clearLevel?.();}
+ }
+ async function checkInput(){
+  if(!staff||busy||current?.room||!valid())return;
+  if(testTrack||testPending){endTest();draw();return;}
+  const ticket=++testId;
+  testPending=true;note.textContent='';draw();
+  const finish=()=>{if(ticket===testId){endTest();draw();}};
+  testTimer=win.setTimeout(finish,30000);
+  try{
+   const stream=await capture(),track=stream.getAudioTracks()[0];
+   if(!track)throw Error('mic');
+   if(ticket!==testId||!valid()||current?.room){track.stop();finish();return;}
+   testTrack=track;testPending=false;track.onended=finish;meter(stream,track);draw();
+  }catch{if(ticket===testId){finish();note.textContent=tr('MicError');}}
+ }
  function sample(){
-  reported=!!(session?!mic&&!locked&&session.audible?.():station.audible?.(id));
+  reported=!!(session?!mic&&!muted&&!locked&&session.audible?.():station.audible?.(id));
   return reported;
  }
- function pulse(audible){
+ function pulse(audible,changed=true){
   lastPulse=Date.now();
-  void api('pulse',{audible}).catch(()=>{});
+  void api('pulse',{audible}).then(result=>{
+   if(changed&&result?.ok)win.dispatchEvent(new win.Event('salah:radio-audience-change'));
+  }).catch(()=>{});
  }
  const name=row=>{
   const n=row.author??row.number;
@@ -145,13 +208,19 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
  }
  function disconnect(restore){
   generation++;
-  mic?.stop();mic=null;session?.close();session=null;
+  endTest();clearLevel?.();
+  pendingTrack?.stop();pendingTrack=null;
+  if(mic){mic.onended=null;mic.stop();mic=null;}
+  session?.close();session=null;
   unregister?.();unregister=null;setForegroundAudio(owner,false);
-  if(attached){attached=false;station.releaseSpeech(restore&&resume&&valid());}
+  const back=restore&&resume&&(valid()||canReceive());
+  receiving=false;
+  if(attached){attached=false;station.releaseSpeech(back);}
   if(restore)resume=false;
   locked=false;
  }
  function leave(restore=true){
+  if(joining){joining.abort();joining=null;busy=false;}
   const tell=!!mic||asked||current?.mine||current?.host;
   asked=false;silent=true;disconnect(restore);
   if(tell)void api('leave').then(()=>{if(valid())void sync();}).catch(()=>{if(!dead)note.textContent=tr('Error');});
@@ -228,15 +297,16 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
   if(!current||dead)return;
   const s=current;
   setAudience();
-  const next=JSON.stringify([s.room,s.media,s.host,s.mine,s.queue,s.speaker,!!session,!!mic,locked,busy,doc.documentElement.lang]);
+  const next=JSON.stringify([s.room,s.media,s.host,s.mine,s.queue,s.speaker,!!session,!!mic,mic?.enabled,!!joining,!!testTrack,testPending,locked,muted,busy,doc.documentElement.lang]);
   if(signature!==next){
    signature=next;voice.replaceChildren();queue.replaceChildren();
    if(s.room){
-    voice.append(el('strong',tr('Live')));
+    if(!s.host||session)voice.append(el('strong',tr('Live')));
     if(s.speaker&&!staff)voice.append(el('strong',tr('onair')+' · '+name(s.speaker)));
     if(!s.host&&!session&&!mic)voice.append(button('Listen',()=>{silent=false;void act('listen');}));
     if(session&&!mic)voice.append(button('Stop',()=>leave(false)));
-    if(locked&&session)voice.append(button('Sound',async()=>{try{await session?.play();locked=false;draw();}catch{}}));
+    if(muted&&session)voice.append(button('Sound',()=>receiver.toggle()));
+    else if(locked&&session)voice.append(button('Sound',async()=>{try{await session?.play();locked=false;draw();}catch{}}));
    }
    if(staff){
     if(!s.room){
@@ -250,8 +320,14 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
     }
     unavailable.hidden=!!s.media;
     unavailable.textContent=s.media?'':tr('Unavailable');
-    if(s.media&&!s.room)voice.append(button('Mic',()=>act('mic'),"rb-primary"),el('small',tr('Public')));
-    else if(s.media)voice.append(button('Close',()=>{
+    if(!s.room){
+     const check=button(testTrack||testPending?'StopTest':'Test',checkInput);
+     check.dataset.micTest='';check.setAttribute('aria-pressed',String(!!testTrack||testPending));
+     voice.append(check);
+     if(testTrack||testPending)voice.append(el('small',tr('Private')),level);
+    }
+    if(s.media&&!s.room&&!testTrack&&!testPending)voice.append(button('Mic',()=>act('mic'),"rb-primary"),el('small',tr('Public')));
+    else if(s.media&&s.room)voice.append(button('Close',()=>{
      if(s.host){leave(true);return;}
      void act('close');
     },'rb-danger'));
@@ -268,7 +344,16 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
      voice.append(button(s.mine.phase==='onair'?'End':'Cancel',()=>leave(true),'rb-danger'));
     }
    }
-   for(const b of root.querySelectorAll('button'))b.disabled=(busy&&!(b.classList.contains('rb-danger')&&!!mic));
+   if(mic&&session){
+    const toggle=button(mic.enabled?'Mute':'Unmute',()=>{
+     if(!mic||!session||!valid())return;
+     mic.enabled=!mic.enabled;draw();
+    });
+    toggle.dataset.micMute='';toggle.setAttribute('aria-pressed',String(!mic.enabled));
+    voice.append(toggle,level);
+   }
+   if(joining&&!session&&!mic)voice.append(button('Cancel',()=>leave(true),'rb-danger'));
+   for(const b of root.querySelectorAll('button'))b.disabled=busy&&!(b.classList.contains('rb-danger')&&!!joining);
   }
   drawIdent();
   renderMessages();
@@ -276,7 +361,8 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
  }
  function apply(s){
   if(s.ended){close();return;}
-  if(s.reason){note.textContent=tr(s.reason);if(s.reason==='account'&&mic)leave(true);return;}
+  if(s.reason){note.textContent=tr(s.reason);if(s.reason==='account'){endTest();if(mic||attached)leave(true);draw();}return;}
+  if(s.room&&(testTrack||testPending))endTest();
   if(Number.isSafeInteger(s.ident)&&s.ident>lastIdent){
    // First sync establishes a baseline. Never replay a cue on late entry.
    lastIdent=s.ident;
@@ -296,65 +382,95 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
   if(busy||!valid())return;
   busy=true;poll?.abort();note.textContent='';draw();
   const publish=action==='mic'||action==='confirm',join=publish||action==='listen';
-  let token=generation,local;
+  const task=join?(joining=new AbortController()):null;
+  let token=generation,local,stream,timer;
+  if(join){
+   endTest();draw();
+   timer=win.setTimeout(()=>{
+    if(joining===task){leave(true);note.textContent=tr(publish?'MicError':'Error');}
+   },20000);
+  }
   try{
    if(publish){
-    const stream=await win.navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    stream=await capture();
     local=stream.getAudioTracks()[0];
-    if(!local||!valid()||token!==generation){local?.stop();return;}
+    if(!local)throw Error('mic');
+    if(!valid()||token!==generation)return;
+    pendingTrack=local;
     local.enabled=false;asked=true;
    }
    if((publish||action==='call')&&(!valid()||token!==generation))return;
-   const state=await api(action,params);
-   if(!valid()||token!==generation){if(publish||action==='call')void api('leave').catch(()=>{});return;}
-   if(state.reason||state.ended){apply(state);return;}
+   const state=await api(action,params,task?.signal);
+   if(!valid()||token!==generation){
+    if((publish||action==='call')&&(!joining||joining===task)&&!mic)void api('leave').catch(()=>{});
+    return;
+   }
+   if(state.reason||state.ended){if(action==='mic')asked=false;apply(state);return;}
    if(action==='post'||action==='announce')input.value='';
    apply(state);
    if(join&&!state.token){if(publish)leave(true);return;}
    if(join&&state.token){
-    disconnect(false);token=generation;
-    resume=station.holdSpeech()||resume;attached=true;
+    pendingTrack=null;disconnect(false);token=generation;
+    receiving=action==='listen';muted=false;
+    resume=station.holdSpeech(receiving?receiver:null)||resume||receiving;attached=true;
     if(foregroundAudioBusy())throw Error('audio');
     unregister=registerPlayback(owner,()=>leave(false));setForegroundAudio(owner,true);
     mic=local;local=null;
-    if(mic){mic.onended=()=>leave(true);mic.enabled=true;draw();}
+    if(mic){mic.onended=()=>leave(true);draw();}
     const link=await transport(state,mic,media,()=>{if(token===generation){locked=true;draw();}},()=>{if(token===generation)leave(true);});
-    if(!valid()||token!==generation){link.close();return;}
-    session=link;
+    if(!(valid()||canReceive())||token!==generation){link.close();if(token===generation)leave(false);return;}
+    session=link;if(muted)session.mute?.(true);
+    if(mic){
+     if(mic.readyState==='ended')throw Error('mic');
+     mic.enabled=true;meter(stream,mic);
+    }
    }
   }catch{
    if(!dead&&token===generation){
     if(join)leave(true);
     note.textContent=tr(publish?'MicError':'Error');
    }
-  }finally{local?.stop();busy=false;draw();}
+  }finally{
+   win.clearTimeout(timer);
+   if(pendingTrack===local)pendingTrack=null;
+   if(local&&local.readyState!=='ended')local.stop();
+   if(!join||joining===task){
+    if(join)joining=null;
+    busy=false;draw();
+   }
+  }
  }
  form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(body)void act(staff?'announce':'post',{body});};
  async function sync(){
   if(!dead)setAudience();
   if(!valid()){
-   if(session||mic||asked||attached)leave(false);
+   if(!canReceive()&&(session||mic||asked||attached||joining||testTrack||testPending))leave(false);
    // A live listener can keep hearing the stream in Programme or Quiz.
-   if(!dead&&allowed()&&(parked||root.isConnected)&&Date.now()-lastPulse>=12000){
+   if(!dead&&allowed()&&(parked||root.isConnected)){
     const was=reported;
-    if(sample()||was)pulse(reported);
+    const audible=sample();
+    if(audible!==was||audible&&Date.now()-lastPulse>=12000)
+     pulse(audible,audible!==was||!lastPulse);
    }
    return;
   }
-  if(Date.now()-lastOk>20000&&attached)leave(true);
+  if(Date.now()-lastOk>20000&&attached&&!receiving)leave(true);
   if(poll||busy)return;
   const task=poll=new AbortController(),timeout=win.setTimeout(()=>task.abort(),9000);
   try{
    const state=await api(staff?'desk':'view',{audible:sample()},task.signal);
    if(task.signal.aborted||!valid())return;
    apply(state);lastPulse=0;
-   if(state.room&&!silent&&!session&&station.listening())void act('listen');
-  }catch{if(!dead&&!busy)note.textContent=tr('Error');}
+   if(state.room&&state.media&&!silent&&!session&&station.listening())void act('listen');
+  }catch{if(!task.signal.aborted&&!dead&&!busy)note.textContent=tr('Error');}
   finally{win.clearTimeout(timeout);if(task===poll)poll=null;}
  }
  chat.ontoggle=()=>{if(chat.open)feed.scrollTop=feed.scrollHeight;};
- const onHide=e=>{if(doc.hidden||e.type==='pagehide')leave(false);else void sync();};
- const tabs=new win.MutationObserver(()=>{if(!valid())leave(false);else void sync();});
+ const onHide=e=>{
+  if(e.type==='pagehide'||doc.hidden&&!canReceive())leave(false);
+  else void sync();
+ };
+ const tabs=new win.MutationObserver(()=>{if(!valid()&&!canReceive())leave(false);else void sync();});
  tabs.observe(panel.closest('.radio-station'),{attributes:true,attributeFilter:['hidden']});
  const timer=win.setInterval(sync,4000);
  doc.addEventListener('visibilitychange',onHide);win.addEventListener('pagehide',onHide);
@@ -362,7 +478,7 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
   if(dead)return;dead=true;if(offIdent)offIdent();tabs.disconnect();poll?.abort();win.clearInterval(timer);
   doc.removeEventListener('visibilitychange',onHide);win.removeEventListener('pagehide',onHide);
   if(reported)pulse(false);
-  audience.remove();leave(false);root.remove();
+  audience.remove();leave(false);media.remove();root.remove();
  }
  void sync();
  return {updateAudience(n){
@@ -371,7 +487,7 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
  },setParked(value){
   if(dead||value===parked)return;
   parked=value;
-  if(parked){poll?.abort();leave(false);}
+  if(parked){lastPulse=0;poll?.abort();if(!canReceive())leave(false);}
   else{silent=false;void sync();}
  },dispose:close};
 }

@@ -22,6 +22,7 @@ create function public.competition_board(text,date) returns table(user_id uuid,r
 const migration=(await fs.readdir(new URL('../supabase/migrations/',import.meta.url))).find(x=>x.endsWith('_listener_playback_presence.sql'));
 await pg.exec(await fs.readFile(new URL('../supabase/migrations/20261217173000_radio_progress.sql',import.meta.url),'utf8'));
 await pg.exec(await fs.readFile(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
+await pg.exec(await fs.readFile(new URL('../supabase/migrations/20261217191029_radio_listener_badge.sql',import.meta.url),'utf8'));
 await pg.query("insert into auth.users values($1,now(),false,null,'{\"nickname\":\"Fixture\"}')",[uid]);await pg.query('insert into auth.sessions values($1,$2,null)',[sid,uid]);await pg.query('insert into salah_competition_private.preferences values($1,true)',[uid]);await pg.query("insert into public.reciter_listener_visibility values($1,$2,'profile')",[uid,publicId]);
 const queries=[];
 function tag(connection){
@@ -49,6 +50,15 @@ for(const data of [{action:'presence',tab,sequence:1,playing:true,user_id:uid},{
 assert.equal((await db.update(user,packet(1))).playing,true);assert.equal((await db.update(user,packet(3,false))).accepted,true);assert.equal((await db.update(user,packet(2,true))).accepted,false);assert.equal((await pg.query('select playing from salah_competition_private.listener_presence')).rows[0].playing,false,'A delayed playing request cannot resurrect paused playback');
 assert.equal((await db.update(user,packet(4))).playing,true);assert.equal((await db.update(user,packet(1,true,tab2))).playing,true);await db.update(user,packet(5,false));
 const backend=await fs.readFile(new URL('../supabase/functions/reciter-competition/index.ts',import.meta.url),'utf8');const boardCode=backend.slice(backend.indexOf('async function publicBoard('),backend.indexOf('Deno.serve('));const ctx=vm.createContext({sql,publicListenerRows,combinedPublicBoard});vm.runInContext(stripTypeScriptTypes(boardCode)+'\nglobalThis.board=publicBoard;',ctx);
+assert.throws(()=>listenerPresencePacket({action:'presence',tab,sequence:6,playing:true,radio:'true'}));
+assert.throws(()=>listenerPresencePacket({action:'presence',tab,sequence:6,playing:false,radio:true}));
+const onRadio=listenerPresencePacket({action:'presence',tab,sequence:6,playing:true,radio:true});
+assert.ok((await db.update(user,onRadio)).accepted);
+assert.equal((await ctx.board('all','2026-10-27')).items[0].activeRadio,true);
+assert.equal((await combinedPublicBoard(sql,'all','2026-10-27',{},true,{thin:true,shared:true})).items[0].activeRadio,true);
+await db.update(user,packet(7,false));
+assert.equal((await db.update(user,onRadio)).accepted,false);
+assert.equal((await ctx.board('all','2026-10-27')).items[0].activeRadio,undefined,'The remaining active tab is ordinary playback');
 let board=await ctx.board('all','2026-10-27');assert.equal(board.items[0].activeForSeconds,45,'Another playing tab retains status');assert.equal(board.items[0].seconds,120);const response=JSON.stringify(board);assert.ok(!response.includes(uid)&&!response.includes(sid)&&!response.includes(tab2),'Public status never contains account/session/tab IDs');
 await pg.query("update salah_competition_private.listener_presence set reported_at=now()-interval '46 seconds'");assert.equal((await ctx.board('all','2026-10-27')).items[0].activeForSeconds,0,'Lost connections expire');
 await db.update(user,packet(2,true,tab2));await pg.query("update public.reciter_listener_visibility set mode='initial'");const anonymous=(await ctx.board('all','2026-10-27')).items[0];assert.equal(anonymous.activeForSeconds,45);assert.ok(!anonymous.nickname&&!anonymous.hasPhoto,'Anonymous playback never exposes a name or photo');assert.equal((await db.update(user,packet(3,true,tab2))).playing,true);

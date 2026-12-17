@@ -19,7 +19,7 @@ export function mountHomeRadioEntry(host,{publicQuiz=false}={}){
  if(!host)return()=>{};
  const draw=()=>{
   const verified=ownerVerified(),visible=verified||teamPreviewRadioHint();
-  if(publicQuiz&&!verified){
+  if(publicQuiz&&(!verified||(activeDispose?.parked&&!activeDispose.staff))){
    if(!host.querySelector('[data-listener-radio]')){
     host.innerHTML='<a class="home-radio-beacon" data-listener-radio href="#radio?listen=1">'+radioBeacon()+'<span>'+teamLeaf('radio')+'</span></a>';
     translateUi(host);
@@ -41,7 +41,7 @@ export function mountHomeRadioEntry(host,{publicQuiz=false}={}){
   }else{removeDock?.();removeDock=null;}
  };
  const unwatch=publicQuiz?watchRadioHome(host):null;
- const refresh=()=>{draw();syncDock();};
+ const refresh=()=>{draw();unwatch?.repaint?.();syncDock();};
  refresh();translateUi(host);const off=onOwnerChange(refresh),stopLocale=subscribeLanguage(()=>translateUi(host)),timer=setInterval(refresh,15000);
  homeDocks.add(syncDock);
  return()=>{homeDocks.delete(syncDock);removeDock?.();unwatch?.();stopLocale();off();clearInterval(timer);host.innerHTML='';host.hidden=true;};
@@ -83,10 +83,12 @@ function pausePersonalReading(){
  if(['playing','loading'].includes(quranPlayback.state?.status))quranPlayback.pause();
 }
 let activeDispose=null;
+function sessionHref(session){return session?.staff&&ownerVerified()?'#radio':'#radio?listen=1';}
+export function radioReturnHref(){return sessionHref(activeDispose?.parked?activeDispose:null);}
 const homeDocks=new Set();
 function mountRadioDock(doc,session){
  const win=doc.defaultView,dock=doc.getElementById('app-bottom-dock')||doc.body;
- const card=doc.createElement('section'),href=session.staff&&ownerVerified()?'#radio':'#radio?listen=1';
+ const card=doc.createElement('section'),href=sessionHref(session);
  card.id='radio-home-player';card.className='quran-global-player';
  const icon=path=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
  // Two copies of each 32-unit curve let the crossing move right through the viewport.
@@ -171,7 +173,11 @@ export async function showRadioListener(host,{readClock,allowed,allowBackground=
    if(!valid()||!root.isConnected){opening?.cancel();return;}
    pages.querySelector('p').remove();
    speaker=mountRadioHost(root,{allowed:valid,readState:()=>({tab:'air'})});
-   station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,listener:true,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
+   // A hash change can precede route teardown by one visibility or media event.
+   // Keep only an already playing public broadcast alive during that gap.
+   // Chat, microphone and loading still require the current route.
+   const audioAllowed=()=>valid()||!!(live&&host.isConnected&&allowBackground()&&station?.canPark());
+   station=mountRadioStation(root,{readClock,host:speaker,allowed:audioAllowed,listener:true,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
    broadcast=connectBroadcast(station,root,catalog,false,valid,opening,null,()=>readClock()?.zone);
    opening=null;
    attachPlayback(dispose,{host,root,station,broadcast,staff:false,allowBackground,canReturn:allowed});

@@ -291,6 +291,53 @@ context.stopRadioPreview();
   assert.equal(parked,true);assert.equal(host.querySelector('.radio-preview'),null);
   context.stopRadioPreview({keepLive:true});
   const revoke=listener;
+  // The ranking shortcut must return to the same live player, including a
+  // verified team's session. It must not choose the desk for public audio.
+  const path=context.radioReturnHref();
+  assert.equal(path,staff?'#radio':'#radio?listen=1');
+  if(staff){owner=false;assert.equal(context.radioReturnHref(),'#radio?listen=1');owner=true;}
+  else{owner=true;assert.equal(context.radioReturnHref(),'#radio?listen=1');owner=false;}
+  open=true;
+  if(path==='#radio')await context.showRadioPreview(host,options);
+  else await context.showRadioListener(host,options);
+  assert.equal(parked,false);assert.equal(element,original);assert.equal(plays.length,n);assert.equal(element.paused,false);
+  open=false;context.stopRadioPreview({keepLive:true});host.textContent='home';
+  if(outcome==='stop'){
+   // Exercise the real support route while the radio is parked. Only identity and data are fixtures.
+   let checked=false;
+   const support=vm.createContext({location:{hash:'#support'},URLSearchParams,uiLeaf,t:key=>key,title:()=>'<h1></h1>',
+    ownerVerified:()=>false,ownerNeedsMfa:()=>false,
+    verifyOwner:async()=>{if(!checked){checked=true;throw Error('offline');}return false;},
+    accountAuthClient:()=>({auth:{}}),createSupportRpc:()=>()=>{},APP_VERSION:628,prepareSupportPhoto:()=>{},
+    mountSupportPanel:node=>{node.textContent='connected';return ()=>{};}
+   });
+   const binding=await fs.readFile(new URL('../dist/js/support.js',import.meta.url),'utf8');
+   vm.runInContext(binding.replace(/^import.*$/gm,'').replace(/^export /gm,''),support);
+   await support.showSupport(host);
+   assert.ok(host.querySelector('#support-retry'));
+   assert.equal(original.paused,false);
+   win.dispatchEvent(new win.Event('online'));await new Promise(r=>setImmediate(r));
+   assert.equal(host.querySelector('#support-root').textContent,'connected');
+   assert.equal(original.paused,false);assert.equal(plays.length,n);
+   support.stopSupport();
+  }
+  for(let turn=0;turn<5;turn++){
+   const offHome=context.mountHomeRadioEntry(entryHost,{publicQuiz:true});
+   assert.equal(win.document.querySelectorAll('#radio-home-player').length,1);
+   offHome();
+   assert.equal(win.document.querySelectorAll('#radio-home-player').length,0);
+   for(const page of ['more','knowledge','quran','adhkar','prayer','support','account','qibla','radio?quiz=live','more','home']){
+    context.stopRadioPreview({keepLive:true});host.textContent=page;
+    await Promise.resolve();
+    assert.equal(element,original);assert.equal(element.paused,false,page);assert.equal(plays.length,n);
+   }
+   open=true;await show();assert.equal(host.querySelectorAll('.radio-preview').length,1);
+   assert.equal(parked,false);assert.equal(element,original);assert.equal(plays.length,n);
+   open=false;win.document.dispatchEvent(new win.Event('visibilitychange'));
+   assert.equal(original.paused,false,'Hash changed before the radio teardown');
+   context.stopRadioPreview({keepLive:true});host.textContent='home';
+  }
+
   const leaveForAir=context.mountHomeRadioEntry(entryHost,{publicQuiz:true});
   const card=win.document.getElementById('radio-home-player');
   assert.ok(card?.classList.contains('is-playing'));
@@ -408,6 +455,8 @@ context.stopRadioPreview();
  console.log('PASS continuing live radio on Home, local Isha and resumption, re-entry, stop and server end for listener and team');
 }
 win.happyDOM.abort();
-const app=await fs.readFile(new URL('../dist/js/app.js',import.meta.url),'utf8'),auth=await fs.readFile(new URL('../dist/js/owner-auth.js',import.meta.url),'utf8');
-assert.ok(app.includes("else if(currentRoute==='radio')"));assert.ok(auth.includes("'#radio'"));assert.ok(app.includes("if(currentRoute!=='radio'||radioQuizRoute)stopRadioPreview({keepLive:!radioQuizRoute&&personalDataAllowed()})"));
+const app=await fs.readFile(new URL('../dist/js/app.js',import.meta.url),'utf8');
+assert.match(app,/competition-radio-link.*radioReturnHref\(\)/);
+const auth=await fs.readFile(new URL('../dist/js/owner-auth.js',import.meta.url),'utf8');
+assert.ok(app.includes("else if(currentRoute==='radio')"));assert.ok(auth.includes("'#radio'"));assert.ok(app.includes("if(currentRoute!=='radio'||radioQuizRoute)stopRadioPreview({keepLive:personalDataAllowed()})"));
 console.log('PASS: verified team radio gates and revocation; stable tab/header/pane identity, retained reciter/quiz state, keyboard navigation, visible busy state, one scan, tab changes during work, cancellation/retry, measured programme and audition.');

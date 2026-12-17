@@ -196,6 +196,7 @@ export default Object.freeze({
  "supportUi.videoSeparate": "أرسل الفيديو في رسالة منفصلة.",
  "supportUi.videoSending": "جارٍ رفع الفيديو…",
  "supportUi.videoUnavailable": "الفيديو غير متاح حاليًا.",
+ "supportUi.voiceLock": "تثبيت",
  "supportUi.voiceDenied": "اسمح لتطبيق SALAH بالوصول إلى الميكروفون ثم أعد المحاولة.",
  "supportUi.voiceSeparate": "أرسل الرسالة الصوتية منفصلة عن المرفقات الأخرى.",
  "supportUi.voiceUnavailable": "الرسالة الصوتية غير متاحة حاليًا.",

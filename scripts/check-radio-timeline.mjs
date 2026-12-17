@@ -48,6 +48,22 @@ async function listen(local,seconds,run,show=programme){
  }finally{station.dispose();await win.happyDOM.abort();}
 }
 
+await listen(40000,10,({wait,click,ready,station,expect})=>{
+ click();ready();
+ let paused=false;
+ const resume=station.holdSpeech({paused:()=>paused,toggle(){paused=!paused;}});
+ assert.ok(resume);station.tab('background');assert.ok(station.canPark());
+ station.toggleListening();assert.ok(station.dockState().paused);
+ station.toggleListening();assert.ok(station.dockState().sounding);
+ wait(70000);station.releaseSpeech(resume);ready();expect('two',15.167);
+ assert.ok(station.canPark());station.tab('air');expect('two',15.167);
+});
+await listen(40000,10,({station,click,ready,expect})=>{
+ click();ready();station.tab('background');
+ station.setBroadcast({...programme,elapsed:90,startedAt:1},false,true);
+ assert.ok(station.canPark(),'Updated programme continues off-screen');
+ ready();expect('two',25.167);
+});
 const readingShow={id:'reading',tracks:[{...track('two',120),surah:2,reciter:'ar.alafasy'}],vocals:[]};
 await listen(40000,12.333,({wait,click,ready,audio,commands,station})=>{
  click();assert.equal(radioListeningState(),null);ready();
@@ -72,13 +88,15 @@ await listen(40000,59.833,({click,ready,audio,commands,station,wait,tick,win,now
   totals.set(id,(totals.get(id)||0)+n);
  }});
  const sample=()=>meter.sample(radioListeningState()||{},now(),true);
- const detach=subscribeRadioListening(sample);
+ const transitions=[];
+ const detach=subscribeRadioListening(event=>{sample();if(event)transitions.push(event);});
  try{
   click();ready();
   Object.defineProperty(win.document,'hidden',{value:true,configurable:true});
   win.document.dispatchEvent(new win.Event('visibilitychange'));
   wait(5000);audio.currentTime=60;audio.onended();ready();
   assert.equal(totals.get('ar.alafasy'),5);
+  assert.equal(transitions.at(-1)?.handoff,true,'The real station signals a natural handoff in the background');
   assert.equal(radioListeningState()?.surah.number,96);
   wait(7000);audio.currentTime=7;audio.ontimeupdate();sample();
   assert.equal(totals.get('ar.mahermuaiqly'),7);
@@ -89,6 +107,7 @@ await listen(40000,59.833,({click,ready,audio,commands,station,wait,tick,win,now
   // Some engines apply currentTime synchronously without a seeked event.
   wait(3000);audio.currentTime=23;audio.ontimeupdate();
   commands.get('pause')();
+  assert.equal(transitions.at(-1)?.stopped,true,'A pause is not a handoff');
   assert.equal(totals.get('ar.mahermuaiqly'),10,'no dropped time after live correction');
   wait(9000);commands.get('play')();audio.onplaying();
   wait(2500);audio.currentTime+=2.5;station.stopListening();

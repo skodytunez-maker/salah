@@ -16,18 +16,19 @@ export function radioListeningState(){
   status:skip||audio.paused||audio.ended||current.stopping?'paused':'playing'
  };
 }
-function notify(){
- for(const fn of observers)try{fn();}catch{} // Statistics must never stop audio.
+function notify(event){
+ for(const fn of observers)try{fn(event);}catch{} // Statistics must never stop audio.
 }
 export function radioReading(audio,track){
  if(track?.kind!=='quran'||!track.reciter||!Number.isInteger(track.surah))return;
  const reading={audio,track,id:null,stopping:false};
- function stop(discard=false){
+ function stop(discard=false,handoff=false){
   if(current!==reading)return;
   reading.stopping=true;
-  if(!discard)notify();
+  const event=handoff?{handoff:true}:{stopped:true};
+  if(!discard)notify(event);
   current=null;
-  notify();
+  notify(event);
  }
  return {
   start(){
@@ -37,7 +38,7 @@ export function radioReading(audio,track){
    }
    notify();
   },
-  progress(){if(current===reading)notify();},
+  progress(){if(current===reading)notify(audio.ended?{handoff:true}:undefined);},
   stop
  };
 }

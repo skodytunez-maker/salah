@@ -196,6 +196,7 @@ export default Object.freeze({
  "supportUi.videoSeparate": "Send the video in a separate message.",
  "supportUi.videoSending": "Uploading video…",
  "supportUi.videoUnavailable": "The video is currently unavailable.",
+ "supportUi.voiceLock": "Lock",
  "supportUi.voiceDenied": "Allow microphone access for SALAH and try again.",
  "supportUi.voiceSeparate": "Send the voice message separately from other attachments.",
  "supportUi.voiceUnavailable": "The voice message is currently unavailable.",

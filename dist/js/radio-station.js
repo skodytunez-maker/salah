@@ -300,7 +300,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  // Report actual local playback separately from the server's deduplication window.
  let identListener=null;
  function reportIdent(phase){identListener?.(phase);}
- let speech=false,broadcast=null,draft=initial;
+ let speech=false,downlink=null,broadcast=null,draft=initial;
  let readings=initial,personal=[],cycle=0,part=0,waiting=null,networkWait=null;
  function rotation(){
   if(!readings.length)return personal.slice();
@@ -535,11 +535,11 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(networkWait){networkWait.cancel();networkWait=null;report();}
   if(waiting){waiting.release();waiting=null;}
   if(job?.key==='station'||!keepStream)reportIdent(identFinished?'finished':'idle');
-  if(!keepStream){if(playing)Promise.resolve().then(()=>{if(!closed&&!playing)onIdle();});media.clear();playing=false;identPending=false;playbackSession.setIntent(false);}
+  if(!keepStream){if(playing)Promise.resolve().then(()=>{if(!closed&&!playing&&!downlink)onIdle();});media.clear();playing=false;identPending=false;playbackSession.setIntent(false);}
   if(job){
    win.clearTimeout(job.timer);job.off?.();job.release?.();
    const a=job.audio;
-   job.meter?.stop();
+   job.meter?.stop(false,handoff);
    a.onseeking=a.onvolumechange=a.onended=a.onpause=a.onerror=a.onplaying=a.onwaiting=a.ontimeupdate=a.onseeked=a.onloadedmetadata=null;
    if(!timeline&&job.key==='stream'&&!a.ended&&!job.restoring){
     if(Number.isFinite(a.currentTime)&&(!job.failed||a.currentTime>0))countMusic(job);
@@ -929,6 +929,14 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   syncBroadcast(state.id,state.elapsed);
   describe();onProgramme?.();return true;
  }
+ // Only for a previously started show. A detached player has no clickable
+ // stream button and must rejoin at the current clock position directly.
+ function rejoinLive(){
+  playing=true;
+  if(!ready()){stop();return;}
+  if(scheduleChoice!==false&&canSchedule)setSchedule(true);
+  start('stream');
+ }
  function setBroadcast(state,monitor=false,revised=false){
   if(revised&&replaceTail(state))return;
   if(revised&&state?.continuous&&broadcast?.continuous&&state.id===broadcast.id&&
@@ -941,6 +949,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    onProgramme?.();return;
   }
   if(!revised&&state?.id===broadcast?.id){if(state)syncBroadcast(state.id,state.elapsed);return;}
+  const rejoining=revised&&playing&&!active?.held&&state&&state.id===broadcast?.id;
   const resume=monitor||playing&&!active?.held;
   ++loadToken;
   broadcast=state;
@@ -952,7 +961,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(!state){onProgramme?.();return;}
   timeline=radioTimeline(queue,state.continuous?windowLength():undefined);
   syncBroadcast(state.id,state.elapsed);onProgramme?.();
-  if(resume&&ready())stream.click();
+  if(rejoining)rejoinLive();
+  else if(resume&&ready())stream.click();
  }
  function resetProgram(list){
   stop();readings=list;cycle=0;queue=rotation();
@@ -1012,9 +1022,10 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   return advanced;
  }
  return {setProgram,setBroadcast,syncBroadcast,handleAdhan,
-  canPark:()=>!!broadcast&&playing&&!speech&&!closed,
+  canPark:()=>!!broadcast&&!closed&&(!!downlink||playing&&!speech),
   stopListening(){stop();},
   toggleListening(){
+   if(downlink){downlink.toggle();notifyDock?.();return;}
    if(!playing||!broadcast||!active||!ready())return;
    if(active.held)continueStream(active,true);else holdStream(active,'user');
   },
@@ -1023,6 +1034,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    return ()=>{if(notifyDock===fn)notifyDock=null;};
   },
   dockState(){
+   if(downlink)return {title:teamText(teamMessage('studioLive')),artist:'',paused:downlink.paused(),canToggle:true,sounding:!downlink.paused()};
    const lang=doc.documentElement.lang.split('-')[0];
    const artist=get('[data-artist]'),localized=artist.querySelector(lang==='ru'?'[data-ru]':lang==='ar'?'[data-ar]':'[data-en]');
    return {title:get('[data-title]').textContent,artist:(localized||artist).textContent,
@@ -1039,12 +1051,22 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    identListener=fn;
    return ()=>{if(identListener===fn)identListener=null;};
   },
-  holdSpeech(){
+  holdSpeech(receiver=null){
+   downlink=receiver;
    const resume=playing&&!active?.held;stop();host.stop();speech=true;panel.classList.add('rs-speaking');return resume;
   },
   releaseSpeech(resume){
-   speech=false;panel.classList.remove('rs-speaking');previous=null;
-   if(resume&&ready()&&broadcast)stream.click();
+   const remote=downlink;
+   speech=false;downlink=null;panel.classList.remove('rs-speaking');previous=null;
+   // The speech channel may finish with the programme panel detached.
+   // Return directly to the live position, without clicking a hidden button.
+   if(remote){
+    if(resume&&!remote.paused()&&broadcast&&!closed){
+     rejoinLive();
+    }
+    if(!playing&&!closed)Promise.resolve().then(()=>{if(!closed&&!playing&&!downlink)onIdle();});
+    notifyDock?.();
+   }else if(resume&&ready()&&broadcast)stream.click();
   },
   programme(){
    // Follow the shared clock even if this device is paused or just monitoring.

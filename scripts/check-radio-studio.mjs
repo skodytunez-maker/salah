@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {execute,validate,access} from '../supabase/functions/radio-studio/studio.mjs';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {withAudience} from '../supabase/functions/radio-program/core.mjs';
+import {watchRadioHome} from '../dist/js/radio-broadcast.js';
 import {mountStudio} from '../dist/js/radio-studio.js';
 import {setInterfaceLanguage} from '../dist/js/i18n.js';
 const db=new PGlite(),uuid=()=>crypto.randomUUID();
@@ -146,7 +147,7 @@ const chatView=doc.querySelector('.rb-chat');
 chatView.open=false;
 await refresh();assert.equal(chatView.open,false,'Polling respects a manually collapsed chat');
 chatView.open=true;
-press('Позвонить в студию');await sleep();assert.equal(requests,0);
+assert.equal(doc.querySelector('[data-mic-test]'),null);press('Позвонить в студию');await sleep();assert.equal(requests,0);
 const waiting=(await run('desk',host)).state.queue[0];
 await run('accept',host,{ticket:waiting.ticket});
 await refresh();assert.equal(requests,0);
@@ -201,8 +202,24 @@ const background=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed
 await sleep();
 const parent=doc.querySelector('.radio-station').parentNode,detached=doc.querySelector('.radio-station');
 const beforePark=actions.length;
+const home=doc.createElement('section');doc.body.append(home);
+home.innerHTML='<a class="home-radio-beacon"></a>';
+const studioTick=refresh;
+const audience=()=>home.querySelector('.radio-audience-count')?.lastElementChild.textContent;
+const stopHome=watchRadioHome(home,async()=>{
+ const {live}=await headline();
+ return {now:900000,live:{...live,startedAt:1,endsAt:1000000}};
+});
+refresh=studioTick;await sleep();
+assert.equal(audience(),'0');
  background.setParked(true);detached.remove();hearing=true;await refresh();await sleep();
  assert.deepEqual(actions.slice(beforePark),['pulse'],'Off-screen playback can report audio without polling chat');
+ assert.equal(audience(),'1','Home should not wait a full polling cycle after the first playback report');
+ hearing=false;await refresh();await sleep();
+ assert.equal(audience(),'0','Mini player pause releases the listener');
+ hearing=true;await refresh();await sleep();
+ assert.equal(audience(),'1','Resume counts the listener once');
+ stopHome();home.remove();
  parent.append(detached);background.setParked(false);await sleep();
  assert.equal(actions.at(-1),'view');
  // Moving to a different radio tab must keep the playback count alive.
@@ -220,6 +237,89 @@ assert.equal(doc.querySelector('.rb-audience bdi').textContent,'0','Keep the las
 fail=false;await refresh();assert.equal(doc.querySelector('.rb-audience bdi').textContent,'1');
 background.dispose();await sleep();
 assert.equal((await run('view',other)).state.listeners,0);
+
+{
+ const actions=[],tracks=[],releases=[];
+ let grant,disconnect,resolveLink,delayed=false,unavailable=true;
+ const getTrack=()=>{
+  const t={enabled:true,stops:0,stop(){this.stops++;this.readyState='ended';}};
+  tracks.push(t);return {getAudioTracks:()=>[t]};
+ };
+ w.navigator.mediaDevices.getUserMedia=async()=>getTrack();
+ w.AudioContext=class{
+  createMediaStreamSource(){return {connect(){}};}
+  createAnalyser(){return {getByteTimeDomainData(b){b.fill(136);}};}
+  async resume(){}async close(){}
+ };
+ const studio=mountStudio(doc.querySelector('#panel'),{id,staff:true,allowed:()=>true,
+  station:{listening:()=>true,holdSpeech(){return true;},releaseSpeech(ok){releases.push(ok);}},
+  request:async body=>{
+   actions.push(body.action);
+   const result=await run(body.action,body.secret,body);
+   const s=result.state||result;
+   if(s.grant)s.token='mock';
+   if(unavailable)s.media=false;
+   return s;
+  },
+  transport:async(s,track,container,blocked,closed)=>{
+   disconnect=closed;assert.equal(track.enabled,false,'Silent until transport is ready');
+   if(delayed)await new Promise(r=>{resolveLink=r;});
+   return {close(){},update(){}};
+  }});
+ await sleep();
+ const hit=key=>{const b=doc.querySelector('[data-mic-'+key+']');assert.ok(b&&!b.disabled);b.click();};
+ hit('test');await sleep();assert.ok(doc.querySelector('.rb-mic-level').value>0);
+ assert.deepEqual(actions,['desk']);assert.equal(doc.querySelector('[data-mic-mute]'),null);
+ hit('test');assert.equal(tracks[0].stops,1);
+ unavailable=false;await refresh();
+ press('Включить микрофон');await sleep();
+ assert.equal(tracks.at(-1).enabled,true);
+ hit('mute');assert.equal(tracks.at(-1).enabled,false);await refresh();
+ assert.equal(tracks.at(-1).enabled,false,'Polling cannot unmute');
+ hit('mute');assert.equal(tracks.at(-1).enabled,true);
+ disconnect();await sleep();assert.equal(tracks.at(-1).stops,1);assert.deepEqual(releases,[true]);
+ delayed=true;press('Включить микрофон');await sleep();
+ const last=tracks.at(-1);assert.equal(last.enabled,false);
+ studio.setParked(true);assert.equal(last.stops,1);
+ resolveLink();await sleep();assert.equal(last.enabled,false);
+ assert.deepEqual(releases,[true,false]);
+ studio.setParked(false);await sleep();
+ w.navigator.mediaDevices.getUserMedia=()=>new Promise(r=>{grant=r;});
+ const before=actions.filter(a=>a==='mic').length;
+ press('Включить микрофон');await sleep();studio.setParked(true);
+ grant(getTrack());await sleep();assert.equal(tracks.at(-1).stops,1);
+ assert.equal(actions.filter(a=>a==='mic').length,before,'Late permission never goes on air');
+ studio.setParked(false);await sleep();
+ w.navigator.mediaDevices.getUserMedia=async()=>{throw Error('denied');};
+ press('Включить микрофон');await sleep();assert.ok(doc.querySelector('[data-mic-test]'));
+ assert.equal(actions.filter(a=>a==='mic').length,before);
+ studio.dispose();
+}
+
+await run('mic',host);
+{
+ let online=true,closeCount=0,disconnect,returned=null,receiver;
+ const calls=[];
+ const live=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,
+  station:{listening:()=>online,holdSpeech(r){receiver=r;return true;},releaseSpeech(value){returned=value;}},
+  request:async body=>{
+   calls.push(body.action);
+   const result=await run(body.action,body.secret,body);
+   const state=result.state||result;
+   if(state.grant)state.token='mock';
+   return state;
+  },
+  transport:async(s,track,container,blocked,closed)=>{
+   assert.ok(!track);disconnect=closed;
+   return {close(){closeCount++;},audible:()=>true,update(){}};
+  }});
+ await sleep();assert.ok(receiver);live.setParked(true);
+ const n=calls.length;
+ detached.remove();await refresh();await sleep();
+ assert.equal(closeCount,0);assert.ok(calls.slice(n).every(a=>a==='pulse'));
+ online=false;disconnect();assert.equal(returned,true);
+ assert.equal(closeCount,1);parent.append(detached);live.dispose();
+}
 await w.happyDOM.close();await db.close();
 console.log('PASS studio PostgreSQL, message visibility, private queue, one speaker, confirmation, revocation, rate limits, hour/day, bans, restore and show isolation.');
 

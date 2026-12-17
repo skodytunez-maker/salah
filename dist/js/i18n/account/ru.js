@@ -196,6 +196,7 @@ export default Object.freeze({
  "supportUi.videoSeparate": "Отправьте видео отдельным сообщением.",
  "supportUi.videoSending": "Загружаем видео…",
  "supportUi.videoUnavailable": "Видео пока недоступно.",
+ "supportUi.voiceLock": "Закрепить",
  "supportUi.voiceDenied": "Разрешите SALAH доступ к микрофону и повторите.",
  "supportUi.voiceSeparate": "Отправьте голосовое отдельно от других вложений.",
  "supportUi.voiceUnavailable": "Голосовое сообщение пока недоступно.",

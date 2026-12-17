@@ -49,7 +49,7 @@ await db.exec(`
  create table public.reciter_listener_visibility(user_id uuid,public_id uuid,mode text);
  create table salah_competition_private.preferences(user_id uuid,enabled boolean);
  create table salah_competition_private.favorite_state(user_id uuid,period text,bucket date,reciter text);
- create table salah_competition_private.listener_presence(user_id uuid,session_id uuid,reported_at timestamptz,playing boolean);
+ create table salah_competition_private.listener_presence(is_radio boolean default false,user_id uuid,session_id uuid,reported_at timestamptz,playing boolean);
  create table fixture_reciter_seconds(user_id uuid,reciter text,seconds bigint,heard_today boolean);
  create function public.competition_scores(text,date) returns table(user_id uuid,reciter text,seconds bigint) language sql stable as
  'select s.user_id,s.reciter,s.seconds from fixture_reciter_seconds s where $1<>''day'' or s.heard_today';

@@ -196,6 +196,7 @@ export default Object.freeze({
  "supportUi.videoSeparate": "Videonu ayrıca mesajda göndərin.",
  "supportUi.videoSending": "Video yüklənir…",
  "supportUi.videoUnavailable": "Video hazırda əlçatan deyil.",
+ "supportUi.voiceLock": "Kilidlə",
  "supportUi.voiceDenied": "SALAH üçün mikrofona girişə icazə verin və yenidən cəhd edin.",
  "supportUi.voiceSeparate": "Səsli mesajı digər əlavələrdən ayrı göndərin.",
  "supportUi.voiceUnavailable": "Səsli mesaj hazırda əlçatan deyil.",

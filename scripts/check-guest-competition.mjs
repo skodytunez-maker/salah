@@ -24,7 +24,7 @@ create table salah_competition_private.days(user_id uuid,device_id uuid,day date
 create table salah_competition_private.legacy(user_id uuid,reciter text,seed_seconds bigint,seconds bigint);
 create table salah_competition_private.legacy_days(user_id uuid,reciter text,day date,seconds bigint);
 create table salah_competition_private.favorite_state(user_id uuid,period text,bucket date,reciter text);
-create table salah_competition_private.listener_presence(user_id uuid,session_id uuid,playing boolean,reported_at timestamptz);
+create table salah_competition_private.listener_presence(is_radio boolean default false,user_id uuid,session_id uuid,playing boolean,reported_at timestamptz);
 create table salah_visits_private.guest_activity_presence(device_hash text,kind text,active boolean,reported_at timestamptz);
 create table salah_visits_private.activity_budgets(bucket timestamptz primary key,hits integer);
 create table salah_visits_private.activity_daily_budgets(day date primary key,hits integer);`);

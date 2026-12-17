@@ -305,3 +305,22 @@ dialog.support-inbox-context{position:fixed;inset:0;margin:0;width:100%;height:1
 .chat-translation-toggle,.support-chat-header .chat-translation-toggle{font-size:12px;line-height:1.2}
 .chat-translation-toggle[aria-pressed=true]{color:var(--gold,#e0c795)}
 .staff-bubble>.chat-translation-action{font-size:12px;padding:4px 0;min-height:32px}
+
+.support-chat-shell [data-support-reply] .salah-message-input-row{display:flex;align-items:center}
+.support-chat-shell [data-support-reply] .salah-message-input-row textarea{flex:1 1 0;min-width:0}
+.support-chat-shell [data-support-reply].is-voice-busy :is(.salah-emoji-toggle,[data-support-reply-photo-pick]){display:none}
+.support-chat-shell [data-support-voice-toggle]{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.support-chat-shell [data-support-voice-toggle][data-voice-gesture=hold]{background:#df686a22;border-radius:50%}
+.support-chat-shell [data-support-voice-toggle][data-voice-gesture=lock]{background:#df686a22;border-radius:50%;box-shadow:inset 0 0 0 1px #e58b89}
+.support-chat-shell [data-support-voice-toggle][aria-pressed=true] svg{display:none}
+.support-chat-shell [data-support-voice-toggle][aria-pressed=true]::after{content:"";width:13px;height:13px;background:currentColor;border-radius:3px}
+.support-voice-strip{display:flex;align-items:center;gap:10px;justify-content:flex-end;min-width:0;color:var(--gold,#ead19c)}
+.support-voice-strip .support-voice-speed{border:1px solid #d5c49e50;background:#ffffff0b;color:inherit;font:600 14px/1 system-ui;min-width:48px;min-height:40px;padding:4px 8px;border-radius:18px}
+.support-voice-wave{flex:1;display:flex;align-items:center;gap:2px;height:30px;overflow:hidden}
+.support-voice-wave i{flex:1;min-width:1px;border-radius:8px;background:#8997b1}
+.support-voice-wave i.played{background:#ffe2a6}
+.support-voice-strip{grid-column:1;grid-row:2}
+.support-hold-hint{display:none;grid-column:1/-1;color:var(--gold,#ead19c);font-size:13px;line-height:1.4;padding-inline:8px;gap:12px;justify-content:space-between}
+.is-voice-busy:has([data-voice-gesture=hold]) .support-hold-hint{display:flex}
+.support-reply-video-draft:has(audio){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;width:100%;padding:6px 10px}
+.support-reply-video-draft:has(audio) audio{grid-column:1/-1;width:100%}

@@ -196,6 +196,7 @@ export default Object.freeze({
  "supportUi.videoSeparate": "Видеоро дар паёми алоҳида фиристед.",
  "supportUi.videoSending": "Видео бор мешавад…",
  "supportUi.videoUnavailable": "Видео ҳоло дастрас нест.",
+ "supportUi.voiceLock": "Қулф кардан",
  "supportUi.voiceDenied": "Ба SALAH барои микрофон иҷозат диҳед ва дубора кӯшиш кунед.",
  "supportUi.voiceSeparate": "Паёми овозиро аз замимаҳои дигар ҷудо фиристед.",
  "supportUi.voiceUnavailable": "Паёми овозӣ ҳоло дастрас нест.",

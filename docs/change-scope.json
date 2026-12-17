@@ -1,181 +1,249 @@
 {
   "schema": 1,
-  "version": 628,
-  "baseCommit": "fb8c9db46c9d4e95bab9aa7b40a3928a1ff71552",
-  "note": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display.",
-  "previousReleaseSource": "export const APP_VERSION=627;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
+  "version": 629,
+  "baseCommit": "58cf3ed1922e21f3d62045e22b216c95ea19ed94",
+  "note": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity.",
+  "previousReleaseSource": "export const APP_VERSION=628;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/message-emojis.css",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "dist/css/radio-preview.css",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "dist/css/radio-preview.css",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "dist/css/support.css",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/app.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/js/competition-client.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/js/competition-page.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/js/competition-view.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "dist/js/message-emojis.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "dist/js/i18n/account/ar.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/account/az.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/account/de.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/account/en.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/account/kk.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/account/ru.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/account/tg.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/account/uz.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/team/ar.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/team/az.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/team/de.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/team/en.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/team/kk.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/team/ru.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/team/tg.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n/team/uz.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/listener-presence-core.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/listener-presence.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "dist/js/radio-candidates.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "dist/js/radio-listening.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/js/radio-preview.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "dist/js/radio-station.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/js/radio-studio.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "dist/js/reciter-popularity.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "dist/js/support-client.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "dist/js/sky-feature-policy.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "dist/js/support-voice-recorder.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "dist/js/weather-surface.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "dist/js/support.js",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/quran.css",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "dist/sw.js",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "docs/change-scope.json",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-account-referrals.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-competition-fast-progress.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "scripts/check-competition-responsive.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "scripts/check-guest-competition.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-interface-shell.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-listen-together.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "scripts/check-listener-presence-sql.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "scripts/check-live-sky-opt-in.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-message-emojis.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-owner-sky-access.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-public-sky-policy.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "scripts/check-listener-presence.mjs",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-radio-continuous.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "scripts/check-radio-listening-meter.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+    },
+    {
+      "path": "scripts/check-radio-timeline.mjs",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "scripts/check-reciter-competition.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "scripts/check-release-version-notes.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "scripts/check-support-access-continuity.mjs",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "scripts/check-winter-yard.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "scripts/check-support-conversation-ui.mjs",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
-    },
-    {
-      "path": "supabase/functions/radio-program/index.ts",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "scripts/check-support-voice-recorder.mjs",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
       "path": "supabase/functions/reciter-competition/guest-board.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "supabase/functions/reciter-competition/index.ts",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "supabase/functions/reciter-competition/listener-presence.mjs",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "supabase/functions/reciter-competition/progress-db.mjs",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "supabase/migrations/20261217191029_radio_listener_badge.sql",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     },
     {
-      "path": "supabase/migrations/20261217173000_radio_progress.sql",
-      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+      "path": "docs/change-scope.json",
+      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
     }
   ],
   "generated": [
@@ -1611,7 +1679,7 @@
     },
     {
       "path": "dist/css/message-emojis.css",
-      "sha": "80ea506ad0fbd271a7e1f790b004b407bc573ecb"
+      "sha": "d09cb41bb46cbfe28e35bffecf17533fb56b69c9"
     },
     {
       "path": "dist/css/muallim-native.css",
@@ -1639,7 +1707,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "f1e5c81695bef9779de822155c7b3615dffc00f1"
+      "sha": "41f2f6704705742315ff5d899abdfca1b65e0c9f"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2871,7 +2939,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "045a171233bac8ef4ea5b0aa64b8ad80c63a3c71"
+      "sha": "f3b9a53e9e0b49e8e6e15e6bc45d672fff0a6946"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2991,7 +3059,7 @@
     },
     {
       "path": "dist/js/competition-client.js",
-      "sha": "f1c89bdef56b6f5229b7b22d4d6ccd2e710cf7b6"
+      "sha": "6f0ad247f7ddd392c4563a3578badd1c3b62c0cb"
     },
     {
       "path": "dist/js/competition-fast-progress.js",
@@ -3003,11 +3071,11 @@
     },
     {
       "path": "dist/js/competition-page.js",
-      "sha": "60112e8d66edabac3e41f6b15dca7491efe029a2"
+      "sha": "cbb8caf6f55a56d8a5f0a0e36027835401428277"
     },
     {
       "path": "dist/js/competition-view.js",
-      "sha": "925c7c0d83eeebee21f5df701ec04ea0cfb568b1"
+      "sha": "36f353cfede5be6fc0c4c1162f75bece6ed9754b"
     },
     {
       "path": "dist/js/conversation-theme-assets.js",
@@ -4415,7 +4483,7 @@
     },
     {
       "path": "dist/js/message-emojis.js",
-      "sha": "fa6c552fe3b6ce0133b6ab93ef4aa4a6bbafd1a0"
+      "sha": "4aacbd032b92ca81b7afb236ee9d0f58a064fdfd"
     },
     {
       "path": "dist/js/message-scroll.js",
@@ -4923,11 +4991,11 @@
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "b9212ce13bde976bb3142a7d710445a719bcf864"
+      "sha": "a1b18debc13cad0cb0336ee229ccd7d6ae5460e6"
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "ba2ab5fc5a6a1649a0a3c3fe08cb13c9c8a401ca"
+      "sha": "c2c9462631e8348707d78ce3e4f33ec337af6247"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -4955,7 +5023,7 @@
     },
     {
       "path": "dist/js/reciter-popularity.js",
-      "sha": "b13f8182eb8aeff47cc7f74037f81deae2952f52"
+      "sha": "6339ebf9ec816b1b91337b757fda8fd2bca5f584"
     },
     {
       "path": "dist/js/reciter-ranking-core.js",
@@ -5035,7 +5103,7 @@
     },
     {
       "path": "dist/js/sky-feature-policy.js",
-      "sha": "4ddf4fbcf87c0437f2ce11f2921b66d2456b4c4f"
+      "sha": "df04ed2094acc3bbe1528fa0d49600229f637aeb"
     },
     {
       "path": "dist/js/sky-matte-data.js",
@@ -5411,7 +5479,7 @@
     },
     {
       "path": "dist/quran.css",
-      "sha": "8b3f6ca6d18e9074e6e31bae2d92c76a8d7dfd28"
+      "sha": "a3d14f271104f8dabeb3582abb5566c4d47ec9a6"
     },
     {
       "path": "dist/reciter-portrait-credits.html",
@@ -5439,7 +5507,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "10ff5a5b7e97befbf1fef6bd1afa266f87d35c08"
+      "sha": "2939af1e8983ef9579cab6e9c3594b0f9b24e054"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6011,7 +6079,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "11de04b6ed4b3f80b0edc3d4d6fd9cf573fe8fef"
+      "sha": "ad73958851b3eecc9fcd4fe7264430da2d3d67f8"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6555,7 +6623,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "0cd60e7ba41e483c2115708cdccb4c6cdbc6f38e"
+      "sha": "243136e9a0ea1c30cb71faa5c4a6393c8cc92838"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6943,7 +7011,7 @@
     },
     {
       "path": "scripts/check-account-referrals.mjs",
-      "sha": "db13a2a74dea7b2977e7a100b00efc1730337d03"
+      "sha": "1899e797935a37ff81a39d95e10405a473167211"
     },
     {
       "path": "scripts/check-activity-presence.mjs",
@@ -7163,7 +7231,7 @@
     },
     {
       "path": "scripts/check-competition-fast-progress.mjs",
-      "sha": "ce8fafb6f6b8f3a82149f886ef393a6a9bf8cff5"
+      "sha": "cadc1a75c142d78ad633d8dbbd28a3921acc3847"
     },
     {
       "path": "scripts/check-competition-live.mjs",
@@ -7175,7 +7243,7 @@
     },
     {
       "path": "scripts/check-competition-responsive.mjs",
-      "sha": "3e54252926d4a495719a937f7dbf3b057e9cf3f4"
+      "sha": "2fcda933732ecfb30c984ad361ea2789c534b19e"
     },
     {
       "path": "scripts/check-competition-sql.mjs",
@@ -7279,7 +7347,7 @@
     },
     {
       "path": "scripts/check-guest-competition.mjs",
-      "sha": "da0ceae693005c7e3f674db9136253564e7a0079"
+      "sha": "7eb44856266468ad8f99f2d51119677667dd3a0b"
     },
     {
       "path": "scripts/check-guest-context.mjs",
@@ -7351,7 +7419,7 @@
     },
     {
       "path": "scripts/check-interface-shell.mjs",
-      "sha": "43716d2da0b0bba62a40df9e3ef3f70dde071478"
+      "sha": "3a0501d57cbbdeb321e1473e51f5fec51630a055"
     },
     {
       "path": "scripts/check-ios-widget.mjs",
@@ -7407,7 +7475,7 @@
     },
     {
       "path": "scripts/check-listener-presence-sql.mjs",
-      "sha": "24fc13b46d9153b106858084ae550d032f273b09"
+      "sha": "fee406ea052c02dfbc2023ae7896ed0eeb1c62f9"
     },
     {
       "path": "scripts/check-listener-presence.mjs",
@@ -7439,7 +7507,7 @@
     },
     {
       "path": "scripts/check-live-sky-opt-in.mjs",
-      "sha": "492ab7991f46ec0d9202ca77b9f1f0140305a42a"
+      "sha": "12afd8ded31715d156c6c64f8111dbe5fc0c6a20"
     },
     {
       "path": "scripts/check-live-update.mjs",
@@ -7467,7 +7535,7 @@
     },
     {
       "path": "scripts/check-message-emojis.mjs",
-      "sha": "4264f51ed6f208e9eac4ac5938747afcc712487e"
+      "sha": "8763b4e2ba359818c0a6814e2283f934bb5a9168"
     },
     {
       "path": "scripts/check-message-scroll.mjs",
@@ -7639,7 +7707,7 @@
     },
     {
       "path": "scripts/check-owner-sky-access.mjs",
-      "sha": "9d01e67625fc04f8c36632ae1ba955c6fd1e39e7"
+      "sha": "62b9cf8f2e5b743629ee802a09d2b30b3460b26e"
     },
     {
       "path": "scripts/check-owner-support.mjs",
@@ -7703,7 +7771,7 @@
     },
     {
       "path": "scripts/check-public-sky-policy.mjs",
-      "sha": "b1cec8183f9eac9b663bcb29ddafefb27a552fa0"
+      "sha": "475012d1050f455d78f1f6c8791f940ce43b87ff"
     },
     {
       "path": "scripts/check-push-bundle.mjs",
@@ -7951,7 +8019,7 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "ac3d2fc9cfe9873b01cd6bc8fa7f67cf10be3c54"
+      "sha": "f3ee71d5ed43cb81bfc07c28c0fd6c77578c94cf"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -7967,7 +8035,7 @@
     },
     {
       "path": "scripts/check-reciter-competition.mjs",
-      "sha": "379d66335e29aa5e827d527f42dc32fc453fe731"
+      "sha": "faba45565ff2227d259bb1ded8df81caaffd1889"
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
@@ -8011,7 +8079,7 @@
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "sha": "e1f8ec2460f7397b3a18368adf1f4923ab22e274"
+      "sha": "db4eb5e42cf3c44e4f9c431c3da6c65acea3c4ea"
     },
     {
       "path": "scripts/check-rights-register.mjs",
@@ -8663,11 +8731,11 @@
     },
     {
       "path": "supabase/functions/reciter-competition/guest-board.mjs",
-      "sha": "d0be5cc1fceff3ffb7b74045d6859361ed8bb1b6"
+      "sha": "d2bca94b2fd2596bbfb0f72023aad6a458b37895"
     },
     {
       "path": "supabase/functions/reciter-competition/index.ts",
-      "sha": "d2dc43d547936bf9ec4ec35737f528ea81f83892"
+      "sha": "dc5679fe9fcd107e43981d646e516bd1ac1a5572"
     },
     {
       "path": "supabase/functions/reciter-competition/learning-catalog.mjs",
@@ -8699,7 +8767,7 @@
     },
     {
       "path": "supabase/functions/reciter-competition/progress-db.mjs",
-      "sha": "4cec88dffae6be8733f5968c10abe6d58bd11011"
+      "sha": "b5ab5053791a6b551caa2f124b02feac490d9667"
     },
     {
       "path": "supabase/functions/reciter-popularity/index.ts",
@@ -9395,11 +9463,11 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "88246169660e288e24b1bf17aeb17fbe50a2a747"
+      "sha": "9f7a9066e289ba8778e644519d6a90bc2722ba3f"
     },
     {
       "path": "dist/js/radio-studio.js",
-      "sha": "53b843744bfad4fef5953ee6ac6a08b1625f7c75"
+      "sha": "4ec5e680d1334628a0145f60dc3f9bd39e9ecaa2"
     },
     {
       "path": "dist/js/vendor/livekit-LICENSE.txt",
@@ -9415,19 +9483,19 @@
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "3e6d6d1c14bb8cbd8576eccc91bf1a88efacd618"
+      "sha": "95f9cdc618509a7fa12b2081b2776c72efa5bf9a"
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "sha": "30f163511891c212685ba5e3a32dbae4d3066fbf"
+      "sha": "a5d7ab2bc73f1f606975ab87921360b44145b0eb"
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "04f0ba55edd3b48288e3aa53484254d40e45011f"
+      "sha": "14584387f628acf5902eafaf92b45ba6898a2101"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
-      "sha": "58b15b95351f6193fef4c0a3f1f13e1ec05afc37"
+      "sha": "61e0852b7e48c07d4f4dfb9aab45d3cdff493170"
     },
     {
       "path": "supabase/functions/radio-program/notifications.mjs",
@@ -9495,7 +9563,7 @@
     },
     {
       "path": "scripts/check-radio-continuous.mjs",
-      "sha": "79db6dba46c4551b2e040403e411a8c7fa423fb1"
+      "sha": "b858c49fc1b708b0e7aed1719e61aa0298e68153"
     },
     {
       "path": "supabase/functions/radio-program/day.mjs",
@@ -9691,7 +9759,7 @@
     },
     {
       "path": "dist/js/weather-surface.js",
-      "sha": "7751fb18209812e6a0c0f983a776be2748f33871"
+      "sha": "8ebd2a4353be341ff60ceb512d9890f39b213fc7"
     },
     {
       "path": "scripts/check-daily-listening.mjs",
@@ -9699,7 +9767,7 @@
     },
     {
       "path": "scripts/check-listen-together.mjs",
-      "sha": "78bef4151a31b3612ed0b36db8e037136c1df5c7"
+      "sha": "b96de691e6f4bf192d6fa9b0106bbfadedeed186"
     },
     {
       "path": "scripts/check-precipitation.mjs",
@@ -9776,6 +9844,18 @@
     {
       "path": "supabase/migrations/20261217123000_together_wakeup.sql",
       "sha": "cdb18af4866b7b3772bb2c9791963cfb19ec2f8f"
+    },
+    {
+      "path": "scripts/check-radio-listening-meter.mjs",
+      "sha": "0bc9b1247b1cd5dc8e26408897f8f23b3b3cec12"
+    },
+    {
+      "path": "scripts/check-winter-yard.mjs",
+      "sha": "507f163039e00fc66bd95ca85f37c8d596b131ff"
+    },
+    {
+      "path": "supabase/migrations/20261217173000_radio_progress.sql",
+      "sha": "564392480c6788c1d68609eafbb041ff6f7ca76d"
     }
   ]
 }

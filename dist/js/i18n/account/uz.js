@@ -196,6 +196,7 @@ export default Object.freeze({
  "supportUi.videoSeparate": "Videoni alohida xabarda yuboring.",
  "supportUi.videoSending": "Video yuklanmoqda…",
  "supportUi.videoUnavailable": "Video hozircha mavjud emas.",
+ "supportUi.voiceLock": "Qulflash",
  "supportUi.voiceDenied": "SALAH’ga mikrofondan foydalanishga ruxsat bering va qayta urinib ko‘ring.",
  "supportUi.voiceSeparate": "Ovozli xabarni boshqa ilovalardan alohida yuboring.",
  "supportUi.voiceUnavailable": "Ovozli xabar hozircha mavjud emas.",

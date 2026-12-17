@@ -5,11 +5,11 @@ import{uiLeaf,uiAttribute,uiMessage,setUiMessage}from './ui.js';
 import{mountMessageEmojis,messageTextMarkup}from './message-emojis.js';
 import{staffIcon}from './staff-markup.js';
 import{claimPlayback,registerPlayback}from './media-playback-focus.js';
-import{createSupportVoiceRecorder}from './support-voice-recorder.js';
+import{createSupportVoiceRecorder,bindVoiceHold,enhanceVoice}from './support-voice-recorder.js';
 import{mountOwnerSupportComposer,mountSupportChatView,mountSupportInboxActions,supportInboxMarkup,arrangeSupportInbox,supportInboxDate}from './support-chat-view.js';
 import{createStaffAvatarManager}from './owner-team-avatars.js';
 import{supportPhotoUrl}from './support-photo.js';
-import{MAX_SUPPORT_VIDEO_BYTES,supportVideoMime,supportVoiceMime,supportMediaUrl,uploadSupportMedia}from './support-media.js';
+import{MAX_SUPPORT_VOICE_BYTES,MAX_SUPPORT_VIDEO_BYTES,supportVideoMime,supportVoiceMime,supportMediaUrl,uploadSupportMedia}from './support-media.js';
 import{saveSupportPhoto}from './support-photo-save.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses={open:'supportUi.statusOpen',answered:'supportUi.statusAnswered',closed:'supportUi.statusClosed'};
@@ -35,13 +35,51 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
  const replyPhotos=()=>reply.photos||[];
  const hasVideoReplies=()=>grouped&&threadData?.videoReplies===true;
  const browser=root.ownerDocument?.defaultView;
- let voicePreview=null;
+ let voicePreview=null,voiceHold=null,releaseForm=null,voiceLoad=null,openedVoice=null;
+ function clearOpenedVoice(){
+  voiceLoad?.abort();voiceLoad=null;
+  if(!openedVoice)return;
+  const {audio,url,button}=openedVoice;openedVoice=null;
+  audio.pause();audio.removeAttribute('src');audio.hidden=true;button.hidden=false;
+  audio.parentElement?.querySelector('.support-voice-strip')?.remove();
+  browser.URL.revokeObjectURL(url);
+ }
+ async function listenVoice(button,audio,url){
+  clearOpenedVoice();activeSupportMedia?.pause();
+  const task=voiceLoad=new AbortController();
+  const timeout=setTimeout(()=>task.abort(),20000);
+  button.disabled=true;
+  try{
+   const res=await fetch(url,{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:task.signal});
+   if(!res.ok||Number(res.headers.get('content-length'))>MAX_SUPPORT_VOICE_BYTES)throw Error('voice');
+   const file=await res.blob();
+   if(!file.size||file.size>MAX_SUPPORT_VOICE_BYTES||!supportVoiceMime(file))throw Error('voice');
+   if(task!==voiceLoad||disposed||!root.contains(audio)||voiceBusy()||browser.document.hidden)return;
+   openedVoice={audio,button,url:browser.URL.createObjectURL(file)};
+   audio.onplay=()=>{
+    if(voiceBusy()||openedVoice?.audio!==audio){audio.pause();return;}
+    if(activeSupportMedia!==audio)activeSupportMedia?.pause();
+    activeSupportMedia=audio;registerSupportMedia();claimPlayback(videoPlaybackOwner);
+   };
+   audio.onerror=()=>{
+    if(openedVoice?.audio!==audio)return;
+    clearOpenedVoice();notice(uiMessage('supportUi.voiceUnavailable'),true);
+   };
+   audio.src=openedVoice.url;audio.hidden=false;button.hidden=true;
+   enhanceVoice(audio,file);
+   void audio.play().catch(()=>{}); // Native play remains available after an autoplay refusal.
+  }catch{if(task===voiceLoad&&!disposed)notice(uiMessage('supportUi.voiceUnavailable'),true);}
+  finally{clearTimeout(timeout);button.disabled=false;if(voiceLoad===task)voiceLoad=null;}
+ }
  const voiceBusy=()=>['requesting','recording','finishing'].includes(voiceRecorder.state);
  const hasVoiceReplies=()=>grouped&&threadData?.voiceReplies===true&&voiceRecorder.available;
  const voiceRecorder=createSupportVoiceRecorder({
   mediaDevices:browser?.navigator?.mediaDevices,Recorder:browser?.MediaRecorder,
   isActive:()=>!disposed&&root.isConnected&&view==='thread'&&root.querySelector('[data-support-reply]')&&!browser?.document?.hidden&&!locked,
   onState(state,details){
+   voiceHold?.changed(state);
+   if(state==='requesting'){releaseForm=null;voiceLoad?.abort();voiceLoad=null;}
+   if(state==='error')releaseForm=null;
    paintVoiceControls();
    if(state==='recording'){
     if(details.seconds===0){activeSupportMedia?.pause();registerSupportMedia();claimPlayback(videoPlaybackOwner);}
@@ -51,7 +89,11 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
    else if(state==='error')notice(uiMessage(details==='denied'?'supportUi.voiceDenied':'lessonUi.workRecordInterrupted'),true);
    else if(state==='idle')notice('');
   },
-  onRecorded(file){reply.voice=file;reply.id=null;paintReplyPhotos();notice(uiMessage('lessonUi.workRecordStopped'));}
+  onRecorded(file){
+   const form=releaseForm;releaseForm=null;
+   reply.voice=file;reply.id=null;paintReplyPhotos();notice(uiMessage('lessonUi.workRecordStopped'));
+   if(form?.requestSubmit&&root.contains(form)&&!browser.document.hidden&&!form.elements.body.value.trim()&&!locked&&!disposed)form.requestSubmit();
+  }
  });
  function registerSupportMedia(){
   stopVideoFocus??=registerPlayback(videoPlaybackOwner,()=>{activeSupportMedia?.pause();voiceRecorder.cancel();});
@@ -61,7 +103,7 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
   if(activeSupportMedia===voicePreview.element){activeSupportMedia.pause();activeSupportMedia=null;}
   browser.URL.revokeObjectURL(voicePreview.url);voicePreview=null;
  }
- function releaseMedia(){voiceRecorder.cancel();clearVoicePreview();stopVideo();}
+ function releaseMedia(){releaseForm=null;clearOpenedVoice();voiceRecorder.cancel();voiceHold=null;clearVoicePreview();stopVideo();}
  const replyPhotoControls='<input type="file" accept="image/*" multiple data-support-reply-photo-input hidden><button type="button" class="text-button support-reply-photo-pick" data-support-reply-photo-pick '+uiAttribute('supportUi.attachPhotos',{},'aria-label')+'>'+staffIcon('wallpaper')+'</button><button type="button" class="text-button support-reply-photo-pick" data-support-voice-toggle hidden>'+staffIcon('mic')+'</button><button type="button" class="text-button support-reply-photo-pick" data-support-voice-cancel '+uiAttribute('common.cancel',{},'aria-label')+' hidden>'+staffIcon('close')+'</button><div class="support-reply-photo-list" data-support-reply-photos hidden></div>';
  const requests=new Set(),replyDrafts=new Map(),fieldPrefix='support-'+app+'-'+(owner?'owner':'user');
  // Native iPhone edge Back must consume the open conversation before the route.
@@ -240,13 +282,29 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
   if(!toggle)return;
   const cancel=form.querySelector('[data-support-voice-cancel]'),status=voiceRecorder.state;
   const recording=status==='recording',busy=voiceBusy();
-  toggle.hidden=!hasVoiceReplies()||status==='requesting'||status==='finishing'||!!reply.voice;
+  toggle.hidden=!hasVoiceReplies()||!!reply.voice;
+  if(!toggle.onpointerdown){
+   const hint=browser.document.createElement('span');
+   hint.className='support-hold-hint';hint.dir='ltr';
+   hint.innerHTML='<span>← '+uiLeaf('common.cancel')+'</span><span>↑ '+uiLeaf('supportUi.voiceLock')+'</span>';
+   form.prepend(hint);
+   voiceHold=bindVoiceHold(toggle,{
+   state:()=>voiceRecorder.state,
+   start:()=>{
+    if(!hasVoiceReplies()||locked||disposed||photoBusy||replyPhotos().length||reply.video||reply.voice)return false;
+    void voiceRecorder.start();return true;
+   },
+   stop:()=>{releaseForm=form;voiceRecorder.stop();},
+   cancel:()=>{releaseForm=null;voiceRecorder.cancel();}
+   });
+  }
   const label=recording?'lessonUi.workStopRecording':'lessonUi.workRecordVoice';
   toggle.setAttribute('aria-label',t(label));toggle.setAttribute('data-i18n-aria-label',label);
   toggle.setAttribute('aria-pressed',String(recording));cancel.hidden=!busy;
   const submit=form.querySelector('[type=submit]'),picker=form.querySelector('[data-support-reply-photo-pick]');
   if(submit)submit.disabled=busy||photoBusy||!!locked;
   if(picker)picker.disabled=busy||!!locked;
+  form.classList.toggle('is-voice-busy',busy);
  }
  function paintReplyPhotos(){
   const form=root.querySelector('[data-support-reply]'),list=form?.querySelector('[data-support-reply-photos]');
@@ -260,8 +318,8 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
   list.hidden=!photos.length&&!video&&!reply.voice;form.elements.body.required=list.hidden;
   list.innerHTML=photos.map((photo,index)=>'<div class="support-photo-preview"><img src="'+esc(photo.preview)+'" '+uiAttribute('supportUi.attachedPhoto',{number:index+1},'alt')+'><button type="button" class="text-button" data-support-reply-photo-remove="'+index+'">'+uiLeaf('supportUi.removePhoto')+'</button></div>').join('')+(video?'<div class="support-reply-video-draft"><span>'+uiLeaf('player.video')+'</span><button type="button" class="text-button" data-support-reply-video-remove>'+uiLeaf('common.cancel')+'</button></div>':'')+(reply.voice?'<div class="support-reply-video-draft"><audio controls preload="metadata"></audio><button type="button" class="text-button" data-support-reply-voice-remove>'+uiLeaf('common.cancel')+'</button></div>':'');
   const audio=list.querySelector('audio');if(audio){
-   const url=browser.URL.createObjectURL(reply.voice);voicePreview={url,element:audio};audio.src=url;
-   audio.onplay=()=>{if(voiceBusy()){audio.pause();return;}if(activeSupportMedia!==audio)activeSupportMedia?.pause();activeSupportMedia=audio;registerSupportMedia();claimPlayback(videoPlaybackOwner);};
+   const url=browser.URL.createObjectURL(reply.voice);voicePreview={url,element:audio};audio.src=url;enhanceVoice(audio,reply.voice);
+   audio.onplay=()=>{voiceLoad?.abort();voiceLoad=null;if(voiceBusy()){audio.pause();return;}if(activeSupportMedia!==audio)activeSupportMedia?.pause();activeSupportMedia=audio;registerSupportMedia();claimPlayback(videoPlaybackOwner);};
   }
   paintVoiceControls();
  }
@@ -374,6 +432,8 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
   else if(button.hasAttribute('data-support-reply-video-remove')){reply.video=null;reply.id=null;paintReplyPhotos();}
   else if(button.hasAttribute('data-support-media-play')&&!voiceBusy()){
    const url=supportMediaUrl(button.dataset.supportMediaPlay),video=button.parentElement.querySelector('video,audio');if(!url||!video)return;
+   if(video.tagName==='AUDIO'){void listenVoice(button,video,url);return;}
+   clearOpenedVoice();
    if(activeSupportMedia!==video)activeSupportMedia?.pause();activeSupportMedia=video;
    registerSupportMedia();
    video.onplay=()=>claimPlayback(videoPlaybackOwner);
@@ -444,10 +504,15 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
  const chatPoll=app==='salah'&&root.ownerDocument?setInterval(()=>{if(!disposed&&accountId&&view==='thread'&&chatView&&!locked&&!reacting.size&&!photoBusy&&!voiceBusy()&&!threadPollBusy&&(!activeSupportMedia||activeSupportMedia.paused)&&root.isConnected&&globalThis.document?.visibilityState!=='hidden'){threadPollBusy=true;void readThread(thread.id).finally(()=>{threadPollBusy=false;});}},8000):null;
  const ownerPoll=setInterval(()=>{if(!disposed&&accountId&&view==='list'&&root.isConnected&&!thread&&!locked&&!openingConversation&&!inboxActions?.isOpen()&&!userDirectory?.isOpen()&&globalThis.document?.visibilityState!=='hidden')void loadList(false,{silent:true})},30000);
  const {data:{subscription}}=auth.auth.onAuthStateChange((_event,session)=>{const nextId=session?.user?.id||null;if(disposed||nextId===accountId)return;clearPrivateState();accountId=nextId;const id=revision;shell('<p class="muted">'+uiLeaf('accountUi.checkingSignIn')+'</p>');setTimeout(()=>{if(live(id))void account()},0)});void account();
- const cancelHiddenVoice=()=>{if(browser?.document?.hidden&&voiceRecorder.state==='recording')voiceRecorder.cancel();};
+ const cancelHiddenVoice=e=>{
+  if(browser?.document?.hidden||e?.type==='pagehide'){
+   releaseForm=null;voiceRecorder.cancel();voiceLoad?.abort();voiceLoad=null;
+  }
+ };
+ browser?.addEventListener?.('pagehide',cancelHiddenVoice);
  browser?.document.addEventListener('visibilitychange',cancelHiddenVoice);
  const offLanguage=subscribeLanguage(()=>{if(disposed||!root.isConnected)return;translateUi(root);for(const node of root.querySelectorAll('[data-support-date]')){const value=node.getAttribute('datetime');node.textContent=node.dataset.supportDateFormat==='time'?new Intl.DateTimeFormat(getLocale(),{hour:'2-digit',minute:'2-digit'}).format(new Date(value)):node.dataset.supportDateFormat==='inbox'?supportInboxDate(value):date(value);if(node.dataset.supportDateFormat==='inbox')node.title=date(value);}const notify=root.querySelector('[data-support-enable-notifications]');if(notify&&root.classList?.contains('support-inbox-shell'))notify.setAttribute('aria-label',t('supportUi.notifyReplies'));});
- const stop=()=>{browser?.document.removeEventListener('visibilitychange',cancelHiddenVoice);chatHistory?.dispose();offLanguage();disposed=true;globalThis.window?.removeEventListener?.('salah:support-open',openNotice);if(ownerPoll)clearInterval(ownerPoll);if(chatPoll)clearInterval(chatPoll);clearPrivateState();subscription.unsubscribe();root.onclick=root.oninput=root.onchange=root.onsubmit=null;root.replaceChildren();accountId=null};
+ const stop=()=>{browser?.removeEventListener?.('pagehide',cancelHiddenVoice);browser?.document.removeEventListener('visibilitychange',cancelHiddenVoice);chatHistory?.dispose();offLanguage();disposed=true;globalThis.window?.removeEventListener?.('salah:support-open',openNotice);if(ownerPoll)clearInterval(ownerPoll);if(chatPoll)clearInterval(chatPoll);clearPrivateState();subscription.unsubscribe();root.onclick=root.oninput=root.onchange=root.onsubmit=null;root.replaceChildren();accountId=null};
  stop.checkpoint=()=>!disposed&&view==='thread'&&thread?{actorId:accountId,owner,threadId:threadData?.anchorId||thread.id,historyBefore,historyAround,listScroll,rows:rows.map(row=>({...row})),before,more,replyDrafts:[...replyDrafts].map(([key,value])=>[key,{...value}])}:null;return stop;
 }
 

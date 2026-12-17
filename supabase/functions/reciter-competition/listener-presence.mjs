@@ -1,7 +1,7 @@
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export function listenerPresencePacket(body){
- if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['action','tab','sequence','playing'].includes(k))||body.action!=='presence'||!uuid.test(body.tab||'')||!Number.isSafeInteger(body.sequence)||body.sequence<0||body.sequence>2147483647||typeof body.playing!=='boolean')throw Error('invalid_presence');
- return{tab:body.tab,sequence:body.sequence,playing:body.playing};
+ if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['action','tab','sequence','playing','radio'].includes(k))||body.action!=='presence'||!uuid.test(body.tab||'')||!Number.isSafeInteger(body.sequence)||body.sequence<0||body.sequence>2147483647||typeof body.playing!=='boolean'||body.radio!==undefined&&(!body.playing||body.radio!==true))throw Error('invalid_presence');
+ return{tab:body.tab,sequence:body.sequence,playing:body.playing,radio:body.radio===true};
 }
 export function createListenerPresenceDb(sql){return{
  async update(user,packet){return sql.begin(async tx=>{
@@ -16,7 +16,7 @@ export function createListenerPresenceDb(sql){return{
   const[prior]=await tx`select sequence from salah_competition_private.listener_presence where user_id=${user.id}::uuid and tab_id=${packet.tab}::uuid`;
   if(!eligible&&!prior)return{ok:true,playing:false};
   if(!prior){const[n]=await tx`select count(*)::int as n from salah_competition_private.listener_presence where user_id=${user.id}::uuid`;if(n.n>=32)return{ok:false,retry:true};}
-  const rows=await tx`insert into salah_competition_private.listener_presence(user_id,tab_id,session_id,sequence,playing) values(${user.id}::uuid,${packet.tab}::uuid,${user.session}::uuid,${packet.sequence},${eligible&&packet.playing}) on conflict(user_id,tab_id) do update set sequence=excluded.sequence,playing=excluded.playing,reported_at=clock_timestamp() where listener_presence.session_id=excluded.session_id and listener_presence.sequence<excluded.sequence returning playing`;
+  const rows=await tx`insert into salah_competition_private.listener_presence(user_id,tab_id,session_id,sequence,playing,is_radio) values(${user.id}::uuid,${packet.tab}::uuid,${user.session}::uuid,${packet.sequence},${eligible&&packet.playing},${eligible&&packet.playing&&packet.radio===true}) on conflict(user_id,tab_id) do update set sequence=excluded.sequence,playing=excluded.playing,is_radio=excluded.is_radio,reported_at=clock_timestamp() where listener_presence.session_id=excluded.session_id and listener_presence.sequence<excluded.sequence returning playing`;
   return{ok:true,accepted:rows.length===1,playing:rows[0]?.playing===true};
  });}
 };}

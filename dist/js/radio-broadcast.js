@@ -313,7 +313,16 @@ export function mountBroadcast(root,{catalog,station,staff,allowed,restoreTracks
 // A single, silent, tappable notice on the home screen, independent of Web Push.
 export function watchRadioHome(host,request=send){
  const doc=host.ownerDocument,win=doc.defaultView,key='salah:radio-show-seen';
- let task,link,hide,closed=false;
+ let task,link,hide,closed=false,dirty=false,last=null,expiry;
+ function repaint(){showAudience(last&&Date.now()<last.until?last.value:undefined);}
+ function remember(value){
+  win.clearTimeout(expiry);last=null;
+  if(Number.isSafeInteger(value)&&value>=0){
+   last={value,until:Date.now()+30000};
+   expiry=win.setTimeout(()=>{last=null;showAudience();},30000);
+  }
+  repaint();
+ }
  function remove(){link?.remove();link=null;}
  function showAudience(n){
   const button=host.querySelector('.home-radio-beacon');
@@ -329,13 +338,13 @@ export function watchRadioHome(host,request=send){
  }
  async function check(){
   if(closed||doc.hidden||!host.isConnected||task)return;
-  task=new AbortController();
+  dirty=false;task=new AbortController();
   const timeout=win.setTimeout(()=>task.abort(),10000);
   try{
    const {live,now}=await request({action:'headline'},task.signal);
-   if(closed||doc.hidden||!host.isConnected)return;
-   if(!live||live.endsAt<=now){remove();showAudience();return;}
-   showAudience(live.listeners);
+   if(closed||doc.hidden||!host.isConnected||dirty||task.signal.aborted)return;
+   if(!live||live.endsAt<=now){remove();remember();return;}
+   remember(live.listeners);
    if(now-live.startedAt>300000||read(win,key)===live.id)return;
    const device=read(win,'salah:push-install-v1');
    if(device?.saved&&device.id===read(win,alertKey)&&win.Notification?.permission==='granted')return;
@@ -343,9 +352,23 @@ export function watchRadioHome(host,request=send){
    link=doc.createElement('a');link.className='rs-announcement';link.href='#radio?listen=1';
    link.innerHTML=teamLeaf('radioTitle')+' · '+teamLeaf('rbLive')+' <strong>'+teamLeaf('rbListen')+'</strong>';
    doc.body.append(link);win.clearTimeout(hide);hide=win.setTimeout(remove,9000);
-  }catch{if(!closed)showAudience();}finally{win.clearTimeout(timeout);task=null;}
+  }catch{if(!closed)repaint();}finally{
+   win.clearTimeout(timeout);task=null;
+   if(dirty&&!closed)void check();
+  }
  }
- const timer=win.setInterval(check,30000);
- doc.addEventListener('visibilitychange',check);check();
- return ()=>{closed=true;showAudience();task?.abort();win.clearInterval(timer);win.clearTimeout(hide);remove();doc.removeEventListener('visibilitychange',check);};
+ // Re-read the public total after the server acknowledges a playback change.
+ // Coalesce updates while another request is in flight. Never add a local +1.
+ function refresh(){if(task)dirty=true;else void check();}
+ const timer=win.setInterval(check,15000);
+ doc.addEventListener('visibilitychange',refresh);
+ win.addEventListener('online',refresh);win.addEventListener('salah:radio-audience-change',refresh);
+ void check();
+ function close(){
+  closed=true;remember();task?.abort();win.clearInterval(timer);win.clearTimeout(hide);remove();
+  doc.removeEventListener('visibilitychange',refresh);
+  win.removeEventListener('online',refresh);win.removeEventListener('salah:radio-audience-change',refresh);
+ }
+ close.repaint=repaint;
+ return close;
 }

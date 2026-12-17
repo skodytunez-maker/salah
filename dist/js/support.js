@@ -13,6 +13,7 @@ async function enableSupportNotifications(){
  if(globalThis.Capacitor?.isNativePlatform?.()===true)return enableNativeSupportNotifications();
  return new Promise(resolve=>{let completed=false;const timer=setTimeout(()=>{if(!completed){completed=true;resolve({ready:false,message:t('supportUi.notificationTimeout'),uiMessage:uiMessage('supportUi.notificationTimeout')});}},60000);window.dispatchEvent(new CustomEvent('salah:enable-support-notifications',{detail:{reply:result=>{if(completed)return;completed=true;clearTimeout(timer);resolve(result)}}}));});
 }
+let openingAccess=null,cancelRetry=null;
 let cleanup=null,screen=0,mountedAccess=null,pendingThread=null;
 // The rank profile already owns the previous history entry. Never persist its private recipient.
 const messageHash='#support?owner=1';
@@ -27,21 +28,54 @@ export function openRankMessage(app,recipient){
  return true;
 }
 export function refreshSupportAccess(app){
+ // The access check can notify us about its own result before it settles.
+ if(openingAccess?.app===app&&openingAccess.hash===location.hash)return;
  if(mountedAccess?.app===app&&mountedAccess.hash===location.hash&&mountedAccess.owner===ownerVerified()&&(!mountedAccess.owner||mountedAccess.actor===verifiedOwnerId()))return;
  const resumeThread=cleanup?.checkpoint?.()||(pendingThread?.app===app&&pendingThread.hash===location.hash?pendingThread.value:null);void showSupport(app,{resumeThread});
 }
 export function stopSupport(){rankMessage=null;unmountPanel()}
-function unmountPanel(){screen++;cleanup?.();cleanup=null;mountedAccess=null;pendingThread=null}
-export async function showSupport(app,{resumeThread=null}={}){
+function unmountPanel(){screen++;openingAccess=null;cancelRetry?.();cancelRetry=null;cleanup?.();cleanup=null;mountedAccess=null;pendingThread=null}
+export async function showSupport(app,{resumeThread=null,recheck=false,automatic=false}={}){
  unmountPanel();const id=screen,hash=location.hash,win=app.ownerDocument?.defaultView;
  if(rankMessage&&(rankMessage.app!==app||hash!==messageHash||win?.history.state?.salahRankMessage!==rankMessage.token))rankMessage=null;
  pendingThread=resumeThread?{app,hash,value:resumeThread}:null;const requested=new URLSearchParams(hash.split('?')[1]||'').get('owner')==='1';
  app.dataset.supportHash=hash;app.innerHTML='<section class="panel section" id="support-root"><p class="muted">'+uiLeaf('supportUi.opening')+'</p></section>';
+ const active=()=>id===screen&&app.isConnected&&location.hash===hash;
  let owner;
- try{owner=ownerVerified()||await verifyOwner()}catch{
-  if(id===screen&&app.isConnected&&location.hash===hash){app.innerHTML='<section class="panel section"><p>'+uiLeaf('supportUi.openFailed')+'</p><button type="button" class="button" id="support-retry">'+uiLeaf('common.retry')+'</button></section>';app.querySelector('#support-retry').onclick=()=>refreshSupportAccess(app)}return;
- }
- if(id!==screen||!app.isConnected||location.hash!==hash)return;
+ openingAccess={app,hash};
+ try{
+  owner=ownerVerified()||await verifyOwner({verifySession:recheck});
+  if(owner&&(!ownerVerified()||!verifiedOwnerId()))throw Error('access changed');
+ }catch(error){
+  if(!active())return;
+  const expired=error?.status===401;
+  const canRetry=()=>win?.navigator?.onLine!==false&&!app.ownerDocument?.hidden;
+  const retrySoon=!automatic&&canRetry();
+  const status=retrySoon?'ownerUi.checkingAccess':expired?'ownerAuthUi.expired':'ownerAuthUi.sessionUnavailable';
+  app.innerHTML='<a class="settings-back" href="#more"><span aria-hidden="true">‹</span>'+uiLeaf('nav.menu')+'</a>'+
+   '<section class="panel section" id="support-root"><p role="status">'+uiLeaf(status)+'</p>'+
+   '<button type="button" class="button" id="support-retry">'+uiLeaf('common.retry')+'</button>'+
+   (expired&&!retrySoon?'<a class="settings-back" href="'+(requested?'#account?owner=1':'#account')+'">'+uiLeaf('menu.signIn')+'</a>':'')+'</section>';
+  const retry=app.querySelector('#support-retry');
+  const retryAccess=auto=>{
+   if(!active()||!retry.isConnected||retry.disabled||auto&&!canRetry())return;
+   retry.disabled=true;
+   void showSupport(app,{resumeThread,recheck:true,automatic:auto});
+  };
+  retry.onclick=()=>retryAccess(false);
+  const wake=()=>retryAccess(true);
+  const timer=retrySoon?win.setTimeout(wake,650):null;
+  win?.addEventListener('online',wake);
+  app.ownerDocument?.addEventListener('visibilitychange',wake);
+  cancelRetry=()=>{
+   if(timer!==null)win.clearTimeout(timer);
+   win?.removeEventListener('online',wake);
+   app.ownerDocument?.removeEventListener('visibilitychange',wake);
+   retry.onclick=null;
+  };
+  return;
+ }finally{if(screen===id)openingAccess=null;}
+ if(!active())return;
  if(rankMessage&&(!owner||verifiedOwnerId()!==rankMessage.actor))rankMessage=null;
  if(!owner&&(requested||ownerNeedsMfa())){app.innerHTML='<section class="panel section"><a class="button" href="#account?owner=1">'+uiLeaf('supportUi.ownerSignIn')+'</a></section>';return}
  const entry=rankMessage;

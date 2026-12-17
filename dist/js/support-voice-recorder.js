@@ -46,6 +46,7 @@ export function createSupportVoiceRecorder({
     bytes+=data.size;if(bytes>MAX_SUPPORT_VOICE_BYTES){fail('failed');return;}
     parts.push(data);
    };
+   for(const track of stream.getTracks())track.onended=()=>{if(live())fail('failed');};
    current.onerror=()=>{if(live())fail('failed');};
    current.onstop=()=>{
     if(!live())return;
@@ -63,4 +64,93 @@ export function createSupportVoiceRecorder({
   }catch{fail('failed');return false;}
  }
  return {available,start,stop,cancel,get state(){return state;}};
+}
+
+// Short taps still allow recording, preview and manual send, including keyboard activation.
+// Only a deliberate, continuous hold may send on release.
+export function bindVoiceHold(button,{start,stop,cancel,state,now=()=>Date.now()}){
+ let touch=null,ignoreUntil=0;
+ function reset(){
+  const id=touch?.id;touch=null;
+  delete button.dataset.voiceGesture;
+  if(id!==undefined&&button.hasPointerCapture?.(id))button.releasePointerCapture(id);
+ }
+ const owns=e=>touch&&touch.id===e.pointerId;
+ const abort=e=>{if(owns(e)){reset();ignoreUntil=now()+700;cancel();}};
+ button.onpointerdown=e=>{
+  if(!touch)ignoreUntil=0;
+  if(!button.setPointerCapture||e.button!==0||e.isPrimary===false||touch||!['idle','error'].includes(state())||!start())return;
+  e.preventDefault();
+  touch={id:e.pointerId,x:e.clientX,y:e.clientY,at:now(),ready:null};
+  try{button.setPointerCapture(e.pointerId);}catch{reset();cancel();return;}
+  button.dataset.voiceGesture='hold';
+ };
+ button.onpointermove=e=>{
+  if(!owns(e)||touch.locked)return;
+  const left=touch.x-e.clientX,up=touch.y-e.clientY;
+  if(left>=64&&left>up){abort(e);return;}
+  if(up>=55){touch.locked=true;button.dataset.voiceGesture='lock';}
+ };
+ button.onpointerup=e=>{
+  if(!owns(e))return;
+  button.onpointermove(e);
+  if(!owns(e))return;
+  const {at,ready,locked}=touch;
+  reset();ignoreUntil=now()+700;
+  if(!locked&&now()-at>=400){
+   if(state()==='recording'&&ready!==null&&now()-ready>=350)stop();
+   else cancel();
+  }else if(state()==='recording'||state()==='requesting')button.dataset.voiceGesture='lock';
+ };
+ button.onpointercancel=button.onlostpointercapture=abort;
+ button.oncontextmenu=e=>e.preventDefault();
+ button.onclick=e=>{
+  if(touch||e.detail>0&&now()<=ignoreUntil){e.preventDefault();e.stopPropagation();}
+ };
+ return {changed(next){
+  if(next==='recording'&&touch)touch.ready??=now();
+  if(next==='idle'||next==='error'||next==='finishing'){
+   if(touch)ignoreUntil=now()+700;
+   reset();
+  }
+ }};
+}
+
+// Decode only an explicitly opened recording. Use the same blob for the player
+// and its waveform, never a separate download for the visualisation.
+export function enhanceVoice(audio,file){
+ const doc=audio.ownerDocument,win=doc.defaultView;
+ const box=doc.createElement('div'),speed=doc.createElement('button');
+ box.className='support-voice-strip';box.dir='ltr';
+ speed.type='button';speed.className='support-voice-speed';speed.textContent='1×';
+ speed.onclick=()=>{
+  const rate=audio.playbackRate===1?1.5:audio.playbackRate===1.5?2:1;
+  audio.playbackRate=rate;speed.textContent=rate+'×';
+ };
+ box.append(speed);audio.after(box);
+ const Offline=win.OfflineAudioContext||win.webkitOfflineAudioContext;
+ if(!Offline||!file?.arrayBuffer||file.size>MAX_SUPPORT_VOICE_BYTES)return;
+ async function draw(){
+  const data=await file.arrayBuffer();
+  if(!audio.isConnected||!box.isConnected)return;
+  const decoded=await new Offline(1,1,12000).decodeAudioData(data);
+  if(!audio.isConnected||!box.isConnected||!decoded.length)return;
+  const signal=decoded.getChannelData(0),peaks=[];
+  for(let i=0;i<42;i++){
+   let peak=0;
+   for(let j=Math.floor(i*signal.length/42);j<(i+1)*signal.length/42;j+=3)peak=Math.max(peak,Math.abs(signal[j]));
+   peaks.push(peak);
+  }
+  const max=Math.max(.001,...peaks);
+  const wave=doc.createElement('div');wave.className='support-voice-wave';wave.setAttribute('aria-hidden','true');
+  for(const peak of peaks){
+   const bar=doc.createElement('i');bar.style.height=(3+Math.round(23*Math.sqrt(peak/max)))+'px';wave.append(bar);
+  }
+  const duration=decoded.duration;
+  const bars=[...wave.children];
+  const paint=()=>bars.forEach((bar,i)=>bar.classList.toggle('played',i<bars.length*audio.currentTime/duration));
+  audio.addEventListener('timeupdate',paint);
+  paint();box.prepend(wave);
+ }
+ void draw().catch(()=>{}); // Native controls and speed work without a decoder.
 }
