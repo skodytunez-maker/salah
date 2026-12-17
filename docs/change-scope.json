@@ -200,6 +200,42 @@
     {
       "path": "docs/change-scope.json",
       "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+    },
+    {
+      "path": "docs/media-rights-register.json",
+      "reason": "Register the source and Git hashes of the 18 generated Radio SALAH voice recordings."
     }
   ],
   "generated": [

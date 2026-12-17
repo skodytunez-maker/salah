@@ -4353,6 +4353,96 @@
       "note": "SALAH Russian radio station ID, prayer announcements, adhkar reminders and quiz narration. Generated locally with Supertonic 3 stock voice M2, normalized and encoded as mono MP3. No recitation or voice cloning."
     },
     {
+      "path": "dist/assets/radio-host/clear-station-welcome.mp3",
+      "gitBlobSha": "118b125dfc308d96e1659c3ec399861c81668c04",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-together.mp3",
+      "gitBlobSha": "5ec4a062123a969ea8bc808d7cfcfd83cf428078",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-thanks.mp3",
+      "gitBlobSha": "eed6321e2a08d4412c905e33d0220b35cab24abf",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-reading.mp3",
+      "gitBlobSha": "199bcf2042236078d63087d8b90f1f31926546da",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-peace.mp3",
+      "gitBlobSha": "eddde7c9d0284923979d79741ddf6120b1553703",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-onair.mp3",
+      "gitBlobSha": "c9503b5d55437e191be0a8a9f6428a1e8be18e90",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-kindness.mp3",
+      "gitBlobSha": "572f3380f7eb71f055cc87299d6f025e95ae90ca",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-daily.mp3",
+      "gitBlobSha": "bb4c475dab93affd87da0ef7f319c31fa1df8991",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-continue.mp3",
+      "gitBlobSha": "d35f46861c7b5284af8bfc585cdca18293572d11",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M2. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
       "path": "dist/assets/radio-host/clear-tahajjud.mp3",
       "gitBlobSha": "d543c7e2c89db106328b85394befc42152271706",
       "bytes": 74336,
@@ -4571,6 +4661,96 @@
       "originUrl": "https://huggingface.co/Supertone/supertonic-3",
       "rightsEvidence": "docs/work-queue.md",
       "note": "SALAH Russian radio station ID, prayer announcements, adhkar reminders and quiz narration. Generated locally with Supertonic 3 stock voice M5, normalized and encoded as mono MP3. No recitation or voice cloning."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-welcome.mp3",
+      "gitBlobSha": "2a8cde33fdad3ae204ff619607f9f5cf4d510ac6",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-together.mp3",
+      "gitBlobSha": "d3e79c8bddbce41b6ef07cd80f06956c1fb155d2",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-thanks.mp3",
+      "gitBlobSha": "451c4730d847994789e7e9a1678690e2f3add2af",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-reading.mp3",
+      "gitBlobSha": "df5b5096cf969860fca7721df53b10163976d484",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-peace.mp3",
+      "gitBlobSha": "ba5fe9422d1dd17b1efc14c23637d208b1371882",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-onair.mp3",
+      "gitBlobSha": "d79360cebd63c9f0560e7d5b45ec8c2c533809d7",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-kindness.mp3",
+      "gitBlobSha": "4b2199239f0255dac4b652dadaa634376136a13a",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-daily.mp3",
+      "gitBlobSha": "f7751c398f03d97a003c6f8b1c44ac75f3c27024",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-continue.mp3",
+      "gitBlobSha": "4ed99920f084c79a8bef4ed0759de9c723f23071",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH 623. Original Russian station cue generated locally with Supertonic 3 stock voice M5. Speech only, normalized mono MP3, duration 2.403 seconds."
     },
     {
       "path": "dist/assets/radio-host/ya-mannan.mp3",

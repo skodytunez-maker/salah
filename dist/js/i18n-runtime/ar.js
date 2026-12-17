@@ -1628,6 +1628,7 @@ export default Object.freeze({
  "notifyUi.prayerAdhan": "الأذان لـ {prayer}",
  "notifyUi.prayerBefore": "تذكير مسبق: {prayer}",
  "notifyUi.prayerStart": "إشعاري عند بداية {prayer}",
+ "notifyUi.quranMorning": "الاستماع إلى القرآن · 09:00",
  "notifyUi.ready": "جاهز",
  "notifyUi.recordingPermission": "إذن الاستخدام",
  "notifyUi.recordingUnavailable": "التسجيل غير متاح حاليًا. تحقّق من الاتصال.",
