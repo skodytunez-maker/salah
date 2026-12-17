@@ -4,6 +4,7 @@ import {PGlite} from '../tests/staff/node_modules/@electric-sql/pglite/dist/inde
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {planRadioDay,continuousDay} from '../dist/js/radio-candidates.js';
 import {radioTimeline} from '../dist/js/radio-rotation.js';
+import {mountStudio} from '../dist/js/radio-studio.js';
 import {packRadioDay,mountBroadcast} from '../dist/js/radio-broadcast.js';
 import {setInterfaceLanguage} from '../dist/js/i18n.js';
 import {createProgramHandler} from '../supabase/functions/radio-program/core.mjs';
@@ -125,7 +126,8 @@ const win=new Window({url:'https://example.test/'}),root=win.document.body;
 root.innerHTML='<section class="radio-station"><div class="rs-stream"><div class="rs-credit"></div></div></section>';
 let shown,action,done;
 const sent=new Promise(resolve=>{done=resolve;});
-const control=mountBroadcast(root,{station:{vocals:()=>[],setBroadcast:show=>{shown=show;}},staff:true,allowed:()=>true,stationZone:()=>zone,advanceDay:continuousDay,restoreTracks:t=>t,studioFactory:()=>null,request:async b=>{
+const css=win.document.createElement('style');css.textContent=await source('dist/css/radio-preview.css');win.document.head.append(css);
+const control=mountBroadcast(root,{station:{vocals:()=>[],setBroadcast:show=>{shown=show;}},staff:true,allowed:()=>true,stationZone:()=>zone,advanceDay:continuousDay,restoreTracks:t=>t,studioFactory:(panel,props)=>mountStudio(panel,{...props,request:async()=>({listeners:3,room:null,queue:[],messages:[]})}),request:async b=>{
  if(b.action==='start'){action=b;done();return first;}
  return {now:Date.now(),live:null};
 }});
@@ -140,6 +142,9 @@ find('[data-broadcast]').click();await sent;await new Promise(r=>setTimeout(r,5)
 assert.deepEqual(action,start);assert.ok(shown.continuous);assert.ok(find('[data-draft-length]').hidden);
 assert.equal(find('[data-continuous]').hidden,false);
 assert.ok(find('[data-left]').hidden&&find('[data-end]').hidden);
+assert.equal(find('.rb-timing .rb-audience bdi').textContent,'3');
+assert.equal(win.getComputedStyle(find('.rb-timing')).display,'flex','24/7 hides only the countdown');
+assert.equal(win.getComputedStyle(find('[data-left]')).display,'none');
 assert.equal(find('[data-shuffle]').hidden,false);
 assert.ok(find('[data-shuffle]').textContent.includes('Перемешать'));
 assert.equal(shown.roll(shown).startedAt,shown.dayUntil);

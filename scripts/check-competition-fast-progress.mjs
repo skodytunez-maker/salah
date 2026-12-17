@@ -15,6 +15,7 @@ process.on('uncaughtException',error=>{console.error(error.stack,error.query||''
 const pg=new PGlite(),user={id:'11111111-1111-4111-8111-111111111111',session:'22222222-2222-4222-8222-222222222222'},device='33333333-3333-4333-8333-333333333333',guestDevice='44444444-4444-4444-8444-444444444444',activity='55555555-5555-4555-8555-555555555555',secret='a'.repeat(64),a='ar.alafasy',b='ar.husary',day=new Date().toISOString().slice(0,10),yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
 await pg.exec("create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema salah_together_private;create table salah_together_private.days(person uuid,day date,ms bigint,primary key(person,day));create schema storage;create schema salah_visits_private;create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean default false,banned_until timestamptz,raw_user_meta_data jsonb default '{}');create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id),not_after timestamptz);create table storage.objects(bucket_id text,name text);create table public.reciter_listener_visibility(user_id uuid primary key references auth.users(id),public_id uuid default gen_random_uuid(),listener_hash text,mode text);create table public.reciter_popularity_minutes(listener_hash text,day date,reciter text,minutes integer,extra_seconds integer default 0);create table salah_visits_private.activity_budgets(bucket timestamptz primary key,hits integer);create table salah_visits_private.activity_daily_budgets(day date primary key,hits integer);create table salah_visits_private.guest_activity_presence(device_hash text,kind text,active boolean,reported_at timestamptz);");
 await pg.exec(await fs.readFile(new URL('../supabase/reciter-competition.sql',import.meta.url),'utf8'));
+await pg.exec(await fs.readFile(new URL('../supabase/migrations/20261217173000_radio_progress.sql',import.meta.url),'utf8'));
 await pg.exec(await fs.readFile(new URL('../supabase/guest-competition.sql',import.meta.url),'utf8'));
 for(const suffix of['_listener_playback_presence.sql','_guest_credit_controls.sql','_guest_credit_revision.sql','_guest_stone_aliases.sql','_confirmed_competition_progress.sql']){const name=(await fs.readdir(new URL('../supabase/migrations/',import.meta.url))).find(file=>file.endsWith(suffix));assert.ok(name);await pg.exec(await fs.readFile(new URL('../supabase/migrations/'+name,import.meta.url),'utf8'));}
 await pg.query("insert into auth.users(id,email_confirmed_at,raw_user_meta_data)values($1,now(),'{\"nickname\":\"PRIVATE-NAME\"}')",[user.id]);await pg.query('insert into auth.sessions(id,user_id)values($1,$2)',[user.session,user.id]);await pg.query('insert into salah_competition_private.preferences(user_id)values($1)',[user.id]);await pg.query("insert into public.reciter_listener_visibility(user_id,listener_hash,mode)values($1,$2,'profile')",[user.id,'f'.repeat(64)]);
@@ -75,6 +76,17 @@ async function probeWindow(setup,probe){
  }
  throw Error('Clock crossed both rate-limit probe windows');
 }
+
+const radioDevice='77777777-7777-4777-8777-777777777777';
+const radioPacket=n=>({device:radioDevice,totals:{'@radio':n},days:{[day]:{'@radio':n}},timeZone:'UTC'});
+assert.equal((await account.apply(user,radioPacket(60),{full:true})).accepted,true);
+for(const n of [61,61,60]){
+ await ready();assert.equal((await account.apply(user,radioPacket(n))).accepted,true);
+}
+const radioRows=await pg.query("select seconds from salah_competition_private.radio_progress where device_id=$1",[radioDevice]);
+assert.deepEqual(radioRows.rows.map(r=>Number(r.seconds)),[61,61]);
+assert.equal((await pg.query("select count(*)::int as n from salah_competition_private.totals where reciter='@radio'")).rows[0].n,0);
+console.log('PASS: cumulative radio progress includes each second once, with no synthetic reciter.');
 await pg.exec("update salah_competition_private.progress_request_limits set attempts=90,minute=date_trunc('minute',clock_timestamp())-interval '1 minute',last_at=clock_timestamp()-interval '2 seconds'");
 assert.equal((await account.apply(user,compact(3600))).accepted,true,'A full previous minute must not throttle this minute');
 const accountLimit=await probeWindow("update salah_competition_private.progress_request_limits set attempts=90,minute=date_trunc('minute',clock_timestamp()),last_at=clock_timestamp()-interval '2 seconds'",()=>account.apply(user,compact(3600)));

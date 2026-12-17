@@ -76,34 +76,142 @@ function texture(canvas,width,height){
 }
 // The curb and the doorstep are not coplanar in the 853 x 1844 photograph.
 const threshold=[[0,1538],[122,1538],[188,1520],[402,1520],[676,1519],[732,1530],[853,1529]];
-function tyumenSnow(c,x,y,day,snow,water){
- const sx=x(1)-x(0),sy=y(1)-y(0);
- if(sx<=0||sy<=0)return;
- const depth=smooth(snow/.79);
- const edge=threshold.map(([u,v])=>[x(u/853),y((v-2*depth)/1844)]);
- const start=Math.floor(y(1515/1844));
- c.save();c.beginPath();
- c.moveTo(-1,edge[0][1]);
- for(const [u,v] of edge)c.lineTo(u,v);
- c.lineTo(c.canvas.width+1,edge.at(-1)[1]);c.lineTo(c.canvas.width+1,c.canvas.height);
- c.lineTo(-1,c.canvas.height);c.clip();
- courtyard(c,start,day,snow,water,false,true);
- c.restore();
- c.save();c.translate(x(0),y(0));c.scale(sx/853,sy/1844);
- // Ambient occlusion at the foot of the wall and diffuse lamplight.
- c.globalAlpha=depth;
- c.save();c.translate(423,1519);c.scale(275,16);
- const shadow=c.createRadialGradient(0,0,.01,0,0,1);
- shadow.addColorStop(0,'#2c415f5a');shadow.addColorStop(1,'#394e7200');
- c.fillStyle=shadow;c.fillRect(-1,0,2,1);c.restore();
- for(const u of [133,403,652]){
-  c.save();c.translate(u,1520);c.scale(1,1.8);
-  const lamp=c.createRadialGradient(0,0,0,0,0,59);
-  lamp.addColorStop(0,'#ffe4b2');lamp.addColorStop(1,'#ffdea300');
-  c.globalAlpha=depth*(.09+.47*(1-day));c.fillStyle=lamp;c.fillRect(-59,0,118,59);c.restore();
+// Snow in the photograph's coordinates. Cache the relief separately from the
+// sky: changes in daylight should never move the snow or reseed its texture.
+const yards=new WeakMap();
+let grain;
+function field(x,y){
+ const i=Math.floor(x),j=Math.floor(y),a=smooth(x-i),b=smooth(y-j);
+ const k=i+j*269;
+ return (grain[k&65535]*(1-a)+grain[(k+1)&65535]*a)*(1-b)+
+  (grain[(k+269)&65535]*(1-a)+grain[(k+270)&65535]*a)*b;
+}
+const falloff=x=>1/(1+x*x);
+function makeYard(canvas,omsk,rows){
+ if(!grain){
+  grain=new Float32Array(65536);
+  let seed=87343;
+  for(let i=0;i<grain.length;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   grain[i]=seed/4294967296-.5;
+  }
  }
- snowBanks(c,day,snow,false);
- c.restore();
+ const el=(canvas.ownerDocument||document).createElement('canvas');
+ el.width=853;el.height=rows+60;
+ const ctx=el.getContext('2d'),image=ctx.createImageData(el.width,el.height);
+ const relief=new Float32Array(853*rows),light=new Float32Array(relief.length);
+ const lamp=new Float32Array(relief.length),ridge=new Float32Array(853*64);
+ // Ground recedes rapidly towards the doors. Wind combs the fine grain
+ // into broken ridges, while the path is flatter than the sheltered edges.
+ for(let v=0;v<rows;v++){
+  const scale=1+v/190,z=v/scale;
+  for(let u=0;u<853;u++){
+   const k=v*853+u,x=(u-420)/scale;
+   const a=field(x/65,z/14),b=field(x/17,z/4+a),f=field(x/5,z/1.6);
+   const path=smooth((81+17*a-Math.abs(x-10))/48);
+   const ripple=field(x/38+8,z/1.65+x*.009+b*.5);
+   relief[k]=(a*.53+b*.31+f*.24+ripple*.34)*(1-path*.47)-path*.12;
+   const t=v-.15*u;
+   // Soft oblique shadows follow the long shadows on the original paving.
+   const shadow=omsk?.20+.31*falloff((v-8)/18):
+    .58*falloff((t-51)/14)+.36*falloff((t-80)/8)+.18*falloff((t+18)/8);
+   light[k]=shadow+.65*falloff(v/8)+.18*path+.18*falloff((v-34-a*8)/9)*smooth((Math.abs(u-426)-206)/84);
+   const radius=34+v*.54;
+   lamp[k]=omsk?(falloff((u-70)/radius)+falloff((u-819)/radius)+.45*falloff((u-375)/95))*falloff(v/53):
+    (falloff((u-22)/26)+falloff((u-842)/26))*falloff(v/27)+
+    (falloff((u-180)/radius)+.77*falloff((u-404)/radius)+.86*falloff((u-527)/radius)+.85*falloff((u-710)/radius))*falloff(v/58);
+   if(v>=64)continue;
+   // Each bed has a broad crest and a lower apron. Project the height
+   // towards the camera instead of stacking opaque strips along the curb.
+   const left=u<425,s=left?u:852-u;
+   const limit=omsk?(left?296:310):(left?204:216);
+   if(s>limit+40)continue;
+   const edge=field(u/45,11)*12+field(u/13,17)*4;
+   const shoulder=smooth((limit-s+edge)/85);
+   const peak=(omsk?17:30)+field(u/57,73)*17+field(u/23,54)*5;
+   const apron=13+field(u/42,19)*14;
+   const center=(left?9:6)+edge*.48+field(u/55,31)*9;
+   const lumps=field(u/26,v/7)*5+field(u/12,v/3)*1.65+field(u/3,v/2)*.7;
+   const high=peak*smooth(1-Math.abs(v-center)/(omsk?20:24));
+   const low=apron*(omsk?.57:1)*smooth(1-Math.abs(v-center-19-edge*.5)/16);
+   ridge[k]=Math.max(0,high+low+lumps)*shoulder*smooth((55-v)/18);
+  }
+ }
+ return {ctx,image,relief,light,lamp,ridge,omsk,rows};
+}
+function winterYard(c,x,y,day,snow,omsk){
+ const w=x(1)-x(0),h=y(1)-y(0),base=omsk?1615:1518,top=y(base/1844);
+ if(w<=0||h<=0||top-h*60/1844>=c.canvas.height)return;
+ const rows=Math.max(64,Math.min(640,Math.ceil((c.canvas.height-top)*1844/h)+1));
+ let yard=yards.get(c.canvas);
+ if(!yard||yard.omsk!==omsk||yard.rows!==rows){
+  yard=makeYard(c.canvas,omsk,rows);yards.set(c.canvas,yard);
+ }
+ const {ctx,image,relief,light,lamp,ridge}=yard;
+ day=Math.round(day*200)/200;
+ const key=day+':'+Math.round(snow*1000);
+ if(yard.key!==key){
+  const data=image.data,full=smooth((snow-.30)/.44),rise=Math.sqrt(snow);
+  data.fill(0,0,853*60*4);
+  for(let k=0;k<relief.length;k++){
+   const u=k%853,v=(k-u)/853,i=(k+853*60)*4;
+   const side=Math.abs(u-426)/426;
+   const drift=relief[k],fine=grain[(k*7)&65535];
+   const cover=smooth((snow-.31+.25*side*side+.77*drift+.08*fine)/.29);
+   const shade=light[k],warm=lamp[k]*(1-day);
+   const slope=drift-relief[k>=853?k-853:k];
+   const micro=fine*(4+Math.min(7,v*.05))+drift*30+clamp(slope*2)*16;
+   data[i]=65+day*164+micro-shade*(14+day*41)+warm*106;
+   data[i+1]=85+day*152+micro-shade*(12+day*29)+warm*65;
+   data[i+2]=118+day*128+micro-shade*(9+day*15)+warm*22;
+   data[i+3]=255*Math.min(1,snow*5)*(full+(1-full)*(.03*snow+.95*cover));
+  }
+  if(!omsk){
+   for(let p=1;p<threshold.length;p++){
+    const [a,start]=threshold[p-1],[b,end]=threshold[p];
+    for(let u=a;u<b;u++){
+     const boundary=start+(end-start)*(u-a)/(b-a)-base-1.6*full;
+     for(let v=0;v<boundary;v++)data[((v+60)*853+u)*4+3]*=clamp(v+1-boundary);
+    }
+   }
+  }
+  // Rasterise from back to front. The slant of the surface determines
+  // illumination, and the foot of the bank blends into the same snow below.
+  for(let u=0;u<853;u++){
+   if(Math.min(u,852-u)>(omsk?353:241))continue;
+   let prev;
+   for(let v=0;v<55;v++){
+    const k=v*853+u,height=ridge[k]*rise;
+    const pos=v-height;
+    if(v===0)prev=pos-1;
+    if(pos>prev&&height>.01){
+     const dx=(ridge[k+(u<852?1:0)]-ridge[k-(u>0?1:0)])*rise*.5;
+     const dz=(ridge[k+853]-ridge[k-(v?853:0)])*rise*.23;
+     const normal=1/Math.sqrt(1+dx*dx+dz*dz);
+     const sun=clamp((.69+.55*dx+.64*dz)*normal);
+     const shade=.09+normal*.27+sun*.58;
+     const heat=(1-day)*lamp[k]*(.34+.57*sun);
+     const amount=smooth(snow/.42)*smooth(height/5.5);
+     for(let j=Math.floor(prev)+1;j<=pos;j++){
+      const i=((60+j)*853+u)*4;
+      const old=data[i+3]/255*(1-amount),alpha=old+amount;
+      if(!alpha)continue;
+      const detail=grain[(k+j*157)&65535]*6+relief[k]*9+height*.26-9*falloff((height-5)/4);
+      const r=31+day*119+(77+day*40)*shade+heat*114+detail;
+      const g=48+day*126+(69+day*28)*shade+heat*77+detail;
+      const b=77+day*129+(60+day*3)*shade+heat*27+detail;
+      data[i]=(r*amount+data[i]*old)/alpha;
+      data[i+1]=(g*amount+data[i+1]*old)/alpha;
+      data[i+2]=(b*amount+data[i+2]*old)/alpha;
+      data[i+3]=255*alpha;
+     }
+    }
+    prev=pos;
+   }
+  }
+  ctx.putImageData(image,0,0);yard.key=key;
+ }
+ c.drawImage(ctx.canvas,x(0),y((base-60)/1844),w,(rows+60)*h/1844);
 }
 // Colour the small garden beyond the Omsk gate without painting over its
 // dark ironwork. Work in the photo's coordinates, including when cropped.
@@ -149,54 +257,7 @@ function frostBehindGate(c,x,y,day,snow){
  }
  c.drawImage(layer.canvas,left,top,w,h);
 }
-function snowBanks(c,day,snow,omsk){
- const color=(r,g,b)=>'rgb('+[r,g,b].map((n,i)=>Math.round(n*(day+(1-day)*[.414,.49,.59][i]))).join(',')+')';
- // Several irregular overlapping banks in front of the shrubs. Leave the
- // taller evergreens and the porch visible even under the deepest cover.
- function bank(left,right,base,profile,rise,seed){
-  const n=profile.length-1,span=right-left;
-  const height=t=>{
-   const f=t*n,j=Math.min(n-1,Math.floor(f));
-   return (profile[j]+(profile[j+1]-profile[j])*smooth(f-j))*rise+
-    rise*(noise(t*12,seed)*2+noise(t*39,seed+7)*.9);
-  };
-  c.beginPath();c.moveTo(left,base);
-  for(let i=0;i<=100;i++)c.lineTo(left+i*span/100,base-height(i/100));
-  c.lineTo(right,base);
-  for(let j=19;j>=0;j--)c.lineTo(left+span*j/20,base+rise*(.5+noise(j*.4,seed)*3));
-  c.closePath();
-  const top=base-(Math.max(...profile)+1)*rise;
-  const g=c.createLinearGradient(0,top,0,base);
-  g.addColorStop(0,color(255,253,248));g.addColorStop(.26,color(233,242,252));
-  g.addColorStop(.68,color(177,197,225));g.addColorStop(.84,color(191,211,233));g.addColorStop(1,color(222,232,245));
-  c.fillStyle=g;c.fill();
-  c.save();c.clip();
-  for(let k=0;k<n;k++){
-   const u=left+span*(k+.16)/n,v=base-height(k/n);
-   const patch=c.createRadialGradient(u,v,0,u,v,span/n*1.35);
-   patch.addColorStop(0,k%3===0?'#344f792d':'#fffdf794');patch.addColorStop(1,'#e3eeff00');
-   c.fillStyle=patch;c.fillRect(left,top-5,span,base-top+5);
-  }
-  c.restore();
- }
- const rise=Math.sqrt(snow);
- if(omsk){
-  c.globalAlpha=smooth(snow/.56);
-  bank(-4,306,1618,[21,24,21,24,19,17,20,19,14,10,9,0],rise,42);
-  bank(532,858,1618,[0,8,11,14,18,16,19,23,17,24,20,23,22],rise,35);
-  c.globalAlpha=smooth(snow/.74);
-  bank(-4,255,1625,[15,13,16,11,9,10,13,9,6,0],rise,17);
-  bank(585,859,1623,[0,6,7,10,14,12,10,14,12,11,9],rise,49);
-  return;
- }
- c.globalAlpha=smooth(snow/.53);
- bank(-4,181,1532,[40,36,32,35,34,37,35,38,33,31,24,12,0],rise,53);
- bank(661,859,1522,[0,17,26,29,34,35,38,34,34,38,35,38,34],rise,46);
- c.globalAlpha=smooth(snow/.73);
- bank(-4,202,1540,[20,24,19,20,15,16,19,14,14,8,0],rise,27);
- bank(629,859,1531,[0,6,9,16,17,20,14,16,20,21,14,16],rise,39);
-}
-function courtyard(c,y,day,snow,water,marble,traced=false){
+function courtyard(c,y,day,snow,water,marble){
  const {width:w,height:h}=c.canvas;
  if(y<1||y>=h)return;
  const depth=h-y;
@@ -231,17 +292,12 @@ function courtyard(c,y,day,snow,water,marble,traced=false){
  if(snow>0){
   for(let i=0;i<relief.length;i++){
    const shade=relief[i],v=Math.floor(i/mw)/mh;
-   const cover=traced?smooth((snow+bank[i]+(shade-.5)*.8-.29)/.29):smooth((snow*.97+bank[i]+shade*.6-.52)/.51);
-   const transition=traced?1:smooth((v+.078*(shade-.52))/.075);
+   const cover=smooth((snow*.97+bank[i]+shade*.6-.52)/.51);
+   const transition=smooth((v+.078*(shade-.52))/.075);
    const light=day*(.86+.2*shade)+.11*(1-v);
    const k=i*4;
    data[k]=54+light*155;data[k+1]=70+light*153;data[k+2]=92+light*148;
-   const full=traced?smooth((snow-.32)/.45):0;
-   if(traced){
-    const glow=(shade-.5)*23+7*(1-v)+4*Math.cos(7*(i%mw)/mw+v*3);
-    data[k]=95+day*125+glow;data[k+1]=119+day*111+glow;data[k+2]=151+day*92+glow;
-   }
-   data[k+3]=255*transition*Math.min(1,snow*5)*(full*.992+(1-full)*(traced?.045*snow+.926*cover:.22*snow+.69*cover));
+   data[k+3]=255*transition*Math.min(1,snow*5)*(.22*snow+.69*cover);
   }
   mask.putImageData(pixels,0,0);c.globalAlpha=1;
   c.drawImage(mask.canvas,0,y,w,depth);
@@ -261,14 +317,10 @@ export function paintSurface(canvas,source,plan,b,day,{snow,water,depth=0}){
   snow=Math.max(snow,clamp(depth/.075));
   if(snow>0){
    const wet=water*(1-smooth(snow/.77));
-   if(source.endsWith('/tyumen/day-mosque-v1.webp'))tyumenSnow(c,x,y,day,snow,wet);
-   else{
-    // Omsk has a level fence, ending at source row 1615.
-    frostBehindGate(c,x,y,day,snow);
-    courtyard(c,Math.round(y(1615/1844)),day,snow,wet,false,true);
-    c.save();c.translate(x(0),y(0));c.scale((x(1)-x(0))/853,(y(1)-y(0))/1844);
-    snowBanks(c,day,snow,true);c.restore();
-   }
+   const omsk=source.endsWith('/omsk/day-mosque-v1.webp');
+   if(omsk)frostBehindGate(c,x,y,day,snow);
+   if(wet>0)courtyard(c,Math.round(y(floor)),day,0,wet,false);
+   winterYard(c,x,y,day,snow,omsk);
    return;
   }
  }

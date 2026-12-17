@@ -37,7 +37,7 @@ mock.method(Date,'now',()=>wall);
 const {verifyOwner,ownerVerified,ownerNeedsMfa,onOwnerChange,signOutOwner}=await import('../dist/js/owner-auth.js');
 
 const source=await readFile(new URL('../dist/js/weather.js',import.meta.url),'utf8');
-const context=vm.createContext({precipitationField,sceneWind,observeSurface,paintSurface,weatherKey,ADVANCED_SKY_AVAILABLE,ownerVerified,document:doc,window:w,settings:saved,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,getPosition,getMoonPosition,
+const context=vm.createContext({precipitationField,sceneWind,observeSurface,paintSurface,weatherKey,ADVANCED_SKY_AVAILABLE:false,ownerVerified,document:doc,window:w,settings:saved,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,getPosition,getMoonPosition,
  skyObjects:(...args)=>{skyCalls++;return skyObjects(...args);},moonAppearance:(...args)=>{moonCalls++;return moonAppearance(...args);},
  performance:{now:()=>mono},Date:class extends Date{static now(){return wall;}},AbortController,
  loadDecodedImage:(url,{signal}={})=>{const task={url,signal,...deferred()};(url==='./assets/home-clouds-509.webp'?clouds:photos).push(task);return task.promise;},watchDecodedImages:()=>()=>{},
@@ -50,7 +50,8 @@ const tick=()=>{context.atmosphere(wall,null,observed);mono+=1000;wall+=1000;},s
 const finishMatte=task=>{const make=()=>{const canvas=doc.createElement('canvas');canvas.width=853;canvas.height=1844;return canvas;},dayFG=make(),nightFG=make();let disposed=0;const surface={valid:true,dayFG,nightFG,dayMetrics:{width:853,height:1844,horizonY:1100},nightMetrics:{width:853,height:1844,horizonY:1100},dispose(){disposed++;dayFG.width=dayFG.height=nightFG.width=nightFG.height=0;}};task.resolve(surface);return{surface,get disposed(){return disposed;}};};
 
 const noAdvanced=()=>{const scene=doc.getElementById('home-scene');assert.equal(scene.dataset.liveSky,'off');assert.equal(scene.dataset.unifiedSky,'off');assert.equal(scene.querySelector('[data-moon-disc]').getAttribute('src'),null);assert.equal(raf.size,0);};
-assert.equal(ADVANCED_SKY_AVAILABLE,false);assert.equal(await verifyOwner(),false);tick();for(const task of photos)task.resolve({complete:true,naturalWidth:1536,naturalHeight:1024});await turns();tick();noAdvanced();assert.equal(mattes.length,0);assert.equal(contexts,0);assert.equal(skyCalls,0);
+// Simulate a rollback without changing the shipped policy.
+assert.equal(context.ADVANCED_SKY_AVAILABLE,false);assert.equal(await verifyOwner(),false);tick();for(const task of photos)task.resolve({complete:true,naturalWidth:1536,naturalHeight:1024});await turns();tick();noAdvanced();assert.equal(mattes.length,0);assert.equal(contexts,0);assert.equal(skyCalls,0);
 // A saved session, self-editable role claims, and MFA-pending owner are not grants.
 fixtureSession={access_token:'fixture-nonsecret-session',user:{id:'fixture-account',user_metadata:{owner:true,role:'owner'}}};saved.liveSky=true;
 assert.equal(await verifyOwner({verifySession:true}),false);tick();noAdvanced();assert.equal(mattes.length,0);
@@ -84,6 +85,6 @@ fixtureSession=returningSession530;assert.equal(await verifyOwner({verifySession
 // The actual app observer repaints on revocation; no route/form reconstruction.
 const off=onOwnerChange(()=>context.atmosphere(wall,null,observed));await signOutOwner();assert.equal(ownerVerified(),false);noAdvanced();assert.equal(finalReady530.disposed,1);assert.equal(painterDisposals,4);assert.equal(saved.liveSky,true);off();
 // The independently isolated signed-out pilot retains its explicit feature flag.
-context.ADVANCED_SKY_AVAILABLE=true;saved.liveSky=false;tick();noAdvanced();const before=mattes.length;assert.equal(context.startScenePreview(),true);tick();assert.equal(mattes.length,before+1);assert.equal(doc.getElementById('home-scene').dataset.liveSky,'on');context.stopScenePreview();tick();noAdvanced();assert.equal(saved.liveSky,false);
+context.ADVANCED_SKY_AVAILABLE=ADVANCED_SKY_AVAILABLE;saved.liveSky=false;tick();noAdvanced();const before=mattes.length;assert.equal(context.startScenePreview(),true);tick();assert.equal(mattes.length,before+1);assert.equal(doc.getElementById('home-scene').dataset.liveSky,'on');context.stopScenePreview();tick();noAdvanced();assert.equal(saved.liveSky,false);
 assert.equal(gateCalls,7,'Only explicit protected checks grant access; duplicate events do not mint a grant');assert.equal(photos.length,2,'Role changes and demos retain the original decoded photographs');assert.equal(doc.getElementById('countdown').textContent,'00:21:41');mock.restoreAll();await w.happyDOM.close();
 console.log('PASS: real server/MFA owner capability gates advanced resources dynamically; ordinary/forged/MFA-pending access stays basic, default off, expiry and logout cancel/dispose, late responses cannot reopen, private signed-out opt-in remains available.');

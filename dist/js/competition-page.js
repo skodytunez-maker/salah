@@ -55,7 +55,10 @@ export function mountCompetition(host,heading){
   }});if(midnight)requestFull();return midnight;
  }
  function draw(){if(closed)return;syncLive();const preview=previewState(),shown=displayRows(preview),own=competitionOwn(),{signedIn:signed,userId}=counterSyncStatus(),count=visibleReciters().filter(r=>!r.variantOf).length,favorites=normalizeReciterFavorites(read(RECITER_FAVORITES_KEY,[]),RECITERS).length;
+ // Keep the device's eligible radio line private and separate from each reciter.
+ const radioSeconds=preview.eligible&&signed&&mode==='total'?Math.floor(preview.totals?.['@radio']||0):0;
  const confirmedTotal=competitionListeningTotal(period),confirmedOwn=rows.find(row=>row.id===preview.own?.id),shownOwn=shown.find(row=>row.id===preview.own?.id);
+ if(shownOwn&&radioSeconds>0)shown[shown.indexOf(shownOwn)]={...shownOwn,radioSeconds};
  let target=liveTotal.sample(confirmedTotal,preview.totals,preview);
  // A detailed board and its aggregate come from the same response. Apply the
  // exact same self-only preview to both instead of independently rounding it.
@@ -63,7 +66,7 @@ export function mountCompetition(host,heading){
  if(resetMotionOnDraw){sharedMotion.reset();if(!refreshing)resetMotionOnDraw=false;}
  const total=sharedMotion.sample(target,{server:competitionListeningTotal(period),key:(own?.id||'guest')+':'+period+':'+new Date().toDateString()+':'+signed+':'+own?.enabled+':'+own?.mode});
  const access={owner:!!(signed&&ownerCheck?.userId===userId&&ownerCheck?.allowed),ownId:signed?own?.id:null};
- const key=JSON.stringify({period,mode,busy,signed,access,favorites,count,newCount:recentReciters(RECITERS).length,own:own?{id:own.id,mode:own.mode,enabled:own.enabled,notify:own.notify,period:own.period}:null,loading:loading&&!rows.length,error,rows:rows.map(({seconds,listeningUntil,totalSeconds,reciters,...person})=>({...person,hasTotal:totalSeconds!==undefined,reciters:reciters?.map(item=>item.reciter)}))});
+ const key=JSON.stringify({period,mode,busy,signed,hasRadio:radioSeconds>0,access,favorites,count,newCount:recentReciters(RECITERS).length,own:own?{id:own.id,mode:own.mode,enabled:own.enabled,notify:own.notify,period:own.period}:null,loading:loading&&!rows.length,error,rows:rows.map(({seconds,listeningUntil,totalSeconds,reciters,...person})=>({...person,hasTotal:totalSeconds!==undefined,reciters:reciters?.map(item=>item.reciter)}))});
  if(key===renderKey){updateListeningSummary(host,total);updateCompetitionTimes(host,shown,mode);return;}renderKey=key;
  let html='<section class="quran-library quran-reciters-library rank-page competition-page">'+heading()+''+reciterFilterTabs(null,favorites,RECITERS)+"<nav class=\"reciter-top-tabs\" "+uiAttribute("rankingUi.tops",{},"aria-label")+"><a class=\"reciter-top-tab reciter-top-personal\" href=\"#quran?view=reciters&filter=my-top\"><span><strong>"+uiLeaf("rankingUi.myTop")+"</strong><small>"+uiLeaf("rankingUi.yourTime")+"</small></span></a><a class=\"reciter-top-tab reciter-top-global\" href=\"#quran?view=reciters&filter=salah-top\" aria-current=\"page\"><span><strong>"+uiLeaf("rankingUi.salahTop")+"</strong><small>"+uiLeaf("rankingUi.listeners")+"</small></span></a></nav>";
  html+='<div class="competition-heading"><p class="rank-intention" id="rank-intention" lang="ru" dir="ltr" translate="no" aria-live="off">'+RANK_INTENTION_PHRASES[Math.floor(Date.now()/15000)%RANK_INTENTION_PHRASES.length]+"</p></div><div class=\"reciter-period-tabs\" role=\"group\" "+uiAttribute("rankingUi.period",{},"aria-label")+">"+periods.map(([p,label])=>'<button type="button" data-competition-period="'+p+'" aria-pressed="'+(p===period)+'">'+uiLeaf(label)+'</button>').join('')+'</div>';

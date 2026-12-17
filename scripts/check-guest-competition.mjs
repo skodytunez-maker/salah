@@ -28,6 +28,7 @@ create table salah_competition_private.listener_presence(user_id uuid,session_id
 create table salah_visits_private.guest_activity_presence(device_hash text,kind text,active boolean,reported_at timestamptz);
 create table salah_visits_private.activity_budgets(bucket timestamptz primary key,hits integer);
 create table salah_visits_private.activity_daily_budgets(day date primary key,hits integer);`);
+await pg.exec(await fs.readFile(new URL('../supabase/migrations/20261217173000_radio_progress.sql',import.meta.url),'utf8'));
 await pg.exec(await fs.readFile(new URL('../supabase/guest-competition.sql',import.meta.url),'utf8'));
 await pg.exec(await fs.readFile(new URL('../supabase/migrations/20261114225107_guest_credit_controls.sql',import.meta.url),'utf8'));
 await pg.exec(await fs.readFile(new URL('../supabase/migrations/20261114230244_guest_credit_revision.sql',import.meta.url),'utf8'));

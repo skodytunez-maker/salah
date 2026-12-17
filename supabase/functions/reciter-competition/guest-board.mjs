@@ -3,14 +3,19 @@ export async function combinedPublicBoard(sql,period,day,holders={},withTotals=f
  const [snapshot]=await sql`with scores as(
  select user_id,reciter,seconds from public.competition_scores(${period},${day}::date)
  union all
- -- The ledger only credits connected listeners, never the device playing the audio.
- -- Fold fractional guest time once per participant and period, outside the reciter scores.
- select d.person,'@together',floor(sum(d.ms)/1000)::bigint
- from salah_together_private.days d
- where ${shared} and (${period}='all' or d.day between
+ -- One non-reciter score per account, even for someone who also joined a group.
+ select person,'@together',sum(seconds)::bigint from (
+  select d.person,floor(sum(d.ms)/1000)::bigint as seconds from salah_together_private.days d
+  where ${shared} and (${period}='all' or d.day between
    case ${period} when 'week' then date_trunc('week',${day}::timestamp)::date
     when 'month' then date_trunc('month',${day}::timestamp)::date else ${day}::date end and ${day}::date)
- group by d.person having sum(d.ms)>=1000
+  group by d.person having sum(d.ms)>=1000
+  union all
+  select user_id,seconds from salah_competition_private.radio_progress
+  where ${shared} and seconds>0 and case when ${period}='all' then day='-infinity'::date
+   else day between case ${period} when 'week' then date_trunc('week',${day}::timestamp)::date
+    when 'month' then date_trunc('month',${day}::timestamp)::date else ${day}::date end and ${day}::date end
+ ) extra group by person
  ), source as(
  select s.user_id,v.public_id as id,v.mode,false as guest,s.reciter,s.seconds,f.reciter as preferred,
  upper(left(coalesce(nullif(btrim(u.raw_user_meta_data->>'nickname'),''),'Слушатель'),1))initial,

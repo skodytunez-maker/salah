@@ -29,17 +29,23 @@ text.focus();assert.equal(panel.hidden,true,'Tapping the input returns to the na
 const literal='<img src=x onerror=alert(1)> 🙂 🤲 ❤️ & "';
 const rendered=messageTextMarkup(literal),host=doc.createElement('div');host.innerHTML=rendered;
 assert.equal(host.querySelector('img'),null);assert.equal(host.querySelectorAll('script,[onerror]').length,0);
-assert.equal(host.querySelectorAll('.salah-message-emoji').length,3);assert.ok(host.textContent.includes('<img src=x onerror=alert(1)>'));
-assert.equal(host.querySelector('.salah-message-emoji').getAttribute('aria-label'),'Улыбка');
-assert.ok(host.textContent.includes('🙂'),'Standard Unicode remains available for copying and old clients');
-host.innerHTML=messageTextMarkup('🙂'.repeat(200));assert.equal(host.querySelectorAll('.salah-message-emoji').length,128,'Custom SVG expansion stays bounded on long messages');assert.equal([...host.textContent].length,200,'The complete original message is retained');
-assert.ok(MESSAGE_EMOJIS.every(item=>messageEmojiIcon(item.value).includes('viewBox')));
+assert.equal(host.textContent,literal);
+assert.equal(host.childElementCount,0);
+const extended='👍🏽 ❤️‍🔥 👨‍👩‍👧‍👦 '+ '🙂'.repeat(200);
+host.innerHTML=messageTextMarkup(extended);
+assert.equal(host.textContent,extended);
+assert.equal(host.childElementCount,0,'Unicode sequences must stay intact');
+assert.equal(panel.querySelectorAll('[data-emoji] svg').length,0);
+for(const {value} of MESSAGE_EMOJIS){
+ assert.equal(messageEmojiIcon(value),value);
+ assert.equal(panel.querySelector('[data-emoji="'+value+'"]').textContent,value);
+}
 assert.equal(messageEmojiIcon('<script>'),'');assert.equal(new Set(MESSAGE_EMOJIS.map(x=>x.value)).size,16);
 host.innerHTML=chatBubble({id:'1',author_id:'a',author_name:'Имя',body:literal,created_at:'2026-11-11T12:00:00Z'},[],'a');
-assert.equal(host.querySelectorAll('.staff-bubble .salah-message-emoji').length,3);assert.equal(host.querySelector('img'),null);
+assert.ok(host.querySelector('.staff-bubble').textContent.includes(literal));assert.equal(host.querySelector('img'),null);
 picker.dispose();toggle.click();assert.equal(panel.hidden,true,'Disposed composer cannot reopen');other.dispose();
 const all=mountMessageEmojis(doc.body);assert.equal(doc.querySelectorAll('textarea').length,2);assert.equal(doc.querySelectorAll('.salah-emoji-toggle').length,2,'Rebinding must not duplicate UI');all();
 const css=await fs.readFile(new URL('../dist/css/message-emojis.css',import.meta.url),'utf8');
 assert.match(css,/min-height:44px/);assert.match(css,/grid-template-columns:repeat\(auto-fit,minmax\(44px,1fr\)\)/);assert.match(css,/\[hidden\][^{]*\{display:none\}/);
 assert.match(css,/overflow-y:auto/);assert.match(css,/var\(--gold/);
-console.log('PASS: 16 SALAH glyphs, exact caret/selection insertion, Unicode preservation, length/disabled guards, input events, independent drafts, Escape/submit/close, idempotent binding, cleanup, escaped incoming text and compact keyboard-friendly layout.');
+console.log('PASS: 16 native emoji, exact caret/selection insertion, Unicode preservation, length/disabled guards, input events, independent drafts, Escape/submit/close, idempotent binding, cleanup, escaped incoming text and compact keyboard-friendly layout.');

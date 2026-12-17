@@ -48,6 +48,19 @@ function sanitizedPersonal(data){
  }
  const radioSeconds=Number.isFinite(data?.radioSeconds)&&data.radioSeconds>0&&data.radioSeconds<315360000?data.radioSeconds:0;
  return {radioSeconds,radioDays,since:typeof data?.since==='string'?data.since:new Date().toISOString(),dailySince:typeof data?.dailySince==='string'&&Number.isFinite(Date.parse(data.dailySince))?data.dailySince:new Date().toISOString(),totals:cleanTotals(data?.totals),days};}
+// Only the separately persisted eligible ledger can supply this transport key.
+function eligibleSnapshot(data){
+ const clean=sanitizedPersonal(data);
+ const radio=data?.totals?.['@radio'];
+ if(Number.isFinite(radio)&&radio>0&&radio<=315360000){
+  clean.totals['@radio']=radio;
+  for(const [day,row] of Object.entries(clean.days)){
+   const n=data.days[day]['@radio'];
+   if(Number.isFinite(n)&&n>0&&n<=Math.min(radio,86400))row['@radio']=n;
+  }
+ }
+ return clean;
+}
 const goalKey=()=> 'listening-goal-v1:'+(account().userId||'device');
 const goals=[0,5,10,15,20,30,45,60];
 export function goalMinutes(){const v=read(goalKey(),0);return goals.includes(v)?v:0;}
@@ -101,7 +114,16 @@ export function initReciterPopularity({playback,ruqyah=null,getAccount,getClient
   }else{
    if(!allowed.has(id))return;
    working.totals[id]=(working.totals[id]||0)+seconds;addListeningDay(working.days,id,seconds,now());dirty=true;
-   for(const part of credit.segments(seconds,now())){eligible.totals[id]=(eligible.totals[id]||0)+part.seconds;addListeningDay(eligible.days,id,part.seconds,part.at);creditDirty=true;recordGuestListening(id,part.seconds,part.at,{final:finalSample});if(popularityEnabled())sharedMeter.progress(id,part.seconds,part.at);}
+  }
+  // Broadcast recitations count toward opted-in listener totals only.
+  if(id!=='@radio'||popularityEnabled()){
+   for(const part of credit.segments(seconds,now())){
+    eligible.totals[id]=(eligible.totals[id]||0)+part.seconds;
+    addListeningDay(eligible.days,id,part.seconds,part.at);creditDirty=true;
+    if(id==='@radio')continue;
+    recordGuestListening(id,part.seconds,part.at,{final:finalSample});
+    if(popularityEnabled())sharedMeter.progress(id,part.seconds,part.at);
+   }
   }
   if(onMeasured)try{onMeasured(id==='@radio'?'radio':ruqyah?.state?.record?'ruqyah':'quran',seconds);}catch{} // Sharing must never interrupt the local player.
   if(finalSample)window.dispatchEvent(new Event('salah:personal-listening-final'));
@@ -113,7 +135,7 @@ export function initReciterPopularity({playback,ruqyah=null,getAccount,getClient
  // Both players share exclusive audio focus. A retained ruqyah record owns its
  // progress, even while paused; the previous Quran position must not be sampled.
  const listeningState=()=>{const radio=radioListeningState();if(radio)return {...radio,reciter:'@radio'};const s=ruqyah?.state;return s?.record?{reciter:s.record.reciter,recordingId:s.record.id,status:s.status,positionSeconds:s.positionSeconds,seekRevision:s.seekRevision}:playback.state;};
- const sample=(options={})=>{const auth=account(),key=localScope();if(workingKey!==key){flush();workingKey=key;working=sanitizedPersonal(read(key,null));eligibleKey='reciter-competition-credit-v1:'+(auth.userId||'device');const saved=read(eligibleKey,null);eligible=sanitizedPersonal(saved?.version===1?saved:saved===null?working:{});creditDirty=true;localMeter.reset();}if(currentUser!==auth.userId){currentUser=auth.userId;clearShared();if(popularityEnabled())pending=savedQueue();}const state={...listeningState()};if(Number.isFinite(state.trackPositionSeconds))state.positionSeconds=state.trackPositionSeconds;if(state.reciter&&state.reciter!=='@radio'){const reciter=reciterInfo(state.reciter);state.reciter=reciter.variantOf||reciter.id;}finalSample=options?.final===true||state.status!=='playing';localMeter.sample(state,now(),true);credit.tick(state.reciter!=='@radio'&&!!state.reciter&&['playing','paused'].includes(state.status));
+ const sample=(options={})=>{const auth=account(),key=localScope();if(workingKey!==key){flush();workingKey=key;working=sanitizedPersonal(read(key,null));eligibleKey='reciter-competition-credit-v1:'+(auth.userId||'device');const saved=read(eligibleKey,null);eligible=saved?.version===1?eligibleSnapshot(saved):sanitizedPersonal(saved===null?working:{});creditDirty=true;localMeter.reset();}if(currentUser!==auth.userId){currentUser=auth.userId;clearShared();if(popularityEnabled())pending=savedQueue();}const state={...listeningState()};if(Number.isFinite(state.trackPositionSeconds))state.positionSeconds=state.trackPositionSeconds;if(state.reciter&&state.reciter!=='@radio'){const reciter=reciterInfo(state.reciter);state.reciter=reciter.variantOf||reciter.id;}finalSample=options?.final===true||state.status!=='playing';localMeter.sample(state,now(),true);credit.tick(!!state.reciter&&(state.reciter!=='@radio'||popularityEnabled())&&['playing','paused'].includes(state.status));
   // Media events can continue while iOS suspends setInterval. Checkpoint real
   // progress here too, with bounded writes, and save the short tail on pause/end.
   if(dirty&&(state.status!=='playing'||now()-lastFlush>=5000))flush();

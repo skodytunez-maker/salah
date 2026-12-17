@@ -79,12 +79,12 @@ Deno.serve(async req=>{
   return reply({ok:true,learning:result[0].learning});
  }
  if(body?.action==='progress'){
-  let snapshot;try{const approved=await sql`SELECT entity_id FROM salah_staff_private.catalog WHERE kind='reciter'`;snapshot=competitionProgress(body,Date.now(),[...COMPETITION_RECITERS,...approved.map(x=>x.entity_id)]);}catch{return reply({error:'invalid_progress'},400);}
+  let snapshot;try{const approved=await sql`SELECT entity_id FROM salah_staff_private.catalog WHERE kind='reciter'`;snapshot=competitionProgress(body,Date.now(),[...COMPETITION_RECITERS,'@radio',...approved.map(x=>x.entity_id)]);}catch{return reply({error:'invalid_progress'},400);}
   const result=await progressDb.apply(user,snapshot);return reply(result,result.retry?429:200);
  }
  await ensure(user);
  if(body?.action==='snapshot'){
-  let snapshot;try{const approved=await sql`SELECT entity_id FROM salah_staff_private.catalog WHERE kind='reciter'`;snapshot=competitionSnapshot(body,Date.now(),[...COMPETITION_RECITERS,...approved.map(x=>x.entity_id)]);}catch{return reply({error:'invalid_snapshot'},400);}
+  let snapshot;try{const approved=await sql`SELECT entity_id FROM salah_staff_private.catalog WHERE kind='reciter'`;snapshot=competitionSnapshot(body,Date.now(),[...COMPETITION_RECITERS,'@radio',...approved.map(x=>x.entity_id)]);}catch{return reply({error:'invalid_snapshot'},400);}
   const result=await progressDb.apply(user,snapshot,{full:true});return reply(result,result.retry?429:200);
  }
  if(body?.action==='device'&&Object.keys(body).every(k=>['action','device','subscription'].includes(k))&&validCompetitionId(body.device)){

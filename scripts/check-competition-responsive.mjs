@@ -42,7 +42,7 @@ const db=new PGlite();
 const uid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 await db.exec(`
  create role anon;create role authenticated;create role service_role bypassrls;
- create schema auth;create schema salah_together_private;create table salah_together_private.days(person uuid,day date,ms bigint,primary key(person,day));create schema storage;create schema salah_competition_private;
+ create schema auth;create function auth.uid() returns uuid language sql as $$select current_setting('request.jwt.claim.sub',true)::uuid$$;create schema storage;create schema salah_competition_private;
  create table auth.users(id uuid primary key,raw_user_meta_data jsonb,banned_until timestamptz,email_confirmed_at timestamptz,is_anonymous boolean);
  create table auth.sessions(id uuid,user_id uuid,not_after timestamptz);
  create table storage.objects(bucket_id text,name text);
@@ -65,6 +65,8 @@ await db.exec(`
  ('${uid(5)}','ar.alafasy',9999,true),('${uid(6)}','ar.alafasy',9999,true);
  insert into salah_competition_private.favorite_state values ('${uid(1)}','all','1970-01-01','ar.yasseraldossaricontinuous');
 `);
+await db.exec(await fs.readFile(new URL('../supabase/migrations/20261217173000_radio_progress.sql',import.meta.url),'utf8'));
+for(const migration of ['20261217080000_listen_together','20261217101500_together_contacts'])await db.exec(await fs.readFile(new URL('../supabase/migrations/'+migration+'.sql',import.meta.url),'utf8'));
 await db.exec("create schema if not exists salah_visits_private;create table salah_visits_private.guest_activity_presence(device_hash text,kind text,active boolean,reported_at timestamptz);create table salah_competition_private.guest_players(public_id uuid primary key,activity_hash text,claimed_by uuid,created_at timestamptz default now());create function salah_competition_private.guest_scores(text,date)returns table(guest_id uuid,reciter text,seconds bigint)language sql as $$select null::uuid,null::text,0::bigint where false$$;");
 const aliasMigration=(await fs.readdir(new URL('../supabase/migrations/',import.meta.url))).find(x=>x.endsWith('_guest_stone_aliases.sql'));assert.ok(aliasMigration,'The public board fixture requires the private guest alias migration');
 await db.exec(await fs.readFile(new URL('../supabase/migrations/'+aliasMigration,import.meta.url),'utf8'));
@@ -181,6 +183,90 @@ assert.equal(increased.boards.day.items[0].reciter,'ar.alafasy');
 const oldApp=await(await serve(new Request('https://fixture.invalid?boards=1&details=reciters&day='+testDay))).json();
 assert.equal(oldApp.listeningTotals.day,19);
 console.log('PASS: shared time credited once across four periods, hidden/disabled excluded, live totals include guest-only days and favorite reciter unchanged.');
+
+await db.exec(`insert into salah_competition_private.radio_progress(user_id,device_id,day,seconds)
+ select id,id,bucket,60 from auth.users cross join (values('${testDay}'::date),('-infinity'::date)) as periods(bucket)
+ where id in ('${uid(1)}','${uid(2)}','${uid(5)}','${uid(6)}');`);
+const withRadio=await groupBoard();
+for(const p of ['all','day','week','month']){
+ const [a,b]=withRadio.boards[p].items;
+ assert.equal(a.totalSeconds,126);assert.equal(a.seconds,19);
+ assert.deepEqual(a.reciters,increased.boards[p].items[0].reciters);
+ assert.equal(b.totalSeconds,120);assert.equal(b.reciter,'@together');
+ assert.equal(withRadio.listeningTotals[p],246);
+}
+assert.equal(JSON.stringify(withRadio).includes('@radio'),false);
+await db.exec("delete from salah_together_private.days where person='"+uid(2)+"'");
+const soloRadio=await groupBoard();assert.equal(soloRadio.boards.day.items[1].totalSeconds,60);
+assert.equal(soloRadio.boards.day.items[1].reciter,'@together');
+console.log('PASS: radio-only accounts, shared and direct totals, all periods and privacy.');
+// Simulate a delayed update: two listeners' first 9s arrived before the 9s window but
+// were not uploaded until its end. Check monthly and day totals against the full roster.
+await db.exec(`delete from fixture_reciter_seconds;
+ delete from salah_together_private.days;
+ delete from salah_competition_private.radio_progress;
+ update salah_competition_private.preferences set enabled=true where user_id in ('${uid(1)}','${uid(2)}','${uid(3)}');
+ update reciter_listener_visibility set mode='initial' where user_id in ('${uid(1)}','${uid(2)}','${uid(3)}');
+ insert into fixture_reciter_seconds values ('${uid(1)}','ar.alafasy',109,true);
+ insert into salah_together_private.days values ('${uid(2)}','${testDay}',100000),('${uid(3)}','${testDay}',100000);`);
+const delayedBefore=await groupBoard();
+await db.exec(`update fixture_reciter_seconds set seconds=118;update salah_together_private.days set ms=118000;`);
+const afterBatch=await groupBoard();
+for(const p of ['day','month']){
+ assert.equal(delayedBefore.listeningTotals[p],309);
+ assert.equal(afterBatch.listeningTotals[p]-delayedBefore.listeningTotals[p],45);
+ assert.equal(afterBatch.listeningTotals[p]-300,3*18);
+ assert.equal(afterBatch.boards[p].items.length,3);
+ assert.deepEqual(afterBatch.boards[p].items.map(r=>r.totalSeconds),[118,118,118]);
+}
+assert.equal((await groupBoard()).listeningTotals.month,354);
+console.log('PASS: delayed group snapshot +45 in 9s, +54 over the complete 18s, equal to 3 individual totals.');
+// Two independent Quran players, one additional listener joined to the first phone.
+// Use the actual meter and room function. Hold uploads independently of playback.
+const {createListeningMeter}=await import('../dist/js/reciter-popularity-core.js');
+// Use a zone with the same test date and no rollover during the simulated minute.
+const zone=(await db.query("select name from pg_timezone_names where (now() at time zone name)::date=$1::date and extract(hour from now() at time zone name) between 2 and 21 limit 1",[testDay])).rows[0].name;
+const callRoom=async(n,op,extra={})=>{
+ await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uid(n)]);
+ const {rows}=await db.query('select public.salah_listen_together($1::jsonb) as result',[JSON.stringify({op,device:uid(10+n),zone,...extra})]);
+ return rows[0].result;
+};
+const players=[0,0],meters=players.map((_,i)=>createListeningMeter({onProgress:(_,s)=>{players[i]+=s;}}));
+function listenAt(s,second='playing'){
+ for(const [i,meter] of meters.entries())meter.sample({reciter:'ar.alafasy',surah:{number:7},positionSeconds:s,status:i?second:'playing'},100000+s*1000,true);
+}
+const sendPlayer=async i=>db.query('update fixture_reciter_seconds set seconds=$1 where user_id=$2',[players[i],uid(i+1)]);
+for(const delayed of [false,true]){
+ await db.exec("delete from salah_together_private.days;delete from fixture_reciter_seconds;");
+ for(const i of [1,2])await db.query("insert into fixture_reciter_seconds values($1,'ar.alafasy',0,true)",[uid(i)]);
+ const {room:{id:room}}=await callRoom(1,'start',{source:'quran'});
+ assert.equal((await callRoom(3,'join',{room})).room.count,2);
+ assert.equal((await callRoom(2,'status')).room,undefined);
+ players.fill(0);meters.forEach(m=>m.reset());listenAt(0);
+ // Backdate only the local test room to model elapsed time without sleeping.
+ const pulse=async elapsed=>{
+  await db.query("update salah_together_private.rooms set beat=now()-($1::int+1)*interval '1 second' where id=$2",[elapsed,room]);
+  await db.query("update salah_together_private.members set since=now()-interval '2 minutes' where room=$1",[room]);
+  for(let i=0;i<2;i++)await callRoom(1,'pulse',{room,ms:players[0]*1000});
+ };
+ if(delayed){listenAt(14);await sendPlayer(1);listenAt(16);await sendPlayer(0);}
+ const before=(await groupBoard()).listeningTotals.month;
+ const elapsed=delayed?25:9;
+ listenAt(elapsed);await sendPlayer(0);await sendPlayer(1);await pulse(elapsed);
+ const sample=await groupBoard();
+ assert.equal(sample.listeningTotals.month-before,delayed?45:27);
+ assert.deepEqual(sample.boards.month.items.map(p=>p.totalSeconds),[elapsed,elapsed,elapsed]);
+ assert.equal((await callRoom(1,'status')).total,0);
+ assert.equal((await callRoom(2,'status')).total,0);
+ assert.equal((await callRoom(3,'status')).total,elapsed*1000);
+ listenAt(60);await sendPlayer(0);await sendPlayer(1);await pulse(60-elapsed);
+ const minute=await groupBoard();
+ assert.deepEqual(minute.boards.month.items.map(p=>p.totalSeconds),[60,60,60]);
+ assert.equal(minute.listeningTotals.month,180);
+ await callRoom(1,'leave',{room,ms:60000});
+ assert.equal((await groupBoard()).listeningTotals.month,180);
+ console.log('PASS: two Quran players + one guest',delayed?'delayed':'regular',sample.listeningTotals.month-before,'seconds in observed 9s; 60+60+60 over 1 min.');
+}
 await db.close();
 assert.equal(reciterHasSurah('ar.siratulloraupov',1),true);assert.equal(reciterHasSurah('ar.siratulloraupov',2),false);assert.equal(adjacentReciterSurah('ar.siratulloraupov',1,1),16);assert.equal(reciterHasSurah('ar.siratulloraupov',114),true);
 console.log('PASS: one four-period transport, cache/abort/privacy, delayed-result coalescing, instant warm switches, stale-period rejection, live seconds without duplicate credit or invented ranks, legacy Edge compatibility and verified Raupov availability.');
@@ -204,3 +290,21 @@ local=0;handlers['salah:personal-listening-progress']();
 assert.equal(shown[0].seconds,7*3600+59*60,'An empty/new device preserves the confirmed account total');
 closeReading();
 console.log('PASS: pending local reading survives remount, acknowledgment cannot double it and a new device preserves cloud time.');
+
+// A radio minute appears on the listener's card without changing the displayed reciter.
+pageContext.location.hash='#quran?view=reciters&filter=salah-top&period=day';
+cache.set('day',[{...person,totalSeconds:100,reciters:[{reciter:person.reciter,seconds:100}]}]);
+let currentRadio=0;
+pageContext.localCompetitionTotals=()=>({[person.reciter]:100,'@radio':currentRadio});
+const closeRadio=page.mountCompetition(host,()=>'<h1>Коран</h1>');
+assert.equal(shown[0].radioSeconds,undefined);
+currentRadio=60;handlers['salah:personal-listening-progress']();
+assert.equal(shown[0].radioSeconds,60);
+assert.equal(shown[0].seconds,100);assert.equal(shown[0].totalSeconds,160);
+assert.equal(shown[0].reciters.length,1);
+deferred.get('day')([{...person,totalSeconds:160,reciters:[{reciter:person.reciter,seconds:100}]}]);await flush();
+assert.equal(shown[0].totalSeconds,160);
+currentRadio=61;handlers['salah:personal-listening-progress']();
+assert.equal(shown[0].totalSeconds,161);assert.equal(shown[0].radioSeconds,61);
+closeRadio();
+console.log('PASS: active radio updates its own line and the user total once before and after cloud acknowledgment.');

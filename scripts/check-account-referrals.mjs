@@ -39,6 +39,7 @@ try{
  `);
  const competition=await read('supabase/reciter-competition.sql');
  await db.exec(competition.split('-- Automatic participation is initialized')[0]);
+ await db.exec(await read('supabase/migrations/20261217173000_radio_progress.sql'));
  await db.exec(await read('supabase/guest-competition.sql'));
  await db.exec(`create table salah_competition_private.listener_presence(user_id uuid,session_id uuid,playing boolean,reported_at timestamptz);
  create table salah_competition_private.guest_aliases(guest_id uuid primary key,nickname text);`);

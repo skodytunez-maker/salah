@@ -20,6 +20,7 @@ create table salah_competition_private.awards(user_id uuid,kind text);
 create table storage.objects(bucket_id text,name text);
 create function public.competition_board(text,date) returns table(user_id uuid,reciter text,seconds bigint,place bigint) language sql as $$select u.id,'ar.alafasy',120::bigint,1::bigint from auth.users u join salah_competition_private.preferences p on p.user_id=u.id join public.reciter_listener_visibility v on v.user_id=u.id where p.enabled and v.mode<>'hidden' and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false)$$;`);
 const migration=(await fs.readdir(new URL('../supabase/migrations/',import.meta.url))).find(x=>x.endsWith('_listener_playback_presence.sql'));
+await pg.exec(await fs.readFile(new URL('../supabase/migrations/20261217173000_radio_progress.sql',import.meta.url),'utf8'));
 await pg.exec(await fs.readFile(new URL('../supabase/migrations/'+migration,import.meta.url),'utf8'));
 await pg.query("insert into auth.users values($1,now(),false,null,'{\"nickname\":\"Fixture\"}')",[uid]);await pg.query('insert into auth.sessions values($1,$2,null)',[sid,uid]);await pg.query('insert into salah_competition_private.preferences values($1,true)',[uid]);await pg.query("insert into public.reciter_listener_visibility values($1,$2,'profile')",[uid,publicId]);
 const queries=[];

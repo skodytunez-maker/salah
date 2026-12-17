@@ -134,6 +134,18 @@ export function radioVerseLengths(reciter,surah,duration){
  return parts.map(ms=>ms/1000);
 }
 
+// Broadcast slots are published independently of the weekly library releases.
+// Resolve only measured whole-surah recordings pinned in this build's radio catalogue.
+// A programme never supplies its own URL and cannot unlock personal playback.
+export function scheduledRadioUrl(reciter,surah,duration){
+ if(!Number.isInteger(surah)||surah<1||surah>114||!Number.isFinite(duration)||duration<=0)return null;
+ const row=dayCatalogue.find(r=>r[0]===reciter);
+ if(!row||!row[1]?.startsWith('https://')||measuredRadioLength(reciter,surah)!==Math.round(duration*1000))return null;
+ const info=reciterInfo(reciter);
+ if(info.format!=='surah'||info.server!==row[1]||info.surahUrls||info.availableSurahs&&!info.availableSurahs.includes(surah))return null;
+ return row[1]+String(surah).padStart(3,'0')+'.mp3';
+}
+
 // A daily draw takes two of three balanced groups. Include scarce voices
 // early, spread the remaining recordings and leave a reserve for extensions.
 // BEGIN shared draw. Keep the Edge copy in sync with build-radio-continuous.mjs.

@@ -55,13 +55,17 @@ function bindPodiumReciters(host,selected){
 }
 export const competitionScoreModeButton=mode=>'<button type="button" class="competition-score-mode" data-competition-score-mode aria-pressed="'+(mode==='favorite')+'" '+uiAttribute('rankingUi.favoriteMode')+' '+uiAttribute(mode==='total'?'rankingUi.totalTime':'rankingUi.favoriteReciter',{},'title')+'><svg class="'+(mode==='total'?'is-active':'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><svg class="'+(mode==='favorite'?'is-active':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.4 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>';
 const row=(p,access,mode)=>'<article class="competition-list-row" data-competition-entry="'+esc(p.id)+'" data-competition-rank="'+p.rank+'" data-competition-reciter="'+esc(p.reciter)+'"><b class="competition-place">'+p.rank+'</b>'+picture(p)+'<div>'+person(p,access)+'<span class="competition-time" data-rank-ui-seconds="'+score(p,mode)+'" data-rank-ui-text>'+esc(rankingTime(score(p,mode)))+'</span></div></article>';
+function radioTime(p,access,mode){
+ if(mode!=='total'||p.id!==access.ownId||!Number.isSafeInteger(p.radioSeconds)||p.radioSeconds<=0)return '';
+ return '<span class="competition-radio-time">'+uiLeaf('ownerUi.radio')+' <bdi dir="ltr" data-radio-seconds>'+podiumTime(p.radioSeconds)+'</bdi></span>';
+}
 export function competitionMarkup(rows,access={},mode='total',showModeSwitch=true){
  entries=rows.slice();const saved=read('listener-ring-colors-v1',{});rings=assignListenerRings(entries,saved);if(Object.keys(rings).length)write('listener-ring-colors-v1',Object.fromEntries(Object.entries({...saved,...rings}).slice(-512)));
  if(!entries.length)return "<p class=\"reciter-empty\">"+uiLeaf("rankingUi.listenersWillAppear")+"</p>";
  const top=entries.slice(0,3),hasTotals=top.every(person=>person.totalSeconds!==undefined),showModes=hasTotals||mode==='favorite';
  const podium=top.map((p,i)=>{
   const time=score(p,mode),label=showModes?(mode==='total'?'rankingUi.total':'rankingUi.atThisReciter'):'',full=esc(rankingTime(time));
-  return '<article class="competition-card competition-slot-'+(i+1)+' rank-medal-'+medalForRank(p.rank)+'" data-competition-entry="'+esc(p.id)+'" data-competition-rank="'+p.rank+'" data-competition-reciter="'+esc(p.reciter)+'"><span class="competition-place" '+uiTextAttributes('rankingUi.place',{rank:p.rank})+'>'+esc(t('rankingUi.place',{rank:p.rank}))+'</span>'+podiumReciters(p,mode)+person(p,access)+'<b class="competition-time'+(label?' competition-time-emphasis':'')+'" data-rank-ui-seconds="'+time+'" data-rank-ui-aria aria-label="'+full+'" title="'+full+'">'+(label?'<small>'+uiLeaf(label)+'</small>':'')+'<span data-competition-score>'+esc(podiumTime(time))+'</span></b></article>';
+  return '<article class="competition-card competition-slot-'+(i+1)+' rank-medal-'+medalForRank(p.rank)+'" data-competition-entry="'+esc(p.id)+'" data-competition-rank="'+p.rank+'" data-competition-reciter="'+esc(p.reciter)+'"><span class="competition-place" '+uiTextAttributes('rankingUi.place',{rank:p.rank})+'>'+esc(t('rankingUi.place',{rank:p.rank}))+'</span>'+podiumReciters(p,mode)+radioTime(p,access,mode)+person(p,access)+'<b class="competition-time'+(label?' competition-time-emphasis':'')+'" data-rank-ui-seconds="'+time+'" data-rank-ui-aria aria-label="'+full+'" title="'+full+'">'+(label?'<small>'+uiLeaf(label)+'</small>':'')+'<span data-competition-score>'+esc(podiumTime(time))+'</span></b></article>';
  }).join('');
  return "<section class=\"competition-showcase\" "+uiAttribute("rankingUi.firstFiveListeners",{},"aria-label")+"><div class=\"competition-podium competition-podium-"+top.length+'">'+podium+'</div><div class="competition-next">'+entries.slice(3,5).map(p=>row(p,access,mode)).join('')+'</div>'+(top.some((p,i)=>i&&p.rank===top[i-1].rank)?'<p class="rank-tie-note">'+uiLeaf(mode==='total'&&hasTotals?'rankingUi.tiesTotalTime':'rankingUi.tiesTime')+'</p>':'')+"<div class=\"competition-rating-actions\"><button type=\"button\" class=\"button secondary rank-open-all\" id=\"competition-all\">"+uiLeaf("rankingUi.allRanking")+"<span>"+entries.length+'</span></button>'+(showModeSwitch&&showModes?competitionScoreModeButton(mode):'')+'</div></section>';
 }
@@ -108,6 +112,10 @@ export function updateCompetitionTimes(host,rows,mode='total'){
   for(const card of root.querySelectorAll('[data-competition-entry]')){
    const person=results.get(card.dataset.competitionEntry),time=card.querySelector('.competition-time');
    if(!person||!time)continue;
+   if(person.radioSeconds>0){
+    const radio=card.querySelector('[data-radio-seconds]'),text=podiumTime(person.radioSeconds);
+    if(radio&&radio.textContent!==text)radio.textContent=text;
+   }
    const seconds=score(person,mode),full=rankingTime(seconds),value=card.classList.contains('competition-card')?podiumTime(seconds):full,number=time.querySelector('[data-competition-score]')||time;
    time.dataset.rankUiSeconds=String(seconds);if(number.textContent!==value)number.textContent=value;
    if(time.getAttribute('aria-label')!==full){time.setAttribute('aria-label',full);time.title=full;}

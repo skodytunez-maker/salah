@@ -54,7 +54,7 @@ async function connect(info,track,container,blocked,disconnected){
 }
 
 import {requestPicker} from './radio-features.js';
-export function mountStudio(panel,{catalog,station,staff,id,allowed,request=send,transport=connect}){
+export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,request=send,transport=connect}){
  const doc=panel.ownerDocument,win=doc.defaultView,secret=win.crypto.randomUUID();
  const root=doc.createElement('section');root.className='rb-studio';
  const tr=k=>teamText(teamMessage('studio'+k));
@@ -70,7 +70,15 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,request=send
  };
  summary.replaceChildren(symbol('M21 11.5a9 8.5 0 0 1-12.5 7.83L3 21l1.5-5A9 8.5 0 1 1 21 11.5ZM8 10h8m-8 4h5'),heading,count);
  const audience=el('div','','rb-audience'),audienceLabel=el('span'),total=el('bdi');
- audience.hidden=true;
+ let lastCount=null,countAt=0,studioCountAt=0;
+ function setAudience(value){
+  if(Number.isSafeInteger(value)&&value>=0){
+   lastCount=value;countAt=Date.now();
+  }
+  audienceLabel.textContent=tr('Audience');
+  total.textContent=lastCount!==null&&Date.now()-countAt<30000?String(lastCount):'…';
+ }
+ setAudience(listeners);
  audience.append(symbol('M3 16v-4a9 9 0 0 1 18 0v4M3 14h4v7H5a2 2 0 0 1-2-2ZM21 14h-4v7h2a2 2 0 0 0 2-2Z'),audienceLabel,total);
  const header=panel.querySelector('.rb-head');
  const restricted=el('details'),list=el('div');
@@ -219,9 +227,7 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,request=send
  function draw(){
   if(!current||dead)return;
   const s=current;
-  audience.hidden=!Number.isSafeInteger(s.listeners)||s.listeners<0;
-  audienceLabel.textContent=tr('Audience');
-  total.textContent=audience.hidden?'':String(s.listeners);
+  setAudience();
   const next=JSON.stringify([s.room,s.media,s.host,s.mine,s.queue,s.speaker,!!session,!!mic,locked,busy,doc.documentElement.lang]);
   if(signature!==next){
    signature=next;voice.replaceChildren();queue.replaceChildren();
@@ -277,6 +283,9 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,request=send
    if(current&&!s.room)station.queueIdent(id);
   }
   lastOk=Date.now();
+  if(Number.isSafeInteger(s.listeners)&&s.listeners>=0){
+   studioCountAt=lastOk;setAudience(s.listeners);
+  }
   if(current?.room!==s.room){silent=false;if(attached)disconnect(true);}
   if(mic&&!s.host&&s.mine?.phase!=='onair')disconnect(true);
   if(current?.caller!==s.caller)session?.update(s.caller);
@@ -322,6 +331,7 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,request=send
  }
  form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(body)void act(staff?'announce':'post',{body});};
  async function sync(){
+  if(!dead)setAudience();
   if(!valid()){
    if(session||mic||asked||attached)leave(false);
    // A live listener can keep hearing the stream in Programme or Quiz.
@@ -339,7 +349,7 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,request=send
    if(task.signal.aborted||!valid())return;
    apply(state);lastPulse=0;
    if(state.room&&!silent&&!session&&station.listening())void act('listen');
-  }catch{audience.hidden=true;if(!dead&&!busy)note.textContent=tr('Error');}
+  }catch{if(!dead&&!busy)note.textContent=tr('Error');}
   finally{win.clearTimeout(timeout);if(task===poll)poll=null;}
  }
  chat.ontoggle=()=>{if(chat.open)feed.scrollTop=feed.scrollHeight;};
@@ -355,7 +365,10 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,request=send
   audience.remove();leave(false);root.remove();
  }
  void sync();
- return {setParked(value){
+ return {updateAudience(n){
+  // The desk/chat refreshes more often than the public programme.
+  if(!dead&&(!studioCountAt||Date.now()-studioCountAt>=8000))setAudience(n);
+ },setParked(value){
   if(dead||value===parked)return;
   parked=value;
   if(parked){poll?.abort();leave(false);}

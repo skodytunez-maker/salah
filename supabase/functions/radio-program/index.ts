@@ -1,5 +1,5 @@
 import postgres from 'npm:postgres@3.4.9';
-import {createProgramHandler} from './core.mjs';
+import {createProgramHandler,withAudience} from './core.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{max:2,prepare:false,idle_timeout:15,connect_timeout:6});
 const gate=async(authorization:string,origin:string)=>{
  const response=await fetch('https://kbltwszfvphgbxdbczsb.supabase.co/functions/v1/staff-cabinet',{
@@ -15,7 +15,7 @@ import {notificationService} from './notifications.mjs';
 async function programme(action:string,id:string|null,plan:Record<string,unknown>|null){
  // Bind the serialized plan as text. A jsonb parameter would encode it again.
  const [row]=await sql`select salah_radio_private.programme(${action},${id}::uuid,${plan?JSON.stringify(plan):null}::text::jsonb) as result`;
- return row.result;
+ return action==='headline'||action==='state'?withAudience(sql,row.result):row.result;
 }
 const {alerts,dispatch}=notificationService(sql,webpush);
 const notify=(id:string)=>{

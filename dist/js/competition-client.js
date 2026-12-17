@@ -6,6 +6,7 @@ import{listeningDayKey,listeningPeriodTotals}from './reciter-popularity-core.js'
 import{safeListener}from './reciter-ranking-core.js';
 import{createCompetitionFastProgress,wholeCompetitionSnapshot}from './competition-fast-progress.js';
 const endpoint=OWNER_PROJECT_URL+'/functions/v1/reciter-competition',allowed=new Set(RECITERS.filter(r=>!r.variantOf).map(r=>r.id));
+const scoreSource=id=>id==='@radio'||allowed.has(id);
 const boards=new Map(),favoriteBoards=new Map(),boardRequests=new Map(),aggregateTotals=new Map(),rowRevisions=new Map(),thinRosters=new Map(),liveControllers=new Set();let readEpoch=0,liveReadPending=null;
 export function cachedCompetition(period='all',{mode='total'}={}){const entry=(mode==='favorite'?favoriteBoards:boards).get(listeningDayKey(Date.now())+':'+period);return entry&&Date.now()-entry.at<10000?entry.rows.slice():null;}
 export function competitionListeningTotal(period='all'){return aggregateTotals.get(listeningDayKey(Date.now())+':'+period)?.seconds??null;}
@@ -24,7 +25,7 @@ export function localCompetitionTotals(period='all'){
  const source=snapshot();if(source!==localSnapshotRef){localSnapshotRef=source;localSnapshotOwner=account().userId;}
  if(localSnapshotOwner!==account().userId)return {};
  const totals=listeningPeriodTotals(source,period);
- return Object.fromEntries(Object.entries(totals).filter(([id,n])=>allowed.has(id)&&Number.isFinite(n)&&n>=0));
+ return Object.fromEntries(Object.entries(totals).filter(([id,n])=>scoreSource(id)&&Number.isFinite(n)&&n>=0));
 }
 export const competitionAvatar=id=>endpoint+'?avatar='+encodeURIComponent(id);
 const announce=()=>window.dispatchEvent(new Event('salah:competition-updated'));
@@ -221,7 +222,7 @@ export async function syncCompetitionNow(force=false,{recovery=false}={}){
  if(!user||!enabled()||navigator.onLine===false||inflight||Date.now()<retryAt)return;
  const task=(async()=>{try{
   if(!own||Date.now()-lastOwn>60000)await refreshCompetitionOwn();fastProgress?.refresh();if(user!==account().userId||!own?.enabled||own.mode==='hidden')return;
-  const source=snapshot(),onlyAllowed=rows=>Object.fromEntries(Object.entries(rows||{}).filter(([id,n])=>allowed.has(id)&&Number.isFinite(n)&&n>=0));
+  const source=snapshot(),onlyAllowed=rows=>Object.fromEntries(Object.entries(rows||{}).filter(([id,n])=>scoreSource(id)&&Number.isFinite(n)&&n>=0));
   const packet=wholeCompetitionSnapshot({totals:onlyAllowed(source.totals),days:Object.fromEntries(Object.entries(source.days||{}).map(([day,rows])=>[day,onlyAllowed(rows)]))});
   if(!packet)return;
   const {totals,days}=packet;

@@ -17,13 +17,21 @@ doc.body.innerHTML='<dialog id="modal"><div id="modal-content"></div></dialog>';
 const{showAppRelease,hasSeenAnnouncement}=await import('../dist/js/pwa-updates.js');
 const{setInterfaceLanguage,t}=await import('../dist/js/i18n.js');
 localStorage.setItem('salah:update-announcement-seen-v2',String(APP_ANNOUNCEMENT.version));localStorage.setItem('salah:update-last-seen-v1','515');localStorage.setItem('salah:settings','{"school":0}');const before=[...Array(localStorage.length)].map((_,i)=>[localStorage.key(i),localStorage.getItem(localStorage.key(i))]).sort();
+function assertLastAnnouncement(){
+ if(APP_ANNOUNCEMENT.version===627){
+  assert.deepEqual([...dialog.querySelectorAll('[data-news-topic]')].map(x=>x.dataset.newsTopic),['radio','together','close','khutbah','ajr']);
+ }else{
+  const artwork=[583,600].includes(APP_ANNOUNCEMENT.version)?'[data-story-news]':'[data-theme-news]';
+  assert.equal(dialog.querySelectorAll(artwork).length,1,'Keep the most recent substantive announcement');
+ }
+}
 if(APP_CHANGES.length){
 showAppRelease();assert.equal(dialog.querySelectorAll('.release-feature').length,APP_CHANGES.length);assert.equal(dialog.querySelector('[data-theme-news]'),null,'Manual What’s new must show current notes,not the523tour');assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_VERSION)));assert.equal(hasSeenAnnouncement(),true);
 const first=dialog.querySelector('.release-feature'),picture=first.querySelector('img');for(const code of ['en','az','tg','uz','kk','de','ar','ru']){setInterfaceLanguage(code);assert.equal(first.querySelector('img'),picture);for(const leaf of dialog.querySelectorAll('[data-i18n]'))assert.equal(leaf.textContent,t(leaf.getAttribute('data-i18n')),'Current release leaves translate without pinning future notes to a past feature');}
 
-}else{showAppRelease();assert.equal(dialog.querySelectorAll([583,600].includes(APP_ANNOUNCEMENT.version)?'[data-story-news]':'[data-theme-news]').length,1,'Quiet release manual news retains the last substantive announcement');assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));assert.equal(hasSeenAnnouncement(),true);}
+}else{showAppRelease();assertLastAnnouncement();assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));assert.equal(hasSeenAnnouncement(),true);}
 dialog.querySelector('[data-close]').click();assert.equal(localStorage.getItem('salah:update-announcement-seen-v2'),String(APP_ANNOUNCEMENT.version),'Closing current notes preserves the old receipt instead of advancing it to a maintenance version');assert.equal(localStorage.getItem('salah:update-last-seen-v1'),'515');assert.equal(localStorage.getItem('salah:settings'),'{"school":0}');
-showAppRelease(APP_ANNOUNCEMENT);if(APP_ANNOUNCEMENT.version===627){assert.deepEqual([...dialog.querySelectorAll('[data-news-topic]')].map(x=>x.dataset.newsTopic),['radio','together','close','khutbah','ajr']);}else assert.equal(dialog.querySelectorAll([583,600].includes(APP_ANNOUNCEMENT.version)?'[data-story-news]':'[data-theme-news]').length,1,'The explicit historical feature announcement still has its own artwork and receipt');assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));dialog.querySelector('[data-close]').click();
+showAppRelease(APP_ANNOUNCEMENT);assertLastAnnouncement();assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));dialog.querySelector('[data-close]').click();
 localStorage.removeItem('salah:update-announcement-seen-v2');localStorage.removeItem('salah:update-last-seen-v1');showAppRelease(APP_ANNOUNCEMENT,{available:true});dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),false,'An available,not installed,release cannot be acknowledged');showAppRelease(APP_ANNOUNCEMENT);dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),true);
 if(APP_ANNOUNCEMENT.version===600){
  localStorage.setItem('salah:update-announcement-seen-v2','583');

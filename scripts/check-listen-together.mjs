@@ -39,6 +39,27 @@ await assert.rejects(run(0,'status'),/permission denied/);
 await db.exec('set role authenticated');
 await assert.rejects(db.exec('select * from salah_together_private.days'),/permission denied/);
 await assert.rejects(run(4,'start',{source:'quran'}),/sign in/);
+// Three people share one device. The device's own player supplies the host time.
+for(const source of ['quran','radio']){
+ const totals=async()=>{const values=[];for(const i of [0,1,2])values.push((await run(i,'status')).total);return values;};
+ const before=await totals();
+ const {room:{id:room}}=await run(0,'start',{source});
+ for(const i of [1,2])assert.equal((await run(i,'join',{room})).room.count,i+1);
+ let elapsed=0;
+ for(const seconds of [5,4,6,45]){
+  await age(seconds+1);
+  elapsed+=seconds*1000;
+  await run(0,'pulse',{room,ms:elapsed});
+  await run(0,'pulse',{room,ms:elapsed}); // lost acknowledgment, same value twice
+  const credited=(await totals()).map((value,i)=>value-before[i]);
+  assert.deepEqual(credited,[0,elapsed,elapsed]);
+  assert.equal(credited.reduce((a,b)=>a+b,elapsed),3*elapsed);
+ }
+ await age(20);await run(0,'pulse',{room,ms:elapsed,paused:true});
+ await run(0,'leave',{room,ms:elapsed});
+ assert.deepEqual((await totals()).map((value,i)=>value-before[i]),[0,60000,60000]);
+ console.log('PASS: 3 listeners',source,'9s -> 27s, 60s -> 180s including host, retries and pause add zero.');
+}
 for(const source of ['quran','radio']){
  const prev=(await run(1,'status')).total;
  const {room:{id:room}}=await run(0,'start',{source,save:true});

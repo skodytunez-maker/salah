@@ -92,17 +92,32 @@ function finish(el=player){
  el.currentTime=el.duration;el.onended();
 }
 const restoreTracks=list=>list.map(t=>({...t,kind:'quran',src:'sample',title:'Ан-Нас',artist:'Мишари'}));
-function mount(staff,send=request,opening=null){
+function mount(staff,send=request,opening=null,restore=restoreTracks){
  time=0;
  root.innerHTML='<div class="radio-pages"></div>';
  const station=mountRadioStation(root,{initial:staff?restoreTracks([item]):[],host:{voice:()=>'warm',stop(){}},allowed:()=>true,readClock:()=>({}),createAudio:audio,listener:!staff,now:()=>time});
- const broadcast=mountBroadcast(root,{opening,studioFactory:()=>null,station,staff,allowed:()=>true,restoreTracks,request:async b=>{
+ const broadcast=mountBroadcast(root,{opening,studioFactory:()=>null,station,staff,allowed:()=>true,restoreTracks:restore,request:async b=>{
   if(b.action==='start')starts++;
   const result=await send(b);
   // Keep the database fixture and the synthetic player clock in lockstep.
   return send===request&&result.live?{...result,now:result.live.startedAt+time}:result;
  }});
  return ()=>{broadcast.dispose();station.dispose();};
+}
+{
+ let reads=0;
+ const close=mount(false,async b=>{
+  assert.equal(b.action,'state');reads++;
+  return {now:12000,live:{id:'retry',startedAt:1000,endsAt:300000,vocals:[],tracks:[item]}};
+ },null,rows=>reads===1?[]:restoreTracks(rows));
+ await flush();
+ const retry=find('[data-rb-retry]');
+ assert.equal(retry.hidden,false);
+ assert.doesNotMatch(find('[data-heading]').textContent,/Открываем/);
+ retry.click();retry.click();await flush();
+ assert.equal(reads,2);assert.equal(retry.hidden,true);
+ assert.equal(find('[data-rb-status]').textContent,'');
+ assert.ok(find('.rs-broadcast.on-air'));close();
 }
 let firstReads=0;
 const readFirst=async b=>{firstReads++;assert.equal(b.action,'state');return {now:12000,live:{id:'public',startedAt:1000,endsAt:300000,vocals:[],tracks:[item]}};};
@@ -200,6 +215,22 @@ assert.equal(heard.length,beforeRevision+1);
 win.dispatchEvent(new win.Event('online'));await flush();
 assert.equal(heard.length,beforeRevision+1,'Identical polls must not reload the player');
 dispose();
+{
+ const home=doc.createElement('div');root.append(home);
+ home.innerHTML='<a class="home-radio-beacon"></a>';
+ let info={now:900000,live:{id:'all-day',startedAt:1,endsAt:1000000,listeners:3}};
+ const closeHome=watchRadioHome(home,async body=>{assert.deepEqual(body,{action:'headline'});return info;});
+ await flush();
+ const number=()=>home.querySelector('.radio-audience-count')?.lastElementChild.textContent;
+ assert.equal(number(),'3','Show the audience long after the launch announcement expires');
+ assert.equal(doc.querySelector('.rs-announcement'),null);
+ const tick=async()=>{doc.dispatchEvent(new win.Event('visibilitychange'));await flush();};
+ info.live.listeners=0;await tick();assert.equal(number(),'0');
+ delete info.live.listeners;await tick();assert.equal(number(),undefined);
+ info.live.listeners=14;await tick();assert.equal(number(),'14');
+ info.live=null;await tick();assert.equal(number(),undefined);
+ closeHome();home.remove();
+}
 const unwatch=watchRadioHome(root,request);await flush();
 assert.equal(doc.querySelector('.rs-announcement').getAttribute('href'),'#radio?listen=1');unwatch();
 const stop=watchRadioHome(root,request);await flush();

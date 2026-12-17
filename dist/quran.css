@@ -479,6 +479,8 @@ body.mushaf-reading .mushaf-print-line{border-bottom:0}body.mushaf-reading .mush
 .competition-reciter-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .competition-reciter-track::-webkit-scrollbar{display:none}
 .competition-reciter-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:3px 2px 0;scroll-snap-align:start}
+.competition-radio-time{display:block;color:var(--gold,#d8be88);font-size:10px;font-variant-numeric:tabular-nums;line-height:1.45;text-align:center}
+.competition-radio-time bdi{white-space:nowrap}
 .competition-reciter-time{display:block;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums;min-height:1.5em}
 .competition-reciter-pager{min-height:22px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px}
 .competition-reciter-pager button{display:grid;place-items:center;min-width:18px;min-height:22px;border:0;padding:0;background:transparent;color:inherit;cursor:pointer}

@@ -104,6 +104,16 @@ const totals=[
  {...people[0],seconds:2400,totalSeconds:4800,reciters:[{reciter:'ar.alafasy',seconds:2400},{reciter:'ar.yasseraldossaricontinuous',seconds:1800},{reciter:'ar.badralturki',seconds:600}]},
  {...people[1],seconds:2340,totalSeconds:3200,reciters:[{reciter:'ar.alafasy',seconds:2340},{reciter:'ar.yasseraldossaricontinuous',seconds:860}]}
 ];
+const radioPeople=totals.map(p=>({...p,radioSeconds:60,totalSeconds:p.totalSeconds+60}));
+clockHost.innerHTML=api.competitionMarkup(radioPeople,{ownId:totals[0].id},'total');
+assert.equal(clockHost.querySelectorAll('[data-radio-seconds]').length,1);
+assert.equal(clockHost.querySelector('[data-radio-seconds]').textContent,'0:01:00');
+assert.equal(clockHost.querySelectorAll('[data-reciter-slide]').length,5);
+api.updateCompetitionTimes(clockHost,radioPeople.map(p=>({...p,radioSeconds:61,totalSeconds:p.totalSeconds+1})));
+assert.equal(clockHost.querySelector('[data-radio-seconds]').textContent,'0:01:01');
+assert.equal(clockHost.querySelector('[data-competition-reciter-time]').textContent,'0:40:00');
+assert.equal(clockHost.querySelector('[data-competition-score]').textContent,'1:21:01');
+assert.doesNotMatch(api.competitionMarkup(radioPeople,{},'total'),/data-radio-seconds/);
 const chosen=new Map();let toggled=0;
 clockHost.innerHTML=api.competitionMarkup(totals,{},'total');api.bindCompetitionView(clockHost,{},'total',chosen,()=>toggled++);
 const cards=clockHost.querySelectorAll('.competition-card'),firstTrack=cards[0].querySelector('.competition-reciter-track');

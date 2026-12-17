@@ -13,6 +13,20 @@ function build(start,zone,cursor){
  if(cached?.key!==key)cached={key,plan:continuousDay(start,zone,cursor)};
  return cached.plan;
 }
+// Same show and 30 s presence window as the studio. Reading never registers a listener.
+export async function withAudience(sql,state){
+ const id=state.live?.id;
+ if(!id)return state;
+ try{
+  const [{listeners}]=await sql`select count(*)::int as listeners from salah_radio_private.audience
+   where show_id=${id}::uuid and seen>now()-interval '30 seconds'`;
+  return {...state,live:{...state.live,listeners}};
+ }catch{
+  // A missing count must not block playback or be mistaken for an empty audience.
+  return state;
+ }
+}
+
 async function resolveDay(state,programme){
  for(let attempt=0;attempt<3;attempt++){
   const live=state.live;

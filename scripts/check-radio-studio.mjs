@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {execute,validate,access} from '../supabase/functions/radio-studio/studio.mjs';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
+import {withAudience} from '../supabase/functions/radio-program/core.mjs';
 import {mountStudio} from '../dist/js/radio-studio.js';
 import {setInterfaceLanguage} from '../dist/js/i18n.js';
 const db=new PGlite(),uuid=()=>crypto.randomUUID();
@@ -26,7 +27,13 @@ assert.equal((await run('view',a)).state.listeners,0);
 assert.equal((await run('view',a,{audible:true})).state.listeners,1);
 assert.equal((await run('view',a,{audible:true})).state.listeners,1);
 assert.equal((await run('desk',host)).state.listeners,1);
+const headline=()=>withAudience(sql(db),{live:{id}});
+assert.deepEqual(await headline(),{live:{id,listeners:1}});
+assert.deepEqual(await withAudience(sql(db),{live:{id:b}}),{live:{id:b,listeners:0}});
+assert.deepEqual(await withAudience(async()=>{throw Error('offline');},{live:{id}}),{live:{id}});
+assert.deepEqual(await withAudience(null,{live:null}),{live:null});
 assert.equal((await run('view',b,{audible:true})).state.listeners,2);
+assert.equal((await headline()).live.listeners,2);
 assert.equal((await run('view',b,{audible:false})).state.listeners,1);
 assert.equal((await run('desk',host,{audible:true})).state.listeners,2);
 assert.deepEqual(await run('pulse',a,{audible:false}),{ok:true});
@@ -35,6 +42,7 @@ assert.ok(!validate({action:'pulse',id,secret:a}));
 assert.deepEqual(await run('pulse',b,{audible:true}),{ok:true});
 assert.equal((await run('view',a)).state.listeners,2);
 await db.exec("update salah_radio_private.audience set seen=now()-interval '31 seconds'");
+assert.equal((await headline()).live.listeners,0);
 assert.equal((await run('view',a)).state.listeners,0);
 assert.equal((await db.query('select * from salah_radio_private.audience')).rows.length,0);
 for(const k of ['ident','mic','desk','decline','accept','ban','hour','day','remove','chat','restore','close','announce'])assert.equal(access(k),'staff');
@@ -175,6 +183,18 @@ listener.dispose();
 assert.equal(doc.querySelector('.rb-audience'),null);
 let hidden=false, fail=false;const actions=[];
 Object.defineProperty(doc,'hidden',{get:()=>hidden,configurable:true});
+const fallback=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,listeners:3,
+ station:{audible:()=>false,listening:()=>false},request:async()=>{throw Error('offline');}});
+await sleep();
+assert.equal(doc.querySelector('.rb-audience bdi').textContent,'3');
+fallback.updateAudience(0);
+assert.equal(doc.querySelector('.rb-audience bdi').textContent,'0');
+const nowBefore=Date.now;
+try{
+ Date.now=()=>nowBefore()+31000;
+ await refresh();assert.equal(doc.querySelector('.rb-audience bdi').textContent,'…');
+}finally{Date.now=nowBefore;}
+fallback.dispose();
 const background=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,
  station:{audible:()=>hearing,listening:()=>false},
  request:async body=>{actions.push(body.action);if(fail)throw Error('offline');const result=await run(body.action,body.secret,body);return result.state||result;}});
@@ -195,7 +215,8 @@ assert.equal((await run('view',other)).state.listeners,0);
 hidden=true;hearing=true;await refresh();await sleep();
 assert.equal((await run('view',other)).state.listeners,1);
 hidden=false;fail=true;await refresh();
-assert.ok(doc.querySelector('.rb-audience').hidden);
+assert.equal(doc.querySelector('.rb-audience').hidden,false);
+assert.equal(doc.querySelector('.rb-audience bdi').textContent,'0','Keep the last confirmed value during a brief outage');
 fail=false;await refresh();assert.equal(doc.querySelector('.rb-audience bdi').textContent,'1');
 background.dispose();await sleep();
 assert.equal((await run('view',other)).state.listeners,0);

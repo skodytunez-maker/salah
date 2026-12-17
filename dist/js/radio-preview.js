@@ -1,7 +1,7 @@
 import{mountBroadcast,watchRadioHome,prepareRadioState}from './radio-broadcast.js';
 import{mountRadioStation}from './radio-station.js';
 import{mountRadioHost}from './radio-host.js';
-import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths}from './radio-candidates.js';
+import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths,scheduledRadioUrl}from './radio-candidates.js';
 import{verifiedTeamPreviewId,teamPreviewVerified as ownerVerified,teamPreviewRadioHint,teamPreviewUnavailable,verifyTeamPreviewAccess as verifyOwner,onTeamPreviewChange as onOwnerChange}from './team-preview-access.js';
 import{loadIndex,audioUrl}from './quran-data.js';
 import{reciterInfo,reciterHasSurah,reciterIsAvailable}from './quran-reciters.js';
@@ -64,7 +64,12 @@ function radioReadings(catalog,tracks){
 function restoreRadioTracks(catalog,rows){
  return radioReadings(catalog,restoreProgramme(rows).flatMap(({surah,reciter,duration})=>{
   let info;try{info=reciterInfo(reciter);}catch{return [];}
-  if(info?.id!==reciter||!catalog.surahs[surah-1]||!reciterIsAvailable(reciter)||!reciterHasSurah(reciter,surah))return [];
+  if(info?.id!==reciter||!catalog.surahs[surah-1])return [];
+  if(!reciterIsAvailable(reciter)){
+   const url=scheduledRadioUrl(reciter,surah,duration);
+   return url?[{surah,reciter,duration,url,urls:[url],verseSeconds:undefined}]:[];
+  }
+  if(!reciterHasSurah(reciter,surah))return [];
   const {verses}=reciterRecording(catalog,surah);
   const urls=(info.format==='verse'?verses:verses.slice(0,1)).map(v=>audioUrl(v.number,reciter,surah));
   const verseSeconds=urls.length>1?radioVerseLengths(reciter,surah,duration):undefined;
@@ -153,24 +158,41 @@ export async function showRadioListener(host,{readClock,allowed,allowBackground=
  const dispose=()=>{if(!live)return;live=false;opening?.cancel();broadcast?.dispose();station?.dispose();speaker?.dispose();root?.remove();};
  activeDispose=dispose;
  if(!valid())return dispose;
- host.innerHTML='<section class="radio-preview radio-listener"><a class="radio-back" href="#home">'+teamLeaf('backHome')+'</a><h1>'+teamLeaf('radioTitle')+'</h1><div class="radio-pages"><a class="rq-entry" href="#radio?quiz=live">'+teamLeaf('quiz')+' →</a><p role="status">'+teamLeaf('opening')+'</p></div></section>';
+ const loading=()=>'<a class="rq-entry" href="#radio?quiz=live">'+teamLeaf('quiz')+' →</a><p role="status">'+teamLeaf('opening')+'</p>';
+ host.innerHTML='<section class="radio-preview radio-listener"><a class="radio-back" href="#home">'+teamLeaf('backHome')+'</a><h1>'+teamLeaf('radioTitle')+'</h1><div class="radio-pages">'+loading()+'</div></section>';
  root=host.querySelector('.radio-listener');
  translateUi(root);
- try{
-  if(!host.ownerDocument.hidden)opening=prepareRadioState(host.ownerDocument.defaultView);
-  const catalog=await load();
-  if(!valid()||!root.isConnected){opening?.cancel();return dispose;}
-  root.querySelector('.radio-pages p').remove();
-  speaker=mountRadioHost(root,{allowed:valid,readState:()=>({tab:'air'})});
-  station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,listener:true,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
-  broadcast=connectBroadcast(station,root,catalog,false,valid,opening,null,()=>readClock()?.zone);
-  opening=null;
-  attachPlayback(dispose,{host,root,station,broadcast,staff:false,allowBackground,canReturn:allowed});
-  translateUi(root);
- }catch{
-  opening?.cancel();
-  if(valid())root.querySelector('.radio-pages').innerHTML='<p role="status">'+teamLeaf('openFailed')+'</p>';
+ const pages=root.querySelector('.radio-pages');
+ async function connect(){
+  if(!valid()||!root.isConnected)return;
+  try{
+   if(!host.ownerDocument.hidden)opening=prepareRadioState(host.ownerDocument.defaultView);
+   const catalog=await load();
+   if(!valid()||!root.isConnected){opening?.cancel();return;}
+   pages.querySelector('p').remove();
+   speaker=mountRadioHost(root,{allowed:valid,readState:()=>({tab:'air'})});
+   station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,listener:true,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
+   broadcast=connectBroadcast(station,root,catalog,false,valid,opening,null,()=>readClock()?.zone);
+   opening=null;
+   attachPlayback(dispose,{host,root,station,broadcast,staff:false,allowBackground,canReturn:allowed});
+   translateUi(root);
+  }catch{
+   opening?.cancel();opening=null;
+   if(!valid()||!root.isConnected)return;
+   broadcast?.dispose();station?.dispose();speaker?.dispose();
+   broadcast=station=speaker=null;
+   pages.innerHTML='<p role="status">'+teamLeaf('openFailed')+'</p><button type="button" class="button secondary" data-retry-radio-index>'+teamLeaf('rbRetry')+'</button>';
+   const retry=pages.querySelector('[data-retry-radio-index]');
+   retry.onclick=()=>{
+    if(!valid()||!retry.isConnected||retry.disabled)return;
+    retry.disabled=true;
+    pages.innerHTML=loading();translateUi(pages);
+    void connect();
+   };
+   translateUi(pages);
+  }
  }
+ await connect();
  return dispose;
 }
 export const studioIsPlaying=()=>activeDispose?.isStudioPlaying?.()===true;

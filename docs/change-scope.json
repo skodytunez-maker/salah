@@ -1,173 +1,181 @@
 {
   "schema": 1,
-  "version": 627,
-  "baseCommit": "ad8be7fc57f6ab8964ff684456d062bd42c472bf",
-  "note": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts.",
-  "previousReleaseSource": "export const APP_VERSION=626;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 628,
+  "baseCommit": "fb8c9db46c9d4e95bab9aa7b40a3928a1ff71552",
+  "note": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display.",
+  "previousReleaseSource": "export const APP_VERSION=627;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/listen-together.css",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/css/message-emojis.css",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/css/quran-awards.css",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/index.html",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/css/radio-preview.css",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n/release/ar.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/competition-client.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n/release/az.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/competition-page.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n/release/de.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/competition-view.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n/release/en.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/message-emojis.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n/release/kk.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/radio-broadcast.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n/release/ru.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/radio-candidates.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n/release/tg.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/radio-preview.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n/release/uz.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/radio-studio.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/reciter-popularity.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/sky-feature-policy.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/js/weather-surface.js",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/js/listen-together.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/js/pwa-updates.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/js/release-illustrations.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/js/release-reactions.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/owner.html",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
-    },
-    {
-      "path": "dist/share.html",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "dist/quran.css",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
       "path": "dist/sw.js",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "scripts/check-listen-together-api.mjs",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "scripts/check-account-referrals.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-competition-fast-progress.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-competition-responsive.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-guest-competition.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-interface-shell.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
       "path": "scripts/check-listen-together.mjs",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "scripts/check-release-illustrations.mjs",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "scripts/check-listener-presence-sql.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "scripts/check-release-reactions.mjs",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "scripts/check-live-sky-opt-in.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-message-emojis.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-owner-sky-access.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-public-sky-policy.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-radio-broadcast.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-radio-continuous.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-radio-listening-meter.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-radio-preview.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-radio-studio.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
+    },
+    {
+      "path": "scripts/check-reciter-competition.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "supabase/config.toml",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "scripts/check-winter-yard.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "supabase/functions/listen-together/core.mjs",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "supabase/functions/radio-program/core.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "supabase/functions/release-reactions/core.mjs",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "supabase/functions/radio-program/index.ts",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "supabase/functions/release-reactions/index.ts",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "supabase/functions/reciter-competition/guest-board.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "supabase/migrations/20261217101500_together_contacts.sql",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "supabase/functions/reciter-competition/index.ts",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "supabase/migrations/20261217102500_release_reactions.sql",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "supabase/functions/reciter-competition/progress-db.mjs",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     },
     {
-      "path": "supabase/migrations/20261217123000_together_wakeup.sql",
-      "reason": "SALAH 627. Close contacts and invitations with mutual consent during group listening. Per-recipient controls, private wake-up hints for invitations and joins with polling fallback. In-app release news for Radio, Listen together, Close contacts, Friday sermons and Ajr, with private per-card reactions and aggregate counts."
+      "path": "supabase/migrations/20261217173000_radio_progress.sql",
+      "reason": "SALAH 628. Restore the complete radio schedule for listeners, show the live audience including continuous shows and credit eligible radio time without adding reciter portraits. Offer Live Sky as an opt-in to everyone, refine snow on Tyumen and Omsk wallpapers and use native emoji in message composition and display."
     }
   ],
   "generated": [
@@ -1627,7 +1635,7 @@
     },
     {
       "path": "dist/css/quran-awards.css",
-      "sha": "31f492553a7b02178fc73cf737bd83541238643b"
+      "sha": "adac411be64eeb904da138c8444fcd3dfd75e9c0"
     },
     {
       "path": "dist/css/radio-preview.css",
@@ -2735,7 +2743,7 @@
     },
     {
       "path": "dist/index.html",
-      "sha": "b5ea8e6eb3c97040f985b6defea8e8d3b5816854"
+      "sha": "6a35c3ccec82b5f6f5e803d1095c2ada6fba1446"
     },
     {
       "path": "dist/iphone.css",
@@ -2863,7 +2871,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "68b9b242043c8fc3766e6f289b0a5202fd74d83c"
+      "sha": "045a171233bac8ef4ea5b0aa64b8ad80c63a3c71"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3183,35 +3191,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "146c1d0e56b0cd316953dd3ff1fd93fb802620a6"
+      "sha": "295242d8a52ca6c1bb22cb42df8b579762a17e04"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "c8e12477c55af80f717e964f6be215e0987b6ae2"
+      "sha": "e7a459cc8e5557086889493089d3705558932c8c"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "403d1ec544f9e799d0e3b1945b7f65eac72a30ff"
+      "sha": "7d19d612bb22d475770b4eff3746ffd214f881ec"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "37c5af465d3caa5c3c42f0ff1ec072978a7cdfca"
+      "sha": "181a39748b9fd92a227dc3d7bc3e4e523e3fdd51"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "436ecdda30e30c70fda406ee0339932f5be422c0"
+      "sha": "256a37da706eca8860cfa625040ecf735c5594fc"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "af8cb8b75d65ee7b4fe9606ded123bf605015096"
+      "sha": "283cab83e381eb6982d5fad4b3415b4ea06c59f5"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "334b6b2aa522170946d285b99424d8fe1b8ee390"
+      "sha": "37afd513a9ccb80e92f37f0c4012587074656208"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "923fdea091c7d8c93af3f448a1bd8fb41f59b11b"
+      "sha": "855e88a310568fd388ba5f6662c80163a79d1a88"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -3971,19 +3979,19 @@
     },
     {
       "path": "dist/js/i18n/release/ar.js",
-      "sha": "352801b43c3f5a169301be258e6047e470322de1"
+      "sha": "8879e0dcb018d914d8b7123868d3576fa787e7e5"
     },
     {
       "path": "dist/js/i18n/release/az.js",
-      "sha": "c3ef7f36d8ef9f3c0400d24bfa99f98ec5a9e988"
+      "sha": "89f4ef650417eb2cf6a2a7d835bd092d204229ba"
     },
     {
       "path": "dist/js/i18n/release/de.js",
-      "sha": "11f3f2f580766319c1c7129a74566639dae3dec5"
+      "sha": "bfbc0e3e3a30f5cf8f47d7080713e87fa8346320"
     },
     {
       "path": "dist/js/i18n/release/en.js",
-      "sha": "baed4df034e33c734411112e3a543a90ed037055"
+      "sha": "0757916025046d226b56e3bfbc7ed1b550a6f05a"
     },
     {
       "path": "dist/js/i18n/release/index.js",
@@ -3991,19 +3999,19 @@
     },
     {
       "path": "dist/js/i18n/release/kk.js",
-      "sha": "2f5d8b8e026819bd99e3b660a958fe187f11b162"
+      "sha": "0b1375604e818d135ff2d5814441fed2efe830b2"
     },
     {
       "path": "dist/js/i18n/release/ru.js",
-      "sha": "5cb068f6161f6fd30d5ce6189d5d2e1071376f84"
+      "sha": "81ccc3822b6824a0e0941b10191d6f83e01f7453"
     },
     {
       "path": "dist/js/i18n/release/tg.js",
-      "sha": "c19b1e0b4cb272ddfed67da939602388018cc3a2"
+      "sha": "0738a33cefb247b82de84d5785ce6ff2547ebe73"
     },
     {
       "path": "dist/js/i18n/release/uz.js",
-      "sha": "d5aa3e6a307d2010fd9053a580b115a263da9d8b"
+      "sha": "4b95d2376760a029b4d49aa31362505eb8828790"
     },
     {
       "path": "dist/js/i18n/ru.js",
@@ -4627,7 +4635,7 @@
     },
     {
       "path": "dist/js/pwa-updates.js",
-      "sha": "d4b549134b3a32415f14b7fa1ff0305a36c41742"
+      "sha": "9bd5fe2db5ddab1f63bcbe7a2ec3a1e06bd45ef7"
     },
     {
       "path": "dist/js/qibla-access.js",
@@ -4971,7 +4979,7 @@
     },
     {
       "path": "dist/js/release-illustrations.js",
-      "sha": "217e198cf3dbf131518345efc3615803967cf00c"
+      "sha": "3be69b97a52ccd2a967654c58b213d2ffbc0999e"
     },
     {
       "path": "dist/js/reminder-before.js",
@@ -5387,7 +5395,7 @@
     },
     {
       "path": "dist/owner.html",
-      "sha": "17cd098f797d496ad113468fc12c79f4f512f78b"
+      "sha": "85b1b3866c9b4545dfce5a5b33029f7df24f8ad7"
     },
     {
       "path": "dist/privacy.html",
@@ -5419,7 +5427,7 @@
     },
     {
       "path": "dist/share.html",
-      "sha": "4ce6827801c05e4e7947e57e9ba24d8a10040e52"
+      "sha": "1b1b976bcea99d9b2126a78241b3cf2cf99fb075"
     },
     {
       "path": "dist/soft-depth.css",
@@ -5431,7 +5439,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "8b5b0ec7d402e25fb67c85d44d0b7046411d5389"
+      "sha": "10ff5a5b7e97befbf1fef6bd1afa266f87d35c08"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6003,7 +6011,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "2b718cb6de28739130810adbed9b90d672742a80"
+      "sha": "11de04b6ed4b3f80b0edc3d4d6fd9cf573fe8fef"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6547,7 +6555,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "899ddf36059aa336cf58cd2ab05bda4b776f4974"
+      "sha": "0cd60e7ba41e483c2115708cdccb4c6cdbc6f38e"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7999,11 +8007,11 @@
     },
     {
       "path": "scripts/check-release-illustrations.mjs",
-      "sha": "b0823e30a653a7e10cec83b2ed3ed9d97879169f"
+      "sha": "b30f5c1afbb456edfde7f4cdfc7c1b57f2069afd"
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "sha": "fb2fac7cd9b6141ab5fc972e1e79a23b74c29554"
+      "sha": "e1f8ec2460f7397b3a18368adf1f4923ab22e274"
     },
     {
       "path": "scripts/check-rights-register.mjs",
@@ -8407,7 +8415,7 @@
     },
     {
       "path": "supabase/config.toml",
-      "sha": "7aadb406f3bf929a4de551867e37e7d1b9ac9ff7"
+      "sha": "3ec66f0810f65721b1c86d4ee2ea733eb4c87221"
     },
     {
       "path": "supabase/error-summary-schema.sql",
@@ -9655,11 +9663,11 @@
     },
     {
       "path": "dist/css/listen-together.css",
-      "sha": "821de53c5515846695d8e688612bb406556b706b"
+      "sha": "6d2e99766138643c433a5d22cd385c3a2b7929fb"
     },
     {
       "path": "dist/js/listen-together.js",
-      "sha": "d84c0659191b18a1147e0940c6a5097be7a30532"
+      "sha": "d42c495cc15964e6bea6dda56fc07f55cd57a445"
     },
     {
       "path": "dist/js/listening-week.js",
@@ -9691,7 +9699,7 @@
     },
     {
       "path": "scripts/check-listen-together.mjs",
-      "sha": "ac6e7f9d0ef4f7927332dadb207beb73ac87c726"
+      "sha": "78bef4151a31b3612ed0b36db8e037136c1df5c7"
     },
     {
       "path": "scripts/check-precipitation.mjs",
@@ -9723,7 +9731,7 @@
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
-      "sha": "a4fdae98d20dd0b905fb303069ea841d413b241c"
+      "sha": "abda3ebcb45c0ef4aa34adb567913958d9ba5a13"
     },
     {
       "path": "supabase/functions/haramain-khutbah/core.mjs",
@@ -9735,11 +9743,39 @@
     },
     {
       "path": "supabase/functions/listen-together/core.mjs",
-      "sha": "807448c60f0938808142440327c80ed6f81d6f2c"
+      "sha": "a2612d0b8cd22678d23575ae2546875aa585dbd2"
     },
     {
       "path": "supabase/functions/listen-together/index.ts",
       "sha": "55b536c2ad1614b1691e604670197fa63ee30890"
+    },
+    {
+      "path": "dist/js/release-reactions.js",
+      "sha": "77bca50130a054a68e51e268699b0a1eff94b657"
+    },
+    {
+      "path": "scripts/check-release-reactions.mjs",
+      "sha": "9fc7bac3dfd998a91d6ae0ab395d2092cb900740"
+    },
+    {
+      "path": "supabase/functions/release-reactions/core.mjs",
+      "sha": "4e90d701566212fd0e4da8cd4e29357abd1c75d8"
+    },
+    {
+      "path": "supabase/functions/release-reactions/index.ts",
+      "sha": "56a99641f7ed5c899dfee02ba517bdbf3b8eba78"
+    },
+    {
+      "path": "supabase/migrations/20261217101500_together_contacts.sql",
+      "sha": "1aa8dfe87236b4fd81e6608c5f8b28ecb12f17ac"
+    },
+    {
+      "path": "supabase/migrations/20261217102500_release_reactions.sql",
+      "sha": "7577f62e2290ad9f104b5f63ac5eb71af810649f"
+    },
+    {
+      "path": "supabase/migrations/20261217123000_together_wakeup.sql",
+      "sha": "cdb18af4866b7b3772bb2c9791963cfb19ec2f8f"
     }
   ]
 }

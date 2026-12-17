@@ -6,14 +6,14 @@ import{reciterIsAvailable,visibleReciters}from '../dist/js/quran-reciters.js';
 import*as teamUi from '../dist/js/team-ui.js';
 import{subscribeLanguage,translateUi}from '../dist/js/i18n.js';
 import{uiLeaf,setUiMessage}from '../dist/js/ui.js';
-import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths}from '../dist/js/radio-candidates.js';
+import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths,scheduledRadioUrl}from '../dist/js/radio-candidates.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {selectRadioProgram,shuffleRadio,measureRadioCandidates,probeRadioDuration} from '../dist/js/radio-program-core.js';
 import {radioQuizQuestions,initialRadioQuiz,stepRadioQuiz} from '../dist/js/radio-quiz-core.js';
-import {RECITERS,reciterInfo,reciterHasSurah} from '../dist/js/quran-reciters.js';
+import {RECITERS,reciterInfo,reciterHasSurah,configureReciterRollout} from '../dist/js/quran-reciters.js';
 import {audioUrl,loadIndex} from '../dist/js/quran-data.js';
 import {reciterRecording} from '../dist/js/quran-reciter-recording.js';
 const index=JSON.parse(await fs.readFile(new URL('../dist/data/quran-index.json',import.meta.url),'utf8'));
@@ -48,9 +48,27 @@ const context=vm.createContext({prepareRadioState:()=>{preloads++;return null;},
  loadIndex:async()=>{loads++;return index;},audioUrl,reciterInfo,reciterHasSurah,reciterRecording,
  quranPlayback:{start:async()=>{played++;}},reciterImageUrl:p=>'./'+p,
  esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
- RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths,shuffleRadio,selectRadioProgram,measureRadioCandidates,probeRadioDuration,radioQuizQuestions,initialRadioQuiz,stepRadioQuiz,
+ RADIO_VOICES,radioCandidateBatch,measureRadioTrack,continuousDay,planRadioDay,radioOrder,radioDayNumber,radioVerseLengths,scheduledRadioUrl,shuffleRadio,selectRadioProgram,measureRadioCandidates,probeRadioDuration,radioQuizQuestions,initialRadioQuiz,stepRadioQuiz,
  setInterval:fn=>{timers.add(fn);return fn;},clearInterval:fn=>timers.delete(fn)});
 vm.runInContext(source.replace(/^import[^\n]*\n/gm,'').replace(/export /g,''),context);
+// Public playback must preserve every slot even while the library is rolling out.
+{
+ const at=Date.parse('2026-12-17T17:24:00Z');
+ configureReciterRollout({now:()=>at});
+ const plan=continuousDay(at,'Asia/Yekaterinburg',{at,sequence:0,mixed:true,curated:true});
+ const staged=plan.tracks.find(t=>!reciterIsAvailable(t.reciter));
+ assert.ok(staged);
+ const restored=context.restoreRadioTracks(index,plan.tracks);
+ assert.deepEqual(JSON.parse(JSON.stringify(restored.map(({reciter,surah,duration})=>({reciter,surah,duration})))),plan.tracks.map(({reciter,surah,duration})=>({reciter,surah,duration})));
+ assert.equal(reciterIsAvailable(staged.reciter),false);
+ assert.throws(()=>audioUrl(1,staged.reciter,staged.surah));
+ assert.equal(context.restoreRadioTracks(index,[{...staged,duration:staged.duration+1}]).length,0);
+ assert.equal(context.restoreRadioTracks(index,[{...staged,reciter:'not-a-reader'}]).length,0);
+ configureReciterRollout({isOwner:()=>true,now:()=>at});
+ const studio=context.restoreRadioTracks(index,plan.tracks);
+ assert.deepEqual(restored.map(t=>t.src),studio.map(t=>t.src));
+ configureReciterRollout({firstPublicAt:0});
+}
 const oldStarter=JSON.parse(source.match(/const starter=(\[.*\]);/)[1]).map(([surah,_,duration])=>({surah,duration,reciter:surah%2?'ar.mahermuaiqlycontinuous':'ar.alafasycontinuous'}));
 assert.equal(context.restoreProgramme(oldStarter).find(t=>t.surah===95).duration,75.233);
 oldStarter[0].duration=130;
@@ -331,6 +349,59 @@ context.stopRadioPreview();
   }
   await Promise.resolve();
   assert.ok(element.paused);assert.equal(host.textContent,'home');assert.equal(intervals.size,0);
+ }
+ // Listener on a build where the library is still rolling out to ordinary accounts.
+ {
+  const {radioTimeline}=await import('../dist/js/radio-rotation.js');
+  const start=Date.parse('2026-12-17T17:24:00Z'),zone='Asia/Yekaterinburg';
+  open=true;owner=false;now=start;win.localStorage.clear();win.sessionStorage.clear();
+  configureReciterRollout({now:()=>now});
+  const first=continuousDay(start,zone,{at:start,sequence:0,curated:true,mixed:true});
+  const next=continuousDay(start,zone,first.next);
+  const position=(plan,origin)=>{
+   const locate=radioTimeline(plan.tracks,plan.until-origin);
+   for(let ms=0;ms<plan.until-origin;){
+    const point=locate(ms/1000);
+    if(point.key==='stream'&&!reciterIsAvailable(plan.tracks[point.index].reciter)){
+     const item=plan.tracks[point.index];
+     return {at:origin+point.from+4000,url:scheduledRadioUrl(item.reciter,item.surah,item.duration)};
+    }
+    ms=point.until;
+   }
+   throw Error('Fixture must include a scheduled pre-release recording');
+  };
+  const slot=position(first,start),tomorrow=position(next,first.until);
+  story={id:'rolling',continuous:true,originAt:start,startedAt:start,zone,dayUntil:first.until,
+   endsAt:first.until+300000,nextCursor:first.next,vocals:[],hours:24,tracks:first.tracks};
+  now=slot.at;
+  const opts={...options,readClock:()=>({times:{},zone,format:String}),load:async()=>index};
+  const before=plays.length;
+  let loads=0;
+  const retryOptions={...opts,load:async()=>{if(++loads===1)throw Error('catalog unavailable');return index;}};
+  const disposeAfterRetry=await context.showRadioListener(host,retryOptions);
+  const retry=host.querySelector('[data-retry-radio-index]');
+  assert.ok(retry,'A failed catalogue load must offer a new attempt on this page');
+  retry.click();retry.click();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(loads,2);assert.equal(plays.length,before);
+  assert.ok(host.querySelector('.rs-broadcast.on-air'));
+  disposeAfterRetry();
+  assert.equal(intervals.size,0);
+  await context.showRadioListener(host,opts);await Promise.resolve();
+  assert.equal(plays.length,before);
+  assert.ok(host.querySelector('.rs-broadcast.on-air'));
+  host.querySelector('[data-track=stream]').click();
+  assert.equal(element.src,slot.url);atPosition(4);
+  const original=element;
+  open=false;context.stopRadioPreview({keepLive:true});host.textContent='home';
+  open=true;await context.showRadioListener(host,opts);await Promise.resolve();
+  assert.equal(element,original);assert.equal(plays.length,before+1);
+  now=tomorrow.at;element.currentTime=element.duration;element.onended();
+  assert.equal(element.src,tomorrow.url);atPosition(4);
+  context.stopRadioPreview();
+  assert.equal(intervals.size,0);
+  configureReciterRollout({firstPublicAt:0});
+  console.log('PASS: public radio opening, scheduled source + offset, retained player and next-day rollover.');
  }
  context.mountRadioStation=origStation;context.mountBroadcast=origBroadcast;
  win.setInterval=nativeSet;win.clearInterval=nativeClear;
