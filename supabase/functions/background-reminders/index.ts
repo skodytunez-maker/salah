@@ -52,12 +52,14 @@ const QURAN_MORNING_COPY=Object.freeze({
  ]
 });
 function reminderTitle(event,language){
- return event?.kind==='quran-morning'?QURAN_MORNING_COPY[notificationLanguage(language)][0]:'SALAH';
+ if(event?.kind==='quran-evening'&&notificationLanguage(language)==='ru')return 'Вечер с Кораном';
+ return ['quran-morning','quran-evening'].includes(event?.kind)?QURAN_MORNING_COPY[notificationLanguage(language)][0]:'SALAH';
 }
 function reminderNotificationText(event,language='ru'){
  const code=notificationLanguage(language),copy=NOTIFICATION_COPY[code];
  if(!event||typeof event!=='object')return '';
- if(event.kind==='quran-morning')return QURAN_MORNING_COPY[code][1];
+ if(event.kind==='quran-evening'&&code==='ru')return 'Послушайте Коран хотя бы минуту, чтобы сохранить ударную серию.';
+ if(['quran-morning','quran-evening'].includes(event.kind))return QURAN_MORNING_COPY[code][1];
  if(code==='ru'&&typeof event.message==='string'&&event.message)return event.message;
  let template,parameters={};
  if(event.kind==='prayer'&&Object.hasOwn(copy.prayers,event.key)){
@@ -241,7 +243,7 @@ const PRAYER_GENITIVE = {Fajr:'Фаджра',Dhuhr:'Зухра',Asr:'Асра',M
 const DAY = 86400000;
 
 const reminderDefaults = {
-  enabled:false, quranMorning:true, voice:'mansour', browserNotifications:false,
+  enabled:false, quranMorning:true, quranEvening:false, voice:'mansour', browserNotifications:false,
   prayers:Object.fromEntries(PRAYER_KEYS.map(key=>[key,{atTime:true,beforeMinutes:0,adhan:false}])),
   adhkar:{morning:{enabled:false,mode:'prayer',time:'07:00'},evening:{enabled:false,mode:'prayer',time:'18:00'}},
   jumuah:{enabled:false,time:'10:00'},
@@ -263,7 +265,7 @@ function normalizeReminders(value){
     const mode=row.mode==='prayer'?'prayer':row.mode==='time'||validLocalTime(row.time)?'time':'prayer';
     return [key,{enabled:row.enabled===true,mode,time:validLocalTime(row.time)?row.time:reminderDefaults.adhkar[key].time}];
   }));
-  return {enabled:saved.enabled===true,quranMorning:saved.quranMorning!==false,voice:saved.voice==='mishary'?'mishary':'mansour',browserNotifications:saved.browserNotifications===true,prayers,adhkar,jumuah:{enabled:saved.jumuah?.enabled===true,time:'10:00'},tahajjud:{enabled:saved.tahajjud?.enabled===true},dhikr:normalizeDhikrReminder(saved.dhikr)};
+  return {enabled:saved.enabled===true,quranMorning:saved.quranMorning!==false,quranEvening:saved.quranEvening===true,voice:saved.voice==='mishary'?'mishary':'mansour',browserNotifications:saved.browserNotifications===true,prayers,adhkar,jumuah:{enabled:saved.jumuah?.enabled===true,time:'10:00'},tahajjud:{enabled:saved.tahajjud?.enabled===true},dhikr:normalizeDhikrReminder(saved.dhikr)};
 }
 
 function shiftDay(day,amount){
@@ -338,6 +340,10 @@ function buildReminderEvents(value,context){
     if(settings.quranMorning&&context.quranMorning===true&&context.heardDay!==day){
       const at=localTimestamp(day,'09:00',context.timeZone);
       if(Number.isFinite(at))events.push({id:'quran-morning-'+day,day,kind:'quran-morning',key:'quran',phase:'at',at,adhan:false});
+    }
+    if(settings.quranEvening&&context.quranMorning===true&&context.heardDay!==day){
+      const at=localTimestamp(day,'20:00',context.timeZone);
+      if(Number.isFinite(at))events.push({id:'quran-evening-'+day,day,kind:'quran-evening',key:'quran',phase:'at',at,adhan:false});
     }
     // The city's calendar day determines Friday; prayer data is not required.
     if(settings.jumuah.enabled&&new Date(day+'T12:00:00Z').getUTCDay()===5){
@@ -790,7 +796,7 @@ async function scheduleRows(p,now,{cache,fetcher=fetch}){
  }
  return rows;
 }
-function notification(event,now){return {title:reminderTitle(event,event.language),body:reminderNotificationText(event,event.language),language:notificationLanguage(event.language),tag:'salah-push-'+event.hash,url:event.kind==='quran-morning'?'#quran?view=reciters':event.kind==='classroom'?'#lesson?class='+event.lessonId:event.kind==='competition'?'#quran?view=reciters&filter=salah-top&period='+event.period:event.kind==='staff'?'#staff?room='+event.thread:event.kind==='support'?'#support?thread='+event.thread:event.kind==='setup-invite'?'#settings':['adhkar','dhikr'].includes(event.kind)?'#adhkar':'#home',kind:event.kind,...(event.kind==='classroom'?{user:event.user,lessonId:event.lessonId}:{}),...(event.kind==='staff'?{user:event.user,room:event.thread,messageId:event.messageId}:{}),at:event.at,expiresAt:event.kind==='classroom'?Math.min(event.startsAt,event.at+15*60000):event.kind==='competition'?event.at+3600000:['support','staff'].includes(event.kind)?event.at+86400000:event.kind==='setup-invite'?Math.min(now+3600000,SETUP_INVITE.until):event.kind==='dhikr'?Math.min(event.at+120000,localTimestamp(event.day,'22:00',event.timeZone)):event.at+120000,...(event.kind==='dhikr'?{kind:'dhikr',timeZone:event.timeZone}:{})};}
+function notification(event,now){return {title:reminderTitle(event,event.language),body:reminderNotificationText(event,event.language),language:notificationLanguage(event.language),tag:'salah-push-'+event.hash,url:['quran-morning','quran-evening'].includes(event.kind)?'#quran?view=reciters':event.kind==='classroom'?'#lesson?class='+event.lessonId:event.kind==='competition'?'#quran?view=reciters&filter=salah-top&period='+event.period:event.kind==='staff'?'#staff?room='+event.thread:event.kind==='support'?'#support?thread='+event.thread:event.kind==='setup-invite'?'#settings':['adhkar','dhikr'].includes(event.kind)?'#adhkar':'#home',kind:event.kind,...(event.kind==='classroom'?{user:event.user,lessonId:event.lessonId}:{}),...(event.kind==='staff'?{user:event.user,room:event.thread,messageId:event.messageId}:{}),at:event.at,expiresAt:event.kind==='classroom'?Math.min(event.startsAt,event.at+15*60000):event.kind==='competition'?event.at+3600000:['support','staff'].includes(event.kind)?event.at+86400000:event.kind==='setup-invite'?Math.min(now+3600000,SETUP_INVITE.until):event.kind==='dhikr'?Math.min(event.at+120000,localTimestamp(event.day,'22:00',event.timeZone)):event.at+120000,...(event.kind==='dhikr'?{kind:'dhikr',timeZone:event.timeZone}:{})};}
 function needsPrayerTimings(p){return p.reminders.enabled&&(PRAYER_KEYS.some(key=>p.reminders.prayers[key].atTime||p.reminders.prayers[key].beforeMinutes>0)||Object.values(p.reminders.adhkar).some(row=>row.enabled&&row.mode==='prayer')||p.reminders.tahajjud.enabled);}
 function createPushHandler({db,webpush,fetcher=fetch,clock=Date.now,firebaseSender=null,firebaseReturnSender=null,firebaseUpdateSender=null}){
  async function sendUpdate501(device,event){
@@ -864,7 +870,7 @@ function createPushHandler({db,webpush,fetcher=fetch,clock=Date.now,firebaseSend
         const previous=await db.lastDhikrSent(device.id);
         if(previous&&(cityDay(previous,latest.city.timezone)===event.day||clock()-previous<22*3600000))continue;
        }
-       if(event.kind==='quran-morning'){
+       if(['quran-morning','quran-evening'].includes(event.kind)){
         // A lookup failure must never delay another category or send a stale nudge.
         try{
          if(await db.heardQuranToday(device.id,event.day))continue;
@@ -873,7 +879,7 @@ function createPushHandler({db,webpush,fetcher=fetch,clock=Date.now,firebaseSend
             JSON.stringify(preferences(fresh.preferences))!==signature||clock()-event.at>=90000)continue;
         }catch{console.warn('morning_check_unavailable');continue;}
        }
-       const hash=event.kind==='quran-morning'?event.id:(event.kind==='dhikr'?'dhikr-':'')+await digest(JSON.stringify([event.day,event.kind,event.key,event.phase,event.at]));if(!await db.claim(device.id,hash,event.at,clock()))continue;
+       const hash=['quran-morning','quran-evening'].includes(event.kind)?event.id:(event.kind==='dhikr'?'dhikr-':'')+await digest(JSON.stringify([event.day,event.kind,event.key,event.phase,event.at]));if(!await db.claim(device.id,hash,event.at,clock()))continue;
        const result=await send(device,{...event,hash,message:reminderNotificationText(event,p.language),language:p.language});await db.complete(device.id,hash,result);if(result==='sent')delivered++;
        if(result==='expired')break;
       }

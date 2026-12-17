@@ -8,7 +8,7 @@ const PRAYER_GENITIVE = {Fajr:'Фаджра',Dhuhr:'Зухра',Asr:'Асра',M
 const DAY = 86400000;
 
 export const reminderDefaults = {
-  enabled:false, quranMorning:true, voice:'mansour', browserNotifications:false,
+  enabled:false, quranMorning:true, quranEvening:false, voice:'mansour', browserNotifications:false,
   prayers:Object.fromEntries(PRAYER_KEYS.map(key=>[key,{atTime:true,beforeMinutes:0,adhan:false}])),
   adhkar:{morning:{enabled:false,mode:'prayer',time:'07:00'},evening:{enabled:false,mode:'prayer',time:'18:00'}},
   jumuah:{enabled:false,time:'10:00'},
@@ -30,7 +30,7 @@ export function normalizeReminders(value){
     const mode=row.mode==='prayer'?'prayer':row.mode==='time'||validLocalTime(row.time)?'time':'prayer';
     return [key,{enabled:row.enabled===true,mode,time:validLocalTime(row.time)?row.time:reminderDefaults.adhkar[key].time}];
   }));
-  return {enabled:saved.enabled===true,quranMorning:saved.quranMorning!==false,voice:saved.voice==='mishary'?'mishary':'mansour',browserNotifications:saved.browserNotifications===true,prayers,adhkar,jumuah:{enabled:saved.jumuah?.enabled===true,time:'10:00'},tahajjud:{enabled:saved.tahajjud?.enabled===true},dhikr:normalizeDhikrReminder(saved.dhikr)};
+  return {enabled:saved.enabled===true,quranMorning:saved.quranMorning!==false,quranEvening:saved.quranEvening===true,voice:saved.voice==='mishary'?'mishary':'mansour',browserNotifications:saved.browserNotifications===true,prayers,adhkar,jumuah:{enabled:saved.jumuah?.enabled===true,time:'10:00'},tahajjud:{enabled:saved.tahajjud?.enabled===true},dhikr:normalizeDhikrReminder(saved.dhikr)};
 }
 
 export function shiftDay(day,amount){
@@ -105,6 +105,10 @@ export function buildReminderEvents(value,context){
     if(settings.quranMorning&&context.quranMorning===true&&context.heardDay!==day){
       const at=localTimestamp(day,'09:00',context.timeZone);
       if(Number.isFinite(at))events.push({id:'quran-morning-'+day,day,kind:'quran-morning',key:'quran',phase:'at',at,adhan:false});
+    }
+    if(settings.quranEvening&&context.quranMorning===true&&context.heardDay!==day){
+      const at=localTimestamp(day,'20:00',context.timeZone);
+      if(Number.isFinite(at))events.push({id:'quran-evening-'+day,day,kind:'quran-evening',key:'quran',phase:'at',at,adhan:false});
     }
     // The city's calendar day determines Friday; prayer data is not required.
     if(settings.jumuah.enabled&&new Date(day+'T12:00:00Z').getUTCDay()===5){

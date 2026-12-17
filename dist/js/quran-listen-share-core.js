@@ -10,4 +10,5 @@ export function parseListeningShare(hash){
 }
 export function listeningTime(seconds){const n=Math.floor(Math.max(0,seconds)),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return(h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(s).padStart(2,'0');}
 
-export function parseListeningQr(value){try{const u=new URL(value);if(u.origin!=='https://skodytunez-maker.github.io'||u.pathname!=='/salah/'||u.search||u.username||u.password)return null;const position=parseListeningShare(u.hash);return position?{position,hash:u.hash}:null}catch{return null}}
+export function togetherCode(hash){return /^#quran\?invite=([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.exec(hash)?.[1]||'';}
+export function parseListeningQr(value){try{const u=new URL(value);if(u.origin!=='https://skodytunez-maker.github.io'||u.pathname!=='/salah/'||u.search||u.username||u.password)return null;if(togetherCode(u.hash))return {hash:u.hash};const position=parseListeningShare(u.hash);return position?{position,hash:u.hash}:null}catch{return null}}

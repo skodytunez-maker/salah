@@ -58,7 +58,7 @@ final class SalahReminderStore {
             if (adhan && (!"prayer".equals(event.optString("kind")) || SalahAdhanPolicy.asset(key, voice) == null)) throw new IllegalArgumentException("Invalid azan event");
             if (at <= now) { skippedExpired++; continue; }
             JSONObject saved = new JSONObject(); saved.put("id", id); saved.put("at", at); saved.put("message", message);
-            if ("quran-morning".equals(event.optString("kind"))) saved.put("title", event.optString("title", "SALAH"));
+            if ("quran-morning".equals(event.optString("kind")) || "quran-evening".equals(event.optString("kind"))) saved.put("title", event.optString("title", "SALAH"));
             saved.put("adhan", adhan); saved.put("key", key); saved.put("voice", voice); saved.put("kind", event.optString("kind")); next.put(saved);
         }
         JSONArray previous = read(context); String generation = UUID.randomUUID().toString();

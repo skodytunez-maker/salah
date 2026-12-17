@@ -72,7 +72,7 @@ function restoreRadioTracks(catalog,rows){
  }));
 }
 function connectBroadcast(station,root,catalog,staff,allowed,opening,prepareDay,stationZone){
- return mountBroadcast(root,{station,staff,allowed,opening,prepareDay,stationZone,advanceDay:continuousDay,restoreTracks:rows=>restoreRadioTracks(catalog,rows)});
+ return mountBroadcast(root,{catalog,station,staff,allowed,opening,prepareDay,stationZone,advanceDay:continuousDay,restoreTracks:rows=>restoreRadioTracks(catalog,rows)});
 }
 function pausePersonalReading(){
  if(['playing','loading'].includes(quranPlayback.state?.status))quranPlayback.pause();
@@ -163,7 +163,7 @@ export async function showRadioListener(host,{readClock,allowed,allowBackground=
   root.querySelector('.radio-pages p').remove();
   speaker=mountRadioHost(root,{allowed:valid,readState:()=>({tab:'air'})});
   station=mountRadioStation(root,{readClock,host:speaker,allowed:valid,listener:true,onListen:pausePersonalReading,onIdle:()=>idleRadio(dispose)});
-  broadcast=connectBroadcast(station,root,catalog,false,valid,opening);
+  broadcast=connectBroadcast(station,root,catalog,false,valid,opening,null,()=>readClock()?.zone);
   opening=null;
   attachPlayback(dispose,{host,root,station,broadcast,staff:false,allowBackground,canReturn:allowed});
   translateUi(root);

@@ -31,7 +31,8 @@ export function packRadioDay(tracks){
  const voices=[...new Set(tracks.map(t=>t.reciter))];
  return {voices,slots:tracks.map(t=>[voices.indexOf(t.reciter),t.surah,Math.round(t.duration*1000)])};
 }
-export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepareDay,stationZone,advanceDay,request=send,studioFactory=mountStudio,opening=null}){
+import {radioFeatures} from './radio-features.js';
+export function mountBroadcast(root,{catalog,station,staff,allowed,restoreTracks,prepareDay,stationZone,advanceDay,request=send,studioFactory=mountStudio,opening=null}){
  const doc=root.ownerDocument,win=doc.defaultView;
  const panel=doc.createElement('section'),items=station.vocals();
  const draft=staff&&read(win,draftKey);
@@ -71,6 +72,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
   plan.before(status);
   stationPanel.append(footer);
  }else root.append(footer);
+ const removeExtras=catalog&&radioFeatures(footer,catalog,station,stationZone,staff);
  let parked=false,studio=null,live=null,closed=false,pending=false,controller,expiry,deadline=0,known=false,startError=null;
  const valid=()=>!closed&&allowed();
  const snapshot=()=>({hours:duration,vocals:[...selected]});
@@ -166,7 +168,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
     return;
    }
    station.setBroadcast(next&&{...next,tracks,elapsed,...(next.continuous?{roll}:{})},monitor,!!revised);
-   if(next&&changedShow)studio=studioFactory(panel,{station,staff,id:next.id,allowed:valid});
+   if(next&&changedShow)studio=studioFactory(panel,{catalog,station,staff,id:next.id,allowed:valid});
   }else if(next)station.syncBroadcast?.(next.id,elapsed,roundTrip,next.hours);
   // An updated deadline for the same show must not restart audio.
   live=next;
@@ -287,7 +289,7 @@ export function mountBroadcast(root,{station,staff,allowed,restoreTracks,prepare
   studio?.setParked?.(value);
   if(!parked){draw();check();}
  },dispose(){
-  closed=true;opening?.cancel();studio?.dispose();controller?.abort();alertTask?.abort();win.clearInterval(clock);win.clearInterval(timer);win.clearTimeout(expiry);
+  closed=true;removeExtras?.();opening?.cancel();studio?.dispose();controller?.abort();alertTask?.abort();win.clearInterval(clock);win.clearInterval(timer);win.clearTimeout(expiry);
   doc.removeEventListener('visibilitychange',check);win.removeEventListener('online',check);footer.remove();
   if(player){
    const credit=get('.rs-credit');

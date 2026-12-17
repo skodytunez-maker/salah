@@ -48,12 +48,14 @@ const QURAN_MORNING_COPY=Object.freeze({
  ]
 });
 export function reminderTitle(event,language){
- return event?.kind==='quran-morning'?QURAN_MORNING_COPY[notificationLanguage(language)][0]:'SALAH';
+ if(event?.kind==='quran-evening'&&notificationLanguage(language)==='ru')return 'Вечер с Кораном';
+ return ['quran-morning','quran-evening'].includes(event?.kind)?QURAN_MORNING_COPY[notificationLanguage(language)][0]:'SALAH';
 }
 export function reminderNotificationText(event,language='ru'){
  const code=notificationLanguage(language),copy=NOTIFICATION_COPY[code];
  if(!event||typeof event!=='object')return '';
- if(event.kind==='quran-morning')return QURAN_MORNING_COPY[code][1];
+ if(event.kind==='quran-evening'&&code==='ru')return 'Послушайте Коран хотя бы минуту, чтобы сохранить ударную серию.';
+ if(['quran-morning','quran-evening'].includes(event.kind))return QURAN_MORNING_COPY[code][1];
  if(code==='ru'&&typeof event.message==='string'&&event.message)return event.message;
  let template,parameters={};
  if(event.kind==='prayer'&&Object.hasOwn(copy.prayers,event.key)){

@@ -1,241 +1,397 @@
 {
   "schema": 1,
-  "version": 623,
-  "baseCommit": "0a9a3e87eff6993243ef1e57a8420ef9ddae743a",
-  "note": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock.",
-  "previousReleaseSource": "export const APP_VERSION=622;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 624,
+  "baseCommit": "38493eddde2c3b88c6e8682fdc3b2d09d46a82da",
+  "note": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground.",
+  "previousReleaseSource": "export const APP_VERSION=623;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/assets/radio-host/clear-station-continue.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/clear-station-dua.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/clear-station-daily.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/clear-station-salawat.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/clear-station-kindness.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-13-28.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/clear-station-onair.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-14-7.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/clear-station-peace.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-16-128.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/clear-station-reading.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-17-53.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/clear-station-thanks.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-2-152.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/clear-station-together.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-2-153.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/clear-station-welcome.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-20-8.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-continue.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-29-69.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-daily.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-3-139.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-kindness.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-51-55.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-onair.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-55-60.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-peace.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-59-24.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-reading.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-93-11.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-thanks.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/verse-94-5.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-together.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/warm-station-dua.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/assets/radio-host/warm-station-welcome.mp3",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/assets/radio-host/warm-station-salawat.mp3",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/js/app.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/css/daily-listening.css",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/js/i18n/notifications/ar.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/css/listen-together.css",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "dist/js/i18n/notifications/az.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/i18n/notifications/de.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/i18n/notifications/en.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/i18n/notifications/kk.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/i18n/notifications/ru.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/i18n/notifications/tg.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/i18n/notifications/uz.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/native-background-reminders.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/native-reminder-navigation.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/native-reminder-plan.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/notification-language.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/push-reminders.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/reminder-events.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/js/reminders.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "dist/sw.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "mobile/native/android/SalahReminderReceiver.java",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "mobile/native/android/SalahReminderStore.java",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "scripts/check-morning-worker.mjs",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "scripts/check-native-reminder-plan.mjs",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "scripts/check-push.mjs",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "supabase/functions/background-reminders/core.mjs",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "supabase/functions/background-reminders/index.ts",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
-    },
-    {
-      "path": "supabase/functions/background-reminders/runtime.txt",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/index.html",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "docs/work-queue.md",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/js/app-start.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
-      "path": "docs/change-scope.json",
-      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+      "path": "dist/js/app.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/i18n/notifications/ar.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/i18n/notifications/az.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/i18n/notifications/de.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/i18n/notifications/en.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/i18n/notifications/kk.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/i18n/notifications/ru.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/i18n/notifications/tg.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/i18n/notifications/uz.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Compile the localized switch label for the 09:00 Quran reminder."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/listen-together.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/listening-week.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/native-reminder-navigation.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/notification-language.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/precipitation.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/push-reminders.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/quran-listen-share-core.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/quran-minute.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/quran-player-bar.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/quran-reciter-library.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/quran.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/radio-broadcast.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/radio-candidates.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/radio-features.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/radio-listening.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/radio-preview.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/radio-station.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/radio-studio.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/reciter-popularity.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/reciter-ranking-page.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/reminder-events.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/reminders.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/series-celebration.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/weather-data.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/weather-surface.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/js/weather.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/owner.html",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/share.html",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/sw.js",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "dist/weather.css",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "docs/change-scope.json",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
       "path": "docs/media-rights-register.json",
-      "reason": "Register the source and Git hashes of the 18 generated Radio SALAH voice recordings."
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "docs/work-queue.md",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "mobile/native/android/SalahReminderStore.java",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "mobile/scripts/sync-web.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-bootstrap-storage.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-daily-listening.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-home-weather-continuity.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-listen-together.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-listening-credit-client.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-listening-persistence.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-live-sky-opt-in.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-owner-sky-access.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-precipitation.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-quran-library-language.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-quran-reading-progress.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-radio-timeline.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-reciter-minute-queue.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-reciter-popularity.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-ruqyah-listening.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-scene-load.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "scripts/check-weather-data.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "supabase/functions/background-reminders/core.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "supabase/functions/background-reminders/index.ts",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "supabase/functions/radio-program/core.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "supabase/functions/radio-program/day.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
+      "path": "supabase/migrations/20261217080000_listen_together.sql",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     }
   ],
   "generated": [
@@ -2931,7 +3087,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "dc7ee18f16d2a4ee5c60c8f41184aae2a3cfba92"
+      "sha": "8004078a2e9f8388dd959458fbf561f737a187fb"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2951,7 +3107,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "3db2d8dba33aac17b3bb72990416b5fc3db7772b"
+      "sha": "5dfa929a0f3cf6aa473dc47338ae2bac2fd9d2c4"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3251,35 +3407,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "aec2febb3a9fe52125ebeeb9770cc5df1444b860"
+      "sha": "ec9864e2a7069926858576661c2da7003ed54353"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "ce624eb314898a2cc18a125823dcab7b21f63782"
+      "sha": "0c5247f51b3a57dadf590a3f62d26c318efac665"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "936a5655334ef41900bea650ba4c45308ef74dbf"
+      "sha": "4b48bbc318d51acf8f736c1441217c9a88b6d915"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "92100040ecb17cca1d7f05a6fbb96941cb9c857f"
+      "sha": "a687e3ab7b266b198991dfea79ffcbcaffcb1f58"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "1a54b10d5921f777c06250ab9ebeaba4165d13e5"
+      "sha": "8da8abf4e50899b2ab6343a716968df8e996bfae"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "596ff53f01ac2e547758f84be65d3665e4d5fdf5"
+      "sha": "b8bb6365050ddd933aedffa40ba9d463288a78cb"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "d7c4c97a3d3407767419fbcee0548c52103d649c"
+      "sha": "0f7610919b785ac469503b91969acacdf4695def"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "3880e416ab56579b02afc7fbebba6983533fa279"
+      "sha": "d18db2dac4ee9c39fa83e0f0e7cc77b20d352e30"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -3671,19 +3827,19 @@
     },
     {
       "path": "dist/js/i18n/notifications/ar.js",
-      "sha": "d230e9be94eb70ec265aad626290d348e2273a50"
+      "sha": "bc07a46afe93e4efe140dbe6344324ae6f69dd5d"
     },
     {
       "path": "dist/js/i18n/notifications/az.js",
-      "sha": "727d3f13f2bb27c10831e20b5e068539db491ac8"
+      "sha": "f8eb685da87779ac427e07b138b5cabc6122b92d"
     },
     {
       "path": "dist/js/i18n/notifications/de.js",
-      "sha": "fd0bb0771a850815231f4d16c5adf520544a88e8"
+      "sha": "d6d1931dbef3e52f4dde08fda267c40f180d4170"
     },
     {
       "path": "dist/js/i18n/notifications/en.js",
-      "sha": "bd8cb0a43446197d53cb2690751794c7b843150e"
+      "sha": "b5e94367c17d21bb474bb4bc97fd24cee000fd1f"
     },
     {
       "path": "dist/js/i18n/notifications/index.js",
@@ -3691,19 +3847,19 @@
     },
     {
       "path": "dist/js/i18n/notifications/kk.js",
-      "sha": "aadb17819248574cdca5c83397ec7756309680c9"
+      "sha": "2ee4e682668cc08e9eb42a152a613e23934db9a6"
     },
     {
       "path": "dist/js/i18n/notifications/ru.js",
-      "sha": "aa1555634761bdf1d22c464ae39252e20df5bde1"
+      "sha": "744abc12203b779fd9718ae0758be01cfe9e4ce5"
     },
     {
       "path": "dist/js/i18n/notifications/tg.js",
-      "sha": "31ef97f9cbb0a9f8d6400942e2385ea4255198f8"
+      "sha": "5c45cafa2375f5abdbdb77cbc5ab35f7b5fcf952"
     },
     {
       "path": "dist/js/i18n/notifications/uz.js",
-      "sha": "4114c19d35efdcbb0f74eba43897f15cbe11eff4"
+      "sha": "44ddfc71ef6039290969644916552f9e85b12320"
     },
     {
       "path": "dist/js/i18n/offline/ar.js",
@@ -4491,15 +4647,15 @@
     },
     {
       "path": "dist/js/native-background-reminders.js",
-      "sha": "a04c48e27edcac9e122c1f2adf881cf4d8e71a4a"
+      "sha": "01fce767977b5f9812505edae832975827f43f59"
     },
     {
       "path": "dist/js/native-reminder-navigation.js",
-      "sha": "712dcb9185786f897e799da29e2c298f24e754e3"
+      "sha": "31b2aaf385b519f27151fd40dde624ab183be66d"
     },
     {
       "path": "dist/js/native-reminder-plan.js",
-      "sha": "142ce2449723245461abb92daec52594c2c28a4f"
+      "sha": "9fa1b284d03cda3e89ccdcc6b62b1959fb05ba13"
     },
     {
       "path": "dist/js/native-reminders.js",
@@ -4523,7 +4679,7 @@
     },
     {
       "path": "dist/js/notification-language.js",
-      "sha": "3833112d6499edbb78e3795adf01d8728bc9ed38"
+      "sha": "d65c4640d27279f04ae25755945847550b709b21"
     },
     {
       "path": "dist/js/notification-status.js",
@@ -4691,7 +4847,7 @@
     },
     {
       "path": "dist/js/push-reminders.js",
-      "sha": "3cc30e8ecfe98135f363e594afd1d8541a918fa5"
+      "sha": "ee9e9bb40e58c3a78e240fa317d8789a2cc88e6d"
     },
     {
       "path": "dist/js/pwa-updates.js",
@@ -5047,11 +5203,11 @@
     },
     {
       "path": "dist/js/reminder-events.js",
-      "sha": "2d2541de213d1f59b33a3f157d161f120bc75ad1"
+      "sha": "5242689ca4d43fffa3b53c76e49bf538b6a1f2cc"
     },
     {
       "path": "dist/js/reminders.js",
-      "sha": "f1446699c8a9e4d086bc4042e1974666bc134b28"
+      "sha": "5e515c51dbfa182be7fe0da6153a6675a8de8e1b"
     },
     {
       "path": "dist/js/ruqyah-catalog.js",
@@ -5499,7 +5655,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "521d844c0b3c7612c36646685fd6460c523a1c38"
+      "sha": "e6735a3ba99073468cf08310202ffc7dd1a75071"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6071,7 +6227,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "3ea287c4d6713b730fe5fd7d48001ee966d380fa"
+      "sha": "554bfffacbb77d80cbca0d77b2378b159ad60a54"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6255,7 +6411,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "45d3689d8758bf9ed0780b252201580c877c19be"
+      "sha": "e1c3d18edc5b8ec659682f5fdbddd5ecacc41f7d"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6615,7 +6771,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "febdd1c6e1867c024ad4422f12303b0c15c600db"
+      "sha": "4aec3b9045e919b4ab9a52a50bf0ad8b55315f1b"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6723,11 +6879,11 @@
     },
     {
       "path": "mobile/native/android/SalahReminderReceiver.java",
-      "sha": "e9a72a79724a43b29bf93c01ee4d580dc1b33189"
+      "sha": "2aabee2eb8d2d02b93b3cbaa9bb6da1a756e0b3b"
     },
     {
       "path": "mobile/native/android/SalahReminderStore.java",
-      "sha": "f66d9d7bd32baadaf6bafe345aa9067131af9a02"
+      "sha": "b4feaa8e9f277eb09aa79809851b7e9415d6dd20"
     },
     {
       "path": "mobile/native/android/SalahSupportMessagingService.java",
@@ -7567,7 +7723,7 @@
     },
     {
       "path": "scripts/check-native-reminder-plan.mjs",
-      "sha": "53539e46c1a4801ca20becde4560c3b27d5bc45d"
+      "sha": "b10ed118f04ff13613038fcace4d581d12d6fd8c"
     },
     {
       "path": "scripts/check-native-startup-recovery.mjs",
@@ -7775,7 +7931,7 @@
     },
     {
       "path": "scripts/check-push.mjs",
-      "sha": "be84695b7f8b29fdfa17ba42c62df124dd6e99cb"
+      "sha": "f5e81c70f5589467680bd5a4ef73ccaf86dd7554"
     },
     {
       "path": "scripts/check-qibla-current-location.mjs",
@@ -8543,7 +8699,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/core.mjs",
-      "sha": "5e2f92adf547e2e677956c702feccb42ca12b73f"
+      "sha": "521a49c35b54d4b673089539a0115f418ccc8cd2"
     },
     {
       "path": "supabase/functions/background-reminders/firebase-owner-return.mjs",
@@ -8559,7 +8715,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/index.ts",
-      "sha": "a0171f3275fb1f627b2a9b3a81f896d8a3c2cb33"
+      "sha": "62e314d752135d5025f05e5f0b19d340bc57ed76"
     },
     {
       "path": "supabase/functions/background-reminders/native-support-dispatch.mjs",
@@ -8571,7 +8727,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/runtime.txt",
-      "sha": "2c788e3e549f51643555a6d41250c855007ac26b"
+      "sha": "25dd9f92d36d8ef639df3e7b2dc92a3a43143947"
     },
     {
       "path": "supabase/functions/background-reminders/staff-push.mjs",
@@ -9243,7 +9399,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "084eb008298c07b8bfe57f5a78ecf631b17bc985"
+      "sha": "a6c89a2f8bf8f9af854e91aafcec25d2ab7481e6"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9475,7 +9631,7 @@
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "c2c69e67a7f19c71ed76f369f147187c21a9223c"
+      "sha": "3e6d6d1c14bb8cbd8576eccc91bf1a88efacd618"
     },
     {
       "path": "scripts/check-radio-studio.mjs",
@@ -9523,7 +9679,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "2f98142fabf81d1f021d9acc93d62e3a6fae2041"
+      "sha": "717bc7b50f66fec50487398beb12de9e8e232a0a"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9568,6 +9724,82 @@
     {
       "path": "supabase/migrations/20261216220000_radio_shuffle.sql",
       "sha": "5b9a1c454a0dfe4f968dffc3b05158635e61542b"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-continue.mp3",
+      "sha": "d35f46861c7b5284af8bfc585cdca18293572d11"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-daily.mp3",
+      "sha": "bb4c475dab93affd87da0ef7f319c31fa1df8991"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-kindness.mp3",
+      "sha": "572f3380f7eb71f055cc87299d6f025e95ae90ca"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-onair.mp3",
+      "sha": "c9503b5d55437e191be0a8a9f6428a1e8be18e90"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-peace.mp3",
+      "sha": "eddde7c9d0284923979d79741ddf6120b1553703"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-reading.mp3",
+      "sha": "199bcf2042236078d63087d8b90f1f31926546da"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-thanks.mp3",
+      "sha": "eed6321e2a08d4412c905e33d0220b35cab24abf"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-together.mp3",
+      "sha": "5ec4a062123a969ea8bc808d7cfcfd83cf428078"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-welcome.mp3",
+      "sha": "118b125dfc308d96e1659c3ec399861c81668c04"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-continue.mp3",
+      "sha": "4ed99920f084c79a8bef4ed0759de9c723f23071"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-daily.mp3",
+      "sha": "f7751c398f03d97a003c6f8b1c44ac75f3c27024"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-kindness.mp3",
+      "sha": "4b2199239f0255dac4b652dadaa634376136a13a"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-onair.mp3",
+      "sha": "d79360cebd63c9f0560e7d5b45ec8c2c533809d7"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-peace.mp3",
+      "sha": "ba5fe9422d1dd17b1efc14c23637d208b1371882"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-reading.mp3",
+      "sha": "df5b5096cf969860fca7721df53b10163976d484"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-thanks.mp3",
+      "sha": "451c4730d847994789e7e9a1678690e2f3add2af"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-together.mp3",
+      "sha": "d3e79c8bddbce41b6ef07cd80f06956c1fb155d2"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-welcome.mp3",
+      "sha": "2a8cde33fdad3ae204ff619607f9f5cf4d510ac6"
+    },
+    {
+      "path": "scripts/check-morning-worker.mjs",
+      "sha": "42988ca774a76b403c9471a736b4f9acb332de94"
     }
   ]
 }

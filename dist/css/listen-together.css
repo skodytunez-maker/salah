@@ -1,0 +1,31 @@
+.radio-station button[data-together="radio"],.lt-chip,.lt-dialog header,.lt-dialog .lt-row,.lt-dialog .lt-banner,.lt-dialog .lt-save{display:flex;align-items:center;gap:10px}
+.radio-station button[data-together="radio"],.lt-chip{color:#f3d9a5;background:#16253c;border:1px solid #e8c98f42;border-radius:22px;justify-content:center;min-height:42px;font-size:14px;font-weight:600;padding:8px 16px}
+.radio-station button[data-together="radio"]{align-self:center;margin:10px auto 12px;width:fit-content}
+.radio-station button[data-together="radio"] svg,.lt-chip svg,.lt-dialog header svg{width:21px;height:21px;flex-shrink:0;color:#ebce93}
+.lt-chip{position:fixed;z-index:110;inset-block-start:calc(env(safe-area-inset-top,0px) + 6px);inset-inline-end:12px;box-shadow:0 6px 18px #0003;font-size:12px;min-height:34px;padding:5px 11px;gap:6px}
+.lt-chip[hidden],.lt-dialog:not([open]),.lt-dialog [hidden]{display:none!important}
+dialog.lt-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(390px,calc(100vw - 28px));height:fit-content;max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain;color:#f5f6fb;border:1px solid #b1c8ed38;border-radius:26px;padding:20px;background:radial-gradient(ellipse at 10% 0%,#1e3351,transparent 58%),#0e192c;box-shadow:0 22px 65px #03081699;text-align:start;font:16px/1.45 system-ui,sans-serif}
+.lt-dialog::backdrop{background:#020815ad;backdrop-filter:blur(6px)}
+.lt-dialog header{margin:0 0 16px;padding:0;position:static;background:none}
+.lt-dialog h2{margin:0;flex:1;font:500 clamp(20px,5.6vw,24px)/1.15 Georgia,serif;color:#f5e1b8}
+.lt-dialog h3{margin:20px 0 4px;font-size:16px;color:#e5cc98}
+.lt-dialog .lt-banner{justify-content:space-between;padding:12px 14px;border:1px solid #96b0d42b;background:#b8d5ff0d;border-radius:15px;font-size:14px}
+.lt-banner strong{color:#a7e2d5;font-weight:500}
+.lt-dialog p{font-size:15px;color:#c5d1e4;margin:16px 0;text-wrap:pretty}
+.lt-dialog button,.lt-dialog a.lt-main{display:block;width:100%;margin:10px 0 0;padding:12px 10px;min-height:46px;color:#ebd5a9;font:600 15px/1.3 system-ui,sans-serif;border:1px solid #9db4d531;border-radius:15px;background:#1a2c46;text-align:center;text-decoration:none}
+.lt-dialog .lt-close{font:300 26px/1 system-ui;width:38px;min-height:38px;border-radius:50%;margin:0;padding:0}
+.lt-dialog .lt-main,.lt-dialog a.lt-main{background:linear-gradient(110deg,#f8e5bb,#e6c286);color:#142239;border:0}
+.lt-dialog .lt-danger,.lt-dialog .lt-dim{background:none;border-color:transparent;color:#becce0}
+.lt-dialog .lt-danger{color:#f3b4ad;margin-bottom:-6px}
+.lt-dialog button:disabled{opacity:.6}
+.lt-dialog .lt-row{border-bottom:1px solid #91aed124;gap:4px;padding-block:4px}
+.lt-dialog .lt-row bdi{flex:1;overflow-wrap:anywhere;min-width:0}
+.lt-dialog .lt-small{width:auto;margin:0;padding:8px;font-size:13px;font-weight:500;min-height:42px}
+.lt-dialog .lt-save{font-size:14px;min-height:44px;color:#e2e8f4;margin:0 0 12px}
+.lt-dialog .lt-save input{width:21px;height:21px;accent-color:#eaca8c;flex-shrink:0}
+.lt-qr{width:min(190px,52vw);aspect-ratio:1;margin:18px auto 0;border-radius:15px;background:#fff;overflow:hidden}
+.lt-qr svg{display:block;width:100%;height:100%}
+.lt-dialog>div[role=status]:not(:empty){font-size:14px;color:#a7e2d5;margin-top:12px}
+.lt-dialog>div.lt-error[role=status]:not(:empty){color:#ffc7bc}
+@media(max-width:370px){#quran-global-player.is-expanded .quran-output-actions .quran-handoff-button{padding:7px 10px}.lt-dialog header{gap:6px}dialog.lt-dialog{padding:16px}}
+

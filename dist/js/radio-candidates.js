@@ -110,7 +110,7 @@ const dayCatalogue=[
 // The same clock drives the staff list and playback. The full queue also
 // covers extensions of shorter shows without wrapping back to track one.
 export function radioOrder(tracks,startedAt,hours,zone){
- const point=radioTimeline(tracks),clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone||undefined,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ const point=radioTimeline(tracks,Math.max(86400000,hours*3600000)),clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone||undefined,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
  const times=[];
  for(let ms=0;ms<hours*3600000&&times.length<tracks.length;){
   const slot=point(ms/1000);
@@ -146,7 +146,7 @@ export function measuredRadioLength(reciter,surah){
  const t=extraTimings[i][surah]??dayCatalogue[i][2][surah];
  return Array.isArray(t)?t.reduce((a,b)=>a+b,0):t;
 }
-function drawRadio({legacy=false,prefix=[],startedAt,zone,hours=24,seed=0,preferred=[],continuous=false,limit=86400000,sequence=0,lastVoice,lastSurah,lastEvening=null,day=radioDayNumber(startedAt,zone)},resolve){
+function drawRadio({curated=false,legacy=false,prefix=[],startedAt,zone,hours=24,seed=0,preferred=[],continuous=false,limit=86400000,sequence=0,lastVoice,lastSurah,lastEvening=null,day=radioDayNumber(startedAt,zone)},resolve){
  let state=(Math.imul(day,2654435761)^seed)>>>0;
  const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
  const groups=new Map(),baqarah=[],seen=new Set();
@@ -180,6 +180,8 @@ function drawRadio({legacy=false,prefix=[],startedAt,zone,hours=24,seed=0,prefer
  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone||undefined,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  for(const group of groups.values())group.sort((a,b)=>b.score-a.score);
  const tracks=[],voices=new Map(),chapters=new Map();
+ const gentle=new Set(['ar.husary','ar.minshawi','ar.alafasycontinuous','ar.mahermuaiqlycontinuous','ar.badralturki','ar.abdullahbasfar','ar.islamsobhi','ar.mansouralsalimi','ar.hazzaalbalushi','ar.abdulrahmanmossad']);
+ const weekday=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:zone||undefined});
  const frozen=new Set(prefix.map(t=>t.reciter+':'+t.surah));
  let from=RADIO_OPENING_MS,hour=3600000,eveningScheduled=false;
  while(from<limit){
@@ -210,6 +212,8 @@ function drawRadio({legacy=false,prefix=[],startedAt,zone,hours=24,seed=0,prefer
    const [h,m]=local.split(':').map(Number),toNight=(23*60-h*60-m+1440)%1440;
    const band=[0,1,0,2,0,1][tracks.length%6];
    const longBefore=tracks.at(-1)?.duration>900;
+   const friday=curated&&weekday.format(startedAt+from)==='Fri';
+   const kahf=friday&&h>=8&&h<18&&!chapters.has(18);
    for(const [reciter,items] of groups){
     if(!items.length||(!tracks.length&&reciter===lastVoice))continue;
     const rest=tracks.length-(voices.get(reciter)??-100);
@@ -228,6 +232,11 @@ function drawRadio({legacy=false,prefix=[],startedAt,zone,hours=24,seed=0,prefer
       rank+=(!voices.has(reciter)?(tracks.length>=50?8000:2500):0)+(!chapters.has(t.surah)?1000:0)
        +(size===band?1900:0)+(score>=60?3600:0);
      }
+     if(curated){
+      if(friday&&t.surah===18&&(h<8||chapters.has(18)))continue;
+      if(kahf&&t.surah===18)rank+=20000;
+      if(h>=19&&h<23&&gentle.has(reciter))rank+=900;
+     }
      if(rank>best){best=rank;chosen=items;at=i;}
      if(legacy&&gap>=1800000)break;
     }
@@ -242,13 +251,13 @@ function drawRadio({legacy=false,prefix=[],startedAt,zone,hours=24,seed=0,prefer
  }
  if(!continuous)return tracks;
  const last=tracks.at(-1);
- return {tracks,until:startedAt+from,next:{mixed:true,at:startedAt+from,sequence:sequence+1,lastVoice:last.reciter,lastSurah:last.surah,lastEvening}};
+ return {tracks,until:startedAt+from,next:{curated:true,mixed:true,at:startedAt+from,sequence:sequence+1,lastVoice:last.reciter,lastSurah:last.surah,lastEvening}};
 
 }
 
 // The next day starts at a complete track boundary. Always target the
 // original 24 h grid so long readings cannot shift the schedule every day.
-export function continuousDay(start,zone,cursor={at:start,sequence:0}){
+export function continuousDay(start,zone,cursor={at:start,sequence:0,curated:true}){
  const limit=start+(cursor.sequence+1)*86400000-cursor.at;
  if(limit<=0||limit>86400000)throw Error('Invalid radio cursor');
  return drawRadio({...cursor,limit,continuous:true,startedAt:cursor.at,zone,day:radioDayNumber(start,zone)+cursor.sequence});
@@ -257,7 +266,7 @@ export function continuousDay(start,zone,cursor={at:start,sequence:0}){
 // intervals intact so other devices can fetch the change before it plays.
 export function shuffleTail(live,now,zone){
  const {startedAt:start,continuous,hours}=live;
- const cursor=live.cursor??{at:start,sequence:0};
+ const cursor=live.cursor??{at:start,sequence:0,curated:live.curated===true};
  const old=continuous?continuousDay(start,zone,{...cursor,legacy:!live.mixed&&!cursor.mixed}):live;
  const prefix=[];
  let at=RADIO_OPENING_MS,hour=3600000;
@@ -268,7 +277,7 @@ export function shuffleTail(live,now,zone){
   if(at>=hour){at+=RADIO_IDENT_MS;hour=(Math.floor(at/3600000)+1)*3600000;}
  }
  if(!prefix.length||prefix.length===old.tracks.length||cursor.at+at>=(continuous?old.until:live.endsAt))return;
- const next={...cursor,prefix,mixed:true,seed:((live.revision??0)+1)*2654435761>>>0};
+ const next={...cursor,prefix,curated:true,mixed:true,seed:((live.revision??0)+1)*2654435761>>>0};
  const tracks=continuous?continuousDay(start,zone,next).tracks:drawRadio({...next,startedAt:start,zone,hours});
  if(tracks.length<=prefix.length)return;
  return {before:cursor.at+at,sequence:cursor.sequence,...(continuous?{cursor:next}:{tracks,zone})};
@@ -277,7 +286,7 @@ export function shuffleTail(live,now,zone){
 
 export function planRadioDay(catalog,{startedAt,zone,hours=24,seed=0,preferred=[]}){
  const valid=t=>catalog.surahs[t.surah-1]&&reciterIsAvailable(t.reciter)&&reciterHasSurah(t.reciter,t.surah);
- return drawRadio({startedAt,zone,hours,seed,preferred:preferred.filter(valid)},(t,server,value)=>{
+ return drawRadio({curated:true,startedAt,zone,hours,seed,preferred:preferred.filter(valid)},(t,server,value)=>{
   const {reciter,surah}=t;
   if((reciterInfo(reciter).server??null)!==server||!valid(t))return;
   if(!Array.isArray(value))return {...t,url:audioUrl(1,reciter,surah)};

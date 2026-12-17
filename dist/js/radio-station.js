@@ -1,9 +1,16 @@
+import{radioReading}from './radio-listening.js';
 import{createMediaSession}from './media-session.js';
 import{createPlaybackAudioSession}from './playback-audio-session.js';
 // Same published slot on every device, including a listener joining midway.
 // The manual studio cue keeps the original signature. No new time is inserted.
 const stationIds=Object.freeze(["station","station-welcome","station-together","station-kindness","station-onair","station-continue","station-thanks","station-daily","station-peace","station-reading"]);
-export function radioIdent(slot,startedAt,next){
+export function radioIdent(slot,startedAt,next,zone){
+ if(zone&&slot?.key==='station'&&Number.isFinite(startedAt)){
+  const parts=new Intl.DateTimeFormat('en-GB',{weekday:'short',hour:'2-digit',hourCycle:'h23',timeZone:zone}).formatToParts(startedAt+slot.from);
+  const local=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  if(local.weekday==='Fri'&&local.hour==='10')return 'station-salawat';
+  if(local.weekday==='Fri'&&local.hour==='14')return 'station-dua';
+ }
  if(slot?.key!=='station')return 'station';
  const hour=Math.max(0,Math.floor(slot.from/3600000)-1);
  const day=Number.isFinite(startedAt)?Math.floor(startedAt/86400000):0;
@@ -316,6 +323,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  const libraryPanel=doc.createElement('section');
  libraryPanel.className='rs-personal';libraryPanel.hidden=true;
  if(!listener)get('.rs-stream').after(libraryPanel);
+ get('.rs-credit').insertAdjacentHTML('beforebegin','<button type="button" data-together="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2c3 1 4 3 4 6"/></svg>Слушаем вместе</button>');
  if(!listener)get('.rs-credit').insertAdjacentHTML('beforebegin','<button type="button" class="rs-vocal" data-vocal>'+mark+'<bdi>يا منان</bdi> · '+teamLeaf('rsNasheed')+'</button>');
  let index=0,offset=0,airSeconds=0,playing=false,player=null;
  // Only the studio has a switch. Listeners retain their independent live default.
@@ -406,10 +414,15 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(metadata&&Number.isFinite(a.duration)&&a.duration>0&&pos>=a.duration){
    stop(true);start('stream',false,0,{minimum:slot.until/1000});return false;
   }
-  if(Math.abs(a.currentTime-pos)>tolerance){
-   try{a.currentTime=pos;}catch{return true;}
+  const correcting=Math.abs(a.currentTime-pos)>tolerance;
+  if(correcting){
+   job.meter?.stop();
+   try{a.currentTime=pos;}catch{job.resumeMeter?.();return true;}
   }
   job.position=pos;job.restoring=false;
+  // A synchronous correction may not emit seeked. Restart the baseline
+  // only at the new position. Async seeks rebase in onseeked instead.
+  if(correcting&&!a.seeking&&Math.abs(a.currentTime-pos)<.1)job.resumeMeter?.();
   return true;
  }
  function describe(){
@@ -497,7 +510,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  }
  function holdStream(job,reason){
   if(active!==job||!playing||job.held==='user')return;
-  job.held=reason;win.clearTimeout(job.timer);
+  job.held=reason;job.meter?.stop();win.clearTimeout(job.timer);
   if(reason==='user'){
    playbackSession.setIntent(false,{retainPlayback:true});
    if(!job.audio.paused)job.audio.pause();
@@ -526,7 +539,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(job){
    win.clearTimeout(job.timer);job.off?.();job.release?.();
    const a=job.audio;
-   a.onended=a.onpause=a.onerror=a.onplaying=a.onwaiting=a.ontimeupdate=a.onseeked=a.onloadedmetadata=null;
+   job.meter?.stop();
+   a.onseeking=a.onvolumechange=a.onended=a.onpause=a.onerror=a.onplaying=a.onwaiting=a.ontimeupdate=a.onseeked=a.onloadedmetadata=null;
    if(!timeline&&job.key==='stream'&&!a.ended&&!job.restoring){
     if(Number.isFinite(a.currentTime)&&(!job.failed||a.currentTime>0))countMusic(job);
     offset=job.position;
@@ -654,7 +668,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(pending)return waitForEvent(pending);
   const backup=row&&sources[row.id]?(key==='Fajr'?'./assets/audio/adhan-mansour-fajr.mp3':'./assets/audio/adhan-mansour.mp3'):null;
   const fallback=!!backup&&win.navigator.onLine===false;
-  const clip=key==='station'?radioIdent(point?.slot,broadcast?.startedAt,queue[index]):key;
+  const clip=key==='station'?radioIdent(point?.slot,broadcast?.startedAt,queue[index],scheduled?clock?.zone:null):key;
   const src=key==='opening'?radioAudioRoot+'opening.mp3':fallback?backup:key==='local'?preview?.src:song?(queue[index].urls?.[part]||queue[index].src):row?.src||radioAudioRoot+presenter+'-'+clip+'.mp3';
   if(!src)return;
   if(automatic&&active&&!['stream','local','station','opening'].includes(active.key)&&(!row||day.some(r=>r.key===active.key)))return;
@@ -667,6 +681,18 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    if(playing)playbackSession.setIntent(true);
    const audio=playing?(player??=createAudio()):createAudio();
    job=active={key,audio,automatic,presenter,fallback,slot:point?.slot,base:point?.base,position:point?.seconds??(song?offset:0),restoring:!!point||song&&offset>0,recording:row&&[row.id,row.ru,row.ar,row.en]};
+   if(song&&point&&broadcast){
+    job.meter=radioReading(audio,queue[index]);
+    job.resumeMeter=()=>{
+     if(job===active&&job.began&&!job.restoring&&!job.held&&!job.buffering)job.meter?.start();
+    };
+    audio.onseeking=()=>{if(active===job&&audio.seeking)job.meter?.stop(true);};
+    audio.onseeked=job.resumeMeter;
+    audio.onvolumechange=()=>{
+     if(audio.muted||audio.volume===0)job.meter?.stop(true);
+     else job.resumeMeter();
+    };
+   }
    const end=()=>{if(active===job)stop();};
    const finish=event=>{
     if(active!==job||job.held==='user')return;
@@ -749,11 +775,12 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
      if(point&&!align(job,0.35))return;
      playbackSession.notifyPlaying();syncControls(job,'playing');
     }
-    if(key==='station')reportIdent('playing');job.began=true;win.clearTimeout(job.timer);panel.classList.add('is-playing');notifyDock?.();}};
+    if(key==='station')reportIdent('playing');job.began=true;job.buffering=false;job.resumeMeter?.();win.clearTimeout(job.timer);panel.classList.add('is-playing');notifyDock?.();}};
    if(point){
     audio.onloadedmetadata=()=>{if(active===job)align(job,0.08,true);};
     audio.ontimeupdate=()=>{
      if(atHiddenEnd())return finish();
+     if(active===job)job.meter?.progress();
      if(active===job&&song&&!job.restoring)showProgress((point.base+audio.currentTime)/queue[index].duration);
     };
    }else if(song){
@@ -771,6 +798,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    if(key==='station')reportIdent('loading');
    audio.onwaiting=()=>{
     if(active!==job)return;
+    job.buffering=true;job.meter?.stop();
     if(key==='station')reportIdent('loading');
     panel.classList.remove('is-playing');notifyDock?.();watch();
    };watch();audio.src=src;
@@ -1021,7 +1049,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   programme(){
    // Follow the shared clock even if this device is paused or just monitoring.
    const slot=timeline?.(elapsed());
-   return {tracks:readings,live:!!broadcast,startedAt:broadcast?.startedAt,hours:broadcast?.hours,current:slot?.key==='stream'?queue[slot.index]:null};
+   return {tracks:readings,live:!!broadcast,startedAt:broadcast?.startedAt,hours:broadcast?.continuous?windowLength()/3600000:broadcast?.hours,current:slot?.key==='stream'?queue[slot.index]:null};
   },
   readings:()=>draft,vocals:()=>[featured],tab(key){panel.hidden=key!=='air';visibility();},dispose(){
   notifyDock=null;closed=true;identListener=null;detach();stop();playbackSession.destroy();win.clearInterval(timer);libraryPanel.removeEventListener('change',updateSelection);releaseFiles(library.length?library:personal);library=[];personal=[];queue=[];

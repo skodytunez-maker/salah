@@ -4761,6 +4761,186 @@
       "originUrl": "https://archive.org/details/ya-mannan",
       "rightsEvidence": "docs/radio-nasheed-credits.md",
       "note": "Ya Mannan by Fahd Taha, Instinct / Google Flow Music (AI vocals). CC BY-SA 4.0. SALAH edit removes 25.25 s of intro, fades in and normalizes volume. Attribution and license link are displayed below the radio player. The audio adaptation retains CC BY-SA 4.0."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-dua.mp3",
+      "gitBlobSha": "3c9832a45904827919783a804d206e90011733f6",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian Friday cue generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-salawat.mp3",
+      "gitBlobSha": "ae8e831ee36fab1169b09e89876999824f12e3c6",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian Friday cue generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-13-28.mp3",
+      "gitBlobSha": "74f4bf088729ce944a631e4cde112af9ad7e492e",
+      "bytes": 94508,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-14-7.mp3",
+      "gitBlobSha": "cc961085e76299fdd2f54adfb60403cf3ed7f988",
+      "bytes": 152108,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-16-128.mp3",
+      "gitBlobSha": "d8958f332940c41db67815ab104891a944400e2b",
+      "bytes": 59948,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-17-53.mp3",
+      "gitBlobSha": "3e7428029d528aea7e69a85ca487c5d89d5b4c08",
+      "bytes": 125612,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-2-152.mp3",
+      "gitBlobSha": "edb3a6123833d1ab7cf439d0e75af6e674dabc57",
+      "bytes": 80396,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-2-153.mp3",
+      "gitBlobSha": "0ee514d5ee387c22a6401bd2835aeec61ac578ca",
+      "bytes": 109484,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-20-8.mp3",
+      "gitBlobSha": "0ebdba4f18282ebdb2e1ca5c2830e9b377248300",
+      "bytes": 78092,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-29-69.mp3",
+      "gitBlobSha": "f3ccb6ba8780739a3c0113c9dae8c1fccdf7bd1c",
+      "bytes": 108044,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-3-139.mp3",
+      "gitBlobSha": "10419bb2df9bc4134922822a51e8cdaa2d63c75d",
+      "bytes": 98252,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-51-55.mp3",
+      "gitBlobSha": "0b53940d9f6e3ea508951621fa2d077af381c5ec",
+      "bytes": 51596,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-55-60.mp3",
+      "gitBlobSha": "f8a83c6603e3ded88009fe3ba5a8b959a001bb71",
+      "bytes": 31724,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-59-24.mp3",
+      "gitBlobSha": "c24506fb4a44d5efd5f89b23dce9fd4eef8710cf",
+      "bytes": 148652,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-93-11.mp3",
+      "gitBlobSha": "1bfce90ae93e436204e1c84d954ff12e237891c2",
+      "bytes": 31436,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/verse-94-5.mp3",
+      "gitBlobSha": "4c6024984f43c31e2905060844f287623849cf39",
+      "bytes": 46988,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian meaning read from the bundled E. Kuliev translation generated locally using Supertonic 3 stock voice M2. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-dua.mp3",
+      "gitBlobSha": "8190a7f955cdbc1508c8a3f6768833bece2dd7c2",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian Friday cue generated locally using Supertonic 3 stock voice M5. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-salawat.mp3",
+      "gitBlobSha": "1e4202fc95fcdb24d679863e57b058e7e73e86a7",
+      "bytes": 29996,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "SALAH. Russian Friday cue generated locally using Supertonic 3 stock voice M5. No synthetic Arabic recitation."
     }
   ],
   "wallpaperSets": [

@@ -1,10 +1,12 @@
+import {precipitationField,sceneWind} from '../dist/js/precipitation.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {wallpapers,skyObjects,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonAppearance,moonPhasePath} from '../dist/js/wallpapers.js';
 import {sceneForMode,sceneAt,previewScene} from '../dist/js/day-night.js';
-import {weatherFrame} from '../dist/js/weather-data.js';
+import {weatherFrame,weatherKey} from '../dist/js/weather-data.js';
+import {observeSurface,paintSurface} from '../dist/js/weather-surface.js';
 import {applyWallpaperLayout} from '../dist/js/wallpaper-layout.js';
 import {layoutSkyObjects} from '../dist/js/sky-ui-layout.js';
 import {t} from '../dist/js/i18n.js';
@@ -30,7 +32,7 @@ const makeSurface=()=>{
  const make=()=>{const c=doc.createElement('canvas');c.width=853;c.height=1844;return c;};
  return {valid:true,dayFG:make(),nightFG:make(),dayMetrics:{width:853,height:1844,horizonY:1100},nightMetrics:{width:853,height:1844,horizonY:1100},dispose(){disposals++;}};
 };
-const context=vm.createContext({ADVANCED_SKY_AVAILABLE:true,ownerVerified:()=>false,document:doc,window:w,settings,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonAppearance,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,skyObjects,getPosition,getMoonPosition,
+const context=vm.createContext({precipitationField,sceneWind,observeSurface,paintSurface,weatherKey,ADVANCED_SKY_AVAILABLE:true,ownerVerified:()=>false,document:doc,window:w,settings,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonAppearance,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,skyObjects,getPosition,getMoonPosition,
  performance:{now:()=>mono},Date:class extends Date{static now(){return wall;}},AbortController,
  loadDecodedImage:async()=>{loads++;return {complete:true,naturalWidth:1536,naturalHeight:1024};},watchDecodedImages:()=>()=>{},loadSkyMattes:async()=>makeSurface(),
  createSkyAtmosphere:()=>({setTexture(){},dispose(){disposals++;},render(frame){paints.push({...frame});return {sourceReady:true,skyVisibility:1-frame.clouds};}}),

@@ -2,7 +2,7 @@ const ordinary=new Set(['#home','#settings','#account','#more','#quran','#knowle
 const startupRoutes=new Set([...ordinary,'#admin','#radio','#lesson']);
 export const WARM_LAUNCH_KEY='salah:warm-launch:v1';
 export const invitationFromHash=hash=>/^#account\?ref=(SALAH-[A-F0-9]{8})$/.exec(hash)?.[1]||'';
-const resumable=hash=>typeof hash==='string'&&hash.length<=600&&ordinary.has(hash.split('?')[0])&&!['request','qr','ref','code','token','token_hash'].some(k=>new URLSearchParams(hash.split('?')[1]||'').has(k));
+const resumable=hash=>typeof hash==='string'&&hash.length<=600&&ordinary.has(hash.split('?')[0])&&!['request','qr','invite','ref','code','token','token_hash'].some(k=>new URLSearchParams(hash.split('?')[1]||'').has(k));
 export function rememberStandaloneResume({storageObject,locationObject,documentObject,windowObject,isStandalone}){if(!isStandalone||!storageObject||!documentObject?.addEventListener)return;const remember=()=>{try{if(documentObject.hidden){if(resumable(locationObject.hash))storageObject.setItem(WARM_LAUNCH_KEY,JSON.stringify({hash:locationObject.hash}));}else storageObject.removeItem(WARM_LAUNCH_KEY);}catch{}};documentObject.addEventListener('visibilitychange',remember);windowObject?.addEventListener?.('pagehide',remember);}
 export function normalizeStandaloneLaunch({locationObject,historyObject,isStandalone,isNative=false,navigationType='navigate',storageObject=null}) {
  if(!(isStandalone||isNative)||navigationType!=='navigate')return false;

@@ -1588,6 +1588,7 @@ export default Object.freeze({
  "notifyUi.prayerAdhan": "Азон барои {prayer}",
  "notifyUi.prayerBefore": "Ёдраскунии пешакӣ: {prayer}",
  "notifyUi.prayerStart": "Хабар додан аз оғози {prayer}",
+ "notifyUi.quranEvening": "Гӯш кардани Қуръон · 20:00",
  "notifyUi.quranMorning": "Гӯш кардани Қуръон · 09:00",
  "notifyUi.ready": "Омода",
  "notifyUi.recordingPermission": "Иҷозати истифода",

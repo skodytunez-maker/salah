@@ -26,15 +26,17 @@ store.set('salah:'+weatherKey(city),JSON.stringify({...sample,weather_code:3,loc
 globalThis.fetch=async (url,options)=>{
  requests++;
  assert.match(new URL(url).searchParams.get('current'),/cloud_cover_low,cloud_cover_mid,cloud_cover_high/);
+ assert.match(new URL(url).searchParams.get('current'),/\bsnow_depth\b/);
  assert.equal(new URL(url).searchParams.get('latitude'),String(city.latitude));
  assert.equal(options.cache,'no-store');
- return {ok:true,json:async()=>({utc_offset_seconds:0,current:{...layers,weather_code:61,time:new Date(now).toISOString().slice(0,16)}})};
+ return {ok:true,json:async()=>({utc_offset_seconds:0,current_units:{cloud_cover_low:'%',cloud_cover_mid:'%',cloud_cover_high:'%',snow_depth:'m',temperature_2m:'°C',apparent_temperature:'°C',cloud_cover:'%',precipitation:'mm',wind_speed_10m:'m/s'},current:{snow_depth:.18,...layers,weather_code:61,time:new Date(now).toISOString().slice(0,16)}})};
 };
 now+=4*60000;
 assert.equal((await loadWeather(city)).weather_code,3);
 assert.equal(requests,0,'a recent cached result avoids redundant requests');
 now+=2*60000;
 const [rain,shared]=await Promise.all([loadWeather(city),loadWeather(city)]);
+assert.equal(rain.snow_depth,.18);
 assert.equal(requests,1,'after five minutes a changed rain condition is fetched; simultaneous callers share one request');
 assert.equal(rain.weather_code,61);assert.equal(rain.cloud_cover_high,100);
 assert.deepEqual(shared,rain);

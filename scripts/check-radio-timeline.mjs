@@ -1,3 +1,5 @@
+import{createListeningMeter}from '../dist/js/reciter-popularity-core.js';
+import{subscribeRadioListening,radioListeningState}from '../dist/js/radio-listening.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
@@ -42,10 +44,58 @@ async function listen(local,seconds,run,show=programme){
  try{
   station.setBroadcast({...show,elapsed:seconds});
   assert.equal(calls.length,0);
-  return run({click,commands,wait,tick,audio,station,calls,ready,expect,connect});
+  return run({win,now:()=>local,click,commands,wait,tick,audio,station,calls,ready,expect,connect});
  }finally{station.dispose();await win.happyDOM.abort();}
 }
 
+const readingShow={id:'reading',tracks:[{...track('two',120),surah:2,reciter:'ar.alafasy'}],vocals:[]};
+await listen(40000,12.333,({wait,click,ready,audio,commands,station})=>{
+ click();assert.equal(radioListeningState(),null);ready();
+ assert.equal(radioListeningState().reciter,'ar.alafasy');
+ assert.equal(radioListeningState().positionSeconds,7.5);
+ wait(2000);audio.currentTime+=2;audio.ontimeupdate();
+ audio.onwaiting();assert.equal(radioListeningState(),null);audio.onplaying();
+ audio.muted=true;audio.onvolumechange();assert.equal(radioListeningState(),null);
+ audio.muted=false;audio.onvolumechange();assert.equal(radioListeningState().status,'playing');
+ commands.get('pause')();assert.equal(radioListeningState(),null);
+ wait(20000);commands.get('play')();audio.onplaying();assert.equal(radioListeningState().positionSeconds,29.5);
+ station.stopListening();assert.equal(radioListeningState(),null);
+},readingShow);
+// A locked phone can deliver ended without a final timeupdate. Keep the
+// last seconds on the old reading, then rebase on the real next file.
+const duo={id:'duo',tracks:[
+ {...track('one',60),surah:95,reciter:'ar.alafasy'},
+ {...track('two',120),surah:96,reciter:'ar.mahermuaiqly'}
+],vocals:[]};
+await listen(40000,59.833,({click,ready,audio,commands,station,wait,tick,win,now})=>{
+ const totals=new Map(),meter=createListeningMeter({onProgress(id,n){
+  totals.set(id,(totals.get(id)||0)+n);
+ }});
+ const sample=()=>meter.sample(radioListeningState()||{},now(),true);
+ const detach=subscribeRadioListening(sample);
+ try{
+  click();ready();
+  Object.defineProperty(win.document,'hidden',{value:true,configurable:true});
+  win.document.dispatchEvent(new win.Event('visibilitychange'));
+  wait(5000);audio.currentTime=60;audio.onended();ready();
+  assert.equal(totals.get('ar.alafasy'),5);
+  assert.equal(radioListeningState()?.surah.number,96);
+  wait(7000);audio.currentTime=7;audio.ontimeupdate();sample();
+  assert.equal(totals.get('ar.mahermuaiqly'),7);
+  station.syncBroadcast('duo',84.833);
+  Object.defineProperty(win.document,'hidden',{value:false,configurable:true});
+  win.document.dispatchEvent(new win.Event('visibilitychange'));tick();
+  assert.equal(audio.currentTime,20);
+  // Some engines apply currentTime synchronously without a seeked event.
+  wait(3000);audio.currentTime=23;audio.ontimeupdate();
+  commands.get('pause')();
+  assert.equal(totals.get('ar.mahermuaiqly'),10,'no dropped time after live correction');
+  wait(9000);commands.get('play')();audio.onplaying();
+  wait(2500);audio.currentTime+=2.5;station.stopListening();
+  assert.equal(totals.get('ar.mahermuaiqly'),12.5);
+  assert.equal(radioListeningState(),null);
+ }finally{detach();}
+},duo);
 // Neither the local clock nor a delay between opening the screen and tapping
 // Listen changes the slot. The two independent listeners join at 72.333 s.
 const first=await listen(3000,12.333,({wait,click,calls,ready,audio,expect})=>{

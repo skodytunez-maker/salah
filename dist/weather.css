@@ -11,6 +11,8 @@
 #home-scene[data-unified-sky=ready] .scene-atmosphere-sky,#home-scene[data-unified-sky=ready] .scene-atmosphere-clouds,#home-scene[data-unified-sky=ready]>.scene-foreground{display:block}
 #home-scene[data-unified-sky=ready]>.scene-night,#home-scene[data-unified-sky=ready]>.scene-day,#home-scene[data-unified-sky=ready]>.scene-dawn,#home-scene[data-unified-sky=ready]>.scene-dusk{visibility:hidden}
 #home-scene[data-unified-sky=ready] .scene-sky{-webkit-mask-image:none!important;mask-image:none!important;opacity:1}
+.weather-particles{position:absolute;pointer-events:none}
+#weather-layer[data-particles=on] :is(.weather-rain,.weather-snow){display:none}
 #weather-layer[data-unified-sky=on]>.weather-mist{opacity:0!important}
 .weather-mist{background:linear-gradient(180deg,rgba(127,145,163,.08),rgba(139,156,173,.25) 55%,rgba(135,151,166,.2) 80%,transparent);opacity:var(--weather-mist);transition:opacity 3s ease}
 .weather-rain{opacity:var(--weather-rain);transition:opacity 2s ease}

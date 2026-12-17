@@ -1588,6 +1588,7 @@ export default Object.freeze({
  "notifyUi.prayerAdhan": "{prayer} üçün azan",
  "notifyUi.prayerBefore": "Əvvəlcədən xatırlatma: {prayer}",
  "notifyUi.prayerStart": "{prayer} başlanğıcını bildir",
+ "notifyUi.quranEvening": "Quranı dinləyin · 20:00",
  "notifyUi.quranMorning": "Quranı dinləyin · 09:00",
  "notifyUi.ready": "Hazırdır",
  "notifyUi.recordingPermission": "İstifadə icazəsi",

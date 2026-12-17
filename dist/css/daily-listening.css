@@ -1,0 +1,30 @@
+.salah-feature{color:var(--text,#edf3ff);margin:10px 0;border:1px solid #90abce46;border-radius:20px;background:linear-gradient(125deg,#20324d,#101c30 75%);overflow:hidden;min-width:0;width:100%;box-sizing:border-box}
+.salah-feature[hidden]{display:none}
+.salah-feature summary{list-style:none;padding:15px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;color:#f5dfb3;font-size:1rem;font-weight:600;line-height:1.35}
+.salah-feature summary::-webkit-details-marker{display:none}
+.salah-feature summary:after{content:'';margin-inline-start:auto;border-right:1.6px solid;border-bottom:1.6px solid;width:8px;height:8px;transform:translateY(-2px) rotate(45deg)}
+.salah-feature[open] summary:after{transform:rotate(225deg)}
+.salah-feature [role=status]:empty{display:none}
+.salah-feature>div{padding:0 16px 16px;display:grid;gap:12px;text-align:start;color:#f0f4fc}
+.salah-feature summary small,.salah-feature>div small,.salah-week-story small{font-size:.84rem;color:#c1cfe4;display:block;font-weight:400}
+.salah-feature p{margin:0;line-height:1.55}
+.salah-feature p[lang=ar]{font:1.72rem/1.94 serif;text-align:right}
+.salah-feature .salah-actions,.salah-week-story .salah-actions,.salah-feature label{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.salah-feature button,.salah-week-story button,.salah-feature select{border:1px solid #ebcd943b;background:#223451;color:#f8e0b0;border-radius:13px;font:inherit;font-size:.92rem;padding:9px 11px;min-height:44px;min-width:0;max-width:100%;cursor:pointer}
+.salah-feature button:disabled,.salah-week-story button:disabled{opacity:.52}
+.salah-feature progress{accent-color:#ebce95;width:100%;height:8px}
+.salah-feature ol{margin:0;padding:0;display:grid;gap:3px}
+.salah-feature li{list-style:none;display:flex;align-items:center;gap:13px;padding:9px;border-radius:12px;font-size:.93rem}
+.salah-feature time{font-variant-numeric:tabular-nums;font-size:.85rem;color:#ead1a2}
+.salah-feature li[aria-current]{background:#e8c98420;color:#ffe1a3}
+.salah-week-story{width:min(92vw,410px);max-height:92dvh;background:#0b1528;color:white;border:1px solid #8099bd66;padding:10px;border-radius:22px;text-align:center}
+.salah-week-story::backdrop{background:#030919db}
+.salah-week-story canvas{display:block;width:auto;max-height:68dvh;max-width:100%;margin:auto;border-radius:16px;touch-action:pan-y}
+.salah-week-story .salah-actions{justify-content:center;margin:10px auto}
+.salah-week-story button{min-width:44px}
+.rb-listener-alerts:has(.salah-feature){display:flex;flex-direction:column;align-items:stretch}
+.rb-listener-alerts .salah-feature{order:-1}
+.rb-chat>.salah-feature{flex:none}
+.salah-feature.request select{width:100%}
+
+.personal-radio-time{display:flex;align-items:center;justify-content:center;gap:.7em;font-size:.86rem;color:var(--muted,#bbc8dc);margin:0 auto 1rem}.personal-radio-time bdi{font-variant-numeric:tabular-nums;color:var(--gold,#ebce96)}

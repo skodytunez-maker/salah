@@ -1,3 +1,4 @@
+import {precipitationField,sceneWind} from '../dist/js/precipitation.js';
 // Closed public feature: explicit owner-pilot policy below exercises the retained advanced implementation.
 const OWNER_PILOT_ADVANCED_SKY_AVAILABLE=true;
 import assert from 'node:assert/strict';
@@ -6,7 +7,8 @@ import vm from 'node:vm';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {wallpapers,skyObjects,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonAppearance,moonPhasePath} from '../dist/js/wallpapers.js';
 import {sceneForMode,sceneAt,previewScene} from '../dist/js/day-night.js';
-import {weatherFrame} from '../dist/js/weather-data.js';
+import {weatherFrame,weatherKey} from '../dist/js/weather-data.js';
+import {observeSurface,paintSurface} from '../dist/js/weather-surface.js';
 import {applyWallpaperLayout} from '../dist/js/wallpaper-layout.js';
 import {layoutSkyObjects} from '../dist/js/sky-ui-layout.js';
 import {t} from '../dist/js/i18n.js';
@@ -27,7 +29,7 @@ const canvasContexts=new WeakMap();w.HTMLCanvasElement.prototype.getContext=func
 const saved={wallpaper:'mosque',landmarkCity:'auto',backgroundMode:'auto',city:{latitude:57.153,longitude:65.5343},weather:true,weatherAnimation:true,motion:false,transitions:true};
 const observed={weather_code:2,cloud_cover:64,precipitation:0,temperature_2m:-1,apparent_temperature:-2,wind_speed_10m:1,interval:900,dataAt:wall,fetchedAt:wall};
 const source=await readFile(new URL('../dist/js/weather.js',import.meta.url),'utf8');
-const context=vm.createContext({ADVANCED_SKY_AVAILABLE:OWNER_PILOT_ADVANCED_SKY_AVAILABLE,document:doc,window:w,settings:saved,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,getPosition,getMoonPosition,
+const context=vm.createContext({precipitationField,sceneWind,observeSurface,paintSurface,weatherKey,ADVANCED_SKY_AVAILABLE:OWNER_PILOT_ADVANCED_SKY_AVAILABLE,document:doc,window:w,settings:saved,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,getPosition,getMoonPosition,
  skyObjects:(...args)=>{skyCalls++;return skyObjects(...args);},moonAppearance:(...args)=>{moonCalls++;return moonAppearance(...args);},
  performance:{now:()=>mono},Date:class extends Date{static now(){return wall;}},AbortController,
  loadDecodedImage:(url,{signal}={})=>{const task={url,signal,...deferred()};(url==='./assets/home-clouds-509.webp'?clouds:photos).push(task);return task.promise;},watchDecodedImages:()=>()=>{},

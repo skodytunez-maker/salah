@@ -19,9 +19,15 @@ export function mountReciterRanking(host,filter,heading){
  if(!['day','week','month','all'].includes(period))period='day';
  const draw=()=>{
   if(closed)return;renderedDay=new Date().toDateString();
-  const commonTotals=sharedPersonalTotals(personalListening(period).totals,period),personalIds=Object.entries(commonTotals).filter(([id,n])=>n>0&&reciterIsAvailable(id)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([id])=>id);
-  const currentKey=JSON.stringify({period,query,newCount:recentReciters(RECITERS).length,saved:read(RECITER_FAVORITES_KEY,[]),ranks:rankListening(personalIds.map(id=>({id,seconds:commonTotals[id]}))).map(({id,rank})=>({id,rank})),day:renderedDay});
-  if(!global&&currentKey===personalRenderKey){updatePersonalRankingTimes(host,personalIds,id=>commonTotals[id]||0);updateListeningSummary(host,Math.floor(Object.values(commonTotals).reduce((a,b)=>a+b,0)));return;}personalRenderKey=currentKey;
+  const personal=personalListening(period),radioSeconds=personal.radioSeconds||0,togetherSeconds=personal.togetherSeconds||0;
+  const commonTotals=sharedPersonalTotals(personal.totals,period);
+  const totalSeconds=Math.floor(Object.values(commonTotals).reduce((a,b)=>a+b,radioSeconds+togetherSeconds));
+  const personalIds=Object.entries(commonTotals).filter(([id,n])=>n>0&&reciterIsAvailable(id)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([id])=>id);
+  const currentKey=JSON.stringify({period,query,hasRadio:radioSeconds>0,hasTogether:togetherSeconds>0,newCount:recentReciters(RECITERS).length,saved:read(RECITER_FAVORITES_KEY,[]),ranks:rankListening(personalIds.map(id=>({id,seconds:commonTotals[id]}))).map(({id,rank})=>({id,rank})),day:renderedDay});
+  if(!global&&currentKey===personalRenderKey){updatePersonalRankingTimes(host,personalIds,id=>commonTotals[id]||0);updateListeningSummary(host,totalSeconds);
+   if(togetherSeconds>0){const value=host.querySelector('[data-together-time]');if(value)value.textContent=formatListeningTime(togetherSeconds);}
+   if(radioSeconds>0){const value=host.querySelector('[data-radio-time]');if(value)value.textContent=formatListeningTime(radioSeconds);}
+   return;}personalRenderKey=currentKey;
   const saved=normalizeReciterFavorites(read(RECITER_FAVORITES_KEY,[]),RECITERS),count=visibleReciters().filter(r=>!r.variantOf).length;
   let html='<section class="quran-library quran-reciters-library rank-page">'+heading();
   html+="<label class=\"field\"><input type=\"search\" id=\"reciter-search\" "+uiAttribute("rankingUi.findReciter",{},"aria-label")+" "+uiAttribute("rankingUi.findReciter",{},"placeholder")+" autocomplete=\"off\"></label>";
@@ -31,12 +37,16 @@ export function mountReciterRanking(host,filter,heading){
   const leaders={day:'rankingUi.dayLeader',week:'rankingUi.weekLeader',month:'rankingUi.monthLeader',all:'rankingUi.yourLeader'};
   if(global)html+='<div class="reciter-popular-heading"><p class="rank-intention" id="rank-intention" lang="ru" dir="ltr" translate="no" aria-live="off">'+RANK_INTENTION_PHRASES[Math.floor(Date.now()/15000)%RANK_INTENTION_PHRASES.length]+'</p></div>';
   html+='<div class="reciter-period-tabs '+(global?'rank-global-periods':'')+'" role="group" '+uiAttribute('rankingUi.listeningPeriod')+'>'+options.map(([value,label])=>'<button type="button" data-rank-period="'+value+'" aria-pressed="'+(value===active)+'">'+uiLeaf(label)+'</button>').join('')+'</div>';
-  if(!global){const data={...personalListening(period),totals:commonTotals};html+=listeningSummaryMarkup(Math.floor(Object.values(data.totals).reduce((a,b)=>a+b,0)),{personal:true});}
+  if(!global){
+   html+=listeningSummaryMarkup(totalSeconds,{personal:true});
+   if(togetherSeconds>0)html+='<div class="personal-radio-time"><span>Слушаем вместе</span><bdi data-together-time>'+formatListeningTime(togetherSeconds)+'</bdi></div>';
+   if(radioSeconds>0)html+='<div class="personal-radio-time"><span>'+uiLeaf('teamUi.radioTitle')+'</span><bdi data-radio-time>'+formatListeningTime(radioSeconds)+'</bdi></div>';
+  }
   const ranked=global?ids.filter(reciterIsAvailable):personalIds;
   if(global&&loading)html+="<p class=\"reciter-empty\">"+uiLeaf("rankingUi.loadingRanking")+"</p>";
   else if(global&&error&&!ranked.length)html+="<p class=\"reciter-empty\">"+uiLeaf("rankingUi.rankingLoadFailed")+"</p>";
-  else if(!ranked.length)html+='<p class="reciter-empty">'+uiLeaf(global?'rankingUi.noMinutes':'rankingUi.startListening')+'</p>';
-  else html+=rankingMarkup(ranked,{seconds:id=>global?rankingSeconds(id):(commonTotals[id]||0),query,global,leaderKey:leaders[active]});
+  else if(!ranked.length&&(global||(!radioSeconds&&!togetherSeconds)))html+='<p class="reciter-empty">'+uiLeaf(global?'rankingUi.noMinutes':'rankingUi.startListening')+'</p>';
+  else if(ranked.length)html+=rankingMarkup(ranked,{seconds:id=>global?rankingSeconds(id):(commonTotals[id]||0),query,global,leaderKey:leaders[active]});
   if(global)html+=listenerPrivacyMarkup()+popularConsentMarkup();
   html+='</section>';host.innerHTML=html;bindRankingView(host);bindPopularConsent(host);
   host.querySelector('#quran-open-listening-scanner').onclick=showListeningScanner;

@@ -72,7 +72,7 @@ function utcTimestamp(value){
 }
 
 async function requestWeather(point,key){
- const query=new URLSearchParams({...point,current:'temperature_2m,apparent_temperature,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,wind_speed_10m',timezone:'UTC',temperature_unit:'celsius',wind_speed_unit:'ms',precipitation_unit:'mm'});
+ const query=new URLSearchParams({...point,current:'temperature_2m,apparent_temperature,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation,wind_speed_10m,wind_direction_10m,snow_depth',timezone:'UTC',temperature_unit:'celsius',wind_speed_unit:'ms',precipitation_unit:'mm'});
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
   const response=await fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
@@ -86,6 +86,8 @@ async function requestWeather(point,key){
    dataAt:utcTimestamp(current.time),fetchedAt:Date.now(),locationKey:key,source:'Open-Meteo',windUnit:'м/с'
   };
   const units=json.current_units;
+  if(bounded(current.snow_depth,0,100)&&units?.snow_depth==='m')value.snow_depth=current.snow_depth;
+  if(bounded(current.wind_direction_10m,0,360)&&(!units||units.wind_direction_10m==='°'))value.wind_direction_10m=current.wind_direction_10m;
   if(units&&(units.temperature_2m!=='°C'||units.apparent_temperature!=='°C'||units.cloud_cover!=='%'||units.precipitation!=='mm'||units.wind_speed_10m!=='m/s'))throw uiError('weatherUi.providerNoData');
   for(const field of ['cloud_cover_low','cloud_cover_mid','cloud_cover_high']){
    if(bounded(current[field],0,100)&&(!units||units[field]==='%'))value[field]=current[field];

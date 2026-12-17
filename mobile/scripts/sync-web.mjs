@@ -37,7 +37,7 @@ await saveMobileLicenseReport(mobileRoot,licenseEvidence);
 const entry='<script type="module" src="./js/app.js"></script>';
 // Only native shells omit the presenter clips. Keep the web app same-origin.
 const voiceRoot='https://skodytunez-maker.github.io/salah/assets/radio-host/';
-for (const moduleName of ['radio-host','radio-station']){
+for (const moduleName of ['radio-host','radio-station','quran-minute']){
  const modulePath=path.join(target,'js',moduleName+'.js');
  const source=await fs.readFile(modulePath,'utf8');
  const relative='./assets/radio-host/';

@@ -7,7 +7,10 @@ import{loadLandmark}from './landmarks.js';
 import{applyWallpaperLayout}from './wallpaper-layout.js';
 import{settings}from './storage.js';
 import{sceneAt,previewScene,sceneForMode}from './day-night.js';
-import{weatherFrame}from './weather-data.js';
+import{precipitationField,sceneWind}from './precipitation.js';
+import{weatherFrame,weatherKey}from './weather-data.js';
+import{observeSurface,paintSurface}from './weather-surface.js';
+let ground={water:0,snow:0};
 import{createSkyAtmosphere}from './sky-atmosphere.js';
 import{ADVANCED_SKY_AVAILABLE}from './sky-feature-policy.js';
 import{ownerVerified}from './owner-auth.js';
@@ -192,6 +195,25 @@ function blendForeground(canvas,night,day,weight){
  const d=Math.max(0,Math.min(1,Number.isFinite(weight)?weight:0)),c=canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,canvas.width,canvas.height);c.globalCompositeOperation='lighter';
  if(d<1){c.globalAlpha=1-d;c.drawImage(night,0,0);}if(d>0){c.globalAlpha=d;c.drawImage(day,0,0);}c.globalAlpha=1;c.globalCompositeOperation='source-over';
 }
+// An impact needs a measured courtyard. On raised phone wallpapers use the
+// actual photo projection so a drop cannot splash on the facade or the fence.
+function rainCourt(id,photo,layout,width,height,projection){
+ if(!(width>0&&height>0))return null;
+ const main=projection?.main;
+ const portrait=photo?.height>photo?.width;
+ let floor;
+ if(id==='madinah')floor=portrait?.69:.91;
+ else if(id==='makkah')floor=portrait?.70:.88;
+ else if(main&&portrait&&id==='tyumen')floor=.84;
+ else if(main&&portrait&&id==='omsk')floor=.886;
+ else return null;
+ if(!(photo?.width>0&&photo?.height>0))return null;
+ const h=main?.height??layout?.height??Math.max(height,width*photo.height/photo.width);
+ const y=main?.top??layout?.top??(height-h)/2;
+ const start=Math.max(height*.68,y+h*floor),end=Math.min(height*.96,projection?.ground?height:y+h*.98);
+ if(end-start<18)return null;
+ return {edge:start,room:end-start};
+}
 function layoutScene(scene,effect=document.getElementById('weather-layer'),reproject=true){
  wallpaperCaption(scene);
  const layout=applyWallpaperLayout(scene,effect,{width:document.documentElement?.clientWidth,height:window.innerHeight,wallpaper:scene.dataset.wallpaper,geometry:scene.dataset.wallpaper==='landmark'?landmarkGeometry:null});
@@ -373,6 +395,50 @@ function weatherLayer(effect){
  effect.dataset.ready='true';
 }
 let weatherTail={rain:0,snow:0},previousWet='none';
+let precipitation=null,precipitationFailed=false;
+function clearPrecipitation(){
+ if(!precipitation)return;
+ const {canvas,effect}=precipitation;
+ delete effect.dataset.particles;canvas.remove();canvas.width=canvas.height=0;
+ precipitation=null;
+}
+function drawPrecipitation(now){
+ const state=precipitation;
+ if(!state||state.last!==null&&now-state.last<1000/40-1)return;
+ try{
+  if(state.ctx.isContextLost?.())throw Error('weather-canvas');
+  const active=state.field.draw(state.ctx,state.last===null?0:(now-state.last)/1000,state.target);
+  state.last=now;
+  if(!active)clearPrecipitation();
+ }catch{clearPrecipitation();precipitationFailed=true;}
+}
+function updatePrecipitation(effect,scene,moving,wet,view,weather,day){
+ if(!moving||!liveSkyActive()||precipitationFailed||!effect.append||(!precipitation&&wet==='none')){clearPrecipitation();return;}
+ const {width,height,layout,geometry}=skyProjectionContext;
+ if(!(width>0&&height>0)){clearPrecipitation();return;}
+ const plan=skyForeground?.dayPlan;
+ const photo=plan?{width:plan.sourceWidth,height:plan.sourceHeight}:geometry;
+ const court=rainCourt(scene.dataset.landmarkCity,photo,layout,width,height,plan);
+ const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(1000000/(width*height)));
+ const key=[width,height,layout?.left,layout?.top,court?.edge,court?.room,ratio].join('/');
+ try{
+  if(precipitation?.key!==key||precipitation.effect!==effect){
+   clearPrecipitation();
+   const canvas=createSkyCanvas(Math.round(width*ratio),Math.round(height*ratio));
+   const ctx=canvas.getContext('2d');
+   if(!ctx){precipitationFailed=true;return;}
+   canvas.setAttribute('aria-hidden','true');
+   canvas.className='weather-particles';
+   Object.assign(canvas.style,{width:width+'px',height:height+'px',left:-(layout?.left||0)+'px',top:-(layout?.top||0)+'px'});
+   ctx.scale(canvas.width/width,canvas.height/height);
+   precipitation={key,effect,canvas,ctx,field:precipitationField(width,height,court),last:null};
+   effect.append(canvas);effect.dataset.particles='on';
+  }
+  precipitation.target={rain:wet==='rain'?view.precipitation:0,snow:wet==='snow'?view.precipitation:0,
+   wind:sceneWind(weatherPreview===null?weather:{wind_speed_10m:2,wind_direction_10m:225},settings.city?.latitude),day};
+  if(precipitation.last===null)drawPrecipitation(performance.now());
+ }catch{clearPrecipitation();precipitationFailed=true;}
+}
 function sampleSkyWeather(now=performance.now()){
  if(skyWeatherStarted===null)return skyWeather;
  const t=Math.max(0,Math.min(1,(now-skyWeatherStarted)/6000)),mix=t*t*(3-2*t);
@@ -429,7 +495,7 @@ function paintSeaHaze(canvas,edge,photoHeight,amount,water){
  ctx.restore();
 }
 function renderForeground(scene,cache,weather,haze=0){
- const canvas=scene.querySelector('.scene-foreground');if(!canvas)return false;const b=cache.bounds,day=Math.round(skyFrame.day*10000)/10000,key=[day,haze,Math.round(weather.fog*10000),Math.round(skyFrame.day*1000)].join(':');
+ const canvas=scene.querySelector('.scene-foreground');if(!canvas)return false;const b=cache.bounds,day=Math.round(skyFrame.day*10000)/10000,key=[day,haze,ground.snow,ground.water,ground.depth,Math.round(weather.fog*10000),Math.round(skyFrame.day*1000)].join(':');
  for(const[k,v]of Object.entries({left:b.left,top:b.top,width:b.width,height:b.height}))canvas.style[k]=v+'px';
  if(canvas.width!==b.pixelsW||canvas.height!==b.pixelsH){canvas.width=b.pixelsW;canvas.height=b.pixelsH;cache.mix=null;}
  // The Tyumen daylight photo has direct sunlight baked into the facade.
@@ -440,6 +506,7 @@ function renderForeground(scene,cache,weather,haze=0){
   cache.cloudShade=cloudShade;
  }
  if(cache.mix===key)return true;blendForeground(canvas,cache.night,cache.day,day);
+ paintSurface(canvas,skySurface.dayMetrics?.sourceKey,cache.dayPlan,b,day,ground);
  if(haze)paintSeaHaze(canvas,(foregroundSkyBottom(cache)-b.top)*b.scaleY,cache.dayPlan.main.height*b.scaleY,haze,true);
  if(weather.fog>0){const c=canvas.getContext('2d'),color=[22,29,41].map((v,i)=>Math.round(v+([165,174,183][i]-v)*skyFrame.day)).join(','),g=c.createLinearGradient(0,0,0,canvas.height);g.addColorStop(0,'rgba('+color+','+weather.fog*.34+')');g.addColorStop(.6,'rgba('+color+','+weather.fog*.20+')');g.addColorStop(1,'rgba('+color+','+weather.fog*.07+')');c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fillRect(0,0,canvas.width,canvas.height);c.globalCompositeOperation='source-over';}
  cache.mix=key;return true;
@@ -510,7 +577,9 @@ function paintWeather(effect,now,weather,frame,home,scene){
  effect.style.setProperty('--weather-snow',active&&view.kind==='snow'?String(view.precipitation):'0');
  effect.style.setProperty('--weather-mist',active?(fog?'.86':view.kind==='overcast'?'.12':'0'):'0');
  effect.style.setProperty('--weather-fog-color',[35+Math.round(frame.day*139),48+Math.round(frame.day*133),65+Math.round(frame.day*123)].join(','));
+ if(home&&liveSkyActive())ground=active?observeSurface(weatherKey(settings.city),Number(now),view,weather?.temperature_2m,scenePreview||weatherPreview!==null,weather?.snow_depth):{snow:0,water:0};
  renderUnifiedSky(scene,weatherReset);
+ updatePrecipitation(effect,scene,moving,wet,view,weather,frame.day);
  if(weatherPreview!==null&&!document.getElementById('weather-preview-controls')){
   const controls=document.createElement('div');controls.id='weather-preview-controls';controls.className='scene-preview-controls weather-preview-controls';controls.setAttribute('role','group');setUiAttribute(controls,'aria-label','weatherUi.previewLabel');
   controls.innerHTML='<span>'+uiLeaf('weatherUi.preview')+'</span>'+[['clear','weatherUi.clear','☼'],['clouds','weatherUi.cloudy','☁'],['rain','weatherUi.rain','☂'],['snow','weatherUi.snow','❄'],['close','weatherUi.finishPreview','×']].map(([value,label,icon])=>'<button type="button" data-weather-preview="'+value+'" '+uiAttribute(label)+'>'+icon+'</button>').join('');
@@ -591,18 +660,25 @@ function skyNeedsAnimation(){
  return preview||scene?.dataset.unifiedSky==='ready'&&(skyWeatherStarted!==null||settings.weatherAnimation&&skyWeather.clouds>0);
 }
 function pauseSkyAnimation(){if(skyAnimation!==null)cancelAnimationFrame(skyAnimation);skyAnimation=null;skyMotionAt=null;lastSkyAnimationAt=null;}
+function precipitationActive(){
+ if(precipitation&&(!liveSkyActive()||document.hidden||skyPageHidden||!document.body.classList.contains('home-page')||
+  !settings.weatherAnimation||settings.motion||window.matchMedia('(prefers-reduced-motion: reduce)').matches))clearPrecipitation();
+ return !!precipitation;
+}
 function smoothPreview(){
- if(!skyNeedsAnimation()){pauseSkyAnimation();return;}if(skyAnimation!==null)return;
- const draw=()=>{skyAnimation=null;if(!skyNeedsAnimation()){skyMotionAt=null;return;}const now=performance.now();
+ if(!precipitationActive()&&!skyNeedsAnimation()){pauseSkyAnimation();return;}if(skyAnimation!==null)return;
+ const draw=()=>{skyAnimation=null;const now=performance.now();
+  if(precipitationActive())drawPrecipitation(now);
+  if(!skyNeedsAnimation()){skyMotionAt=null;if(precipitation)skyAnimation=requestAnimationFrame(draw);return;}
   if(previewStarted!==null&&previewOverride===null){if(cityKey()!==previewCityKey){stopScenePreview();atmosphere(Date.now(),lastContext?.times,lastContext?.weather);return;}if(now-previewStarted>=SCENE_PREVIEW_DURATION){stopScenePreview();atmosphere(Date.now(),lastContext?.times,lastContext?.weather);return;}}
   if(lastSkyAnimationAt===null||now-lastSkyAnimationAt>=1000/12){const scene=sceneLayer();
    if(previewStarted!==null&&previewOverride===null){const elapsed=now-previewStarted,instant=previewClock(previewAnchor,lastContext?.times,elapsed,settings.city),frame=previewCityValid()?sceneForMode(instant,lastContext?.times,'auto',settings.city):previewScene(elapsed/SCENE_PREVIEW_DURATION*20000),sky=skyObjects(instant,lastContext?.times,'auto',null,settings.city);skyInstant=instant;paintSky(scene,sky,now,false);paintMoon(scene,instant);paintSceneLight(scene,frame);for(const key of ['day','dawn','dusk'])scene.style.setProperty('--scene-'+key,frame[key].toFixed(4));scene.dataset.phase=frame.phase;}
    renderUnifiedSky(scene);lastSkyAnimationAt=now;
   }
-  if(skyNeedsAnimation())skyAnimation=requestAnimationFrame(draw);else skyMotionAt=null;
+  if(precipitation||skyNeedsAnimation())skyAnimation=requestAnimationFrame(draw);else skyMotionAt=null;
  };skyAnimation=requestAnimationFrame(draw);
 }
-function pauseHiddenSky(){finishClockFade();pauseSkyAnimation();if(previewActive())stopScenePreview();if(weatherPreview!==null)stopWeatherPreview();if(skyRequest)cancelSkyPreparation();if(cloudTextureState==='loading'){cloudTextureRequest?.abort();cloudTextureRequest=null;cloudTextureState='idle';}}
+function pauseHiddenSky(){clearPrecipitation();finishClockFade();pauseSkyAnimation();if(previewActive())stopScenePreview();if(weatherPreview!==null)stopWeatherPreview();if(skyRequest)cancelSkyPreparation();if(cloudTextureState==='loading'){cloudTextureRequest?.abort();cloudTextureRequest=null;cloudTextureState='idle';}}
 window.addEventListener('pagehide',()=>{skyPageHidden=true;pauseHiddenSky();});
 window.addEventListener('pageshow',()=>{skyPageHidden=false;});
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)pauseHiddenSky();});
@@ -615,7 +691,7 @@ export function atmosphere(now,times,weather){
   if(weatherPreview!==null&&(skyPageHidden||document.hidden||!home))stopWeatherPreview();
   const access=advancedSkyAvailable();if(previousSkyAccess&&!access){stopScenePreview();stopWeatherPreview();}previousSkyAccess=access;
   const existingScene=document.getElementById('home-scene');syncLiveSkyMode(existingScene);
-  if(skyPageHidden||document.hidden){pauseSkyAnimation();if(skyRequest)cancelSkyPreparation();if(cloudTextureState==='loading'){cloudTextureRequest?.abort();cloudTextureRequest=null;cloudTextureState='idle';}effect.dataset.motion='off';if(existingScene)existingScene.dataset.weatherMotion='off';return;}
+  if(skyPageHidden||document.hidden){clearPrecipitation();pauseSkyAnimation();if(skyRequest)cancelSkyPreparation();if(cloudTextureState==='loading'){cloudTextureRequest?.abort();cloudTextureRequest=null;cloudTextureState='idle';}effect.dataset.motion='off';if(existingScene)existingScene.dataset.weatherMotion='off';return;}
  const staticContext=[home,settings.wallpaper,settings.landmarkCity,settings.backgroundMode,settings.liveSky,settings.motion,settings.transitions,settings.city?.latitude,settings.city?.longitude,Math.floor(now/60000)].join(':');
   if(!home&&!previewActive()&&weatherPreview===null&&inactiveContext===staticContext)return;
  inactiveContext=home?null:staticContext;

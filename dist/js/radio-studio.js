@@ -53,7 +53,8 @@ async function connect(info,track,container,blocked,disconnected){
  }catch(error){close();throw error;}
 }
 
-export function mountStudio(panel,{station,staff,id,allowed,request=send,transport=connect}){
+import {requestPicker} from './radio-features.js';
+export function mountStudio(panel,{catalog,station,staff,id,allowed,request=send,transport=connect}){
  const doc=panel.ownerDocument,win=doc.defaultView,secret=win.crypto.randomUUID();
  const root=doc.createElement('section');root.className='rb-studio';
  const tr=k=>teamText(teamMessage('studio'+k));
@@ -100,7 +101,9 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
  }
  input.oninput=syncPhrases;
  phrases.hidden=form.hidden=true;
- chat.append(summary,toolbar,feed,phrases,form);
+ chat.append(summary,toolbar,feed);
+ const requestBox=!staff&&catalog&&requestPicker(chat,input,catalog);
+ chat.append(phrases,form);
  if(staff)chat.append(restricted);
  const unavailable=el('small','','rb-unavailable');
  unavailable.hidden=true;
@@ -157,6 +160,7 @@ export function mountStudio(panel,{station,staff,id,allowed,request=send,transpo
   if(staff)toolbar.append(button(s.chat?'Pause':'Enable',()=>act('chat',{enabled:!s.chat})));
   if(!s.chat)toolbar.append(el('small',tr('Paused')));
   phrases.hidden=form.hidden=!s.chat;
+  if(requestBox)requestBox.hidden=!s.chat;
   phrases.setAttribute('aria-label',tr('Phrases'));
   for(const {key,choice} of shortcuts)choice.textContent=tr(key);
   const open=feed.querySelector('details[open]')?.dataset.id;

@@ -114,7 +114,7 @@ export function createPushReminders({getSettings,toast=()=>{}}){
     try{const reg=await registration();subscription=!!await waitForPushOperation(reg.pushManager.getSubscription());}catch{subscription=false;}
    }
    const p=pushPreferences(getSettings());
-   const selected=PRAYER_KEYS.some(key=>p.reminders.prayers[key].atTime||p.reminders.prayers[key].beforeMinutes>0)||Object.values(p.reminders.adhkar).some(row=>row.enabled)||p.reminders.jumuah.enabled||p.reminders.tahajjud.enabled||p.reminders.dhikr.enabled||p.reminders.quranMorning;
+   const selected=PRAYER_KEYS.some(key=>p.reminders.prayers[key].atTime||p.reminders.prayers[key].beforeMinutes>0)||Object.values(p.reminders.adhkar).some(row=>row.enabled)||p.reminders.jumuah.enabled||p.reminders.tahajjud.enabled||p.reminders.dhikr.enabled||p.reminders.quranMorning||p.reminders.quranEvening;
    diagnostic=pushConnectionReport({supported:supported(),enabled:p.reminders.enabled&&selected,city:!!p.city,permission:typeof Notification==='undefined'?'unsupported':Notification.permission,subscription,saved:!!state?.saved&&!state.pendingRemoval,current:onlineReady&&lastSignature===JSON.stringify(p),service:!!config});
    status=diagnostic.ready?notice('diagnosticReady'):notice('diagnosticAttention');
   }catch{status=notice('diagnosticFailed');}

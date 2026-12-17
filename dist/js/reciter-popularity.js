@@ -1,3 +1,4 @@
+import{radioListeningState,subscribeRadioListening}from './radio-listening.js';
 import{uiLeaf,uiAttribute,setUiMessage,uiMessage,uiError}from './ui.js';
 import{initGuestCompetition,recordGuestListening}from './guest-competition.js';
 import{initListenerPresence}from './listener-presence.js';
@@ -37,17 +38,72 @@ export function popularConsentMarkup(){const signed=account().signedIn;return "<
 export function bindPopularConsent(host){const input=host.querySelector('[data-popular-consent]');if(input)input.onchange=()=>{if(!write(KEY+':'+(account().userId||'device'),input.checked)){input.checked=popularityEnabled();return;}window.dispatchEvent(new Event('salah:popularity-consent'));};bindListenerPrivacy(host);}
 const PERSONAL='reciter-personal-listening-v1:',localScope=()=>PERSONAL+(account().userId||'device');let workingKey=null,working=null;
 function cleanTotals(data){const totals={};if(data&&typeof data==='object')for(const [id,n]of Object.entries(data))if(allowed.has(id)&&Number.isFinite(n)&&n>0&&n<315360000)totals[id]=n;return totals;}
-function sanitizedPersonal(data){const days={},cutoff=new Date();cutoff.setDate(cutoff.getDate()-92);const first=listeningDayKey(cutoff),last=listeningDayKey(Date.now());if(data?.days&&typeof data.days==='object')for(const [day,rows]of Object.entries(data.days))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&day>=first&&day<=last&&listeningDayKey(new Date(day+'T12:00:00'))===day)days[day]=cleanTotals(rows);return {since:typeof data?.since==='string'?data.since:new Date().toISOString(),dailySince:typeof data?.dailySince==='string'&&Number.isFinite(Date.parse(data.dailySince))?data.dailySince:new Date().toISOString(),totals:cleanTotals(data?.totals),days};}
-export function personalListening(period='all'){const data=workingKey===localScope()&&working?working:sanitizedPersonal(read(localScope(),null));return period==='all'?data:{...data,totals:listeningPeriodTotals(data,period)};}
+function sanitizedPersonal(data){
+ const radioDays={};
+ const days={},cutoff=new Date();cutoff.setDate(cutoff.getDate()-92);const first=listeningDayKey(cutoff),last=listeningDayKey(Date.now());if(data?.days&&typeof data.days==='object')for(const [day,rows]of Object.entries(data.days))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&day>=first&&day<=last&&listeningDayKey(new Date(day+'T12:00:00'))===day)days[day]=cleanTotals(rows);
+ // Keep radio time separate from all reciter-indexed data, including after reload.
+ for(const [day,row] of Object.entries(data?.radioDays||{})){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&day>=first&&day<=last&&listeningDayKey(new Date(day+'T12:00:00'))===day&&
+     Number.isFinite(row?.seconds)&&row.seconds>0&&row.seconds<=172800)radioDays[day]={seconds:row.seconds};
+ }
+ const radioSeconds=Number.isFinite(data?.radioSeconds)&&data.radioSeconds>0&&data.radioSeconds<315360000?data.radioSeconds:0;
+ return {radioSeconds,radioDays,since:typeof data?.since==='string'?data.since:new Date().toISOString(),dailySince:typeof data?.dailySince==='string'&&Number.isFinite(Date.parse(data.dailySince))?data.dailySince:new Date().toISOString(),totals:cleanTotals(data?.totals),days};}
+const goalKey=()=> 'listening-goal-v1:'+(account().userId||'device');
+const goals=[0,5,10,15,20,30,45,60];
+export function goalMinutes(){const v=read(goalKey(),0);return goals.includes(v)?v:0;}
+export function saveGoal(value){return goals.includes(value)&&write(goalKey(),value);}
+// The server sends an absolute guest-only snapshot. Never add a replayed delta
+// to this device's own listening totals or treat it as a reciter.
+let jointKey='',joint=null;
+function cleanJoint(data){
+ const days={};
+ if(Number.isSafeInteger(data?.total)&&data.total>=0){
+  for(const [key,ms] of Object.entries(data.days||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(key)&&Number.isSafeInteger(ms)&&ms>0&&ms<=data.total)days[key]={seconds:ms/1000};
+  return {days,total:data.total};
+ }
+ return {days,total:0};
+}
+function guestTime(){
+ const key=account().signedIn?'listening-together-v1:'+account().userId:'';
+ if(!joint||key!==jointKey){jointKey=key;joint=cleanJoint(key?read(key,null):null);}
+ return joint;
+}
+export function updateTogetherTime(userId,data){
+ if(!account().signedIn||userId!==account().userId||!Number.isSafeInteger(data?.total))return;
+ const prev=guestTime(),next=cleanJoint(data);
+ if(next.total<=prev.total)return;
+ joint=next;
+ write(jointKey,{total:next.total,days:data.days});
+ window.dispatchEvent(new Event('salah:personal-listening'));
+ window.dispatchEvent(new Event('salah:personal-listening-progress'));
+}
+export function personalListening(period='all'){const data=workingKey===localScope()&&working?working:sanitizedPersonal(read(localScope(),null));
+ const totals=period==='all'?data.totals:listeningPeriodTotals(data,period);
+ const radioSeconds=period==='all'?data.radioSeconds:listeningPeriodTotals({days:data.radioDays},period).seconds||0;
+ const guest=guestTime(),togetherSeconds=period==='all'?guest.total/1000:listeningPeriodTotals(guest,period).seconds||0;
+ const extraDays={...data.radioDays};
+ for(const [day,row] of Object.entries(guest.days))extraDays[day]={seconds:(extraDays[day]?.seconds||0)+row.seconds};
+ return {...data,totals,radioSeconds,togetherSeconds,extraDays,totalSeconds:Object.values(totals).reduce((sum,n)=>sum+n,radioSeconds+togetherSeconds)};
+}
 export function personalTop(period='all'){return Object.entries(personalListening(period).totals).filter(([id])=>reciterIsAvailable(id)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([id])=>id);}
 export const formatListeningTime=listeningTime;
 export {listeningDayKey};
-export function initReciterPopularity({playback,ruqyah=null,getAccount,getClient,now=Date.now}){if(initialized)return;initialized=true;account=getAccount;client=getClient;let dirty=false,creditDirty=false,queueDirty=false,eligible=null,eligibleKey=null,lastFlush=0,currentUser=null,sending=false,pending=[],retryAt=0,finalSample=false;
+export function initReciterPopularity({playback,ruqyah=null,getAccount,getClient,now=Date.now,onMeasured=null}){if(initialized)return;initialized=true;account=getAccount;client=getClient;let dirty=false,creditDirty=false,queueDirty=false,eligible=null,eligibleKey=null,lastFlush=0,currentUser=null,sending=false,pending=[],retryAt=0,finalSample=false;
  const credit=createListeningCredit({getAccount,now,beforeAction:()=>{sample();flush();}});currentCredit=credit;initGuestCompetition({getAccount,getClient,now,credit});
  const flush=()=>{if(creditDirty&&eligibleKey&&eligible&&write(eligibleKey,{...eligible,version:1}))creditDirty=false;if(dirty&&workingKey&&working){lastFlush=now();if(write(workingKey,working)){dirty=false;window.dispatchEvent(new Event('salah:personal-listening'));}}};
  const sharedMeter=createCreditMinuteMeter({onMinute:(reciter,createdAt)=>{if(allowed.has(reciter)&&pending.length<120){pending.push({reciter,eventId:crypto.randomUUID(),consent:true,createdAt});queueDirty=true;}}});
- const localMeter=createListeningMeter({onProgress:(id,seconds)=>{if(!allowed.has(id)||!working)return;working.totals[id]=(working.totals[id]||0)+seconds;addListeningDay(working.days,id,seconds,now());dirty=true;
-  for(const part of credit.segments(seconds,now())){eligible.totals[id]=(eligible.totals[id]||0)+part.seconds;addListeningDay(eligible.days,id,part.seconds,part.at);creditDirty=true;recordGuestListening(id,part.seconds,part.at,{final:finalSample});if(popularityEnabled())sharedMeter.progress(id,part.seconds,part.at);}
+ const localMeter=createListeningMeter({onProgress:(id,seconds)=>{
+  if(!working)return;
+  if(id==='@radio'){
+   working.radioSeconds+=seconds;
+   addListeningDay(working.radioDays,'seconds',seconds,now());
+   dirty=true;
+  }else{
+   if(!allowed.has(id))return;
+   working.totals[id]=(working.totals[id]||0)+seconds;addListeningDay(working.days,id,seconds,now());dirty=true;
+   for(const part of credit.segments(seconds,now())){eligible.totals[id]=(eligible.totals[id]||0)+part.seconds;addListeningDay(eligible.days,id,part.seconds,part.at);creditDirty=true;recordGuestListening(id,part.seconds,part.at,{final:finalSample});if(popularityEnabled())sharedMeter.progress(id,part.seconds,part.at);}
+  }
+  if(onMeasured)try{onMeasured(id==='@radio'?'radio':ruqyah?.state?.record?'ruqyah':'quran',seconds);}catch{} // Sharing must never interrupt the local player.
   if(finalSample)window.dispatchEvent(new Event('salah:personal-listening-final'));
   window.dispatchEvent(new Event('salah:personal-listening-progress'));}});
  const queueKey=()=> 'reciter-minute-queue-v2:'+currentUser;
@@ -56,13 +112,13 @@ export function initReciterPopularity({playback,ruqyah=null,getAccount,getClient
  const clearShared=()=>{sharedMeter.reset();pending=[];retryAt=0;if(!popularityEnabled())persistQueue();};window.addEventListener('salah:popularity-consent',clearShared);window.addEventListener('pagehide',()=>{sample({final:true});flush();});document.addEventListener('visibilitychange',()=>{sample({final:document.hidden});flush();});
  // Both players share exclusive audio focus. A retained ruqyah record owns its
  // progress, even while paused; the previous Quran position must not be sampled.
- const listeningState=()=>{const s=ruqyah?.state;return s?.record?{reciter:s.record.reciter,recordingId:s.record.id,status:s.status,positionSeconds:s.positionSeconds,seekRevision:s.seekRevision}:playback.state;};
- const sample=(options={})=>{const auth=account(),key=localScope();if(workingKey!==key){flush();workingKey=key;working=sanitizedPersonal(read(key,null));eligibleKey='reciter-competition-credit-v1:'+(auth.userId||'device');const saved=read(eligibleKey,null);eligible=sanitizedPersonal(saved?.version===1?saved:saved===null?working:{});creditDirty=true;localMeter.reset();}if(currentUser!==auth.userId){currentUser=auth.userId;clearShared();if(popularityEnabled())pending=savedQueue();}const state={...listeningState()};if(Number.isFinite(state.trackPositionSeconds))state.positionSeconds=state.trackPositionSeconds;if(state.reciter){const reciter=reciterInfo(state.reciter);state.reciter=reciter.variantOf||reciter.id;}finalSample=options?.final===true||state.status!=='playing';localMeter.sample(state,now(),true);credit.tick(!!state.reciter&&['playing','paused'].includes(state.status));
+ const listeningState=()=>{const radio=radioListeningState();if(radio)return {...radio,reciter:'@radio'};const s=ruqyah?.state;return s?.record?{reciter:s.record.reciter,recordingId:s.record.id,status:s.status,positionSeconds:s.positionSeconds,seekRevision:s.seekRevision}:playback.state;};
+ const sample=(options={})=>{const auth=account(),key=localScope();if(workingKey!==key){flush();workingKey=key;working=sanitizedPersonal(read(key,null));eligibleKey='reciter-competition-credit-v1:'+(auth.userId||'device');const saved=read(eligibleKey,null);eligible=sanitizedPersonal(saved?.version===1?saved:saved===null?working:{});creditDirty=true;localMeter.reset();}if(currentUser!==auth.userId){currentUser=auth.userId;clearShared();if(popularityEnabled())pending=savedQueue();}const state={...listeningState()};if(Number.isFinite(state.trackPositionSeconds))state.positionSeconds=state.trackPositionSeconds;if(state.reciter&&state.reciter!=='@radio'){const reciter=reciterInfo(state.reciter);state.reciter=reciter.variantOf||reciter.id;}finalSample=options?.final===true||state.status!=='playing';localMeter.sample(state,now(),true);credit.tick(state.reciter!=='@radio'&&!!state.reciter&&['playing','paused'].includes(state.status));
   // Media events can continue while iOS suspends setInterval. Checkpoint real
   // progress here too, with bounded writes, and save the short tail on pause/end.
   if(dirty&&(state.status!=='playing'||now()-lastFlush>=5000))flush();
   const enabled=popularityEnabled()&&auth.signedIn&&!!auth.userId;if(!enabled){clearShared();return;}if(queueDirty)persistQueue();};
- playback.subscribe(sample);ruqyah?.subscribe(sample);
+ subscribeRadioListening(sample);playback.subscribe(sample);ruqyah?.subscribe(sample);
  initCompetition({getAccount:getAccount,getClient:getClient,getSnapshot:()=>eligibleKey==='reciter-competition-credit-v1:'+(account().userId||'device')&&eligible?eligible:{totals:{},days:{}},isEnabled:popularityEnabled,credit});
  initListenerPresence({playback,getAccount,isEnabled:popularityEnabled});
  setInterval(async()=>{sample();if(now()-lastFlush>=15000){lastFlush=now();flush();}if(!popularityEnabled()||!account().signedIn||sending||!pending.length||now()<retryAt||navigator.onLine===false)return;sending=true;const item=pending[0],user=currentUser;try{const {data,error}=await client().auth.getSession();if(error||!data?.session||data.session.user.id!==user)return;if(!popularityEnabled()||currentUser!==user)return;const response=await fetch(endpoint,{method:'POST',headers:{apikey:OWNER_PUBLIC_KEY,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({reciter:item.reciter,eventId:item.eventId,consent:true,occurredAt:Math.floor(item.createdAt),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});if(response.ok){const result=await response.json();if(result.ok===true&&result.counted===true){if(currentUser===user&&pending[0]===item){pending.shift();persistQueue();}loaded=0;window.dispatchEvent(new Event('salah:popularity-updated'));}else retryAt=now()+60000;}else if(response.status===400){if(currentUser===user&&pending[0]===item){pending.shift();persistQueue();}}else retryAt=now()+60000;}catch{retryAt=now()+15000;}finally{sending=false;}},1000);

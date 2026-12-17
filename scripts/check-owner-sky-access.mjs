@@ -1,3 +1,6 @@
+import {precipitationField,sceneWind} from '../dist/js/precipitation.js';
+import {weatherKey} from '../dist/js/weather-data.js';
+import {observeSurface,paintSurface} from '../dist/js/weather-surface.js';
 import {ADVANCED_SKY_AVAILABLE} from '../dist/js/sky-feature-policy.js';
 import {mock} from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,7 +37,7 @@ mock.method(Date,'now',()=>wall);
 const {verifyOwner,ownerVerified,ownerNeedsMfa,onOwnerChange,signOutOwner}=await import('../dist/js/owner-auth.js');
 
 const source=await readFile(new URL('../dist/js/weather.js',import.meta.url),'utf8');
-const context=vm.createContext({ADVANCED_SKY_AVAILABLE,ownerVerified,document:doc,window:w,settings:saved,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,getPosition,getMoonPosition,
+const context=vm.createContext({precipitationField,sceneWind,observeSurface,paintSurface,weatherKey,ADVANCED_SKY_AVAILABLE,ownerVerified,document:doc,window:w,settings:saved,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,getPosition,getMoonPosition,
  skyObjects:(...args)=>{skyCalls++;return skyObjects(...args);},moonAppearance:(...args)=>{moonCalls++;return moonAppearance(...args);},
  performance:{now:()=>mono},Date:class extends Date{static now(){return wall;}},AbortController,
  loadDecodedImage:(url,{signal}={})=>{const task={url,signal,...deferred()};(url==='./assets/home-clouds-509.webp'?clouds:photos).push(task);return task.promise;},watchDecodedImages:()=>()=>{},

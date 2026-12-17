@@ -18,7 +18,7 @@ async function resolveDay(state,programme){
   const live=state.live;
   if(!live?.continuous)return state;
   const {startedAt:start,zone}=live,day=86400000;
-  let cursor=live.cursor??{at:start,sequence:0};
+  let cursor=live.cursor??{at:start,sequence:0,curated:live.curated===true};
   if(!live.mixed&&!cursor.mixed)cursor={...cursor,legacy:true};
   const previous=cursor.sequence;
   // Bound catch-up after multiple silent days. Replay the preceding day
@@ -135,7 +135,7 @@ export function createProgramHandler({gate,programme,alerts,notify}){
     return reply(200,await resolveDay(result,programme));
    }
    const {hours,tracks}=b;
-   const state=await programme(b.action,b.id??null,b.action==='start'?(b.continuous?{hours,continuous:true,mixed:true,zone:b.zone,vocals:[]}:{hours,vocals:[],tracks,...(b.slots?{mixed:true}:{})}):b.action==='duration'?{hours,previousHours:b.previousHours}:null);
+   const state=await programme(b.action,b.id??null,b.action==='start'?(b.continuous?{hours,continuous:true,mixed:true,curated:true,zone:b.zone,vocals:[]}:{hours,vocals:[],tracks,...(b.slots?{mixed:true}:{})}):b.action==='duration'?{hours,previousHours:b.previousHours}:null);
    if(state.conflict)return reply(409);
    if(b.action==='start'&&state.live)notify(state.live.id);
    return reply(200,b.action==='headline'?state:await resolveDay(state,programme));

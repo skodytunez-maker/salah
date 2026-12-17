@@ -1,5 +1,6 @@
 export default Object.freeze({
   "notifyUi.quranMorning": "Құран тыңдау · 09:00",
+  "notifyUi.quranEvening": "Құран тыңдау · 20:00",
   "notifyUi.adhan": "Азан",
   "notifyUi.listen": "Тыңдау",
   "notifyUi.stopAdhan": "Азанды тоқтатып, жабу",
