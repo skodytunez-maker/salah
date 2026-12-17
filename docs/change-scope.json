@@ -306,6 +306,10 @@
       "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },
     {
+      "path": "mobile/tests/licenses.mjs",
+      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+    },
+    {
       "path": "scripts/check-bootstrap-storage.mjs",
       "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
     },

@@ -57,7 +57,7 @@ await fs.mkdir(path.join(fixture,'dist/themes'),{recursive:true});
 await fs.writeFile(path.join(fixture,'dist/themes/ornament.webp'),'Lazy full-resolution theme fixture');
 await fs.writeFile(path.join(fixture,'dist/themes/ornament-thumb.webp'),'Bundled preview fixture');
 await fs.writeFile(path.join(fixture,'dist/js/app-release.js'),await fs.readFile(new URL('../../dist/js/app-release.js',import.meta.url),'utf8'));
-for(const mod of ['radio-station','radio-host'])await fs.writeFile(path.join(fixture,'dist/js/'+mod+'.js'),await fs.readFile(new URL('../../dist/js/'+mod+'.js',import.meta.url)));
+for(const mod of ['radio-station','radio-host','quran-minute'])await fs.writeFile(path.join(fixture,'dist/js/'+mod+'.js'),await fs.readFile(new URL('../../dist/js/'+mod+'.js',import.meta.url)));
 await fs.mkdir(path.join(fixture,'dist/assets/radio-host'),{recursive:true});
 await fs.writeFile(path.join(fixture,'dist/assets/radio-host/warm-intro.mp3'),'fixture');
 await fs.writeFile(path.join(fixture,'dist/index.html'),'<meta http-equiv="Content-Security-Policy" content="media-src https://example.test;"><script type="module" src="./js/app.js"></script>');
