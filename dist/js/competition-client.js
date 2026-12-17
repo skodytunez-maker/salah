@@ -6,6 +6,9 @@ import{listeningDayKey,listeningPeriodTotals}from './reciter-popularity-core.js'
 import{safeListener}from './reciter-ranking-core.js';
 import{createCompetitionFastProgress,wholeCompetitionSnapshot}from './competition-fast-progress.js';
 const endpoint=OWNER_PROJECT_URL+'/functions/v1/reciter-competition',allowed=new Set(RECITERS.filter(r=>!r.variantOf).map(r=>r.id));
+// Count historic time in snapshots and accept old board rows. The display catalogue
+// does not contain this retired reciter, even when an older device reports a score.
+allowed.add('ar.kamilsamigullin');
 const scoreSource=id=>id==='@radio'||allowed.has(id);
 const boards=new Map(),favoriteBoards=new Map(),boardRequests=new Map(),aggregateTotals=new Map(),rowRevisions=new Map(),thinRosters=new Map(),liveControllers=new Set();let readEpoch=0,liveReadPending=null;
 export function cachedCompetition(period='all',{mode='total'}={}){const entry=(mode==='favorite'?favoriteBoards:boards).get(listeningDayKey(Date.now())+':'+period);return entry&&Date.now()-entry.at<10000?entry.rows.slice():null;}

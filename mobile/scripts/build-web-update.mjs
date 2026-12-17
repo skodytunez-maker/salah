@@ -18,7 +18,7 @@ export function packZip(files){
  const chunks=[],central=[];let offset=0;
  for(const {name,bytes} of files){
   if(!/^[a-zA-Z0-9_./@ -]+$/.test(name)||name.split('/').some(p=>!p||p==='.'||p==='..'))throw Error('Unsafe archive path');
-  const filename=Buffer.from(name),compressed=deflateRawSync(bytes,{level:6}),crc=crc32(bytes),header=Buffer.alloc(30);
+  const filename=Buffer.from(name),compressed=deflateRawSync(bytes,{level:/\.(?:js|json|html|css|svg|txt|xml|webmanifest)$/i.test(name)?9:6}),crc=crc32(bytes),header=Buffer.alloc(30);
   header.writeUInt32LE(0x04034b50);header.writeUInt16LE(20,4);header.writeUInt16LE(8,8);header.writeUInt16LE(33,12);
   header.writeUInt32LE(crc,14);header.writeUInt32LE(compressed.length,18);header.writeUInt32LE(bytes.length,22);header.writeUInt16LE(filename.length,26);
   chunks.push(header,filename,compressed);

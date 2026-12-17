@@ -8,6 +8,7 @@ import { COMPETITION_RECITERS as GUEST_RECITERS } from '../supabase/functions/gu
 
 const read = file => readFile(new URL('../' + file, import.meta.url), 'utf8');
 const sources = new Map([
+  ['ar.abdullahalqarafi', ['abdullah-qarafi', 21136]],
   ['ar.abdullahbasfar', ['abdullah-basfar', 60]],
   ['ar.ibrahimalakhdar', ['ibrahim-akhdar', 1]],
   ['ar.khalidalqahtani', ['khalid-qahtani', 21]],
@@ -37,6 +38,26 @@ try {
 }
 
 const popularity = await read('supabase/functions/reciter-popularity/index.ts');
+const additions=new Map([["ar.abdullahalmousa",114],["ar.abdulwalialarkani",114],["ar.fatihseferagic",114],["ar.muhammadtahaaljunaid",68],["ar.omarhisham",71],["ar.sherifmostafa",23],["ar.abdulazizalzahrani",114],["ar.adelalkalbani",114],["ar.mustafaraadalazzawi",114],["ar.aymanrushdisuwaid",114],["ar.omaralqazabri",114]]);
+for(const [id,count] of additions){
+ const entry=RECITERS.find(r=>r.id===id);
+ assert.equal(entry.offline,false);
+ assert(COMPETITION_RECITERS.includes(id)&&GUEST_RECITERS.includes(id)&&popularity.includes(JSON.stringify(id)));
+ const available=index.surahs.map(s=>s.number).filter(n=>reciterHasSurah(id,n));
+ assert.equal(available.length,count);
+ for(const [i,n] of available.entries()){
+  assert.equal(audioUrl(1,id,n),entry.server+String(n).padStart(3,'0')+'.mp3');
+  assert.equal(adjacentReciterSurah(id,n,1),available[i+1]??null);
+ }
+}
+assert.equal(RECITERS.find(r=>r.id==='ar.omaralqazabri').riwaya,'Варш от Нафи');
+assert.match(RECITERS.find(r=>r.id==='ar.aymanrushdisuwaid').riwaya,/учебное чтение/);
+for (const [id,sourceId] of [["ar.abdulazizalzahrani",56],["ar.adelalkalbani",160],["ar.mustafaraadalazzawi",127],["ar.aymanrushdisuwaid",21203],["ar.omaralqazabri",80]]){
+ const r=RECITERS.find(r=>r.id===id);
+ assert.ok(r.sourceApi.endsWith('reciter='+sourceId));
+ assert.ok(reciterOptions(id).includes('value="'+id+'" selected'));
+ assert.ok(!reciterOptions(id, [], {offline:true}).includes('value="'+id+'"'));
+}
 const omarId = 'ar.omaribndiyaaldin';
 const omar = RECITERS.find(reciter => reciter.id === omarId);
 const omarDirectory = 'https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/';
@@ -95,10 +116,13 @@ try {
   await db.exec(migration);
   const omarMigration = await read('supabase/migrations/20261127030930_omar_ibn_diya_al_din_listening.sql');
   await db.exec(omarMigration);
+  const qarafiMigration=await read('supabase/migrations/20261217200500_abdullah_al_qarafi_listening.sql');
+  await db.exec(qarafiMigration);
   const after = await routines();
-  await db.exec(omarMigration);
+  await db.exec(qarafiMigration);
   assert.deepEqual(await routines(), after);
-  const ids = [...sources.keys(), omarId];
+  const [qarafiId,...previousIds]=sources.keys();
+  const ids = [...previousIds, omarId, qarafiId, ...additions.keys()];
   const added = ids.map(id => ",'" + id + "'").join('');
   assert.deepEqual(after.map(row => ({ ...row, body: row.body.replace(added, '') })), before);
 

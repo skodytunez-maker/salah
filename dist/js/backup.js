@@ -45,6 +45,7 @@ function personalValue(key,value){
   exactKeys(value,fields,key);
   for(const field of ['hints','arabic','translation','transliteration','numbers'])if(Object.hasOwn(value,field)&&typeof value[field]!=='boolean')fail(t('backupUi.readingSetting'));
   for(const [field,allowed]of [['translationEdition',QURAN_TRANSLATION_IDS],['arabicEdition',['quran-uthmani']],['transcriptionEdition',['source','salah-preview']],['arabicSize',[28,34,40,48]],['textSize',[18,20,24,28]],['theme',['light','dark','system']]])if(Object.hasOwn(value,field)&&!allowed.includes(value[field]))fail(t('backupUi.readingSetting'));
+  if(value.reciter==='ar.kamilsamigullin')delete value.reciter;
   if(Object.hasOwn(value,'reciter')&&!RECITERS.some(r=>r.id===value.reciter))fail(t('backupUi.reciter'));
  }else if(key==='quran-bookmarks'){
   if(!Array.isArray(value)||value.length>20000)fail(t('backupUi.quranBookmarks'));

@@ -1,4 +1,4 @@
-import {continuousDay,measuredRadioLength,shuffleTail} from './day.mjs';
+import {continuousDay,measuredRadioLength,shuffleTail,radioVoiceAllowed} from './day.mjs';
 
 function validStationZone(zone){
  if(typeof zone!=='string'||zone.length>80||!/^[-A-Za-z0-9_+/]+$/.test(zone))return false;
@@ -73,7 +73,7 @@ function expandDay(b){
  for(const slot of b.slots){
   if(!Array.isArray(slot)||slot.length!==3||!slot.every(Number.isSafeInteger)||ms>=86400000)return false;
   const [voice,surah,length]=slot,reciter=b.voices[voice],key=voice+':'+surah;
-  if(!reciter||seen.has(key)||tracks.at(-1)?.reciter===reciter||length<10000)return false;
+  if(!reciter||!radioVoiceAllowed(reciter)||seen.has(key)||tracks.at(-1)?.reciter===reciter||length<10000)return false;
   if(surah===2){
    if(long||length>10800000||ms+length>86400000)return false;
    long=true;
@@ -104,7 +104,7 @@ function valid(b){
     !Array.isArray(b.tracks)||!b.tracks.length||b.tracks.length>180)return false;
  const seen=new Set();
  return b.tracks.every(t=>{
-  if(!keys(t,['reciter','surah','duration'])||typeof t.reciter!=='string'||!/^[a-zA-Z0-9_.-]{1,90}$/.test(t.reciter)||
+  if(!keys(t,['reciter','surah','duration'])||typeof t.reciter!=='string'||!radioVoiceAllowed(t.reciter)||!/^[a-zA-Z0-9_.-]{1,90}$/.test(t.reciter)||
     !Number.isInteger(t.surah)||t.surah<78||t.surah>114||!Number.isFinite(t.duration)||t.duration<10||t.duration>240)return false;
   const key=t.reciter+':'+t.surah;
   if(seen.has(key))return false;

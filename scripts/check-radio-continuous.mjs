@@ -43,9 +43,9 @@ for(const tz of [zone,'Europe/Berlin','Asia/Kathmandu']){
   }
   assert.equal(seen.size,p.tracks.length);last=p.tracks.at(-1);c=p.next;
  }
- assert.equal(voices.size,78);assert.ok(evenings.size>=5);
+ assert.equal(voices.size,76);assert(!voices.has('ar.kamilsamigullin')&&!voices.has('ar.abdullahkhayyat')&&!voices.has('ar.zainmuhammadahmad'));assert(voices.has('ar.abdullahalqarafi'));assert.ok(evenings.size>=5);
 }
-console.log('PASS 18 days, complete track boundaries, DST, 78 voices, matching Edge and client schedules');
+console.log('PASS 18 days, complete track boundaries, DST, 76 voices, matching Edge and client schedules');
 const db=new PGlite();
 await db.exec('create role anon;create role authenticated;create schema salah_radio_private;create schema salah_push_private;create table salah_push_private.devices(id uuid primary key);');
 for(const m of ['20261216054000_radio_program','20261216200000_radio_continuous','20261216220000_radio_shuffle'])await db.exec(await source('supabase/migrations/'+m+'.sql'));
@@ -55,6 +55,10 @@ const notices=[];
 const handler=createProgramHandler({gate:async()=>actor,programme,notify:id=>notices.push(id)});
 const post=(body,authenticated=true)=>handler(new Request('https://example.test',{method:'POST',headers:{origin:'https://skodytunez-maker.github.io','content-type':'application/json',authorization:authenticated?'Bearer '+ 'x'.repeat(30):''},body:JSON.stringify(body)}));
 const request=async b=>{const r=await post(b);assert.equal(r.status,200);return r.json();};
+for(const reciter of ['ar.kamilsamigullin','ar.abdullahkhayyat','ar.zainmuhammadahmad']){
+ const response=await post({action:'start',hours:3,vocals:[],tracks:[{reciter,surah:112,duration:16}]});
+ assert.equal(response.status,400);
+}
 const start={action:'start',hours:24,continuous:true,zone},state={action:'state'},headline={action:'headline'};
 assert.equal((await post(start,false)).status,403);
 actor.mfaRequired=true;assert.equal((await post(start)).status,403);actor.mfaRequired=false;

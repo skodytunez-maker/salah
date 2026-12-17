@@ -1,3 +1,4 @@
+import{RADIO_VOICES}from '../dist/js/radio-candidates.js';
 import{createListeningMeter}from '../dist/js/reciter-popularity-core.js';
 import{subscribeRadioListening,radioListeningState}from '../dist/js/radio-listening.js';
 import assert from 'node:assert/strict';
@@ -63,6 +64,20 @@ await listen(40000,10,({station,click,ready,expect})=>{
  station.setBroadcast({...programme,elapsed:90,startedAt:1},false,true);
  assert.ok(station.canPark(),'Updated programme continues off-screen');
  ready();expect('two',25.167);
+});
+await listen(40000,10,({station,click,ready,audio,wait})=>{
+ click();ready();
+ assert.ok(audio.currentTime>0);
+ assert.equal(station.audible('show'),false,'Joining at a live offset is not evidence of audible progress');
+ wait(500);audio.currentTime+=.5;
+ assert.equal(station.audible('show'),true);
+ station.tab('background');wait(25);
+ assert.equal(station.audible('show'),true,'Switching screens must not consume the latest playback sample');
+ wait(4000);
+ assert.equal(station.audible('show'),false,'Stalled playback expires');
+ wait(1000);audio.currentTime+=1;
+ assert.ok(station.audible('show'));
+ audio.onwaiting();assert.equal(station.audible('show'),false,'Buffering clears the indicator immediately');
 });
 const readingShow={id:'reading',tracks:[{...track('two',120),surah:2,reciter:'ar.alafasy'}],vocals:[]};
 await listen(40000,12.333,({wait,click,ready,audio,commands,station})=>{
@@ -167,6 +182,41 @@ await listen(90000,3600,({click,wait,ready,expect,audio,calls})=>{
  wait(2403);audio.currentTime=2.403;audio.onended();ready();expect('one',0);
  assert.deepEqual(calls,['ya-mannan.mp3','clear-station.mp3','one']);
 });
+// Normal handoffs must survive slow metadata and playing events without
+// jumping into the middle of the ident or the opening of a recitation.
+await listen(90000,3600,({click,wait,ready,expect,audio,tick,calls})=>{
+ click();ready();wait(3000);audio.currentTime=154.802;audio.onended();
+ wait(1300);ready();expect('clear-station.mp3',0);
+ wait(1700);audio.currentTime=1.7;tick();expect('clear-station.mp3',1.7);
+ wait(703);audio.currentTime=2.403;audio.onended();
+ wait(1100);ready();expect('one',0);
+ wait(2000);audio.currentTime=2;tick();expect('one',2);
+ assert.deepEqual(calls,['ya-mannan.mp3','clear-station.mp3','one']);
+});
+await listen(8000,63.833,({click,wait,ready,expect,audio,tick,station})=>{
+ click();ready();wait(1200);audio.currentTime=60;audio.onended();
+ wait(1800);ready();expect('two',0);
+ wait(3000);audio.currentTime=3;tick();expect('two',3);
+ station.toggleListening();wait(8000);station.toggleListening();audio.onplaying();expect('two',13);
+});
+// Exercise the common transition for each radio voice without network requests.
+const rotation=RADIO_VOICES.map((id,i)=>{
+ const name='reading-'+i;
+ durations[name]=40;
+ return {...track(name,40),reciter:id,artist:id};
+});
+await listen(0,0,({click,ready,audio,expect,tick,wait,calls})=>{
+ click();ready();audio.preservesPitch=true;audio.playbackRate=1;
+ wait(4833);audio.currentTime=4.833;audio.onended();
+ for(const {title} of rotation){
+  wait(360);ready();expect(title,0);
+  wait(2000);audio.currentTime=2*audio.playbackRate;tick();
+  assert.ok(audio.currentTime>=2&&audio.currentTime<=2.031);
+  wait(Math.round((40-audio.currentTime)*1000/audio.playbackRate));
+  audio.currentTime=40;audio.onended();
+ }
+ assert.deepEqual(calls,['opening.mp3',...rotation.map(r=>r.title),rotation[0].title]);
+},{...programme,tracks:rotation,vocals:[]});
 await listen(2000,3604.103,({click,ready,expect})=>{
  click();ready();expect('clear-station.mp3',1.25);
 });

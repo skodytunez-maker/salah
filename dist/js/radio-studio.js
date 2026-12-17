@@ -193,11 +193,24 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
   reported=!!(session?!mic&&!muted&&!locked&&session.audible?.():station.audible?.(id));
   return reported;
  }
- function pulse(audible,changed=true){
-  lastPulse=Date.now();
-  void api('pulse',{audible}).then(result=>{
-   if(changed&&result?.ok)win.dispatchEvent(new win.Event('salah:radio-audience-change'));
-  }).catch(()=>{});
+ // Serialize detached-player reports. A failed request is not an
+ // acknowledgement, and a delayed start must never overtake a later pause.
+ let sending=false,retryPulse=false;
+ async function pulse(audible,changed=true){
+  if(sending)return;
+  sending=true;
+  let ok=false;
+  try{ok=(await api('pulse',{audible}))?.ok===true;}catch{}
+  sending=false;retryPulse=!ok;
+  if(ok)lastPulse=Date.now();
+  if(dead){
+   if(audible)void pulse(false);
+   else if(ok)win.dispatchEvent(new win.Event('salah:radio-audience-change'));
+   return;
+  }
+  if(valid()){void sync();return;}
+  if(allowed()&&reported!==audible){void pulse(reported);return;}
+  if(ok&&changed)win.dispatchEvent(new win.Event('salah:radio-audience-change'));
  }
  const name=row=>{
   const n=row.author??row.number;
@@ -449,18 +462,18 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
    if(!dead&&allowed()&&(parked||root.isConnected)){
     const was=reported;
     const audible=sample();
-    if(audible!==was||audible&&Date.now()-lastPulse>=12000)
-     pulse(audible,audible!==was||!lastPulse);
+    if(retryPulse||audible!==was||audible&&Date.now()-lastPulse>=12000)
+     void pulse(audible,retryPulse||audible!==was||!lastPulse);
    }
    return;
   }
   if(Date.now()-lastOk>20000&&attached&&!receiving)leave(true);
-  if(poll||busy)return;
+  if(poll||busy||sending)return;
   const task=poll=new AbortController(),timeout=win.setTimeout(()=>task.abort(),9000);
   try{
    const state=await api(staff?'desk':'view',{audible:sample()},task.signal);
    if(task.signal.aborted||!valid())return;
-   apply(state);lastPulse=0;
+   apply(state);lastPulse=0;retryPulse=false;
    if(state.room&&state.media&&!silent&&!session&&station.listening())void act('listen');
   }catch{if(!task.signal.aborted&&!dead&&!busy)note.textContent=tr('Error');}
   finally{win.clearTimeout(timeout);if(task===poll)poll=null;}
@@ -477,7 +490,7 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
  function close(){
   if(dead)return;dead=true;if(offIdent)offIdent();tabs.disconnect();poll?.abort();win.clearInterval(timer);
   doc.removeEventListener('visibilitychange',onHide);win.removeEventListener('pagehide',onHide);
-  if(reported)pulse(false);
+  if(reported||retryPulse)void pulse(false);
   audience.remove();leave(false);media.remove();root.remove();
  }
  void sync();

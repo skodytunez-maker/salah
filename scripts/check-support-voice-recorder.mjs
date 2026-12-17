@@ -41,6 +41,58 @@ current=source();assert(await capture.start());engines.at(-1).onerror();assert.d
 assert.equal(current.stopped,1);
 const denied=createSupportVoiceRecorder({Recorder,mediaDevices:{getUserMedia:async()=>{throw new DOMException('Denied','NotAllowedError');}},onState:(state,details)=>states.push([state,details])});
 assert.equal(await denied.start(),false);assert.deepEqual(states.at(-1),['error','denied']);
+
+// A retained playback session and rejected encoding options must not prevent a short tap.
+{
+ const nav={audioSession:{type:'playback'}},mic=source(),saved=[];
+ let calls=0,deviceStarts=0;
+ class NativeRecorder extends Recorder{
+  constructor(stream,options){
+   if(options)throw new DOMException('Unsupported settings','NotSupportedError');
+   super(stream,{mimeType:'audio/mp4; codecs=mp4a.40.2'});
+  }
+  start(...args){assert.equal(args.length,0);deviceStarts++;this.state='recording';}
+ }
+ const fallback=createSupportVoiceRecorder({nav,Recorder:NativeRecorder,mediaDevices:{async getUserMedia(){
+  calls++;if(nav.audioSession.type==='playback')throw new DOMException('Playback only','NotReadableError');return mic;
+ }},onRecorded:blob=>saved.push(blob)});
+ assert(await fallback.start(),'Recording should start with device defaults');
+ fallback.stop();assert.equal(deviceStarts,1);assert.equal(calls,1);
+ assert.equal(saved[0].type,'audio/mp4');assert.equal(nav.audioSession.type,'playback');assert.equal(mic.stopped,1);
+}
+{
+ const nav={audioSession:{type:'playback'}},mic=source();
+ let attempts=0;
+ const unavailable=createSupportVoiceRecorder({nav,Recorder,mediaDevices:{async getUserMedia(){
+  if(!attempts++)throw new DOMException('Busy','NotReadableError');return mic;
+ }}});
+ assert(await unavailable.start());assert.equal(attempts,2);unavailable.cancel();
+ assert.equal(nav.audioSession.type,'playback');assert.equal(mic.stopped,1);
+}
+{
+ const mic=source();let attempts=0,saved=null;
+ class Strict extends Recorder{
+  constructor(stream,options){super(stream,options||{mimeType:'audio/mp4'});}
+  start(...args){attempts++;if(args.length)throw new DOMException('No chunks','NotSupportedError');this.state='recording';}
+ }
+ const fallback=createSupportVoiceRecorder({Recorder:Strict,mediaDevices:{getUserMedia:async()=>mic},onRecorded:file=>saved=file});
+ assert(await fallback.start());fallback.stop();assert.equal(attempts,2);assert.equal(saved.type,'audio/mp4');
+ assert.equal(mic.stopped,1);
+}
+
+{
+ const mic=source();let attempts=0,saved=null;
+ class Deferred extends Recorder{
+  constructor(stream,options){super(stream,options||{mimeType:'audio/mp4'});}
+  start(){attempts++;this.state='recording';}
+ }
+ const fallback=createSupportVoiceRecorder({Recorder:Deferred,mediaDevices:{getUserMedia:async()=>mic},onRecorded:file=>saved=file});
+ assert(await fallback.start());
+ const first=engines.at(-1),lateStop=first.onstop;
+ first.state='inactive';first.onerror({error:{name:'NotSupportedError'}});lateStop();
+ assert.equal(attempts,2);assert.equal(fallback.state,'recording');
+ fallback.stop();assert.equal(saved.type,'audio/mp4');assert.equal(mic.stopped,1);
+}
 console.log('PASS Support microphone: permission, timer, maximum duration, local audio, cancellation, late grants, error cleanup.');
 
 {

@@ -196,9 +196,12 @@ try{
  await refresh();assert.equal(doc.querySelector('.rb-audience bdi').textContent,'…');
 }finally{Date.now=nowBefore;}
 fallback.dispose();
+let deferPulse=null;
 const background=mountStudio(doc.querySelector('#panel'),{id,staff:false,allowed:()=>true,
  station:{audible:()=>hearing,listening:()=>false},
- request:async body=>{actions.push(body.action);if(fail)throw Error('offline');const result=await run(body.action,body.secret,body);return result.state||result;}});
+ request:async body=>{actions.push(body.action);if(fail)throw Error('offline');
+ if(body.action==='pulse'&&deferPulse){const wait=deferPulse;deferPulse=null;await wait;}
+ const result=await run(body.action,body.secret,body);return result.state||result;}});
 await sleep();
 const parent=doc.querySelector('.radio-station').parentNode,detached=doc.querySelector('.radio-station');
 const beforePark=actions.length;
@@ -219,6 +222,28 @@ assert.equal(audience(),'0');
  assert.equal(audience(),'0','Mini player pause releases the listener');
  hearing=true;await refresh();await sleep();
  assert.equal(audience(),'1','Resume counts the listener once');
+ // A lost network response must not make an attempted pause permanent.
+ fail=true;hearing=false;await refresh();await sleep();
+ assert.equal((await headline()).live.listeners,1);
+ fail=false;await refresh();await sleep();
+ assert.equal(audience(),'0','A lost pause report should retry while still paused');
+ fail=true;hearing=true;await refresh();await sleep();
+ fail=false;await refresh();await sleep();
+ assert.equal(audience(),'1','Resume after a failed pulse must not wait 12 seconds');
+ const acknowledged=actions.length;
+ await refresh();await sleep();assert.equal(actions.length,acknowledged,'No repeated pulse after acknowledgement');
+ hearing=false;await refresh();await sleep();
+ let releaseStart;
+ deferPulse=new Promise(resolve=>{releaseStart=resolve;});
+ const beforeDelayed=actions.length;
+ hearing=true;await refresh();hearing=false;await refresh();await refresh();
+ assert.equal(actions.length,beforeDelayed+1,'While the server is slow, send only one concurrent pulse');
+ releaseStart();await sleep();
+ assert.equal(actions.length,beforeDelayed+2,'Only the latest state follows the delayed start');
+ assert.equal((await headline()).live.listeners,0,'A delayed start must not overwrite a later pause');
+ assert.equal(audience(),'0');
+ hearing=true;await refresh();await sleep();
+ assert.equal(audience(),'1');
  stopHome();home.remove();
  parent.append(detached);background.setParked(false);await sleep();
  assert.equal(actions.at(-1),'view');

@@ -4,12 +4,12 @@ const formats=['audio/mp4','audio/webm;codecs=opus','audio/webm'];
 const MAX_RECORD_MS=120000;
 
 export function createSupportVoiceRecorder({
- mediaDevices=globalThis.navigator?.mediaDevices,Recorder=globalThis.MediaRecorder,
+ nav=globalThis.navigator,mediaDevices=nav?.mediaDevices,Recorder=globalThis.MediaRecorder,
  onState=()=>{},onRecorded=()=>{},isActive=()=>true,now=Date.now,
  setClock=setInterval,clearClock=clearInterval,setDeadline=setTimeout,clearDeadline=clearTimeout,
 }={}){
  const available=typeof Recorder==='function'&&typeof mediaDevices?.getUserMedia==='function';
- let recording=null,stream=null,parts=[],bytes=0,epoch=0,clock=null,deadline=null,state='idle';
+ let restoreSession=null,recording=null,stream=null,parts=[],bytes=0,epoch=0,clock=null,deadline=null,state='idle';
  const stopTracks=source=>source?.getTracks().forEach(track=>track.stop());
  const publish=(next,details)=>{state=next;onState(next,details);};
  function clean(){
@@ -18,6 +18,7 @@ export function createSupportVoiceRecorder({
   const current=recording;recording=null;parts=[];bytes=0;
   if(current){current.ondataavailable=current.onstop=current.onerror=null;if(current.state!=='inactive')try{current.stop();}catch{}}
   stopTracks(stream);stream=null;
+  restoreSession?.();restoreSession=null;
  }
  function cancel(){if(state!=='idle'){clean();publish('idle');}}
  function fail(reason){clean();publish('error',reason);}
@@ -31,14 +32,41 @@ export function createSupportVoiceRecorder({
  async function start(){
   if(!available||!isActive()||!['idle','error'].includes(state))return false;
   const ticket=++epoch;publish('requesting');
-  let acquired;
-  try{acquired=await mediaDevices.getUserMedia({audio:true,video:false});}
-  catch(error){if(ticket===epoch&&isActive())fail(error?.name==='NotAllowedError'?'denied':'failed');return false;}
-  if(ticket!==epoch||!isActive()){stopTracks(acquired);if(ticket===epoch)cancel();return false;}
-  stream=acquired;
+  // A paused player can retain a playback-only category. Let the OS select
+  // its microphone route, restoring the old category only while we own it.
   try{
-   const format=formats.find(type=>Recorder.isTypeSupported?.(type));
-   const current=new Recorder(stream,format?{mimeType:format,audioBitsPerSecond:64000}:undefined);
+   const session=nav?.audioSession;
+   if(session?.type==='playback'){
+    session.type='auto';
+    restoreSession=()=>{try{if(session.type==='auto')session.type='playback';}catch{}};
+   }
+  }catch{}
+  const active=()=>ticket===epoch&&isActive();
+  let acquired;
+  try{
+   const open=()=>mediaDevices.getUserMedia({audio:true,video:false});
+   try{acquired=await open();}
+   catch(error){
+    if(!['AbortError','NotReadableError'].includes(error?.name)||!active())throw error;
+    await new Promise(resolve=>setTimeout(resolve,250));
+    if(!active()){if(ticket===epoch)cancel();return false;}
+    acquired=await open();
+   }
+  }catch(error){
+   if(ticket===epoch)fail(['NotAllowedError','SecurityError'].includes(error?.name)?'denied':'start');
+   return false;
+  }
+  if(!active()){stopTracks(acquired);if(ticket===epoch)cancel();return false;}
+  stream=acquired;
+  let format;
+  try{format=formats.find(type=>Recorder.isTypeSupported?.(type));}catch{}
+  const started=now();
+  function useDefaults(){
+   if(recording)recording.ondataavailable=recording.onstop=recording.onerror=null;
+   recording=null;parts=[];bytes=0;begin(false);
+  }
+  function begin(custom){
+   const current=custom?new Recorder(stream,{mimeType:format,audioBitsPerSecond:64000}):new Recorder(stream);
    recording=current;
    const live=()=>ticket===epoch&&recording===current;
    current.ondataavailable=({data})=>{
@@ -46,22 +74,47 @@ export function createSupportVoiceRecorder({
     bytes+=data.size;if(bytes>MAX_SUPPORT_VOICE_BYTES){fail('failed');return;}
     parts.push(data);
    };
-   for(const track of stream.getTracks())track.onended=()=>{if(live())fail('failed');};
-   current.onerror=()=>{if(live())fail('failed');};
+   for(const track of stream.getTracks())track.onended=()=>{if(live()&&state!=='finishing')fail('failed');};
+   current.onerror=event=>{
+    if(!live())return;
+    const reason=event?.error?.name;
+    // Some encoders reject their options only after start() has returned.
+    // Never retry a stopped recording or discard any captured data.
+    if(custom&&state==='recording'&&current.state==='inactive'&&!bytes&&now()-started<1000&&
+       ['NotSupportedError','EncodingError','UnknownError'].includes(reason)&&active()&&
+       stream.getTracks().every(track=>track.readyState!=='ended')){
+     try{useDefaults();return;}catch{}
+    }
+    fail(['NotAllowedError','SecurityError'].includes(reason)?'denied':'failed');
+   };
    current.onstop=()=>{
     if(!live())return;
-    const mime=supportVoiceMime(current.mimeType||parts[0]?.type||format);
+    const mime=supportVoiceMime(current.mimeType)||supportVoiceMime(parts[0])||(!current.mimeType&&custom?format.split(';')[0]:null);
     const file=mime&&bytes>=16?new Blob(parts,{type:mime}):null;
     const allowed=isActive();clean();
     if(!allowed){publish('idle');return;}
     if(!file){publish('error','failed');return;}
     publish('idle');onRecorded(file);
    };
-   const started=now();current.start(1000);publish('recording',{seconds:0});
-   clock=setClock(()=>{if(live()&&state==='recording')publish('recording',{seconds:Math.floor((now()-started)/1000)});},1000);
+   if(custom)current.start(1000);else current.start();
+  }
+  try{
+   if(format){
+    try{begin(true);}
+    catch(error){
+     if(!active()||recording&&recording.state!=='inactive'||['SecurityError','NotAllowedError'].includes(error?.name))throw error;
+     // Keep the permission grant and the same stream. A device may accept
+     // the container but reject the bitrate or timeslice at start().
+     useDefaults();
+    }
+   }else begin(false);
+   if(ticket!==epoch||!recording)return false;
+   publish('recording',{seconds:0});
+   if(ticket!==epoch||!recording)return false;
+   clock=setClock(()=>{if(ticket===epoch&&state==='recording')publish('recording',{seconds:Math.floor((now()-started)/1000)});},1000);
    deadline=setDeadline(stop,MAX_RECORD_MS);
    return true;
-  }catch{fail('failed');return false;}
+  }catch(error){if(ticket===epoch)fail(['SecurityError','NotAllowedError'].includes(error?.name)?'denied':'start');return false;}
  }
  return {available,start,stop,cancel,get state(){return state;}};
 }

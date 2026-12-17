@@ -1,0 +1,190 @@
+{
+  "checked": "2026-12-18",
+  "rights": "needs-review",
+  "method": "HTTP 206 and two MPEG frame headers, no complete download or listening. Streaming only. No radio licence recorded.",
+  "photos": [
+    {
+      "reciter": "ar.abdullahalmousa",
+      "name": "Абдуллах аль-Муса",
+      "portrait": "dist/assets/reciters/abdullahalmousa.jpg",
+      "sourcePage": "https://way2quran.com/en/reciters/abdullah-al-musa",
+      "sourceImage": "https://way2quran.com/_next/image?w=256&q=70&url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fabdullah-al-musa.jpg%3Fv%3D1777823918516",
+      "sha256": "507cb1b756ab7e7fc3f80e1b4c0ee982267609f6fb77da0452d4d56d9e594e07",
+      "audio": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=243",
+      "files": 114
+    },
+    {
+      "reciter": "ar.abdulwalialarkani",
+      "name": "Абдуль-Вали аль-Аркани",
+      "portrait": "dist/assets/reciters/abdulwalialarkani.jpg",
+      "sourcePage": "https://way2quran.com/en/reciters/abdul-wali-al-arkany",
+      "sourceImage": "https://way2quran.com/_next/image?w=256&q=70&url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fabdul-wali-al-arkany.jpg%3Fv%3D1782713831186",
+      "sha256": "e8ad7ac7d91910b1264072a1570d9e9576ed1905e82d474b33df035bebe9fda9",
+      "audio": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=72",
+      "files": 114
+    },
+    {
+      "reciter": "ar.fatihseferagic",
+      "name": "Фатих Сеферагич",
+      "portrait": "dist/assets/reciters/fatihseferagic.jpg",
+      "sourcePage": "https://way2quran.com/en/reciters/fatih-sefercik",
+      "sourceImage": "https://way2quran.com/_next/image?w=256&q=70&url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Ffatih-sefercik.jpg%3Fv%3D1777729517108",
+      "sha256": "20ab9044fcc57592e0bbb5a1f94e749a42541f02faec25ae5b93fb4ee0c83a0d",
+      "audio": "https://way2quran.com/en/reciters/fatih-sefercik",
+      "files": 114
+    },
+    {
+      "reciter": "ar.muhammadtahaaljunaid",
+      "name": "Мухаммад Таха аль-Джунайд",
+      "portrait": "dist/assets/reciters/muhammadtahaaljunaid.jpg",
+      "sourcePage": "https://way2quran.com/en/reciters/muhammad-taha-al-junaid",
+      "sourceImage": "https://way2quran.com/_next/image?w=256&q=70&url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fmuhammad-taha-al-junaid.jpg%3Fv%3D1780249214963",
+      "sha256": "a070ae0190d349114f9ac2992fba452204e4f3fb547319d7356ba7ebac71c638",
+      "audio": "https://way2quran.com/en/reciters/muhammad-taha-al-junaid",
+      "files": 68
+    },
+    {
+      "reciter": "ar.omarhisham",
+      "name": "Омар Хишам аль-Араби",
+      "portrait": "dist/assets/reciters/omarhisham.jpg",
+      "sourcePage": "https://surahquran.com/quran-mp3-qari-en-55.html",
+      "sourceImage": "https://i.pinimg.com/564x/ab/6e/b8/ab6eb810484e36c4adeea5148910bd98.jpg",
+      "sha256": "e1a3f7550d0dd0c4c8edd8e0a2f4503f3ae5312fdf55e7a0b5c9014f2e8cad1f",
+      "audio": "https://archive.org/details/Omar-Hisham",
+      "files": 71
+    },
+    {
+      "reciter": "ar.abdulazizalzahrani",
+      "name": "Абдулазиз аз-Захрани",
+      "portrait": "dist/assets/reciters/abdulazizalzahrani.jpg",
+      "sourcePage": "https://way2quran.com/en/reciters/abdulaziz-al-zahrani",
+      "sourceImage": "https://way2quran.com/_next/image?w=256&q=70&url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fabdulaziz-al-zahrani.jpg",
+      "sha256": "826474e9cc266fb8c9f48d10b26dcb81a7bbafc3f27d8fbae212795d16d03f54",
+      "audio": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=56",
+      "files": 114
+    },
+    {
+      "reciter": "ar.adelalkalbani",
+      "name": "Адиль аль-Кальбани",
+      "portrait": "dist/assets/reciters/adelalkalbani.jpg",
+      "sourcePage": "https://www.tvquran.com/ar/scholar/38/profile/%D8%B9%D8%A7%D8%AF%D9%84-%D8%A7%D9%84%D9%83%D9%84%D8%A8%D8%A7%D9%86%D9%8A",
+      "sourceImage": "https://tvquran.com/uploads/authors/images/%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D9%83%D9%84%D8%A8%D8%A7%D9%86%D9%8A.jpg",
+      "sha256": "f3fb0c0cf1685b12617723e275819bc15cddb4cf14b4aecbde9f5d2486b956af",
+      "audio": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=160",
+      "files": 114
+    },
+    {
+      "reciter": "ar.mustafaraadalazzawi",
+      "name": "Мустафа Раад аль-Аззави",
+      "portrait": "dist/assets/reciters/mustafaraadalazzawi.jpg",
+      "sourcePage": "https://www.tvquran.com/ar/scholar/88/profile/%D9%85%D8%B5%D8%B7%D9%81%D9%89-%D8%A8%D9%86-%D8%B1%D8%B9%D8%AF-%D8%A7%D9%84%D8%B9%D8%B2%D8%A7%D9%88%D9%8A",
+      "sourceImage": "https://tvquran.com/uploads/authors/images/%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A8%D9%86%20%D8%B1%D8%B9%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B2%D8%A7%D9%88%D9%8A.jpg",
+      "sha256": "20ed6fe5998d52734324e944784dcd8426b252c0fa649ade638e3c910e36c326",
+      "audio": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=127",
+      "files": 114
+    },
+    {
+      "reciter": "ar.aymanrushdisuwaid",
+      "name": "Айман Рушди Сувайд",
+      "portrait": "dist/assets/reciters/aymanrushdisuwaid.jpg",
+      "sourcePage": "https://www.tvquran.com/ar/scholar/346/profile/%D8%A3%D9%8A%D9%85%D9%86-%D8%B3%D9%88%D9%8A%D8%AF",
+      "sourceImage": "https://tvquran.com/uploads/authors/images/%D8%A3%D9%8A%D9%85%D9%86%20%D8%B1%D8%B4%D8%AF%D9%8A%20%D8%B3%D9%88%D9%8A%D8%AF.jpg",
+      "sha256": "b781423f3860db63c24f0d338cf3e9a0312aaa0f14cc81ea6e24e34eda08b41e",
+      "audio": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=21203",
+      "files": 114
+    },
+    {
+      "reciter": "ar.omaralqazabri",
+      "name": "Омар аль-Казабри",
+      "portrait": "dist/assets/reciters/omaralqazabri.jpg",
+      "sourcePage": "https://way2quran.com/en/reciters/omar-al-qazabri",
+      "sourceImage": "https://way2quran.com/_next/image?w=256&q=70&url=https%3A%2F%2Fmedia.way2quran.com%2Fimgs%2Fomar-al-qazabri.jpg%3Fv%3D1780520586776",
+      "sha256": "7d6463fd73a7f5a09115e6a5f84f6012b201a46fb1e13aec266a3de0854d24b9",
+      "audio": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=80",
+      "files": 114
+    },
+    {
+      "reciter": "ar.sherifmostafa",
+      "name": "Шариф Мустафа",
+      "portrait": "dist/assets/reciters/sherifmostafa.jpg",
+      "sourcePage": "https://soundcloud.com/pavdtrjkwuh2/d40qrwu5mnsc",
+      "sourceImage": "https://i1.sndcdn.com/artworks-EpP91caanypvpgJv-XYBQUg-t500x500.jpg",
+      "sha256": "d28e553c29c54cfd46f14978b11098dd49fe4b66a20cd171d2d2cfceffd46ea0",
+      "audio": "https://archive.org/details/Sherif-Mostafa",
+      "files": 23
+    }
+  ],
+  "recordings": [
+    {
+      "id": "ar.abdullahalmousa",
+      "source": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=243",
+      "total": 114,
+      "directory": "https://cdn.mp3quran.net/audio/abdullah-mousa/r1/"
+    },
+    {
+      "id": "ar.abdulwalialarkani",
+      "source": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=72",
+      "total": 114,
+      "directory": "https://cdn.mp3quran.net/audio/abdulwali-arkani/r1/"
+    },
+    {
+      "id": "ar.fatihseferagic",
+      "source": "https://way2quran.com/en/reciters/fatih-sefercik",
+      "total": 114,
+      "directory": "https://media.way2quran.com/fatih-sefercik/hafs-an-asim/"
+    },
+    {
+      "id": "ar.muhammadtahaaljunaid",
+      "source": "https://way2quran.com/en/reciters/muhammad-taha-al-junaid",
+      "total": 68,
+      "directory": "https://media.way2quran.com/muhammad-taha-al-junaid/hafs-an-asim/"
+    },
+    {
+      "id": "ar.omarhisham",
+      "source": "https://archive.org/details/Omar-Hisham",
+      "total": 71,
+      "directory": "https://ia600606.us.archive.org/1/items/Omar-Hisham/"
+    },
+    {
+      "id": "ar.sherifmostafa",
+      "source": "https://archive.org/details/Sherif-Mostafa",
+      "total": 23,
+      "directory": "https://ia601500.us.archive.org/1/items/Sherif-Mostafa/"
+    },
+    {
+      "id": "ar.abdulazizalzahrani",
+      "source": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=56",
+      "total": 114,
+      "directory": "https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/",
+      "edition": "Rewayat Hafs A'n Assem - Murattal"
+    },
+    {
+      "id": "ar.adelalkalbani",
+      "source": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=160",
+      "total": 114,
+      "directory": "https://cdn.mp3quran.net/audio/adel-kalbani/r1/",
+      "edition": "Rewayat Hafs A'n Assem - Murattal"
+    },
+    {
+      "id": "ar.mustafaraadalazzawi",
+      "source": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=127",
+      "total": 114,
+      "directory": "https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/",
+      "edition": "Rewayat Hafs A'n Assem - Murattal"
+    },
+    {
+      "id": "ar.aymanrushdisuwaid",
+      "source": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=21203",
+      "total": 114,
+      "directory": "https://cdn.mp3quran.net/audio/ayman-rushdi-swaid/r1/",
+      "edition": "Rewayat Hafs A'n Assem - Almusshaf Al Mo'lim"
+    },
+    {
+      "id": "ar.omaralqazabri",
+      "source": "https://www.mp3quran.net/api/v3/reciters?language=eng&reciter=80",
+      "total": 114,
+      "directory": "https://cdn.mp3quran.net/audio/omar-kazabri/r1/",
+      "edition": "Rewayat Warsh A'n Nafi' - Murattal"
+    }
+  ]
+}

@@ -74,19 +74,21 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
  const voiceBusy=()=>['requesting','recording','finishing'].includes(voiceRecorder.state);
  const hasVoiceReplies=()=>grouped&&threadData?.voiceReplies===true&&voiceRecorder.available;
  const voiceRecorder=createSupportVoiceRecorder({
-  mediaDevices:browser?.navigator?.mediaDevices,Recorder:browser?.MediaRecorder,
+  nav:browser?.navigator,mediaDevices:browser?.navigator?.mediaDevices,Recorder:browser?.MediaRecorder,
   isActive:()=>!disposed&&root.isConnected&&view==='thread'&&root.querySelector('[data-support-reply]')&&!browser?.document?.hidden&&!locked,
   onState(state,details){
    voiceHold?.changed(state);
-   if(state==='requesting'){releaseForm=null;voiceLoad?.abort();voiceLoad=null;}
+   if(state==='requesting'){
+    releaseForm=null;voiceLoad?.abort();voiceLoad=null;
+    activeSupportMedia?.pause();registerSupportMedia();claimPlayback(videoPlaybackOwner);
+   }
    if(state==='error')releaseForm=null;
    paintVoiceControls();
    if(state==='recording'){
-    if(details.seconds===0){activeSupportMedia?.pause();registerSupportMedia();claimPlayback(videoPlaybackOwner);}
     const time=Math.floor(details.seconds/60)+':'+String(details.seconds%60).padStart(2,'0');
     notice(uiMessage('lessonUi.workRecording',{time}));
    }else if(state==='requesting')notice(uiMessage('lessonUi.workAllowMicrophone'));
-   else if(state==='error')notice(uiMessage(details==='denied'?'supportUi.voiceDenied':'lessonUi.workRecordInterrupted'),true);
+   else if(state==='error')notice(uiMessage(details==='denied'?'supportUi.voiceDenied':details==='start'?'reciterUi.recordingFailed':'lessonUi.workRecordInterrupted'),true);
    else if(state==='idle')notice('');
   },
   onRecorded(file){
@@ -116,11 +118,20 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
  function returnToInbox(){if(disposed)return;const startingConversation=owner&&view==='new';revision++;historyBefore=historyAround=null;returningToInbox=true;try{listView();}finally{returningToInbox=false;}globalThis.window?.scrollTo?.({top:listScroll,behavior:'instant'});if(startingConversation)void loadList();}
  const live=id=>!disposed&&root.isConnected&&id===revision;
  function clearPrivateState(){releaseMedia();inboxActions?.dispose();inboxActions=null;userDirectory?.dispose();userDirectory=null;chatHistory?.reset();historyBefore=historyAround=null;listScroll=0;root.parentElement?.classList.remove('support-route-chat');root.removeAttribute?.('data-support-view');inboxAvatars?.dispose();inboxAvatars=null;root.classList?.remove('support-inbox-shell');chatView?.dispose();chatView=null;mutationAttempts.clear();emojiCleanup?.();emojiCleanup=null;view=null;recipient=null;revision++;photoRevision++;photoBusy=false;for(const request of requests)request.abort();rows=[];before=null;more=false;thread=threadData=null;draft={subject:'',body:'',id:null,diagnostics:'',photo:null};diagnostics?.dispose?.();diagnostics=null;reply={body:'',id:null};replyDrafts.clear();locked=false}
+ // Session lookup and some network adapters can outlive an aborted request.
+ function untilAborted(task,signal){
+  return new Promise((resolve,reject)=>{
+   const abort=()=>reject(new DOMException('Cancelled','AbortError'));
+   signal.addEventListener('abort',abort,{once:true});
+   Promise.resolve(task).then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));
+   if(signal.aborted)abort();
+  });
+ }
  async function rpc(name,args,{signal}={}){
   const controller=new AbortController();requests.add(controller);const timeout=setTimeout(()=>controller.abort(),['support_create_photo','support_create_photos','support_reply_photos'].includes(name)?75000:15000);
   const abort=()=>controller.abort();
   if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
-  try{if(controller.signal.aborted)throw new Error('support_cancelled');const result=await auth.rpc(name,args).abortSignal(controller.signal,{expectedActor:accountId});if(controller.signal.aborted)throw new Error('support_cancelled');if(result.error)throw result.error;return result.data}
+  try{if(controller.signal.aborted)throw new Error('support_cancelled');const result=await untilAborted(auth.rpc(name,args).abortSignal(controller.signal,{expectedActor:accountId}),controller.signal);if(controller.signal.aborted)throw new Error('support_cancelled');if(result.error)throw result.error;return result.data}
   finally{signal?.removeEventListener('abort',abort);clearTimeout(timeout);requests.delete(controller)}
  }
  function notice(message,alert=false){const element=root.querySelector('[data-support-status]');if(element){setUiMessage(element,message);element.setAttribute('role',alert?'alert':'status')}}
@@ -262,19 +273,39 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
   }
  }
 
+ const cancelledMedia=Symbol();
  async function sendReplyMedia(outgoing,threadId,valid){
   const file=outgoing.voice||outgoing.video,mime=outgoing.voice?supportVoiceMime(file):supportVideoMime(file);
   const base={p_app:app,p_owner:owner,p_thread:threadId,p_id:outgoing.id};
-  notice(uiMessage(outgoing.voice?'supportUi.sending':'supportUi.videoSending'));
-  const start=await rpc('support_reply_media_start',{...base,p_mime:mime,p_bytes:file.size});
-  if(!valid())return null;
-  if(start?.uploaded!==true){
-   const upload=new AbortController();requests.add(upload);
-   const timeout=setTimeout(()=>upload.abort(),120000);
-   try{await uploadSupportMedia(start?.uploadUrl,file,mime,{signal:upload.signal});}
-   finally{clearTimeout(timeout);requests.delete(upload);}
+  const upload=new AbortController(),{signal}=upload;
+  const remove=root.querySelector('[data-support-reply-video-remove],[data-support-reply-voice-remove]');
+  let cancel,cancelled=false,timeout;
+  if(remove){
+   cancel=browser.document.createElement('button');
+   cancel.type='button';cancel.className='text-button';cancel.setAttribute('data-support-upload-cancel','');
+   cancel.innerHTML=uiLeaf('common.cancel');
+   cancel.onclick=event=>{event.stopPropagation();cancelled=true;upload.abort();};
+   remove.hidden=true;remove.after(cancel);
   }
-  if(!valid())return null;
+  requests.add(upload);
+  try{
+   notice(uiMessage(outgoing.voice?'supportUi.sending':'supportUi.videoSending'));
+   const start=await rpc('support_reply_media_start',{...base,p_mime:mime,p_bytes:file.size},{signal});
+   if(!valid()||signal.aborted)return null;
+   if(start?.uploaded!==true){
+    timeout=setTimeout(()=>upload.abort(),120000);
+    await untilAborted(uploadSupportMedia(start?.uploadUrl,file,mime,{signal}),signal);
+   }
+  }catch(error){
+   if(cancelled){if(valid())notice('');return cancelledMedia;}
+   throw error;
+  }finally{
+   clearTimeout(timeout);requests.delete(upload);
+   if(cancel){cancel.onclick=null;cancel.remove();remove.hidden=false;}
+  }
+  // Cancellation is only offered before committing. A retry reuses p_id.
+  if(!valid()||signal.aborted)return null;
+  notice(uiMessage('supportUi.sending'));
   return rpc('support_reply_media_finish',{...base,p_body:outgoing.body,p_reply_to:outgoing.replyTo||null});
  }
  function paintVoiceControls(){
@@ -485,7 +516,7 @@ export function mountSupportPanel(root,{auth,app,version,owner=false,signInHref=
     try{
      const sent=outgoing.video||outgoing.voice?await sendReplyMedia(outgoing,current,valid):photos.length?await rpc('support_reply_photos',{p_app:app,p_thread:current,p_owner:owner,p_id:outgoing.id,p_body:outgoing.body,p_reply_to:outgoing.replyTo||null,p_photos:photos.map(photo=>photo.data)}):
       await rpc(chatView?'support_chat_request':'support_reply',chatView?{p_app:app,p_owner:owner,p_action:'reply',p_args:{threadId:current,messageId:outgoing.id,body:outgoing.body,replyTo:outgoing.replyTo||null}}:{p_thread:current,p_app:app,p_id:outgoing.id,p_body:outgoing.body,p_owner:owner});
-     if(!valid())return;
+     if(!valid()||sent===cancelledMedia)return;
      if((chatView||photos.length||outgoing.video||outgoing.voice)&&(sent?.ok!==true||sent.threadId!==current||sent.messageId!==outgoing.id))throw Error('invalid_ack');
     }catch(error){
      if(valid()&&(error.code==='reply_unavailable'||error.message==='reply_unavailable')){outgoing.replyTo=null;outgoing.id=null;paintReplyQuote();}

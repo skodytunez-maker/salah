@@ -16,7 +16,7 @@ export function competitionProfilePreview(id){const entry=entries.find(row=>row.
 const medalRings={gold:'#d8be88',silver:'#c2cbd8',bronze:'#bf926c'};
 const listening=p=>['initial','profile'].includes(p.mode)&&Number.isFinite(p.listeningUntil)&&p.listeningUntil>Date.now();
 const headphones='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v8H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 1-2Zm16 0h-3v8h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-1-2Z"/></svg>';
-const radioSignal='<svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"><circle cx="14" cy="14" r="3.15" fill="currentColor" stroke="none"/><path d="M8.5 8.5a7.8 7.8 0 0 0 0 11m11-11a7.8 7.8 0 0 1 0 11M5 5a12.7 12.7 0 0 0 0 18M23 5a12.7 12.7 0 0 1 0 18"/></svg>';
+const radioSignal='<svg viewBox="-3 -3 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"><circle cx="14" cy="14" r="3.15" fill="currentColor" stroke="none"/><path d="M8.5 8.5a7.8 7.8 0 0 0 0 11m11-11a7.8 7.8 0 0 1 0 11M5 5a12.7 12.7 0 0 0 0 18M23 5a12.7 12.7 0 0 1 0 18"/></svg>';
 const badgeKey=radio=>radio?'teamUi.radioTitle':'rankingUi.listeningQuran';
 const playbackBadge=p=>{
  const radio=p.activeRadio===true&&listening(p);
@@ -34,7 +34,7 @@ const person=(p,access)=>{
 function picture(p,access){
  if(p.reciter!=='@together')return '<a class="competition-reciter" href="#quran?view=reciters&reciter='+encodeURIComponent(p.reciter)+'" '+uiAttribute('rankingUi.listenName',{name:reciterInfo(p.reciter).name})+'><img class="reciter-portrait" data-image-pending src="./'+esc(reciterInfo(p.reciter).portrait||'assets/person.svg')+'" alt="'+esc(reciterInfo(p.reciter).name)+'" loading="lazy"><small>'+esc(reciterInfo(p.reciter).name)+'</small></a>';
  const mine=p.id===access.ownId;
- if(mine&&!p.radioSeconds)return '<span class="competition-reciter"><svg class="reciter-portrait" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#19273c"/><g stroke="#f4d89b" stroke-width="3" fill="none" stroke-linecap="round"><path d="M15 37v-6a17 17 0 0 1 34 0v6"/><rect x="14" y="32" width="8" height="14" rx="3"/><rect x="42" y="32" width="8" height="14" rx="3"/><path d="M28 34v5m4-9v13m4-9v5"/></g></svg><small>'+uiLeaf('rankingUi.total')+'</small></span>';
+ if(p.archived||mine&&!p.radioSeconds)return '<span class="competition-reciter"><svg class="reciter-portrait" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#19273c"/><g stroke="#f4d89b" stroke-width="3" fill="none" stroke-linecap="round"><path d="M15 37v-6a17 17 0 0 1 34 0v6"/><rect x="14" y="32" width="8" height="14" rx="3"/><rect x="42" y="32" width="8" height="14" rx="3"/><path d="M28 34v5m4-9v13m4-9v5"/></g></svg><small>'+uiLeaf('rankingUi.total')+'</small></span>';
  return '<a class="competition-reciter competition-radio-link" href="#radio?listen=1" '+uiAttribute('teamUi.rsListen',{},'aria-label')+'>'+
   '<svg class="reciter-portrait" viewBox="-6 -6 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'+
   '<circle cx="14" cy="14" r="5" fill="currentColor" fill-opacity=".12" stroke="none"/>'+

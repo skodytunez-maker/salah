@@ -19,7 +19,7 @@ export function mountHomeRadioEntry(host,{publicQuiz=false}={}){
  if(!host)return()=>{};
  const draw=()=>{
   const verified=ownerVerified(),visible=verified||teamPreviewRadioHint();
-  if(publicQuiz&&(!verified||(activeDispose?.parked&&!activeDispose.staff))){
+  if(publicQuiz&&(!visible||(activeDispose?.parked&&!activeDispose.staff))){
    if(!host.querySelector('[data-listener-radio]')){
     host.innerHTML='<a class="home-radio-beacon" data-listener-radio href="#radio?listen=1">'+radioBeacon()+'<span>'+teamLeaf('radio')+'</span></a>';
     translateUi(host);
@@ -31,7 +31,7 @@ export function mountHomeRadioEntry(host,{publicQuiz=false}={}){
   if(!visible){host.replaceChildren();return;}
   if(!host.firstElementChild)host.innerHTML='<a class="home-radio-beacon" '+teamAttr('radioTitle',{},'aria-label')+'>'+radioBeacon()+'<span>'+teamLeaf('radio')+'</span></a>';
   const entry=host.firstElementChild;
-  if(verified){entry.href='#radio';entry.removeAttribute('aria-disabled');}
+  if(verified||publicQuiz&&visible){entry.href='#radio';entry.removeAttribute('aria-disabled');}
   else{entry.removeAttribute('href');entry.setAttribute('aria-disabled','true');}
  };
  let removeDock=null;
@@ -83,8 +83,8 @@ function pausePersonalReading(){
  if(['playing','loading'].includes(quranPlayback.state?.status))quranPlayback.pause();
 }
 let activeDispose=null;
-function sessionHref(session){return session?.staff&&ownerVerified()?'#radio':'#radio?listen=1';}
-export function radioReturnHref(){return sessionHref(activeDispose?.parked?activeDispose:null);}
+function sessionHref(session){return session?.staff&&(ownerVerified()||teamPreviewRadioHint())?'#radio':'#radio?listen=1';}
+export function radioReturnHref(){return sessionHref(activeDispose?.parked?activeDispose:{staff:true});}
 const homeDocks=new Set();
 function mountRadioDock(doc,session){
  const win=doc.defaultView,dock=doc.getElementById('app-bottom-dock')||doc.body;
@@ -155,14 +155,28 @@ function idleRadio(dispose){
 export async function showRadioListener(host,{readClock,allowed,allowBackground=()=>false,load=loadIndex}){
  if(allowed()&&activeDispose?.resume?.(host,false))return activeDispose;
  stopRadioPreview();
- let live=true,station,speaker,broadcast,root,opening;
+ let live=true,station,speaker,broadcast,root,opening,offAccess;
  const valid=()=>live&&host.isConnected&&(dispose.parked?allowBackground():allowed());
- const dispose=()=>{if(!live)return;live=false;opening?.cancel();broadcast?.dispose();station?.dispose();speaker?.dispose();root?.remove();};
+ const dispose=()=>{if(!live)return;live=false;offAccess?.();opening?.cancel();broadcast?.dispose();station?.dispose();speaker?.dispose();root?.remove();};
  activeDispose=dispose;
  if(!valid())return dispose;
  const loading=()=>'<a class="rq-entry" href="#radio?quiz=live">'+teamLeaf('quiz')+' →</a><p role="status">'+teamLeaf('opening')+'</p>';
  host.innerHTML='<section class="radio-preview radio-listener"><a class="radio-back" href="#home">'+teamLeaf('backHome')+'</a><h1>'+teamLeaf('radioTitle')+'</h1><div class="radio-pages">'+loading()+'</div></section>';
  root=host.querySelector('.radio-listener');
+ // A push or a cold launch may open the public URL before verification
+ // completes. Never replace an already playing public session on a grant.
+ const desk=host.ownerDocument.createElement('a');
+ desk.href='#radio';desk.className='radio-back';desk.innerHTML=teamLeaf('rbSettings');
+ const refreshAccess=()=>{
+  if(!live||activeDispose!==dispose)return;
+  if(!ownerVerified()){desk.remove();return;}
+  const location=host.ownerDocument.defaultView?.location;
+  if(!dispose.parked&&valid()&&location?.hash==='#radio?listen=1'&&!station?.canPark()){
+   location.replace('#radio');return;
+  }
+  root.querySelector('h1').after(desk);
+ };
+ offAccess=onOwnerChange(refreshAccess);refreshAccess();
  translateUi(root);
  const pages=root.querySelector('.radio-pages');
  async function connect(){
@@ -210,6 +224,23 @@ export function stopRadioPreview({keepLive=false}={}){
 }
 export async function showRadioPreview(host,options={}){
  const {allowBackground=()=>false,readClock=()=>({}),verify=()=>verifyOwner(),isOwner=ownerVerified,subscribe=onOwnerChange,load=loadIndex,probe=probeRadioDuration,play=(catalog,track)=>quranPlayback.start(reciterRecording(catalog,track.surah),track.reciter)}=options;
+ const parked=activeDispose;
+ if(parked?.staff&&parked.parked&&!isOwner()&&teamPreviewRadioHint()){
+  // Keep the detached player alive while the server renews the grant.
+  // Never attach the private panel until both identity checks pass.
+  const hash=host.ownerDocument.defaultView?.location?.hash;
+  host.innerHTML='<section class="panel radio-private"><p role="status">'+teamLeaf('rbCheck')+'</p></section>';
+  translateUi(host);
+  try{await verify();}catch{}
+  if(!host.isConnected||host.ownerDocument.defaultView?.location?.hash!==hash||
+     activeDispose&&(activeDispose!==parked||!parked.parked))return parked;
+  if(activeDispose===parked&&!isOwner()&&teamPreviewUnavailable()){
+   host.innerHTML='<section class="panel radio-private" data-radio-retry><p role="status">'+teamLeaf('rbCheck')+'</p><button class="button secondary" type="button" data-radio-check>'+teamLeaf('rbRetry')+'</button></section>';
+   const retry=host.querySelector('[data-radio-check]');
+   retry.onclick=()=>{if(retry.isConnected&&activeDispose===parked){retry.disabled=true;void showRadioPreview(host,options);}};
+   translateUi(host);return parked;
+  }
+ }
  if(isOwner()&&activeDispose?.resume?.(host,true))return activeDispose;
  stopRadioPreview();
  let alive=true,guard=null,controller=null,tab='air',catalog=null,questions=[],quiz=initialRadioQuiz(),program=null,busy=false,measured=0,total=0,notice='',root=null,voiceQuery='';

@@ -29,8 +29,15 @@ export function mountCompetition(host,heading){
  // time from other devices appears when the confirmed board refreshes.
  function previewState(){const registered=competitionOwn(),own=registered||guestCompetitionOwn(period),{signedIn}=counterSyncStatus();return{own,totals:registered?localCompetitionTotals(period):own?.totals||{},eligible:!!(own?.enabled===true&&['initial','profile'].includes(own.mode)&&(signedIn&&registered||!signedIn&&own.guest)),key:(own?.id||'none')+':'+period+':'+new Date().toDateString()};}
  function displayRows(state=previewState()){
-  return liveRows.sample(rows,state.own,state.totals,state).filter(row=>row.reciter==='@together'||reciterIsAvailable(row.reciter))
-   .map(row=>row.reciters?{...row,reciters:row.reciters.filter(item=>reciterIsAvailable(item.reciter))}:row);
+  return liveRows.sample(rows,state.own,state.totals,state).flatMap(row=>{
+   const reciters=row.reciters?.filter(item=>reciterIsAvailable(item.reciter));
+   if(mode==='total'&&row.reciter==='ar.kamilsamigullin'){
+    const first=reciters?.[0];
+    return [{...row,reciters,reciter:first?.reciter??'@together',seconds:first?.seconds??row.totalSeconds??row.seconds,archived:!first}];
+   }
+   if(row.reciter!=='@together'&&!reciterIsAvailable(row.reciter))return [];
+   return [reciters?{...row,reciters}:row];
+  });
  }
  function checkRankOwner(){
   const {signedIn,userId}=counterSyncStatus();

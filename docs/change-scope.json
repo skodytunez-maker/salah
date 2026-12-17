@@ -1,261 +1,301 @@
 {
   "schema": 1,
-  "version": 629,
-  "baseCommit": "58cf3ed1922e21f3d62045e22b216c95ea19ed94",
-  "note": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity.",
-  "previousReleaseSource": "export const APP_VERSION=628;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
+  "version": 630,
+  "baseCommit": "d2e5ceb2319a6bdb6dac94d31b740b1e12df2620",
+  "note": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls.",
+  "previousReleaseSource": "export const APP_VERSION=629;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/radio-preview.css",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/assets/reciters/abdulazizalzahrani.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "dist/css/support.css",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/assets/reciters/abdullahalmousa.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/abdullahalqarafi.webp",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/abdulwalialarkani.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/adelalkalbani.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/aymanrushdisuwaid.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/fatihseferagic.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/muhammadtahaaljunaid.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/mustafaraadalazzawi.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/omaralqazabri.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/omarhisham.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/sherifmostafa.jpg",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/data/recognition/catalog-v2.json",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/data/recognition/fingerprints-v2.bin.gz",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/index.html",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/app.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/js/backup.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/competition-client.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/competition-page.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/competition-view.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "dist/js/i18n/account/ar.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/js/quran-reciter-discovery.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "dist/js/i18n/account/az.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/js/quran-reciter-library.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "dist/js/i18n/account/de.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/js/quran-reciters.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "dist/js/i18n/account/en.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/js/quran-recognition-data.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "dist/js/i18n/account/kk.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/js/radio-candidates.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "dist/js/i18n/account/ru.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/account/tg.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/account/uz.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/team/ar.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/team/az.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/team/de.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/team/en.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/team/kk.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/team/ru.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/team/tg.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n/team/uz.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/listener-presence-core.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/listener-presence.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/radio-broadcast.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "dist/js/radio-listening.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/js/radio-features.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/radio-preview.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/radio-station.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/radio-studio.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/js/reciter-popularity.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/js/release-illustrations.js",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/support-client.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/js/support-voice-recorder.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "dist/js/support.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "dist/owner.html",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/quran.css",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/reciter-portrait-credits.html",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/share.html",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "dist/sw.js",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "docs/media-rights-register.json",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "docs/qarafi-portrait-provenance.json",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "docs/reciters-630-provenance.json",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "scripts/check-account-referrals.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "scripts/check-competition-fast-progress.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "scripts/check-competition-responsive.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "scripts/check-guest-competition.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
-    },
-    {
-      "path": "scripts/check-listener-presence-sql.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "mobile/scripts/build-web-update.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "scripts/check-listener-presence.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "scripts/check-presence-background.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "scripts/check-quran-continuity.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-quran-recognition.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-quran-streaming-reciters.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-radio-all-reciters.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-radio-continuous.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-radio-day.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "scripts/check-reciter-competition.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "scripts/check-reading-reciters-460.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "scripts/check-support-access-continuity.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "scripts/check-reciter-discovery.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-reciter-expansion-418.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-reciter-favorites.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-reciter-popularity.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-recognition-expanded.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "scripts/check-security.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "scripts/check-support-conversation-ui.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
       "path": "scripts/check-support-voice-recorder.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "supabase/functions/reciter-competition/guest-board.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "supabase/functions/guest-competition/competition-core.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "supabase/functions/reciter-competition/listener-presence.mjs",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "supabase/functions/radio-program/core.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
     },
     {
-      "path": "supabase/migrations/20261217191029_radio_listener_badge.sql",
-      "reason": "SALAH 629. Keep live radio playing across navigation, refresh its audience on Home, distinguish live listening in the ranking, improve voice recording, studio mic and support access continuity."
+      "path": "supabase/functions/radio-program/day.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "supabase/functions/reciter-competition/core.mjs",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "supabase/functions/reciter-popularity/index.ts",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "supabase/migrations/20261217200500_abdullah_al_qarafi_listening.sql",
+      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+    },
+    {
+      "path": "dist/assets/reciters/kamilsamigullin-460-v2.webp",
+      "reason": "Retire previous reader artwork"
+    },
+    {
+      "path": "dist/assets/updates/new-reciters-460.png",
+      "reason": "Retire previous reader artwork"
     }
   ],
   "generated": [
@@ -1719,7 +1759,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "41f2f6704705742315ff5d899abdfca1b65e0c9f"
+      "sha": "baa0c8618b457b6ef9361f8222ec6f638564addf"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -1735,7 +1775,7 @@
     },
     {
       "path": "dist/css/support.css",
-      "sha": "23197c38c62f2efe57c6c6b898bb124cfccfccf0"
+      "sha": "96587ddf43049fa40341d1c5b889e2c636eceab4"
     },
     {
       "path": "dist/css/team-preview.css",
@@ -2951,7 +2991,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "f3b9a53e9e0b49e8e6e15e6bc45d672fff0a6946"
+      "sha": "800862f4596504e75e312af032b465a5e8fa9b74"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2971,7 +3011,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "09133712dcb3dafc2f6e05493efbe50082af5fb6"
+      "sha": "44150cbf083b1fb9dd7734224fc8d793437634e9"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3071,7 +3111,7 @@
     },
     {
       "path": "dist/js/competition-client.js",
-      "sha": "6f0ad247f7ddd392c4563a3578badd1c3b62c0cb"
+      "sha": "6bdc46fc1557ceae3c8102ad2c0d3b0779a80d15"
     },
     {
       "path": "dist/js/competition-fast-progress.js",
@@ -3083,11 +3123,11 @@
     },
     {
       "path": "dist/js/competition-page.js",
-      "sha": "cbb8caf6f55a56d8a5f0a0e36027835401428277"
+      "sha": "26313b2e18db22b1e66993585a96de0012891be1"
     },
     {
       "path": "dist/js/competition-view.js",
-      "sha": "36f353cfede5be6fc0c4c1162f75bece6ed9754b"
+      "sha": "6babd1a26d7478aa71fe7fca1e4e2afafccaf978"
     },
     {
       "path": "dist/js/conversation-theme-assets.js",
@@ -3271,35 +3311,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "295242d8a52ca6c1bb22cb42df8b579762a17e04"
+      "sha": "82995475920729a89a29d9b4e7b2fcd100388b81"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "e7a459cc8e5557086889493089d3705558932c8c"
+      "sha": "d907ebc66a130ac8f9be53fe8dab8a57ea5b339e"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "7d19d612bb22d475770b4eff3746ffd214f881ec"
+      "sha": "601823936f25f6836d6e848517fefdcd1795112f"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "181a39748b9fd92a227dc3d7bc3e4e523e3fdd51"
+      "sha": "35df37168f4af81afdf6e17d2395f38c2116d0b3"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "256a37da706eca8860cfa625040ecf735c5594fc"
+      "sha": "3563b7239c43d23a7d0dc10fc9ee0e476b28654a"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "283cab83e381eb6982d5fad4b3415b4ea06c59f5"
+      "sha": "b1b4ee3067cf3ae7c8461e611ffe112106aee335"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "37afd513a9ccb80e92f37f0c4012587074656208"
+      "sha": "b4dd446a14dea34bea30287d288cd344016f6c66"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "855e88a310568fd388ba5f6662c80163a79d1a88"
+      "sha": "2b1e3ac554f2c23fae6b0b38a157024ba58bd1db"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -3311,19 +3351,19 @@
     },
     {
       "path": "dist/js/i18n/account/ar.js",
-      "sha": "31ddc2dca78f247ddfb2c0bc67192a75202814da"
+      "sha": "a23000e7c58ab0093f41cb6e4c23d1f7f00c85ca"
     },
     {
       "path": "dist/js/i18n/account/az.js",
-      "sha": "c5a884d352c4781ba57648718987829b12f23e09"
+      "sha": "bc97ff8c7fcce22ba6b516cd035934b8af29d9b4"
     },
     {
       "path": "dist/js/i18n/account/de.js",
-      "sha": "a3b8705aadd937792987d84c84071c573b30a21f"
+      "sha": "d0b4fa9d1d5db415e4e66b08cc27770b57093643"
     },
     {
       "path": "dist/js/i18n/account/en.js",
-      "sha": "c27b7a3c96d8de74efe0bd3c25a4b26a88e1d255"
+      "sha": "6b8626cc576db100af9413a84295985e66c048d3"
     },
     {
       "path": "dist/js/i18n/account/index.js",
@@ -3331,19 +3371,19 @@
     },
     {
       "path": "dist/js/i18n/account/kk.js",
-      "sha": "ba0455317d70f055e48cb8b9c023974c61259db1"
+      "sha": "7e5185cd56cdcdb72b2ac2b40765d2203d2f4b4f"
     },
     {
       "path": "dist/js/i18n/account/ru.js",
-      "sha": "6e365c62ec86f2442763de6ac0f77f20f5b0bf42"
+      "sha": "6c934d266b689a94c9fdc242926be02f6bc5abe1"
     },
     {
       "path": "dist/js/i18n/account/tg.js",
-      "sha": "00c51514254d6b2c40faa08577a33facc9db043a"
+      "sha": "1d2fe2a5f1e04df09fdf996cf0512d497c342b0e"
     },
     {
       "path": "dist/js/i18n/account/uz.js",
-      "sha": "b7ab5df16b4fd9fec996455aa29f29ebbd646540"
+      "sha": "9c06c724d2f6a216bc95cb408fa452642ff8f0fd"
     },
     {
       "path": "dist/js/i18n/ar.js",
@@ -4247,19 +4287,19 @@
     },
     {
       "path": "dist/js/i18n/team/ar.js",
-      "sha": "a4123661aa7fcc7b908661b433cc3f1eb77dc402"
+      "sha": "8cdd9701da6cce20f48e7f5d952d769bb6b1db16"
     },
     {
       "path": "dist/js/i18n/team/az.js",
-      "sha": "2d4ca36eecabdf4439d1e4e9cb34f151679f5643"
+      "sha": "631790a548f1fe849372fdf311392013f1083ca5"
     },
     {
       "path": "dist/js/i18n/team/de.js",
-      "sha": "34ac9f3badf2eb6193d43e4dc4af3be571b1d21e"
+      "sha": "39464c74232f1528d017d297b91bb09a08657c53"
     },
     {
       "path": "dist/js/i18n/team/en.js",
-      "sha": "d2238b88c942fbe505b9175c4770a270523b6e3f"
+      "sha": "9c472b92a97237bb040c4cf31a176952c879d3b9"
     },
     {
       "path": "dist/js/i18n/team/index.js",
@@ -4267,19 +4307,19 @@
     },
     {
       "path": "dist/js/i18n/team/kk.js",
-      "sha": "f6db214cd129b247e347033b3c86cf9a2f9ffa79"
+      "sha": "44ad4fa532bb16ff6b74c5784092f65fc2f0dfea"
     },
     {
       "path": "dist/js/i18n/team/ru.js",
-      "sha": "9b935dbbd62108531c0bc05ccbab32b12a174542"
+      "sha": "d0cf3a424ae10b1480d32170e6e5fcdb32ff8db2"
     },
     {
       "path": "dist/js/i18n/team/tg.js",
-      "sha": "be83934ed0d78eef5b745e3c9df37a6ea2173bd8"
+      "sha": "f7729cd1fe2f041522934c8bd8cc4e9f3d1666ef"
     },
     {
       "path": "dist/js/i18n/team/uz.js",
-      "sha": "f09011261639d1bfa660ad6e8ae88b4df4c9cd01"
+      "sha": "53083cc754696d7c6359cb4079d08a11d7845fd2"
     },
     {
       "path": "dist/js/i18n/tg.js",
@@ -4455,11 +4495,11 @@
     },
     {
       "path": "dist/js/listener-presence-core.js",
-      "sha": "261f1a0e33a0ea1e661c61abcf9596267670de93"
+      "sha": "622d8ddbe500c0436924a10fc776cd7435a82c3d"
     },
     {
       "path": "dist/js/listener-presence.js",
-      "sha": "15490f90fbb33cd7c8ae50341ed80cac3b1d4e03"
+      "sha": "561119069afacf1468d912e92bd65917f77773f9"
     },
     {
       "path": "dist/js/listening-credit-core.js",
@@ -5007,7 +5047,7 @@
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "c2c9462631e8348707d78ce3e4f33ec337af6247"
+      "sha": "85113b732d13cccf54587b37e8b86c2b522eb03b"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5203,7 +5243,7 @@
     },
     {
       "path": "dist/js/support-client.js",
-      "sha": "977a71162917a69931c0bd5eca7ed585070a86b1"
+      "sha": "e5e26fe3e6e2de23fc955f9040bc8bd22b660322"
     },
     {
       "path": "dist/js/support-diagnostics.js",
@@ -5243,11 +5283,11 @@
     },
     {
       "path": "dist/js/support-voice-recorder.js",
-      "sha": "a585e1a319bf1307f03e8e5a13122ed2c6c3577a"
+      "sha": "f1810f42b55b0ca551f9f54dd2732d740e3760c5"
     },
     {
       "path": "dist/js/support.js",
-      "sha": "d4aa9e958168e4c4a0487a1b54eb77eaad48f6f3"
+      "sha": "11362d9a7df8eaa51c0e015c06a4004d9ba2dfbe"
     },
     {
       "path": "dist/js/swipe-motion.js",
@@ -5491,7 +5531,7 @@
     },
     {
       "path": "dist/quran.css",
-      "sha": "a3d14f271104f8dabeb3582abb5566c4d47ec9a6"
+      "sha": "b2160a10be322ff4c31d063210b539560054f3df"
     },
     {
       "path": "dist/reciter-portrait-credits.html",
@@ -5519,7 +5559,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "2939af1e8983ef9579cab6e9c3594b0f9b24e054"
+      "sha": "2c0f9da80adcd0afc16c3119a799dcc830eb38af"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6091,7 +6131,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "ad73958851b3eecc9fcd4fe7264430da2d3d67f8"
+      "sha": "5c92dfa2c386dd6ad2ac4b3362e576c204d84047"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6635,7 +6675,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "243136e9a0ea1c30cb71faa5c4a6393c8cc92838"
+      "sha": "bfc591a4c2313d8e617743e6dd610614a7bfbdcd"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7023,7 +7063,7 @@
     },
     {
       "path": "scripts/check-account-referrals.mjs",
-      "sha": "1899e797935a37ff81a39d95e10405a473167211"
+      "sha": "cee030e284d77718364df19726cce0a615550cd5"
     },
     {
       "path": "scripts/check-activity-presence.mjs",
@@ -7243,7 +7283,7 @@
     },
     {
       "path": "scripts/check-competition-fast-progress.mjs",
-      "sha": "cadc1a75c142d78ad633d8dbbd28a3921acc3847"
+      "sha": "1a8344b20ef3946cbad594394e7339bd23bdae64"
     },
     {
       "path": "scripts/check-competition-live.mjs",
@@ -7255,7 +7295,7 @@
     },
     {
       "path": "scripts/check-competition-responsive.mjs",
-      "sha": "2fcda933732ecfb30c984ad361ea2789c534b19e"
+      "sha": "863a2f03121b8a699731af4fd6a0709f1394586b"
     },
     {
       "path": "scripts/check-competition-sql.mjs",
@@ -7359,7 +7399,7 @@
     },
     {
       "path": "scripts/check-guest-competition.mjs",
-      "sha": "7eb44856266468ad8f99f2d51119677667dd3a0b"
+      "sha": "9dac5e87e778c7fb64116b8690df14898ea0acca"
     },
     {
       "path": "scripts/check-guest-context.mjs",
@@ -7487,11 +7527,11 @@
     },
     {
       "path": "scripts/check-listener-presence-sql.mjs",
-      "sha": "fee406ea052c02dfbc2023ae7896ed0eeb1c62f9"
+      "sha": "0c98cb94b8da71b9fc954c9d7906c35dfcf6624b"
     },
     {
       "path": "scripts/check-listener-presence.mjs",
-      "sha": "e8ab434e37e39f8760ef4d1241a82a662dcb1649"
+      "sha": "01fba447c7cc674ca036f330e3ba81e2db253b3c"
     },
     {
       "path": "scripts/check-listening-credit-client.mjs",
@@ -7759,7 +7799,7 @@
     },
     {
       "path": "scripts/check-presence-background.mjs",
-      "sha": "88b0a7bbb4f7f51ee94a1858f43a623f32b5bdb6"
+      "sha": "8e090bcda9f86435f22ac02ff863e7f4179d06b4"
     },
     {
       "path": "scripts/check-presence-load.mjs",
@@ -8031,7 +8071,7 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "f3ee71d5ed43cb81bfc07c28c0fd6c77578c94cf"
+      "sha": "73b7ebc41756c362e21bdbf5fcf9de6ed5335a0f"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -8047,7 +8087,7 @@
     },
     {
       "path": "scripts/check-reciter-competition.mjs",
-      "sha": "faba45565ff2227d259bb1ded8df81caaffd1889"
+      "sha": "29fc0dcd16247279f1c7f0c89cec0cd6241290a2"
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
@@ -8227,7 +8267,7 @@
     },
     {
       "path": "scripts/check-support-access-continuity.mjs",
-      "sha": "ea71507c906abcdbff2e8c54242b2230d4de013d"
+      "sha": "f05e2daec4f09b50b7303e2228785c1fa5fc777b"
     },
     {
       "path": "scripts/check-support-cancellation-preview.mjs",
@@ -8267,7 +8307,7 @@
     },
     {
       "path": "scripts/check-support-conversation-ui.mjs",
-      "sha": "1d0b3283cdedd6f5c1d9ac38dc9c88ebf1de208b"
+      "sha": "1eb0f3075a5f203a2856eef5dc0e616fcb87a370"
     },
     {
       "path": "scripts/check-support-diagnostics.mjs",
@@ -8339,7 +8379,7 @@
     },
     {
       "path": "scripts/check-support-voice-recorder.mjs",
-      "sha": "da626ce01d33673524a2cf206822442042d82a2e"
+      "sha": "5e703e382746b187499d252e9aa560dc5b043037"
     },
     {
       "path": "scripts/check-swipe-motion.mjs",
@@ -8743,7 +8783,7 @@
     },
     {
       "path": "supabase/functions/reciter-competition/guest-board.mjs",
-      "sha": "d2bca94b2fd2596bbfb0f72023aad6a458b37895"
+      "sha": "aa9d2a354fc4726253e4b96f514f4e47de0938a3"
     },
     {
       "path": "supabase/functions/reciter-competition/index.ts",
@@ -8763,7 +8803,7 @@
     },
     {
       "path": "supabase/functions/reciter-competition/listener-presence.mjs",
-      "sha": "42e555906b62a1e2ee77a7141455e172e5ec26d4"
+      "sha": "599f6fbce5f785bbbfd342bc9bf6f9e288d44c32"
     },
     {
       "path": "supabase/functions/reciter-competition/listening-totals.mjs",
@@ -9263,7 +9303,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "8f8cefad77f9c8dd9c105b32aaa755bb26d89978"
+      "sha": "73894f26c86fcf14e9e98b1a41e0d74a59662291"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9475,11 +9515,11 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "9f7a9066e289ba8778e644519d6a90bc2722ba3f"
+      "sha": "a6d95f357a71b7f8a3a25cb3177c7aef0c1d73ac"
     },
     {
       "path": "dist/js/radio-studio.js",
-      "sha": "4ec5e680d1334628a0145f60dc3f9bd39e9ecaa2"
+      "sha": "498104bd8c5bef71d96de65093e1827a9a0c8302"
     },
     {
       "path": "dist/js/vendor/livekit-LICENSE.txt",
@@ -9495,11 +9535,11 @@
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "95f9cdc618509a7fa12b2081b2776c72efa5bf9a"
+      "sha": "4baa726a9464950ca4a0134e0843a040766b4895"
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "sha": "a5d7ab2bc73f1f606975ab87921360b44145b0eb"
+      "sha": "c9b6327c98c417799c8f341469462750cc2e842c"
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
@@ -9543,7 +9583,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "5e30a9ff5d012630419948ba8633f2f1629afd2c"
+      "sha": "88be66466973773ba270723a3366be52067f9ef3"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9767,7 +9807,7 @@
     },
     {
       "path": "dist/js/radio-listening.js",
-      "sha": "31cd18ca4a8e06223626b1035e23c9f3b494a874"
+      "sha": "1b1bd74042f6900cf94fab7bdeacb7b9fb12e1d6"
     },
     {
       "path": "dist/js/weather-surface.js",
@@ -9868,6 +9908,10 @@
     {
       "path": "supabase/migrations/20261217173000_radio_progress.sql",
       "sha": "564392480c6788c1d68609eafbb041ff6f7ca76d"
+    },
+    {
+      "path": "supabase/migrations/20261217191029_radio_listener_badge.sql",
+      "sha": "7b3aec92d8a6b2e1d6f4f950a50dd8155ecdb1fb"
     }
   ]
 }

@@ -1,5 +1,5 @@
 import {RECITERS,reciterIsAvailable,reciterHasSurah} from './quran-reciters.js';
-import {radioOrder} from './radio-candidates.js';
+import {radioOrder,RADIO_VOICES} from './radio-candidates.js';
 import {mountMinute} from './quran-minute.js';
 
 export function requestPicker(chat,input,catalog){
@@ -12,7 +12,7 @@ export function requestPicker(chat,input,catalog){
   const last=voice.value;
   voice.replaceChildren();
   add(voice,'Любой чтец','');
-  for(const r of RECITERS)if(!r.variantOf&&reciterIsAvailable(r.id)&&reciterHasSurah(r.id,+chapter.value))add(voice,r.name,r.id);
+  for(const r of RECITERS)if(RADIO_VOICES.includes(r.id)&&reciterIsAvailable(r.id)&&reciterHasSurah(r.id,+chapter.value))add(voice,r.name,r.id);
   if([...voice.options].some(o=>o.value===last))voice.value=last;
  };
  box.ontoggle=()=>{

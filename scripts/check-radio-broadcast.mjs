@@ -274,8 +274,9 @@ assert.equal(desk.audible('one'),false);
 time+=1000;player.paused=false;player.currentTime=1;
 assert.equal(desk.audible('other'),false);
 assert.equal(desk.audible('one'),true);
-assert.equal(desk.audible('one'),false,'stalled playback');
-time+=1000;player.currentTime=2;player.muted=true;assert.equal(desk.audible('one'),false);
+assert.equal(desk.audible('one'),true,'Two observers can sample the same frame');
+time+=1000;assert.equal(desk.audible('one'),false,'stalled playback');
+player.currentTime=2;player.muted=true;assert.equal(desk.audible('one'),false);
 player.muted=false;player.paused=true;assert.equal(desk.audible('one'),false);
 // The owner opens Programme during a live surah and comes back.
 time+=3800;player.paused=false;player.currentTime=5.8;
@@ -299,6 +300,7 @@ desk.tab('quiz');
 finish();assert.match(player.src,/clear-station.mp3$/);
 assert.equal(desk.identPending(),false);
 finish();assert.equal(player.src,'second');
+assert.equal(player.currentTime,0,'A manual station ID must not take seconds from the next surah');
 desk.tab('air');assert.ok(desk.listening());
 // The first hourly cue falls after the second track, the next after
 // the multipart one. Paused clients must follow the broadcast clock.

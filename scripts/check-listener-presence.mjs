@@ -98,6 +98,11 @@ const radioRows=rows.map((p,i)=>({...p,activeRadio:i===0,radioSeconds:100}));
 const prior=icons[0].innerHTML;
 context.api.updateCompetitionTimes(host,radioRows);
 assert(icons[0].hasAttribute('data-on-radio'));assert(!icons[1].hasAttribute('data-on-radio'));
+const style=win.document.createElement('style');style.textContent=await fs.readFile(new URL('../dist/quran.css',import.meta.url),'utf8');win.document.head.append(style);
+for(const icon of icons){
+ const box=win.getComputedStyle(icon),glyph=win.getComputedStyle(icon.querySelector('svg'));
+ assert.deepEqual([box.width,box.height,box.right,box.bottom,glyph.width,glyph.height],['14px','14px','-4px','-3px','10px','10px']);
+}
 assert.match(icons[0].getAttribute('aria-label'),/Радио SALAH/);
 assert.notEqual(icons[0].innerHTML,prior);
 context.api.updateCompetitionTimes(host,rows);assert.equal(icons[0].innerHTML,prior);

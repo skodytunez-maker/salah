@@ -11,6 +11,7 @@ const app=doc.createElement('main');app.innerHTML='<a class="settings-back" href
 let failCreate=true,holdRead=false,resumeRead=null,directoryFixture=false,failInboxClear=false,photoReplyReject=true;
 const OTHER='77777777-7777-4777-8777-777777777777',NEW='88888888-8888-4888-8888-888888888888',OLDER='99999999-9999-4999-8999-999999999999';
 const samplePhoto="https://kbltwszfvphgbxdbczsb.supabase.co/storage/v1/object/sign/support-photos/salah/example.jpg?token=fixture";
+let holdReservation=false;
 let testSharedTheme={theme:null,version:0},testVideosEnabled=false,videoUploaded=false,videoPublished=null,failFinish=true,testVoiceEnabled=false,lastFixtureMime='video/mp4';
 const fixtureVideoBase='https://kbltwszfvphgbxdbczsb.supabase.co/storage/v1/object/';
 let messages=[{id:M,thread_id:OLD,thread_subject:'Первая тема',thread_status:'open',author_id:A,owner_reply:true,body:'Первое сообщение',created_at:'2026-11-17T10:00:00Z'},{id:N,thread_id:T,thread_subject:'Вторая тема',thread_status:'open',author_id:U,owner_reply:false,body:'Новое сообщение',created_at:'2026-11-18T10:00:00Z'}];
@@ -24,7 +25,7 @@ const auth={auth:{getSession:async()=>({data:{session:{user:{id:actor}}}}),onAut
   if(args.p_action==='close'){closed=true;return{data:{ok:true,threadId:args.p_args.threadId,operationId:args.p_args.operationId,scope:'everyone',visibilityVersion:String(version)}};}
  }
  if(name==='support_conversation_theme'){assert.equal(args.p_thread,OLD);assert.equal(args.p_owner,true);testSharedTheme={theme:args.p_theme,version:testSharedTheme.version+1};return{data:testSharedTheme};}
- if(name==='support_reply_media_start'){lastFixtureMime=args.p_mime;return{data:{uploaded:videoUploaded,uploadUrl:fixtureVideoBase+'upload/sign/support-chat-media/fixture.mp4?token=test'}};}
+ if(name==='support_reply_media_start'){if(holdReservation)await new Promise(resolve=>{resumeReservation=resolve;});lastFixtureMime=args.p_mime;return{data:{uploaded:videoUploaded,uploadUrl:fixtureVideoBase+'upload/sign/support-chat-media/fixture.mp4?token=test'}};}
  if(name==='support_reply_media_finish'){
   assert(videoUploaded);if(!videoPublished)messages.push({id:args.p_id,thread_id:T,thread_subject:'Видео',thread_status:'open',author_id:actor,owner_reply:false,body:'📎',created_at:'2026-11-25T10:00:00Z'});videoPublished=args.p_id;
   if(failFinish){failFinish=false;return{error:{message:'offline'}};}
@@ -311,6 +312,24 @@ Object.defineProperty(videoInput,'files',{configurable:true,value:[new File(['01
 videoInput.dispatchEvent(new w.Event('change',{bubbles:true}));await flush();
 assert(videoForm.querySelector('[data-support-reply-video-remove]'));assert.equal(videoForm.querySelector('textarea').required,false);
 const sendVideo=()=>videoForm.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+let resumeReservation;
+holdReservation=true;sendVideo();await flush();
+videoForm.querySelector('[data-support-upload-cancel]').click();await flush();
+assert(!videoForm.querySelector('[type=submit]').disabled,'Cancellation also releases a stalled reservation');
+holdReservation=false;resumeReservation();await flush();
+assert.equal(videoPuts,0,'A late reservation cannot start uploading');
+const put=globalThis.fetch;
+let uploadSignal,lateSuccess;
+globalThis.fetch=(_url,req)=>new Promise(resolve=>{uploadSignal=req.signal;lateSuccess=resolve;});
+sendVideo();await flush();
+const cancelUpload=videoForm.querySelector('[data-support-upload-cancel]');
+assert(cancelUpload&&!cancelUpload.disabled,'A slow upload needs an accessible cancel action');
+cancelUpload.click();await flush();
+assert(uploadSignal.aborted);assert(!videoForm.querySelector('[type=submit]').disabled);
+assert(videoForm.querySelector('[data-support-reply-video-remove]'),'Cancelled video stays attached');
+lateSuccess(new Response(null,{status:200}));await flush();
+assert(!calls.some(c=>c.name==='support_reply_media_finish'),'Late upload completion cannot post a cancelled draft');
+globalThis.fetch=put;
 sendVideo();await flush();
 assert(!calls.some(c=>c.name==='support_reply_media_finish'),'A failed upload never attempts to post a message');
 assert(videoForm.querySelector('[data-support-reply-video-remove]'));

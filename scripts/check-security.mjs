@@ -30,7 +30,6 @@ const signedMediaBase='https://kbltwszfvphgbxdbczsb.supabase.co/storage/v1/objec
 for(const bucket of ['support-chat-media','salah-video-stories'])assert.ok(mediaSources.includes(signedMediaBase+bucket+'/'));
 assert.ok(!mediaSources.includes(new URL(signedMediaBase).origin)&&!mediaSources.includes(signedMediaBase),'Only the signed media buckets are allowed');
 for (const [id, directory] of [
-  ['ar.kamilsamigullin', 'https://azan.info/upload/Audio/'],
   ['ar.jahongirnematov', 'https://mp3muslim.uz/mp3/01-Quran/Jahongir_qori/'],
 ]) {
   const reciter = reciterInfo(id);
@@ -111,6 +110,9 @@ values.set('salah:quran-preferences',JSON.stringify(readerPreferences));
 const readerBackup=createBackup({storage:localStorage,settings:defaults,history:{}});
 assert.deepEqual(readerBackup.personal['quran-preferences'],JSON.parse(JSON.stringify(readerPreferences)));
 assert.ok(!readerBackup.warnings.some(w=>w.includes('quran-preferences')));
+const retiredReader=validateBackup({...readerBackup,personal:{'quran-preferences':{...readerPreferences,reciter:'ar.kamilsamigullin'}}});
+assert.equal(retiredReader.backup.personal['quran-preferences'].reciter,undefined);
+assert.equal(retiredReader.backup.personal['quran-preferences'].arabicEdition,readerPreferences.arabicEdition);
 const readerPrepared=validateBackup(readerBackup);restoreBackup(readerPrepared,{confirmed:true});
 assert.deepEqual(JSON.parse(values.get('salah:quran-preferences')),JSON.parse(JSON.stringify(readerPreferences)));
 for(const field of ['arabicEdition','translationEdition'])assert.throws(()=>validateBackup({...document,personal:{'quran-preferences':{...readerPreferences,[field]:'https://untrusted.example/edition'}}}),/Некорректная настройка чтения/);

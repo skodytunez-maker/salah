@@ -1798,17 +1798,6 @@
       "note": "AI-assisted background replacement and crop from the identity-labelled source photograph. Face, expression, pose and clothing requested unchanged. See provenance and public attribution page."
     },
     {
-      "path": "dist/assets/reciters/kamilsamigullin-460-v2.webp",
-      "gitBlobSha": "e917a1200cbb7cecbb9f23185a90d5be83123cb2",
-      "rightsReviewStatus": "license-recorded",
-      "rightsEvidence": "docs/reciter-portraits-460.json",
-      "originUrl": "https://commons.wikimedia.org/wiki/File:Mufti_Kamil_Samigullin.jpg",
-      "note": "AI-assisted background replacement and crop from the identity-labelled source photograph. Face, expression, pose and clothing requested unchanged. See provenance and public attribution page.",
-      "license": "CC BY 4.0",
-      "attribution": "Dumrt.ru; original metadata © Salavat Kamaletdinov",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
       "path": "dist/assets/reciters/khalidaljalil.jpg",
       "gitBlobSha": "0cd8025d3232e5bb5c2d5d9a36e1ce11b9b8220d",
       "bytes": 138669,
@@ -2381,13 +2370,6 @@
       "rightsEvidence": "docs/nature-video-sources-495.json",
       "originUrl": "https://www.pexels.com/video/video-of-a-raindrops-on-glass-8549525/",
       "note": "Small decoded first-frame news illustration of the matching video. No exclusive-ownership claim; source license and processing retained."
-    },
-    {
-      "path": "dist/assets/updates/new-reciters-460.png",
-      "gitBlobSha": "8e7bfdfc267e1e431b1e2a5e35fc4c928568e355",
-      "rightsReviewStatus": "origin-supported",
-      "rightsEvidence": "SALAH preview screenshot captured2026-11-05 with actual460 modules; no account data.",
-      "note": "Actual app catalog screenshot with four source-based AI portrait edits; Dibirov unchanged. Composite inherits source portrait conditions."
     },
     {
       "path": "dist/assets/updates/night-credit-499.svg",
@@ -3943,6 +3925,16 @@
       "note": "Code-authored source-specific silhouette for new private portrait illustration. Original63mattes unchanged."
     },
     {
+      "path": "dist/assets/reciters/abdullahalqarafi.webp",
+      "gitBlobSha": "5578051f5714f08f0cd89f580e5178b86499900e",
+      "bytes": 9334,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/qarafi-portrait-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
       "path": "dist/assets/reciters/omaribndiyaaldin.jpg",
       "gitBlobSha": "1cda9483fecba0bb121a5e96ee063e83e1a50ab4",
       "bytes": 104556,
@@ -4941,6 +4933,116 @@
       "originUrl": "https://huggingface.co/Supertone/supertonic-3",
       "rightsEvidence": "docs/work-queue.md",
       "note": "SALAH. Russian Friday cue generated locally using Supertonic 3 stock voice M5. No synthetic Arabic recitation."
+    },
+    {
+      "path": "dist/assets/reciters/abdullahalmousa.jpg",
+      "gitBlobSha": "eb3e2177d52e044d9fd5cac56c442398d2b89a52",
+      "bytes": 9769,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/abdulwalialarkani.jpg",
+      "gitBlobSha": "553a773d4b7d7a801776dd34ec1a82f591431cd2",
+      "bytes": 6376,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/fatihseferagic.jpg",
+      "gitBlobSha": "03a2f2a7c194b5dc23b4e51e78af23c5b44656cf",
+      "bytes": 5797,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/muhammadtahaaljunaid.jpg",
+      "gitBlobSha": "f8222a8a78e419e88bf85f34ec6cb7e28c019401",
+      "bytes": 7058,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/omarhisham.jpg",
+      "gitBlobSha": "fa6214768beb130c4f0ed5256bd86196a9b663f2",
+      "bytes": 32260,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/abdulazizalzahrani.jpg",
+      "gitBlobSha": "a2d46b334d82287626651fd1dea12d356fa1cad8",
+      "bytes": 8351,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/adelalkalbani.jpg",
+      "gitBlobSha": "0539ce353f508639be3e26e5853f682c56875638",
+      "bytes": 32305,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/mustafaraadalazzawi.jpg",
+      "gitBlobSha": "c91213d987932ad23f41f0eda81d93be448afa44",
+      "bytes": 28893,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/aymanrushdisuwaid.jpg",
+      "gitBlobSha": "2c563e3e4316e260bde8a7fb726012d1b8af77f9",
+      "bytes": 27689,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/omaralqazabri.jpg",
+      "gitBlobSha": "53a6f53b90fe369328b558247c3aae8ddc3b1a66",
+      "bytes": 6131,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/reciters/sherifmostafa.jpg",
+      "gitBlobSha": "1d306ee50dbfad2dd35dbf520e61b883b877df5f",
+      "bytes": 39920,
+      "kind": "photo",
+      "role": "reciter-portrait",
+      "rightsReviewStatus": "needs-review",
+      "rightsEvidence": "docs/reciters-630-provenance.json",
+      "note": "Source recorded. Explicit redistribution permission has not been recorded."
     }
   ],
   "wallpaperSets": [
