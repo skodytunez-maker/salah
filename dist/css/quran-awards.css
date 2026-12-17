@@ -344,3 +344,41 @@ body.reduce-motion .release-motion-preview [data-release-motion-part="element"],
 .ajr-menu-entry button[data-referral-link] svg{width:18px;height:18px;color:#ead19c}
 .ajr-menu-entry .ajr-invitation-code:has(details[open]) button[data-referral-link]{grid-column:1/-1}
 .ajr-menu-entry .ajr-invitation-code input[data-manual-link]{grid-area:auto/1/auto/3;padding:10px;font:inherit;text-align:start}
+
+.release-guide[data-news-topic]{display:flex;flex-direction:column;align-items:stretch}
+.release-guide .news-art{position:relative;display:flex;flex-shrink:0;height:clamp(98px,18dvh,155px)}
+.news-art>img{width:100%;height:100%;object-fit:cover;object-position:50% 56%}
+[data-news-topic="khutbah"] .news-art img{width:50%;object-position:center 55%}
+[data-news-topic="khutbah"] .news-art img+img{border-inline-start:1px solid #ffe6b966}
+.news-wave{position:absolute;inset:auto 0 0;height:36%;display:flex;align-items:center;justify-content:center;gap:3px;background:linear-gradient(transparent,#07142ad9)}
+.news-wave i{width:2px;max-width:.65vw;border-radius:4px;background:#ffe4ae;box-shadow:0 0 5px #f4cf9344}
+.news-pair{position:absolute;inset:0;display:grid;place-items:center start;padding-inline-start:9%;background:linear-gradient(#0812264d,#0b172a78)}
+.news-pair svg{color:#ffdf9d;border-radius:50%;width:60px;height:60px;padding:12px;background:#13243ee8;box-sizing:border-box;border:1px solid #f6d69d85;box-shadow:0 4px 20px #0005,0 0 0 6px #f6d69d18}
+[data-news-topic="together"] .news-art>img,[data-news-topic="close"] .news-art>img{object-position:center 62%}
+.release-feature[data-news-topic] h3{margin:14px 0 4px;color:#ffe4b2}
+.release-feature[data-news-topic] p{font-size:15px;line-height:1.45;color:#d4deed;text-wrap:pretty;margin:6px 0 12px}
+.news-feedback{margin-top:auto}
+.news-reactions{display:flex;gap:6px;justify-content:center;border-top:1px solid #bfd4ff21;padding-top:12px}
+.news-reactions button{display:flex;align-items:center;justify-content:center;gap:3px;flex:1;min-width:0;max-width:65px;min-height:44px;padding:4px 1px;border-radius:15px;border:1px solid #c7d9ff30;background:#c7d9ff0d;color:#eef3ff;font:19px/1 system-ui;cursor:pointer}
+.news-reactions button[aria-pressed=true]{border-color:#f8d797;background:#e6c28626;color:#ffe2af}
+.news-reactions button:active{background:#e6c28638}
+.news-reactions span{font:600 12px/1.1 system-ui;font-variant-numeric:tabular-nums}
+.news-reactions span:empty{display:none}
+.news-feedback [role=status]:not(:empty){font-size:13px;margin-top:8px;color:#efd49c}
+@media(max-width:375px){.news-reactions{gap:4px}.news-reactions button:has(span:not(:empty)){flex-direction:column;font-size:17px}.news-reactions span{font-size:11px}}
+@media(max-height:680px){.release-guide .news-art{height:86px}.release-feature[data-news-topic] p{font-size:14px}.release-feature[data-news-topic] h3{margin-top:8px}}
+
+.news-reactions button:has(span:not(:empty)){flex-direction:column;font-size:17px}.news-reactions span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* Ajr uses the release gallery's visibility, focus and reduced motion rules. */
+[data-news-topic="ajr"] .news-art{background:#071731}
+[data-news-topic="ajr"] .news-art>img{object-position:center 36%;opacity:.64}
+[data-news-topic="ajr"] .news-art::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07193622,#0616367d 69%,#05133222);z-index:1}
+[data-news-topic="ajr"] .ajr-light{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.ajr-light [data-release-motion-part]{transform-box:fill-box;transform-origin:center;animation-duration:7.6s;animation-delay:var(--ajr-delay);animation-direction:normal;animation-timing-function:linear}
+@keyframes ajr-trace{0%,6%{stroke-dasharray:100;stroke-dashoffset:100;opacity:0}8%{opacity:1}26%,56%{stroke-dasharray:100;stroke-dashoffset:0;opacity:1}75%,100%{stroke-dasharray:100;stroke-dashoffset:0;opacity:0}}
+@keyframes ajr-light{0%,6%{stroke-dasharray:1 100;stroke-dashoffset:1;opacity:0}9%,23%{opacity:1}26%,100%{stroke-dasharray:1 100;stroke-dashoffset:-99;opacity:0}}
+@keyframes ajr-appear{0%,4%{opacity:.24;transform:scale(.78)}10%{opacity:1;transform:scale(1.05)}15%,43%{opacity:1;transform:scale(1)}63%,100%{opacity:.24;transform:scale(.78)}}
+@keyframes ajr-ripple{0%,6%{transform:scale(.85);opacity:0}9%{opacity:.84}23%,100%{transform:scale(1.55);opacity:0}}
+@keyframes ajr-breathe{0%,100%{opacity:.65;transform:scale(.88)}10%,42%{opacity:1;transform:scale(1)}}
+@keyframes ajr-star{0%,38%,100%{opacity:.24;transform:scale(.56)}15%{opacity:1;transform:scale(1)}}

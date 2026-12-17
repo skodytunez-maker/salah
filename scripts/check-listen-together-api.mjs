@@ -34,6 +34,7 @@ try{
  create table auth.sessions(id uuid primary key,user_id uuid not null,not_after timestamptz);
  create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;`);
  await db.exec(readFileSync('supabase/migrations/20261217080000_listen_together.sql','utf8').replace(/^\uFEFF/,''));
+await db.exec(readFileSync('supabase/migrations/20261217101500_together_contacts.sql','utf8').replace(/^\uFEFF/,''));
  for(const [id,sid] of sessions){
   await db.query('insert into auth.users(id,email_confirmed_at) values ($1,now())',[id]);
   await db.query('insert into auth.sessions values ($1,$2,null)',[sid,id]);
@@ -46,6 +47,11 @@ try{
  assert.equal((await post(host,'status',{nick:'x'.repeat(4100)})).status,413);
  assert.equal((await post(host,'status',{},createTogetherHandler({...options,request:async()=>new Response(null,{status:503})}))).status,503);
  assert.equal((await post(host,'status',{},createTogetherHandler({...options,request:async()=>Response.json({id:guest,email_confirmed_at:true})}))).status,401);
+ for(const op of ['ask','accept','dismiss']){
+  assert.equal((await post(host,op,{circle:true,room:randomUUID(),member:'bad'})).status,400);
+  assert.equal((await post(host,op,{room:randomUUID(),member:randomUUID()})).status,400);
+  assert.equal((await success(host,op,{circle:true,room:randomUUID(),member:randomUUID()})).error,'inactive');
+ }
  for(const source of ['quran','radio']){
   assert.deepEqual((await success(host,'status')).contacts,[]);
   const {room:{id:room}}=await success(host,'start',{source,nick:'Host'});

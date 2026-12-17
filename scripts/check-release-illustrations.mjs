@@ -116,7 +116,17 @@ try{
  assert.equal(hasSeenAnnouncement(),false,'Showing news does not acknowledge it');
  releaseModal.close();assert.equal(hasSeenAnnouncement(),false,'Closing without the confirmation leaves the news unacknowledged');
  showAppRelease(APP_ANNOUNCEMENT);assert.equal(releaseModal.open,true);
- if(APP_ANNOUNCEMENT.version===600){
+ if(APP_ANNOUNCEMENT.version===627){
+  assert.equal(releaseModal.querySelectorAll('[data-news-topic]').length,5);
+  assert.equal(releaseModal.querySelectorAll('.news-reactions button').length,25);
+  assert.equal(releaseModal.querySelector('[data-release-page]').textContent,'1/5');
+  assert.ok(releaseModal.textContent.includes('Радио SALAH'));
+  assert.ok(releaseModal.textContent.includes('Пятничная хутба'));
+  const ajr=releaseModal.querySelector('[data-news-topic="ajr"]');
+  assert.equal(ajr.querySelector('h3').textContent,'Аджр');
+  assert.ok(ajr.querySelector('.release-motion-preview .ajr-light'));
+  for(const part of ajr.querySelectorAll('[data-release-motion-part]'))assert.ok(releaseStyles.includes('@keyframes '+part.style.getPropertyValue('--release-motion-keyframes')));
+ }else if(APP_ANNOUNCEMENT.version===600){
   const story=releaseModal.querySelector('[data-story-news]'),qr=releaseModal.querySelector('[data-qr-news]');
   assert.equal(releaseModal.querySelectorAll('.release-feature').length,2);
   assert.equal(story.getAttribute('aria-hidden'),'false');
@@ -178,7 +188,7 @@ try{
  }else{
   assert.ok(releaseModal.textContent.includes('Короткое напоминание каждый день'));assert.equal(releaseModal.querySelectorAll('.release-motion-preview').length,1);assert.ok(releaseModal.querySelector('.release-daily-reminder.release-motion-preview [data-release-motion-part]'));
  }
- assert.ok(!releaseModal.textContent.includes('Своя атмосфера для чтения'));assert.ok(!releaseModal.textContent.includes('Чтение — на отдельном экране'));assert.ok(!releaseModal.textContent.includes('Остановить чтение вовремя'));assert.ok(!releaseModal.textContent.includes('Радио SALAH'));assert.equal(releaseModal.querySelector('.release-top-demo-track'),null,'New announcement contains only its own feature');
+ assert.ok(!releaseModal.textContent.includes('Своя атмосфера для чтения'));assert.ok(!releaseModal.textContent.includes('Чтение — на отдельном экране'));assert.ok(!releaseModal.textContent.includes('Остановить чтение вовремя'));if(APP_ANNOUNCEMENT.version!==627)assert.ok(!releaseModal.textContent.includes('Радио SALAH'));assert.equal(releaseModal.querySelector('.release-top-demo-track'),null,'New announcement contains only its own feature');
  assert.ok(!releaseModal.textContent.includes('Большое обновление SALAH'));
  releaseModal.querySelector('[data-close]').click();assert.equal(releaseModal.open,false);assert.equal(hasSeenAnnouncement(),true,'Понятно acknowledges the news');
  assert.equal(releaseHighlightMarkup(undefined,{home:true}),'','Home stays clear after acknowledgement');

@@ -22,8 +22,7 @@ dialog.lt-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:
 .lt-dialog .lt-danger,.lt-dialog .lt-dim{background:none;border-color:transparent;color:#becce0}
 .lt-dialog .lt-danger{color:#f3b4ad;margin-bottom:-6px}
 .lt-dialog button:disabled{opacity:.6}
-.lt-dialog .lt-row{border-bottom:1px solid #91aed124;gap:4px;padding-block:4px}
-.lt-dialog .lt-row bdi{flex:1;overflow-wrap:anywhere;min-width:0}
+.lt-person bdi{overflow-wrap:anywhere}
 .lt-dialog .lt-small{width:auto;margin:0;padding:8px;font-size:13px;font-weight:500;min-height:42px}
 .lt-dialog .lt-save{font-size:14px;min-height:44px;color:#e2e8f4;margin:0 0 12px}
 .lt-dialog .lt-save input{width:21px;height:21px;accent-color:#eaca8c;flex-shrink:0}
@@ -35,3 +34,36 @@ dialog.lt-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:
 .lt-participants{display:flex;align-items:center;justify-content:space-between;margin:16px 2px;color:#d4deed;font-size:14px}
 .lt-participants strong{display:inline-flex;align-items:center;gap:6px;color:#f5dcaa;font-variant-numeric:tabular-nums}
 .lt-participants svg{width:21px;height:18px}
+.lt-chip.lt-new::after{content:"";position:absolute;inset-block-start:5px;inset-inline-end:-2px;border-radius:50%;width:7px;height:7px;background:#8be3c9;box-shadow:0 0 0 2px #142135}
+.lt-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#081324bd;border:1px solid #a6bfe133;border-radius:17px}
+.lt-dialog .lt-tabs button{font-size:14px;min-height:42px;padding:8px 4px;margin:0;border:1px solid transparent;background:none;color:#b8c5dc;border-radius:12px;display:flex;justify-content:center;align-items:center;gap:7px}
+.lt-dialog .lt-tabs button[aria-pressed=true]{color:#ffe1a8;background:linear-gradient(110deg,#30435f,#1e304c);border-color:#e4c58940}
+.lt-badge{background:#ffdfa8;color:#142238;border-radius:50%;font:700 12px/19px system-ui;width:19px}
+.lt-dialog .lt-list-head{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.lt-dialog .lt-list-head h3{margin:0}
+.lt-dialog h3{font-size:14px;font-weight:600;color:#c1cee0}
+.lt-dialog .lt-row{gap:11px;padding:12px 0;border-bottom:1px solid #afc7ec1c}
+.lt-dialog .lt-initials{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;font:600 15px/1 system-ui;color:#ffe1a9;border:1px solid #dec08a57;background:linear-gradient(140deg,#3b475d,#1b2b45)}
+.lt-person{min-width:0;flex:1}
+.lt-person bdi{display:block;font:600 16px/1.3 system-ui}
+.lt-person small{display:block;font-size:13px;color:#bdcbe0;line-height:1.35;margin-top:4px}
+.lt-person .lt-here{color:#99e7ca}
+.lt-here::before{display:inline-block;content:"";width:6px;height:6px;background:currentColor;border-radius:50%;margin:0 6px 2px 0}
+.lt-dialog .lt-row .lt-small{padding-inline:13px;border-radius:14px;min-height:42px;margin:0;font-weight:600}
+.lt-dialog .lt-request{margin-top:10px;padding:0 12px 12px;border-radius:17px;background:#25395566;border:1px solid #e6ca952b}
+.lt-request .lt-row{border:0}
+.lt-request>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lt-dialog .lt-request button{width:100%;margin:0}
+.lt-dialog .lt-empty{text-align:center;padding:24px 6px 4px}
+.lt-empty svg{display:block;color:#ecd09c;width:36px;margin:0 auto 10px}
+.lt-dialog .lt-empty p{margin:7px 0;font-size:14px}
+.lt-dialog .lt-finish{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;min-height:48px;color:#ffbdb8;background:linear-gradient(110deg,#75394261,#74343e40);border:1px solid #fc918b66;border-radius:16px}
+.lt-finish svg{width:20px;height:20px;flex:none}
+.lt-dialog .lt-finish:active{background:#90445180}
+.lt-dialog .lt-row [data-lt=invite]{min-width:88px;min-height:44px;padding-inline:8px;touch-action:manipulation}
+.lt-dialog .lt-row [data-lt=invite][aria-busy=true]{opacity:1;color:#c7d7eb;font-size:12px;background:#23334a}
+.lt-dialog .lt-sent,.lt-dialog .lt-check{color:#99e7ca}
+.lt-dialog .lt-failed{color:#ffc7bc}
+.lt-dialog .lt-check{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#79dbc317;border:1px solid #8cebc944;font-size:17px}
+.lt-dialog .lt-row{min-height:44px}
+@media(max-width:350px){.lt-dialog .lt-row{gap:7px}.lt-dialog .lt-row .lt-small{padding-inline:9px}.lt-dialog .lt-initials{width:34px;height:34px;font-size:13px}.lt-person bdi{font-size:15px}.lt-person small{font-size:12px}}

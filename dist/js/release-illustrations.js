@@ -46,7 +46,51 @@ function guideCard(id){
   '<p class="release-feature-note">'+(stories?uiLeaf('videoStories.newsWhere'):uiLeaf('nav.menu')+' › '+uiLeaf('referralUi.ajr'))+'</p>'+
   (stories?'<button type="button" class="button" hidden data-story-open>'+uiLeaf('videoStories.guideOpen')+'</button>':'')+'</article>';
 }
+// The two waves represent direct invitations, then invitations from those listeners.
+function ajrArt(){
+ const motion=(name,delay=0)=>'data-release-motion-part="element" style="--release-motion-keyframes:ajr-'+name+';--ajr-delay:'+delay+'s"';
+ const star='<path d="M0 -5Q.5 -.6 4 0Q.5 .6 0 5Q-.5 .6 -4 0Q-.5 -.6 0 -5" fill="#fff1bc"/>';
+ const sparks=[[38,34],[125,39],[236,29],[314,40],[144,106],[221,114],[76,68],[269,56]].map(([x,y],i)=>
+  '<g transform="translate('+x+' '+y+') scale('+(i%3===0?1:.63)+')"><g '+motion('star',-i*.83)+'>'+star+'</g></g>').join('');
+ const person='<circle r="23" fill="url(#ajr-glow)"/><circle r="16" stroke="#f8d797" stroke-width="1.25" fill="#13243b"/>'+
+  '<circle cy="-4" r="4.3" fill="url(#ajr-gold)"/><path d="M-8 8C-8 -1 8 -1 8 8Q0 11 -8 8" fill="url(#ajr-gold)"/>';
+ const listener=(x,y,k,time)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><g '+motion('appear',time)+'>'+
+  '<circle r="18" stroke="#ffdb85" fill="none" opacity="0" '+motion('ripple',time)+' />'+person+'</g></g>';
+ const path=(d,time)=>'<path d="'+d+'" stroke="#f6ce85" opacity=".22"/><path d="'+d+'" stroke="url(#ajr-gold)" pathLength="100" stroke-width="1.6" '+motion('trace',time)+'/>'+
+  '<path d="'+d+'" stroke="#fff9d6" pathLength="100" opacity="0" stroke-width="3.6" '+motion('light',time)+'/>';
+ const branch='<g fill="none" stroke-linecap="round">'+path('M146 83C122 84 127 113 99 113',0)+path('M72 107C51 98 68 64 41 63',1.45)+'</g>'+
+  listener(85,113,1.14,1.28)+listener(31,63,.84,2.73);
+ const leaf='<path d="M0 13Q-9 5 -24 7V-15Q-10 -17 0 -8Z" fill="url(#ajr-page)" stroke="#fff4cc" stroke-width=".9"/>'+
+  '<path d="M-19 -9Q-11 -9 -5 -5M-19 -4Q-11 -4 -5 0M-19 1Q-11 1 -5 5" stroke="#a57839" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+ const ornament=Array.from({length:16},(_,i)=>'<path d="M-7 -35Q0 -38 0 -43Q0 -38 7 -35" transform="rotate('+i*22.5+')" />').join('');
+ const core='<g transform="translate(180 71)"><circle r="64" fill="url(#ajr-glow)" '+motion('breathe')+'/>'+
+  '<g stroke="#ffdd91" stroke-width=".8" fill="#ad773c35">'+ornament+'</g><circle r="36" fill="#10223b" stroke="url(#ajr-gold)" stroke-width="1.4"/>'+
+  '<circle r="32" fill="#1e334e" stroke="#ffdf9855"/><path d="M-27 -12V10Q-12 9 0 17Q12 9 27 10V-12" fill="none" stroke="#efbc66" stroke-width="1.8"/>'+
+  leaf+'<g transform="scale(-1 1)">'+leaf+'</g><path d="M0 -8V13" stroke="#956632"/><g transform="translate(0 -17)"><g '+motion('star')+'>'+star+'</g></g></g>';
+ return '<img src="./wallpapers/madinah/night-v1.webp" alt=""><svg class="ajr-light" viewBox="0 0 360 174" focusable="false"><defs>'+
+  '<radialGradient id="ajr-glow"><stop stop-color="#ffcd69" stop-opacity=".88"/><stop offset="1" stop-color="#ffc46a" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="ajr-gold" x2="0" y2="1"><stop stop-color="#fff3c8"/><stop offset="1" stop-color="#eab15a"/></linearGradient>'+
+  '<linearGradient id="ajr-page"><stop stop-color="#fff5c9"/><stop offset=".6" stop-color="#ffe2a6"/><stop offset="1" stop-color="#e7b864"/></linearGradient>'+
+  '</defs>'+sparks+branch+'<g transform="translate(360 0) scale(-1 1)">'+branch+'</g>'+core+'</svg>';
+}
+function listeningNews(id){
+ const topic=id.split('-')[0];
+ const photo=(place,light)=>'<img src="./wallpapers/'+place+'/'+light+'-v1.webp" alt="">';
+ const group=topic==='together',radio=topic==='radio',khutbah=topic==='khutbah';
+ const waves=Array.from({length:53},(_,i)=>'<i style="height:'+Math.round(3+18*Math.pow(Math.sin(i*.22),2)*(.55+.45*Math.sin(i*1.72)))+'px"></i>').join('');
+ const phones='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 29v-5a17 17 0 0 1 34 0v5"/><rect x="6" y="24" width="8" height="15" rx="4"/><rect x="34" y="24" width="8" height="15" rx="4"/><path d="M20 27v7m4-11v15m4-11v7"/></svg>';
+ const persons='<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="18" cy="16" r="8"/><circle cx="34" cy="17" r="6" opacity=".8"/><path d="M4 39v-3a14 11 0 1 1 28 0v3zM31 26q14 0 14 11v2h-9q1-9-5-13" /></svg>';
+ const art=topic==='ajr'?ajrArt():radio?photo('madinah','night')+'<span class="news-wave">'+waves+'</span>':
+  khutbah?photo('makkah','day')+photo('madinah','day'):
+  photo('madinah',group?'night':'day')+'<span class="news-pair">'+(group?phones:persons)+'</span>';
+ return '<article class="release-feature release-guide" data-news-topic="'+topic+'"><div class="release-new-art news-art'+(topic==='ajr'?' release-motion-preview':'')+'" aria-hidden="true">'+art+'</div><h3>'+uiLeaf('releaseUi.'+topic+'627Title')+'</h3><p>'+uiLeaf('releaseUi.'+topic+'627Text')+'</p></article>';
+}
 const changeFeatures=[
+ {id:'ajr-627',match:/^Аджр\./u},
+ {id:'radio-627',match:/^Радио SALAH\./u},
+ {id:'together-627',match:/^Слушаем вместе\./u},
+ {id:'close-627',match:/^Близкие\./u},
+ {id:'khutbah-627',match:/^Пятничная хутба\./u},
  {id:'stories-600',match:/^Сторис на главной\./u},
  {id:'invite-600',match:/^Личный QR-код в «Аджре»\./u},
  {id:'story-583',match:/^Сторис SALAH\./u,title:'Сторис SALAH',art:()=>'',where:''},
@@ -118,7 +162,7 @@ const changeFeatures=[
 export function isPublicReleaseChange(value){return typeof value==='string'&&value.trim()&&value.length<=240&&!/владел|админ|owner|admin|подписк|поддержк|оплат|плат[её]ж|(?:^|[^а-яё])списани|ю[кk](?:асс|ass)|yookassa/iu.test(value);}
 export function releaseFeatureForChange(text){return typeof text==='string'?changeFeatures.find(feature=>feature.match.test(text))?.id||null:null;}
 function maintenanceReleaseCard(feature){const kind=({'home-spacing-541':'homeSpacing','release-notes-541':'versionNotes','home-gap-542':'homeGap','reader-width-542':'readerWidth','home-composition-543':'homeComposition','matte-contours-544':'matteContours','offline-auto-545':'autoOffline','single-news-546':'singleNews'})[feature.id];return '<article class="release-feature" data-maintenance-news="'+kind+'"><div class="release-new-art release-screen-art" aria-hidden="true">'+feature.art()+'</div><h3>'+uiLeaf('releaseUi.'+kind+'Title')+'</h3><p>'+uiLeaf('releaseUi.'+kind+'Text')+'</p></article>';}
-function changeCard(text){const feature=changeFeatures.find(item=>item.match.test(text))||changeFeatures.find(item=>item.id==='quran');if(['home-spacing-541','release-notes-541','home-gap-542','reader-width-542','home-composition-543','matte-contours-544','offline-auto-545','single-news-546'].includes(feature.id))return maintenanceReleaseCard(feature);if(feature.id==='stories-600'||feature.id==='invite-600')return guideCard(feature.id);if(feature.id==='story-583')return storyReleaseCard();if(feature.id==='conversation-themes-523')return conversationThemeReleaseCard();if(['glass-controls-515','message-actions-515'].includes(feature.id))return experienceReleaseCard(feature.id);if(feature.id==='home-sky-505')return skyReleaseCard();if(['quran-offline-502','prayer-offline-502','audio-offline-502'].includes(feature.id))return offlineReleaseCard(feature.id);if(['interface-languages-501','quran-translations-501'].includes(feature.id))return interfaceReleaseCard(feature.id);return card(feature.art(),feature.title,text,feature.where,feature.id==='reciters'?'release-reciter-art':'release-screen-art');}
+function changeCard(text){const feature=changeFeatures.find(item=>item.match.test(text))||changeFeatures.find(item=>item.id==='quran');if(['home-spacing-541','release-notes-541','home-gap-542','reader-width-542','home-composition-543','matte-contours-544','offline-auto-545','single-news-546'].includes(feature.id))return maintenanceReleaseCard(feature);if(feature.id.endsWith('-627'))return listeningNews(feature.id);if(feature.id==='stories-600'||feature.id==='invite-600')return guideCard(feature.id);if(feature.id==='story-583')return storyReleaseCard();if(feature.id==='conversation-themes-523')return conversationThemeReleaseCard();if(['glass-controls-515','message-actions-515'].includes(feature.id))return experienceReleaseCard(feature.id);if(feature.id==='home-sky-505')return skyReleaseCard();if(['quran-offline-502','prayer-offline-502','audio-offline-502'].includes(feature.id))return offlineReleaseCard(feature.id);if(['interface-languages-501','quran-translations-501'].includes(feature.id))return interfaceReleaseCard(feature.id);return card(feature.art(),feature.title,text,feature.where,feature.id==='reciters'?'release-reciter-art':'release-screen-art');}
 function majorReleaseCards(){return [
  card(readerFigures([['islamsobhi.jpg','Ислам Субхи'],['abdulrahmanalawsi.jpg','Абдуррахман аль-Ауси'],['saadalghamdi.jpg','Саад аль-Гамиди'],['ahmadalajmi.jpg','Ахмад аль-Аджми'],['faresabbad.jpg','Фарис Аббад']]),'13 новых чтецов','Ислам Субхи, Абдуррахман аль-Ауси, Саад аль-Гамиди, Ахмад аль-Аджми и Фарис Аббад.','Коран → Чтецы → Новые. Ещё восемь голосов — на следующей карточке.','release-reciter-art'),
  card(readerFigures([['ahmadalnufais.jpg','Ахмад ан-Нуфайс'],['khalidaljalil.jpg','Халид аль-Джалиль'],['wadeealyamani.jpg','Вади аль-Ямани'],['abdullahkamel.jpg','Абдуллах Камиль'],['haniarrifai.jpg','Хани ар-Рифаи'],['alijaber.jpg','Али Джабир'],['muhammadayyub.jpg','Мухаммад Айюб'],['salahbukhatir.jpg','Салах Бухатир']]),'Ещё восемь голосов','В каталоге 46 чтецов. Избранные остаются под рукой; для недавних добавлений есть фильтр «Новые».','','release-reciter-art'),
@@ -138,7 +182,7 @@ function majorReleaseCards(){return [
 // Known editions have feature-specific pictures. Future public release notes
 // retain illustrated cards automatically instead of reverting to a text list.
 export function releaseIllustrations(version,changes=[]){
- if((version===APP_ANNOUNCEMENT.version||version===523||version===583)&&version>=395){
+ if((version===APP_ANNOUNCEMENT.version||version===523||version===583||version===600||version===627)&&version>=395){
   const current=changes.filter(isPublicReleaseChange).slice(0,8);
   return current.length?gallery(current.map(text=>{
    const upcoming=UPCOMING_KNOWLEDGE.find(entry=>releaseFeatureForChange(text)===entry.id);

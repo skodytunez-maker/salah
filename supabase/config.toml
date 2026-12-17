@@ -88,3 +88,7 @@ verify_jwt = false
 [functions.haramain-khutbah]
 # Public metadata with the app publishable key checked in the function.
 verify_jwt = false
+
+[functions.release-reactions]
+# Validate the access token with Auth and check the active session before reads and writes.
+verify_jwt = false

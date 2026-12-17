@@ -21,6 +21,18 @@ await db.exec(`create role authenticated;create role anon;create schema auth;
 create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean default false);
 create function auth.uid() returns uuid language sql as $$select current_setting('request.jwt.claim.sub',true)::uuid$$;`);
 await db.exec(readFileSync('supabase/migrations/20261217080000_listen_together.sql','utf8').replace(/^\uFEFF/,''));
+await db.exec(readFileSync('supabase/migrations/20261217101500_together_contacts.sql','utf8').replace(/^\uFEFF/,''));
+// Local stand-in for private Realtime delivery, no external connections.
+await db.exec(`create schema realtime;
+create function realtime.topic() returns text language sql as $$select current_setting('test.topic',true)$$;
+create table realtime.messages(id serial primary key,extension text,topic text,event text,payload jsonb,private boolean);
+alter table realtime.messages enable row level security;
+grant usage on schema realtime,auth to authenticated;
+grant select on realtime.messages to authenticated;
+create function realtime.send(body jsonb,ev text,dest text,priv boolean) returns void language sql as $$
+ insert into realtime.messages(extension,topic,event,payload,private) values('broadcast',dest,ev,body,priv)$$;
+revoke all on function realtime.send(jsonb,text,text,boolean) from public;`);
+await db.exec(readFileSync('supabase/migrations/20261217123000_together_wakeup.sql','utf8').replace(/^\uFEFF/,''));
 for(const [i,user] of users.entries())await db.query('insert into auth.users values($1,now(),$2)',[user,i===4]);
 await db.exec('set role anon');
 await assert.rejects(run(0,'status'),/permission denied/);
@@ -111,5 +123,63 @@ for(const source of ['quran','radio']){
  await run(host,'leave',{room:group,ms:4000});
  assert.equal((await run(spare,'status')).room,undefined);
 }
+
+// Consent is per pair, scoped to this membership and distinct from a listening invitation.
+const circle=(n,op,data={})=>run(n,op,{circle:true,...data});
+await assert.rejects(db.exec('select * from salah_together_private.contact_requests'),/permission denied/);
+for(const source of ['quran','radio']){
+ const {room:{id:room}}=await circle(5,'start',{source});
+ const first=await circle(6,'join',{room});
+ const owner=first.peers[0].id;
+ const member=(await circle(5,'pulse',{room,ms:0})).peers[0].id;
+ assert(!users.some(id=>JSON.stringify(first).includes(id)));
+ assert.equal((await circle(5,'accept',{room,member})).error,'gone');
+ assert.equal((await circle(5,'ask',{room,member:owner})).error,'gone');
+ assert.equal((await circle(7,'ask',{room,member})).error,'inactive');
+ assert.equal((await circle(5,'ask',{room,member})).peers[0].state,'sent');
+ assert.equal((await circle(5,'ask',{room,member})).contacts.length,0);
+ assert.equal((await circle(5,'accept',{room,member})).error,'gone');
+ assert.equal((await circle(6,'ask',{room,member:owner})).peers[0].state,'incoming');
+ const third=await circle(7,'join',{room});
+ assert(third.peers.every(p=>p.state==='available'));
+ assert.equal((await circle(7,'accept',{room,member:owner})).error,'gone');
+ const saved=await circle(6,'accept',{room,member:owner});
+ assert.equal(saved.contacts[0].nick,'User 5');assert.equal(saved.contacts[0].here,true);
+ const contact=saved.contacts[0].id;
+ assert.equal((await circle(5,'pulse',{room,ms:0})).contacts[0].here,true);
+ assert.equal((await circle(5,'invite',{room,contact})).error,'present');
+ await circle(7,'ask',{room,member});
+ const other=(await circle(6,'status')).peers[0].id;
+ await circle(6,'dismiss',{room,member:other});
+ await circle(7,'ask',{room,member});
+ assert.equal((await circle(6,'status')).peers[0].state,'available');
+ assert.equal((await circle(6,'accept',{room,member:other})).error,'gone');
+ await circle(6,'leave',{room,ms:0});
+ assert.equal((await circle(5,'invite',{room,contact})).contacts[0].invited,true);
+ // Check the recipient, RLS restrictions and the absence of personal data.
+ const topic='salah-together:'+users[6];
+ await db.query("select set_config('test.topic',$1,false)",[topic]);
+ const signals=async()=>(await db.query('select topic,event,payload,private from realtime.messages order by id desc limit 1')).rows;
+ assert.deepEqual(await signals(),[]); // sender cannot subscribe to recipient's topic
+ assert.equal((await circle(6,'status')).invitation.id,room);
+ assert.deepEqual(await signals(),[{topic,event:'refresh',payload:{},private:true}]);
+ await assert.rejects(db.exec("insert into realtime.messages(extension) values('broadcast')"),/permission denied/);
+ await db.query("select set_config('test.topic',$1,false)",['salah-together:'+users[5]]);
+ assert.deepEqual(await signals(),[]);
+
+ await circle(6,'join',{room});
+ await circle(5,'status');
+ assert.deepEqual(await signals(),[{topic:'salah-together:'+users[5],event:'refresh',payload:{},private:true}]);
+ assert.equal((await circle(7,'ask',{room,member})).error,'gone');
+ assert.equal((await circle(5,'forget',{room,contact})).contacts.length,0);
+ await run(8,'join',{room});
+ assert.equal((await circle(5,'status')).peers.length,2);
+ assert.equal((await run(5,'status')).peers,undefined);
+ await circle(7,'ask',{room,member:owner});
+ await circle(5,'leave',{room,ms:0});
+ assert.equal((await circle(7,'accept',{room,member:owner})).error,'inactive');
+ assert.equal((await circle(7,'status')).contacts.length,0);
+}
+console.log('PASS: contact requests, consent, roster privacy, dismissal, stale handles, invitations and legacy clients');
 console.log('OK: private shared accounting, both sources, roles, consent, retry, pause, leave, contacts, expiry');
 }catch(e){console.error(e.message,e.where,e.stack?.slice(-500));process.exitCode=1;}finally{await db.close()}
