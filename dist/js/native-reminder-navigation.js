@@ -1,4 +1,5 @@
 export function nativeReminderTarget(value){
+ if(value?.kind==='quran-morning')return '#quran?view=reciters';
  if(value?.kind==='adhkar')return value.key==='morning'||value.key==='evening'?'#adhkar?group='+value.key:'#adhkar';
  return value?.kind==='dhikr'?'#adhkar':'#home';
 }

@@ -13,9 +13,47 @@ const NOTIFICATION_COPY=Object.freeze({
  ar:{prayers:{Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'},before:'بقي {minutes} دقيقة على صلاة {prayer}',at:'حان وقت صلاة {prayer}',morning:'حان وقت أذكار الصباح',evening:'حان وقت أذكار المساء',tahajjud:'التهجد: بدأ الثلث الأخير من الليل',jumuah:'اليوم يوم الجمعة',test:'اختبار: تم تفعيل إشعارات SALAH في الخلفية.',staff:'رسالة جديدة من الفريق',support:'رد جديد على طلب الدعم',classroom:'درسك اليوم الساعة {time}: {title}'}
 });
 export function notificationLanguage(value){return NOTIFICATION_LANGUAGES.includes(value)?value:'ru';}
+const QURAN_MORNING_COPY=Object.freeze({
+ "ru": [
+  "Ежедневное напоминание",
+  "Послушайте Коран хотя бы минуту, чтобы сохранить ударную серию."
+ ],
+ "en": [
+  "Daily reminder",
+  "Listen to the Quran for at least a minute to keep your streak going."
+ ],
+ "az": [
+  "Gündəlik xatırlatma",
+  "Ardıcıl günlər seriyanızı qorumaq üçün Quranı ən azı bir dəqiqə dinləyin."
+ ],
+ "tg": [
+  "Ёдрасии ҳаррӯза",
+  "Барои нигоҳ доштани силсилаатон ҳадди ақал як дақиқа Қуръон гӯш кунед."
+ ],
+ "uz": [
+  "Kundalik eslatma",
+  "Ketma-ket tinglashni davom ettirish uchun kamida bir daqiqa Qur’on tinglang."
+ ],
+ "kk": [
+  "Күнделікті еске салу",
+  "Күнделікті тыңдау тізбегін жалғастыру үшін Құранды кемінде бір минут тыңдаңыз."
+ ],
+ "de": [
+  "Tägliche Erinnerung",
+  "Höre mindestens eine Minute lang den Koran, um deine Serie fortzusetzen."
+ ],
+ "ar": [
+  "تذكير يومي",
+  "استمع إلى القرآن لمدة دقيقة على الأقل للحفاظ على سلسلة الاستماع المتواصلة."
+ ]
+});
+export function reminderTitle(event,language){
+ return event?.kind==='quran-morning'?QURAN_MORNING_COPY[notificationLanguage(language)][0]:'SALAH';
+}
 export function reminderNotificationText(event,language='ru'){
  const code=notificationLanguage(language),copy=NOTIFICATION_COPY[code];
  if(!event||typeof event!=='object')return '';
+ if(event.kind==='quran-morning')return QURAN_MORNING_COPY[code][1];
  if(code==='ru'&&typeof event.message==='string'&&event.message)return event.message;
  let template,parameters={};
  if(event.kind==='prayer'&&Object.hasOwn(copy.prayers,event.key)){

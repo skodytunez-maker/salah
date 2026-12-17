@@ -1,5 +1,16 @@
 import{createMediaSession}from './media-session.js';
 import{createPlaybackAudioSession}from './playback-audio-session.js';
+// Same published slot on every device, including a listener joining midway.
+// The manual studio cue keeps the original signature. No new time is inserted.
+const stationIds=Object.freeze(["station","station-welcome","station-together","station-kindness","station-onair","station-continue","station-thanks","station-daily","station-peace","station-reading"]);
+export function radioIdent(slot,startedAt,next){
+ if(slot?.key!=='station')return 'station';
+ const hour=Math.max(0,Math.floor(slot.from/3600000)-1);
+ const day=Number.isFinite(startedAt)?Math.floor(startedAt/86400000):0;
+ const name=stationIds[(hour+day*3)%stationIds.length];
+ if(next?.kind!=='quran'&&['station-continue','station-reading'].includes(name))return 'station-onair';
+ return name;
+}
 import{makeRotation,fitTrack,radioTimeline}from './radio-rotation.js';
 import{registerPlayback}from './media-playback-focus.js';
 import{foregroundAudioBusy,setForegroundAudio,subscribeAudioOwners,foregroundAudioBusyExcept}from './audio-focus.js';
@@ -643,7 +654,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(pending)return waitForEvent(pending);
   const backup=row&&sources[row.id]?(key==='Fajr'?'./assets/audio/adhan-mansour-fajr.mp3':'./assets/audio/adhan-mansour.mp3'):null;
   const fallback=!!backup&&win.navigator.onLine===false;
-  const src=key==='opening'?radioAudioRoot+'opening.mp3':fallback?backup:key==='local'?preview?.src:song?(queue[index].urls?.[part]||queue[index].src):row?.src||radioAudioRoot+presenter+'-'+key+'.mp3';
+  const clip=key==='station'?radioIdent(point?.slot,broadcast?.startedAt,queue[index]):key;
+  const src=key==='opening'?radioAudioRoot+'opening.mp3':fallback?backup:key==='local'?preview?.src:song?(queue[index].urls?.[part]||queue[index].src):row?.src||radioAudioRoot+presenter+'-'+clip+'.mp3';
   if(!src)return;
   if(automatic&&active&&!['stream','local','station','opening'].includes(active.key)&&(!row||day.some(r=>r.key===active.key)))return;
   stop(automatic||song);host.stop();report();

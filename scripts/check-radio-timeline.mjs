@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
-import {mountRadioStation} from '../dist/js/radio-station.js';
+import {mountRadioStation,radioIdent} from '../dist/js/radio-station.js';
 
 // 4.833 s greeting, then 359.802 s passes. Hourly IDs wait for the full reading.
 const track=(n,duration)=>({kind:'quran',duration,src:'https://example.test/'+n,title:n,artist:'reader'});
 const programme={id:'show',tracks:[track('one',60),track('two',120),track('three',25)],vocals:['ya-mannan']};
 const durations={one:60,two:120,three:25,v1:15,v2:7.25,v3:2.75,
- 'ya-mannan.mp3':154.802,'opening.mp3':4.833,'clear-station.mp3':2.403};
+ 'ya-mannan.mp3':154.802,'opening.mp3':4.833,'clear-station.mp3':2.403,'clear-station-welcome.mp3':2.403};
 async function listen(local,seconds,run,show=programme){
  const win=new Window({url:'https://example.test/'}),doc=win.document;
  doc.body.innerHTML='<main><div class="radio-pages"></div></main>';
@@ -195,3 +195,34 @@ await listen(3000,72.333,({station,audio,calls,click,ready,expect,wait})=>{
  assert.ok(audio.paused);assert.deepEqual(calls,['two','v1']);
 },original);
 console.log('PASS revised tail keeps active audio, follows replacement and respects pause');
+
+// A listener joining the second ID hears the same recording and offset.
+const {radioTimeline,RADIO_IDENT_MS}=await import('../dist/js/radio-rotation.js');
+const queue=[track('one',60)];
+const clock=radioTimeline(queue);
+const other=radioTimeline(queue);
+let cursor=0;
+const ids=[];
+while(ids.length<10){
+ const slot=clock(cursor);
+ if(slot.key==='station'){
+  const ident=radioIdent(slot,0,queue[0]);
+  ids.push(ident);
+  assert.equal(ident,radioIdent(other(cursor+1.25),0,queue[0]));
+  assert.equal(slot.until-slot.from,RADIO_IDENT_MS);
+  for(const voice of ['clear','warm']){
+   const file=voice+'-'+ident+'.mp3';
+   const asset=await readFile(new URL('../dist/assets/radio-host/'+file,import.meta.url));
+   assert.ok(asset.length>20000);
+   assert.ok((await readFile(new URL('../dist/sw.js',import.meta.url),'utf8')).includes('/radio-host/'+file+'"'));
+  }
+  if(ids.length===2)await listen(42000,cursor+1.25,({click,ready,expect,audio,wait})=>{
+   click();ready();expect('clear-station-welcome.mp3',1.25);
+   wait(1153);audio.currentTime=2.403;audio.onended();ready();expect('one',0);
+  },{id:'show',tracks:queue,vocals:[],startedAt:0});
+ }
+ cursor=slot.until/1000;
+}
+assert.equal(new Set(ids).size,10);
+assert.equal(radioIdent(null,0,queue[0]),'station');
+console.log('PASS: shared rotating IDs, actual mid-ID join, next surah, offline voice assets');

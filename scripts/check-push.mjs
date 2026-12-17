@@ -103,3 +103,36 @@ assert.equal(result.status,200);assert.equal((await result.json()).delivered,1,'
 assert.equal(f.sent[0].body.body,'Сегодня Джума');assert.equal(f.sent[0].body.url,'#home');
 result=await f.call('dispatch',{}, {'X-Salah-Cron':'test-cron-secret'});assert.equal((await result.json()).delivered,0,'Minute retries do not repeat Friday notice');
 console.log('PASS: opt-in Friday 10:00 city-local delivery, timezones and DST, no stale/repeated notice, master-off, and unavailable prayer provider.');
+
+// Daily listening is independent of the prayer timetable. A simulated gateway only.
+for(const [timezone,utc] of [['Asia/Yekaterinburg','2026-10-02T04:00:00Z'],['America/New_York','2026-11-01T14:00:00Z'],['Asia/Kathmandu','2026-10-02T03:15:00Z']]){
+ const morning=fixture({scheduleUnavailable:true});
+ const target=Date.parse(utc);
+ const prefs=pushPreferences({...settings,city:{...settings.city,timezone}});
+ assert.equal(prefs.reminders.quranMorning,true);
+ const device={id,preferences:preferences(prefs),subscription:sub};
+ morning.devices.set(id,device);
+ let heard=false;
+ morning.db.heardQuranToday=async (key,day)=>{assert.equal(key,id);assert.equal(day,utc.slice(0,10));return heard;};
+ const dispatch=async delta=>{
+  now=target+delta;
+  const response=await morning.call('dispatch',{}, {'X-Salah-Cron':'test-cron-secret'});
+  assert.equal(response.status,200);
+  return (await response.json()).delivered;
+ };
+ assert.equal(await dispatch(-1),0);
+ heard=true;assert.equal(await dispatch(0),0);
+ heard=false;device.preferences.reminders.quranMorning=false;assert.equal(await dispatch(1000),0);
+ device.preferences.reminders.quranMorning=true;
+ assert.equal(await dispatch(30000),1);
+ assert.equal(await dispatch(60000),0);
+ const notice=morning.sent[0].body;
+ assert.equal(notice.title,'Ежедневное напоминание');
+ assert.equal(notice.body,'Послушайте Коран хотя бы минуту, чтобы сохранить ударную серию.');
+ assert.equal(notice.url,'#quran?view=reciters');
+ assert.equal(notice.tag,'salah-push-quran-morning-'+utc.slice(0,10));
+ assert.equal(notice.expiresAt,target+120000);
+ morning.ledger.clear();
+ assert.equal(await dispatch(90000),0);
+}
+console.log('PASS: 09:00 city time, DST, half-open freshness, opt-out, listening suppression and once per day');

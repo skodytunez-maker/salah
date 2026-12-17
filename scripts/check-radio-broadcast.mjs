@@ -81,7 +81,7 @@ const root=doc.createElement('main');doc.body.append(root);
 const find=s=>root.querySelector(s),heard=[];
 let player,starts=0,time=0;
 const duration=src=>({part1:15,part2:25,second:42.5,sample:item.duration})[src]||
- (src.endsWith('opening.mp3')?4.833:src.endsWith('station.mp3')?2.403:154.802);
+ (src.endsWith('opening.mp3')?4.833:/station(?:-[a-z]+)?\.mp3$/.test(src)?2.403:154.802);
 const audio=()=>({currentTime:0,pause(){this.paused=true;},removeAttribute(){},load(){this.currentTime=0;},
  play(){
   player=this;heard.push(this.src);this.paused=false;this.duration=duration(this.src);
@@ -264,7 +264,7 @@ finish();assert.equal(player.src,'part1');
 desk.toggleListening();time=startTime+7190000;desk.toggleListening();
 assert.equal(player.src,'part1');
 desk.queueIdent('one');finish();assert.equal(player.src,'part2');finish();
-assert.match(player.src,/clear-station.mp3$/);
+assert.match(player.src,/clear-station-welcome\.mp3$/,'the second shared hourly ID wins over a simultaneous manual cue');
 finish();assert.equal(player.src,'second','hourly and manual coalesce');
 time+=22000;player.currentTime=22;voice='off';desk.queueIdent('one');assert.equal(desk.identPending(),false);
 voice='clear';desk.queueIdent('one');assert.equal(desk.identPending(),true);

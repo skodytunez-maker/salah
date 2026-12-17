@@ -33,3 +33,17 @@ assert.equal(new Set(daily.events.map(event=>event.id)).size,7,'The native plan 
 assert.deepEqual(buildNativeReminderPlan({...dailyPreferences,dhikr:{...dailyPreferences.dhikr,enabled:false}},dailyContext,{now}).events,[],'An explicit category opt-out is not re-enabled');
 assert.deepEqual(buildNativeReminderPlan({...dailyPreferences,enabled:false},dailyContext,{now}).events,[],'Master off still clears all reminders');
 console.log('PASS: future-only native plan, distinct city identity, no duplicates, exact prayer/before phases, voice, Friday, disabled/stale/invalid inputs, bounded queue and DST gap. No alarms or permissions were installed.');
+
+const morning=(value,heardDay)=>buildNativeReminderPlan(value,{...context,quranMorning:true,heardDay},{now}).events.filter(e=>e.kind==='quran-morning');
+const week=morning(prefs);
+assert.equal(week.length,7);
+assert.equal(week[0].at,localTimestamp(today,'09:00',zone));
+assert.equal(week[0].title,'Ежедневное напоминание');
+assert.equal(week[0].message,'Послушайте Коран хотя бы минуту, чтобы сохранить ударную серию.');
+assert.deepEqual(morning(prefs,today),week.slice(1));
+assert.deepEqual(morning({...prefs,quranMorning:false}),[]);
+assert.deepEqual(morning({...prefs,enabled:false}),[]);
+assert.ok(week.every(e=>!e.adhan));
+const {nativeReminderTarget}=await import('../dist/js/native-reminder-navigation.js');
+assert.equal(nativeReminderTarget(week[0]),'#quran?view=reciters');
+console.log('PASS: daily Quran, 09:00 local, listening completion, both opt-outs and tap');

@@ -1,4 +1,5 @@
 export default Object.freeze({
+  "notifyUi.quranMorning": "Listen to the Quran · 09:00",
   "notifyUi.adhan": "Adhan",
   "notifyUi.listen": "Listen",
   "notifyUi.stopAdhan": "Stop and close Adhan",

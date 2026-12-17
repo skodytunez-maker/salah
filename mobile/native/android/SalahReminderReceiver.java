@@ -44,7 +44,7 @@ public class SalahReminderReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Напоминания SALAH", NotificationManager.IMPORTANCE_HIGH));
         PendingIntent content = content(context, event);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
-        builder.setSmallIcon(R.drawable.salah_notification).setContentTitle("SALAH").setContentText(event.optString("message"))
+        builder.setSmallIcon(R.drawable.salah_notification).setContentTitle(event.optString("title", "SALAH")).setContentText(event.optString("message"))
                 .setStyle(new Notification.BigTextStyle().bigText(event.optString("message"))).setContentIntent(content).setAutoCancel(true);
         if (Build.VERSION.SDK_INT < 26) builder.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_SOUND);
         String slot = event.optString("kind") + ":" + event.optString("key");

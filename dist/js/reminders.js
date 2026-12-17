@@ -9,7 +9,7 @@ import {buildReminderEvents,createReminderTracker,normalizeReminders,reminderDef
 import {esc,setUiMessage,setUiAttribute} from './ui.js';
 import {getLanguage,t,subscribeLanguage,translateUi} from './i18n.js';
 import {notice,noticeText,noticeMarkup,noticeLeaf,noticeAttr,noticeAttrs} from './notification-ui.js';
-import {reminderNotificationText} from './notification-language.js';
+import {reminderNotificationText,reminderTitle} from './notification-language.js';
 export {normalizeReminders};
 export const defaults=reminderDefaults;
 
@@ -70,6 +70,24 @@ async function claimEvent(event,now){
 export function createReminders({radioAdhan=()=>false,getSettings,updateSettings,getContext,toast=()=>{},onChange=()=>{}}){
   const audioOwner={};
   const background=createNativeBackgroundReminders({getSettings,getContext,toast})||createPushReminders({getSettings,toast});
+  // One local day marker also covers offline and guest listening, without sending history.
+  let lastMarker='',markerWrites=Promise.resolve();
+  function refreshMorning(signal){
+    if(destroyed)return;
+    const c=signal?.quranMorning?signal:getContext(),prefs=getSettings()?.reminders;
+    if(!c?.quranMorning)return;
+    const marker=JSON.stringify({disabled:!prefs?.enabled||prefs.quranMorning===false,heardDay:c.heardDay||''});
+    if(marker===lastMarker)return;
+    lastMarker=marker;
+    if(background.nativeSync){void background.nativeSync(true);return;}
+    if(!globalThis.caches||!globalThis.location)return;
+    markerWrites=markerWrites.then(async()=>{
+      const cache=await caches.open('salah-quran-morning-v1');
+      await cache.put(new URL('./morning-state',location.href),new Response(marker));
+    }).catch(()=>{lastMarker='';});
+  }
+  const morningSignals=['salah:personal-listening-progress','salah:settings-changed','salah:personal-listening'];
+  for(const name of morningSignals)globalThis.window?.addEventListener?.(name,refreshMorning);
   const tracker=createReminderTracker({read:readSeen,write:writeSeen});
   const audio=typeof Audio==='function'?new Audio():null;
   if(audio)audio.preload='none';
@@ -151,7 +169,7 @@ export function createReminders({radioAdhan=()=>false,getSettings,updateSettings
       if(!registration?.active||destroyed||token!==generation||document.visibilityState!=='visible'||Date.now()-event.at>60000)return;
       if(event.kind==='dhikr'&&!dhikrAllowedAt(Date.now(),event.timeZone))return;
       const hash=Array.from(event.id).reduce((value,char)=>Math.imul(value^char.charCodeAt(0),16777619)>>>0,2166136261).toString(36);
-      await registration.showNotification('SALAH',{body:reminderNotificationText(event,getLanguage()),tag:'salah-reminder-'+hash,icon:'./icon-192.png',badge:'./icon-192.png',timestamp:event.at,renotify:false,data:{url:['adhkar','dhikr'].includes(event.kind)?'#adhkar':'#home',eventId:event.id}});
+      await registration.showNotification(reminderTitle(event,getLanguage()),{body:reminderNotificationText(event,getLanguage()),tag:'salah-reminder-'+hash,icon:'./icon-192.png',badge:'./icon-192.png',timestamp:event.at,renotify:false,data:{url:event.kind==='quran-morning'?'#quran?view=reciters':['adhkar','dhikr'].includes(event.kind)?'#adhkar':'#home',eventId:event.id}});
     }catch{}
   }
 
@@ -164,6 +182,7 @@ export function createReminders({radioAdhan=()=>false,getSettings,updateSettings
     if(typeof document!=='undefined'&&document.visibilityState!=='visible'){tracker.reset();return;}
     const setting=getSettings()||{},config=normalizeReminders(setting.reminders);
     const context=getContext()||{};
+    refreshMorning(context);
     void background.nativeSync?.();
     const identity=JSON.stringify([context.cityKey,config]);
     if(contextIdentity!==identity){contextIdentity=identity;tracker.reset();generation++;}
@@ -175,6 +194,7 @@ export function createReminders({radioAdhan=()=>false,getSettings,updateSettings
       if(Date.now()<now||Date.now()-now>65000){tracker.reset();return;}
       const due=tracker.tick(now,events);
       for(const event of due){
+        if(event.kind==='quran-morning'&&(background.active()||getContext()?.heardDay===event.day))continue;
         if(!await claimEvent(event,now))continue;
         if(destroyed||token!==generation||document.visibilityState!=='visible'||getContext()?.cityKey!==context.cityKey||Date.now()<now||Date.now()-event.at>60000)continue;
         if(event.kind==='dhikr'&&!dhikrAllowedAt(Date.now(),event.timeZone))continue;
@@ -226,7 +246,7 @@ export function createReminders({radioAdhan=()=>false,getSettings,updateSettings
       '<div class="reminder-body"'+(!p.enabled?' data-muted="true"':'')+'><label class="field reminder-before-all">'+noticeLeaf('beforePrayer')+'<select data-reminder-control="all-before"'+disabled(!p.enabled)+' '+noticeAttr('beforeEach')+'>'+(commonBefore===null?'<option value="custom" selected disabled '+noticeAttrs('perPrayer')+'>'+esc(t('notifyUi.perPrayer'))+'</option>':'')+BEFORE_MINUTES.map(n=>'<option value="'+n+'"'+(commonBefore===n?' selected':'')+' '+noticeAttrs(n?'minutesBefore':'noAdvance',n?{minutes:n}:{})+'>'+esc(t(n?'notifyUi.minutesBefore':'notifyUi.noAdvance',n?{minutes:n}:{}))+'</option>').join('')+'</select></label><div class="reminder-columns" aria-hidden="true"><span>'+noticeLeaf('prayer')+'</span><span>'+noticeLeaf('atStart')+'</span><span>'+noticeLeaf('advance')+'</span><span>'+noticeLeaf('adhan')+'</span></div><div class="reminder-prayers">'+PRAYER_KEYS.map(key=>{
         const row=p.prayers[key];
         return '<div class="reminder-prayer-row"><span data-i18n="home.'+key.toLowerCase()+'">'+esc(t('home.'+key.toLowerCase()))+'</span><label class="reminder-check"><input type="checkbox" data-reminder-control="'+key+'-at"'+checked(row.atTime)+disabled(!p.enabled)+' '+noticeAttr('prayerStart',{prayer:t('home.'+key.toLowerCase())})+'><span aria-hidden="true"></span></label><select data-reminder-control="'+key+'-before"'+disabled(!p.enabled)+' '+noticeAttr('prayerBefore',{prayer:t('home.'+key.toLowerCase())})+'>'+BEFORE_MINUTES.map(minutes=>'<option value="'+minutes+'"'+(minutes===row.beforeMinutes?' selected':'')+' '+noticeAttrs(minutes?'minutes':'none',minutes?{minutes}:{})+'>'+esc(t(minutes?'notifyUi.minutes':'notifyUi.none',minutes?{minutes}:{}))+'</option>').join('')+'</select><label class="reminder-check"><input type="checkbox" data-reminder-control="'+key+'-adhan"'+checked(row.adhan)+disabled(!p.enabled||!row.atTime)+' '+noticeAttr('prayerAdhan',{prayer:t('home.'+key.toLowerCase())})+'><span aria-hidden="true"></span></label></div>';
-      }).join('')+'</div><div class="reminder-voice"><label for="reminder-voice">'+noticeLeaf('voice')+'</label><select id="reminder-voice" data-reminder-control="voice">'+['mansour','mishary'].map(key=>'<option value="'+key+'"'+(key===p.voice?' selected':'')+'>'+AUDIO[key].name+'</option>').join('')+'</select><p class="reminder-voice-note">'+noticeLeaf('fajrRecording')+'</p><div class="reminder-preview"><button type="button" data-reminder-preview="ordinary">'+noticeLeaf('listen')+'</button><button type="button" data-reminder-preview="fajr"><span data-i18n="home.fajr">'+esc(t('home.fajr'))+'</span></button></div><p class="reminder-status" role="status">'+noticeMarkup(status||notice('checkSound'))+'</p></div><details class="reminder-adhkar settings-subsection"><summary>'+settingsSectionLabel('adhkar',noticeLeaf('adhkarTitle'))+'</summary>'+['morning','evening'].map(key=>'<div class="reminder-adhkar-row"><label><input type="checkbox" data-reminder-control="'+key+'-enabled"'+checked(p.adhkar[key].enabled)+disabled(!p.enabled)+'> '+noticeLeaf(key==='morning'?'morning':'evening')+'</label><select data-reminder-control="'+key+'-mode"'+disabled(!p.enabled||!p.adhkar[key].enabled)+' '+noticeAttr(key==='morning'?'morningWhen':'eveningWhen')+'><option value="prayer"'+(p.adhkar[key].mode==='prayer'?' selected':'')+' '+noticeAttrs(key==='morning'?'withFajr':'withMaghrib')+'>'+esc(t(key==='morning'?'notifyUi.withFajr':'notifyUi.withMaghrib'))+'</option><option value="time"'+(p.adhkar[key].mode==='time'?' selected':'')+' '+noticeAttrs('manual')+'>'+esc(t('notifyUi.manual'))+'</option></select>'+(p.adhkar[key].mode==='time'?'<input type="time" data-reminder-control="'+key+'-time" value="'+p.adhkar[key].time+'"'+disabled(!p.enabled||!p.adhkar[key].enabled)+' '+noticeAttr(key==='morning'?'morningTime':'eveningTime')+'>':'')+'</div>').join('')+'<p class="reminder-voice-note">'+noticeLeaf('cityTime')+'</p></details><details class="reminder-dhikr settings-subsection"><summary>'+settingsSectionLabel('dhikr',noticeLeaf('dhikrTitle'))+'</summary><label class="switch-row"><span>'+noticeLeaf('switchOn')+'</span><input type="checkbox" data-reminder-control="dhikr-enabled"'+checked(p.dhikr.enabled)+disabled(!p.enabled)+'></label><p class="reminder-voice-note">'+noticeLeaf('dailyDescription')+'</p></details><div data-jumuah-slot></div></div>'+
+      }).join('')+'</div><div class="reminder-voice"><label for="reminder-voice">'+noticeLeaf('voice')+'</label><select id="reminder-voice" data-reminder-control="voice">'+['mansour','mishary'].map(key=>'<option value="'+key+'"'+(key===p.voice?' selected':'')+'>'+AUDIO[key].name+'</option>').join('')+'</select><p class="reminder-voice-note">'+noticeLeaf('fajrRecording')+'</p><div class="reminder-preview"><button type="button" data-reminder-preview="ordinary">'+noticeLeaf('listen')+'</button><button type="button" data-reminder-preview="fajr"><span data-i18n="home.fajr">'+esc(t('home.fajr'))+'</span></button></div><p class="reminder-status" role="status">'+noticeMarkup(status||notice('checkSound'))+'</p></div><details class="reminder-adhkar settings-subsection"><summary>'+settingsSectionLabel('adhkar',noticeLeaf('adhkarTitle'))+'</summary>'+['morning','evening'].map(key=>'<div class="reminder-adhkar-row"><label><input type="checkbox" data-reminder-control="'+key+'-enabled"'+checked(p.adhkar[key].enabled)+disabled(!p.enabled)+'> '+noticeLeaf(key==='morning'?'morning':'evening')+'</label><select data-reminder-control="'+key+'-mode"'+disabled(!p.enabled||!p.adhkar[key].enabled)+' '+noticeAttr(key==='morning'?'morningWhen':'eveningWhen')+'><option value="prayer"'+(p.adhkar[key].mode==='prayer'?' selected':'')+' '+noticeAttrs(key==='morning'?'withFajr':'withMaghrib')+'>'+esc(t(key==='morning'?'notifyUi.withFajr':'notifyUi.withMaghrib'))+'</option><option value="time"'+(p.adhkar[key].mode==='time'?' selected':'')+' '+noticeAttrs('manual')+'>'+esc(t('notifyUi.manual'))+'</option></select>'+(p.adhkar[key].mode==='time'?'<input type="time" data-reminder-control="'+key+'-time" value="'+p.adhkar[key].time+'"'+disabled(!p.enabled||!p.adhkar[key].enabled)+' '+noticeAttr(key==='morning'?'morningTime':'eveningTime')+'>':'')+'</div>').join('')+'<p class="reminder-voice-note">'+noticeLeaf('cityTime')+'</p></details><details class="reminder-dhikr settings-subsection"><summary>'+settingsSectionLabel('dhikr',noticeLeaf('dhikrTitle'))+'</summary><label class="switch-row"><span>'+noticeLeaf('switchOn')+'</span><input type="checkbox" data-reminder-control="dhikr-enabled"'+checked(p.dhikr.enabled)+disabled(!p.enabled)+'></label><p class="reminder-voice-note">'+noticeLeaf('dailyDescription')+'</p></details><label class="switch-row"><span>'+noticeLeaf('quranMorning')+'</span><input type="checkbox" data-reminder-control="quran-morning"'+checked(p.quranMorning)+disabled(!p.enabled)+'></label><div data-jumuah-slot></div></div>'+
       '<section class="reminder-background settings-subsection" data-push-settings></section><details class="reminder-help settings-subsection"><summary>'+settingsSectionLabel('sound',noticeLeaf(background.nativeSync?'sound':'iphoneSound'))+'</summary>'+(background.nativeAudioActive?.()?'<p>'+noticeLeaf('nativeAdhan')+'</p>':'<p>'+noticeLeaf('foregroundHelp')+'</p>')+''+(background.nativeSync?'':'<p>'+noticeLeaf('iphoneHelp')+'</p>')+''+(background.nativeSync?'<p>'+noticeLeaf('nativeRecordings')+'</p>':'<p>'+noticeLeaf('webRecordings')+'</p>')+'<div class="reminder-notification">'+(background.nativeSync?'':canNotify?(permission==='granted'?'<label><input type="checkbox" data-reminder-control="browserNotifications"'+checked(p.browserNotifications)+'> '+noticeLeaf('foregroundNotifications')+'</label>':permission==='denied'?'<p>'+noticeLeaf('permissionOff')+'</p>':'<button type="button" data-reminder-permission>'+noticeLeaf('allowNotifications')+'</button><p>'+noticeLeaf('permissionAfterTap')+'</p>'):'<p>'+noticeLeaf('safariHelp')+'</p>')+'</div><p class="reminder-source">'+noticeLeaf('recordings')+' <a href="https://aladhan.com/play" target="_blank" rel="noopener noreferrer">AlAdhan / Islamic Network</a>. <a href="https://community.islamic.network/d/232-request-to-use-your-adhan-audio-in-a-non-commercial-islamic-app" target="_blank" rel="noopener noreferrer">'+noticeLeaf('recordingPermission')+'</a></p></details>';
 
     if(jumuahSection)mounted.querySelector('[data-jumuah-slot]').append(jumuahSection);
@@ -236,6 +256,7 @@ export function createReminders({radioAdhan=()=>false,getSettings,updateSettings
       if(key==='enabled')next.enabled=control.checked;
       else if(key==='all-before'){save(withBeforeMinutes(next,Number(control.value)));return;}
       else if(key==='voice'){next.voice=control.value;stopAudio();}
+      else if(key==='quran-morning')next.quranMorning=control.checked;
       else if(key==='dhikr-enabled'){next.dhikr.enabled=control.checked;next.dhikr.since=control.checked?Date.now():0;}
       else if(key==='browserNotifications')next.browserNotifications=control.checked&&Notification.permission==='granted';
       else{
@@ -270,7 +291,7 @@ export function createReminders({radioAdhan=()=>false,getSettings,updateSettings
   function mountSettings(container){mounted=container;draw();}
   function mountTahajjud(container){tahajjudMounted=container;drawTahajjud();}
   function mountJumuah(container){jumuahMounted=container;if(container)mounted?.querySelector('[data-jumuah-slot]')?.append(container.closest('details'));drawJumuah();}
-  function destroy(){stopLanguage();destroyed=true;generation++;tracker.reset();stopAudio();if(audio){audio.removeAttribute('src');audio.load();}player?.remove();player=null;mounted=null;jumuahMounted=null;tahajjudMounted=null;document.removeEventListener('visibilitychange',visibilityChanged);background.destroy?.();}
+  function destroy(){for(const name of morningSignals)globalThis.window?.removeEventListener?.(name,refreshMorning);stopLanguage();destroyed=true;generation++;tracker.reset();stopAudio();if(audio){audio.removeAttribute('src');audio.load();}player?.remove();player=null;mounted=null;jumuahMounted=null;tahajjudMounted=null;document.removeEventListener('visibilitychange',visibilityChanged);background.destroy?.();}
   return {nativeAdhan:()=>!!background.nativeAudioActive?.(),mountSettings,mountJumuah,mountTahajjud,tick,reset,destroy,invitationState:background.invitationState,enableStandard({allowDisabled=false}={}){
    const access=background.invitationState();
    if(!access.supported||access.permission==='denied'||!getSettings().city)return {ready:false,message:noticeText(notice('openDeviceSettings')),messageUi:notice('openDeviceSettings')};

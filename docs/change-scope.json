@@ -1,73 +1,205 @@
 {
   "schema": 1,
-  "version": 622,
-  "baseCommit": "680e7e2853dc94500b14d65b79efcc92485a64b4",
-  "note": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback.",
-  "previousReleaseSource": "export const APP_VERSION=621;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 623,
+  "baseCommit": "0a9a3e87eff6993243ef1e57a8420ef9ddae743a",
+  "note": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock.",
+  "previousReleaseSource": "export const APP_VERSION=622;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/radio-preview.css",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "dist/assets/radio-host/clear-station-continue.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "dist/js/app-release.js",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "dist/assets/radio-host/clear-station-daily.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "dist/js/radio-broadcast.js",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "dist/assets/radio-host/clear-station-kindness.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "dist/js/radio-candidates.js",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "dist/assets/radio-host/clear-station-onair.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "dist/js/radio-rotation.js",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "dist/assets/radio-host/clear-station-peace.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-reading.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-thanks.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-together.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-welcome.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-continue.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-daily.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-kindness.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-onair.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-peace.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-reading.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-thanks.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-together.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-welcome.mp3",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/app.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n/notifications/ar.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n/notifications/az.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n/notifications/de.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n/notifications/en.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n/notifications/kk.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n/notifications/ru.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n/notifications/tg.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/i18n/notifications/uz.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/native-background-reminders.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/native-reminder-navigation.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/native-reminder-plan.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/notification-language.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/push-reminders.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
       "path": "dist/js/radio-station.js",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/reminder-events.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/reminders.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "docs/change-scope.json",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "mobile/native/android/SalahReminderReceiver.java",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "docs/work-queue.md",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "mobile/native/android/SalahReminderStore.java",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "scripts/check-radio-continuous.mjs",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "scripts/check-morning-worker.mjs",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "scripts/check-radio-day.mjs",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "scripts/check-native-reminder-plan.mjs",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "scripts/check-radio-reconnect.mjs",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "scripts/check-push.mjs",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "scripts/check-radio-broadcast.mjs",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "supabase/functions/background-reminders/core.mjs",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "supabase/functions/radio-program/day.mjs",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "supabase/functions/background-reminders/index.ts",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     },
     {
-      "path": "supabase/migrations/20261216220000_radio_shuffle.sql",
-      "reason": "Keep the live radio player attached across completed broadcast items and handle final background pause or timeupdate before ended. Mix all 114 chapters and allow a staff-only live queue shuffle after protected playback."
+      "path": "supabase/functions/background-reminders/runtime.txt",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "dist/js/app-release.js",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "docs/work-queue.md",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
+    },
+    {
+      "path": "docs/change-scope.json",
+      "reason": "Daily Quran reminder at 09:00 city time with a separate switch and suppression after one minute of listening. Rotate short radio voice IDs in the existing hourly slot without moving the live clock."
     }
   ],
   "generated": [
@@ -1531,7 +1663,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "58bc0ff807f5229fc7696c3f270d2b854c0aeaea"
+      "sha": "f1e5c81695bef9779de822155c7b3615dffc00f1"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2763,7 +2895,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "562bcb398dfe605657f19054c04edd91c1c31a65"
+      "sha": "dc7ee18f16d2a4ee5c60c8f41184aae2a3cfba92"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4815,7 +4947,7 @@
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "36e9b73d29e14f9ab29b77156ef79283b0ad3f96"
+      "sha": "c9b4b7ad28f3c53b540714d093fb6137f113c416"
     },
     {
       "path": "dist/js/radio-preview.js",
@@ -5331,7 +5463,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "14ce2c5c706546259df03780ec85bd2aaf054cf0"
+      "sha": "521d844c0b3c7612c36646685fd6460c523a1c38"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5903,7 +6035,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "5f07eb57592ba44f381802eb782494f4ad42ae49"
+      "sha": "3ea287c4d6713b730fe5fd7d48001ee966d380fa"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6447,7 +6579,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "7b9bb1685b596e002b420225aa74cf37ff4bca0d"
+      "sha": "febdd1c6e1867c024ad4422f12303b0c15c600db"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -9075,7 +9207,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "045aa6bd5eefb81553f6247040140b7c559d91b3"
+      "sha": "084eb008298c07b8bfe57f5a78ecf631b17bc985"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9255,7 +9387,7 @@
     },
     {
       "path": "dist/js/radio-rotation.js",
-      "sha": "55ecf3d603ab810d42c5a405153e5a9a001d24a9"
+      "sha": "52142b29b55f60025ac49eb056d0961efef76aa3"
     },
     {
       "path": "docs/radio-nasheed-credits.md",
@@ -9271,7 +9403,7 @@
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "sha": "f43e1f8bbe0ec79cc1bde9b1f1e1493c83034c42"
+      "sha": "05bebc311992637e46a43e615d14ebb0e2b80c82"
     },
     {
       "path": "scripts/check-radio-rotation.mjs",
@@ -9287,7 +9419,7 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "da8385a0f9420c4e56865097a6681a14af00d6ac"
+      "sha": "13ac7ec37ce196ac5f4ffae11aea914d15d5437f"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -9315,7 +9447,7 @@
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "b115499b3f0dd5d3b7976e16c645bafe13dde08b"
+      "sha": "4093fd3a5ccfa28a106984acddb747f8f8dda1a2"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
@@ -9355,7 +9487,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "1fa29cb83dfc8ad8d7c68b98930b5297ec904f9d"
+      "sha": "2f98142fabf81d1f021d9acc93d62e3a6fae2041"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9379,7 +9511,7 @@
     },
     {
       "path": "scripts/check-radio-day.mjs",
-      "sha": "31b257cb7ea86ebcf0845fc888a3ec94f5f20038"
+      "sha": "6324fcf40af800316d1301b6aec95ed59d51eea1"
     },
     {
       "path": "scripts/build-radio-continuous.mjs",
@@ -9387,15 +9519,19 @@
     },
     {
       "path": "scripts/check-radio-continuous.mjs",
-      "sha": "8a66ac89b167acae89998b5cf2b2c39b3ae27ed8"
+      "sha": "79db6dba46c4551b2e040403e411a8c7fa423fb1"
     },
     {
       "path": "supabase/functions/radio-program/day.mjs",
-      "sha": "99fc1442b294213e1e17c043462cc1b82e51e111"
+      "sha": "970849447542a58302aaeef03ef08e489e6e5180"
     },
     {
       "path": "supabase/migrations/20261216200000_radio_continuous.sql",
       "sha": "cf382b2ab0810d542d177b4bc80274ba3053f1e5"
+    },
+    {
+      "path": "supabase/migrations/20261216220000_radio_shuffle.sql",
+      "sha": "5b9a1c454a0dfe4f968dffc3b05158635e61542b"
     }
   ]
 }

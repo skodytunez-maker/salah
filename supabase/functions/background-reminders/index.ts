@@ -17,9 +17,47 @@ const NOTIFICATION_COPY=Object.freeze({
  ar:{prayers:{Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'},before:'بقي {minutes} دقيقة على صلاة {prayer}',at:'حان وقت صلاة {prayer}',morning:'حان وقت أذكار الصباح',evening:'حان وقت أذكار المساء',tahajjud:'التهجد: بدأ الثلث الأخير من الليل',jumuah:'اليوم يوم الجمعة',test:'اختبار: تم تفعيل إشعارات SALAH في الخلفية.',staff:'رسالة جديدة من الفريق',support:'رد جديد على طلب الدعم',classroom:'درسك اليوم الساعة {time}: {title}'}
 });
 function notificationLanguage(value){return NOTIFICATION_LANGUAGES.includes(value)?value:'ru';}
+const QURAN_MORNING_COPY=Object.freeze({
+ "ru": [
+  "Ежедневное напоминание",
+  "Послушайте Коран хотя бы минуту, чтобы сохранить ударную серию."
+ ],
+ "en": [
+  "Daily reminder",
+  "Listen to the Quran for at least a minute to keep your streak going."
+ ],
+ "az": [
+  "Gündəlik xatırlatma",
+  "Ardıcıl günlər seriyanızı qorumaq üçün Quranı ən azı bir dəqiqə dinləyin."
+ ],
+ "tg": [
+  "Ёдрасии ҳаррӯза",
+  "Барои нигоҳ доштани силсилаатон ҳадди ақал як дақиқа Қуръон гӯш кунед."
+ ],
+ "uz": [
+  "Kundalik eslatma",
+  "Ketma-ket tinglashni davom ettirish uchun kamida bir daqiqa Qur’on tinglang."
+ ],
+ "kk": [
+  "Күнделікті еске салу",
+  "Күнделікті тыңдау тізбегін жалғастыру үшін Құранды кемінде бір минут тыңдаңыз."
+ ],
+ "de": [
+  "Tägliche Erinnerung",
+  "Höre mindestens eine Minute lang den Koran, um deine Serie fortzusetzen."
+ ],
+ "ar": [
+  "تذكير يومي",
+  "استمع إلى القرآن لمدة دقيقة على الأقل للحفاظ على سلسلة الاستماع المتواصلة."
+ ]
+});
+function reminderTitle(event,language){
+ return event?.kind==='quran-morning'?QURAN_MORNING_COPY[notificationLanguage(language)][0]:'SALAH';
+}
 function reminderNotificationText(event,language='ru'){
  const code=notificationLanguage(language),copy=NOTIFICATION_COPY[code];
  if(!event||typeof event!=='object')return '';
+ if(event.kind==='quran-morning')return QURAN_MORNING_COPY[code][1];
  if(code==='ru'&&typeof event.message==='string'&&event.message)return event.message;
  let template,parameters={};
  if(event.kind==='prayer'&&Object.hasOwn(copy.prayers,event.key)){
@@ -203,7 +241,7 @@ const PRAYER_GENITIVE = {Fajr:'Фаджра',Dhuhr:'Зухра',Asr:'Асра',M
 const DAY = 86400000;
 
 const reminderDefaults = {
-  enabled:false, voice:'mansour', browserNotifications:false,
+  enabled:false, quranMorning:true, voice:'mansour', browserNotifications:false,
   prayers:Object.fromEntries(PRAYER_KEYS.map(key=>[key,{atTime:true,beforeMinutes:0,adhan:false}])),
   adhkar:{morning:{enabled:false,mode:'prayer',time:'07:00'},evening:{enabled:false,mode:'prayer',time:'18:00'}},
   jumuah:{enabled:false,time:'10:00'},
@@ -225,7 +263,7 @@ function normalizeReminders(value){
     const mode=row.mode==='prayer'?'prayer':row.mode==='time'||validLocalTime(row.time)?'time':'prayer';
     return [key,{enabled:row.enabled===true,mode,time:validLocalTime(row.time)?row.time:reminderDefaults.adhkar[key].time}];
   }));
-  return {enabled:saved.enabled===true,voice:saved.voice==='mishary'?'mishary':'mansour',browserNotifications:saved.browserNotifications===true,prayers,adhkar,jumuah:{enabled:saved.jumuah?.enabled===true,time:'10:00'},tahajjud:{enabled:saved.tahajjud?.enabled===true},dhikr:normalizeDhikrReminder(saved.dhikr)};
+  return {enabled:saved.enabled===true,quranMorning:saved.quranMorning!==false,voice:saved.voice==='mishary'?'mishary':'mansour',browserNotifications:saved.browserNotifications===true,prayers,adhkar,jumuah:{enabled:saved.jumuah?.enabled===true,time:'10:00'},tahajjud:{enabled:saved.tahajjud?.enabled===true},dhikr:normalizeDhikrReminder(saved.dhikr)};
 }
 
 function shiftDay(day,amount){
@@ -295,6 +333,11 @@ function buildReminderEvents(value,context){
       let previous;try{previous=context.timingsFor(shiftDay(day,-1))||{};}catch{previous={};}
       const at=lastThirdNight(timestamp(previous.Maghrib),timestamp(times.Fajr));
       if(Number.isFinite(at))events.push({id:JSON.stringify([String(context.cityKey),day,'tahajjud',at,'at']),day,kind:'tahajjud',key:'tahajjud',phase:'at',at,adhan:false,message:'Тахаджуд: началась последняя треть ночи'});
+    }
+    // A listening day is credited at 60 seconds. Keep the identity independent of timezone changes.
+    if(settings.quranMorning&&context.quranMorning===true&&context.heardDay!==day){
+      const at=localTimestamp(day,'09:00',context.timeZone);
+      if(Number.isFinite(at))events.push({id:'quran-morning-'+day,day,kind:'quran-morning',key:'quran',phase:'at',at,adhan:false});
     }
     // The city's calendar day determines Friday; prayer data is not required.
     if(settings.jumuah.enabled&&new Date(day+'T12:00:00Z').getUTCDay()===5){
@@ -689,6 +732,8 @@ function preferences(value){
  // Explicit allow-list: never store prayer history, counters, email or backups.
  const reminders=normalizeReminders(value.reminders);
  reminders.browserNotifications=false;
+ // Older installs cannot silence this category or route a tap. Wait for a settings sync.
+ reminders.quranMorning=value.reminders?.quranMorning===true;
  return {city:{name:c.name.trim(),latitude:c.latitude,longitude:c.longitude,timezone:c.timezone},method:value.method,school:value.school,highLatitude:value.highLatitude,tyumenTimeSource,offsets,tableOffsets,mosque:value.mosque===true,mosqueTimes,language:notificationLanguage(value.language),reminders,...(reminders.enabled&&reminders.dhikr.enabled?{dhikrLastAt:dhikrTimestamp(value.dhikrLastAt)}:{})};
 }
 function cityDay(now,zone){return new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));}
@@ -711,7 +756,7 @@ function serverTimings(day,rows,p){
 }
 function eventsFor(p,rows,now){
  const today=cityDay(now,p.city.timezone);
- return buildReminderEvents(p.reminders,{today,cityKey:JSON.stringify([p.city.latitude,p.city.longitude,p.city.timezone,p.method,p.school,p.highLatitude,p.tyumenTimeSource,p.offsets,p.tableOffsets,p.mosque,p.mosqueTimes]),timeZone:p.city.timezone,dhikrLastAt:p.dhikrLastAt,timingsFor:day=>serverTimings(day,rows,p)});
+ return buildReminderEvents(p.reminders,{today,quranMorning:true,cityKey:JSON.stringify([p.city.latitude,p.city.longitude,p.city.timezone,p.method,p.school,p.highLatitude,p.tyumenTimeSource,p.offsets,p.tableOffsets,p.mosque,p.mosqueTimes]),timeZone:p.city.timezone,dhikrLastAt:p.dhikrLastAt,timingsFor:day=>serverTimings(day,rows,p)});
 }
 function dueEvents(events,now){return events.filter(e=>e.at<=now&&now-e.at<90000);}
 async function scheduleRows(p,now,{cache,fetcher=fetch}){
@@ -745,7 +790,7 @@ async function scheduleRows(p,now,{cache,fetcher=fetch}){
  }
  return rows;
 }
-function notification(event,now){return {title:'SALAH',body:reminderNotificationText(event,event.language),language:notificationLanguage(event.language),tag:'salah-push-'+event.hash,url:event.kind==='classroom'?'#lesson?class='+event.lessonId:event.kind==='competition'?'#quran?view=reciters&filter=salah-top&period='+event.period:event.kind==='staff'?'#staff?room='+event.thread:event.kind==='support'?'#support?thread='+event.thread:event.kind==='setup-invite'?'#settings':['adhkar','dhikr'].includes(event.kind)?'#adhkar':'#home',kind:event.kind,...(event.kind==='classroom'?{user:event.user,lessonId:event.lessonId}:{}),...(event.kind==='staff'?{user:event.user,room:event.thread,messageId:event.messageId}:{}),at:event.at,expiresAt:event.kind==='classroom'?Math.min(event.startsAt,event.at+15*60000):event.kind==='competition'?event.at+3600000:['support','staff'].includes(event.kind)?event.at+86400000:event.kind==='setup-invite'?Math.min(now+3600000,SETUP_INVITE.until):event.kind==='dhikr'?Math.min(event.at+120000,localTimestamp(event.day,'22:00',event.timeZone)):event.at+120000,...(event.kind==='dhikr'?{kind:'dhikr',timeZone:event.timeZone}:{})};}
+function notification(event,now){return {title:reminderTitle(event,event.language),body:reminderNotificationText(event,event.language),language:notificationLanguage(event.language),tag:'salah-push-'+event.hash,url:event.kind==='quran-morning'?'#quran?view=reciters':event.kind==='classroom'?'#lesson?class='+event.lessonId:event.kind==='competition'?'#quran?view=reciters&filter=salah-top&period='+event.period:event.kind==='staff'?'#staff?room='+event.thread:event.kind==='support'?'#support?thread='+event.thread:event.kind==='setup-invite'?'#settings':['adhkar','dhikr'].includes(event.kind)?'#adhkar':'#home',kind:event.kind,...(event.kind==='classroom'?{user:event.user,lessonId:event.lessonId}:{}),...(event.kind==='staff'?{user:event.user,room:event.thread,messageId:event.messageId}:{}),at:event.at,expiresAt:event.kind==='classroom'?Math.min(event.startsAt,event.at+15*60000):event.kind==='competition'?event.at+3600000:['support','staff'].includes(event.kind)?event.at+86400000:event.kind==='setup-invite'?Math.min(now+3600000,SETUP_INVITE.until):event.kind==='dhikr'?Math.min(event.at+120000,localTimestamp(event.day,'22:00',event.timeZone)):event.at+120000,...(event.kind==='dhikr'?{kind:'dhikr',timeZone:event.timeZone}:{})};}
 function needsPrayerTimings(p){return p.reminders.enabled&&(PRAYER_KEYS.some(key=>p.reminders.prayers[key].atTime||p.reminders.prayers[key].beforeMinutes>0)||Object.values(p.reminders.adhkar).some(row=>row.enabled&&row.mode==='prayer')||p.reminders.tahajjud.enabled);}
 function createPushHandler({db,webpush,fetcher=fetch,clock=Date.now,firebaseSender=null,firebaseReturnSender=null,firebaseUpdateSender=null}){
  async function sendUpdate501(device,event){
@@ -761,7 +806,7 @@ function createPushHandler({db,webpush,fetcher=fetch,clock=Date.now,firebaseSend
   catch(error){return [404,410].includes(error.statusCode)?'expired':'retry';}
  }
  async function send(device,event){
-  try{const now=clock();if(event.kind==='dhikr'&&!dhikrAllowedAt(now,event.timeZone))return 'retry';const payload=notification({...event,language:notificationLanguage(event.language??device.preferences?.language)},now);await webpush.sendNotification(device.subscription,JSON.stringify(payload),{vapidDetails:{subject:PUBLIC_APP,publicKey:(await db.config()).vapid.publicKey,privateKey:(await db.config()).vapid.privateKey},TTL:Math.max(1,Math.ceil((payload.expiresAt-now)/1000)),urgency:event.kind==='dhikr'?'normal':'high',timeout:8000});return 'sent';}
+  try{const now=clock();if(event.kind==='dhikr'&&!dhikrAllowedAt(now,event.timeZone))return 'retry';const payload=notification({...event,language:notificationLanguage(event.language??device.preferences?.language)},now);await webpush.sendNotification(device.subscription,JSON.stringify(payload),{vapidDetails:{subject:PUBLIC_APP,publicKey:(await db.config()).vapid.publicKey,privateKey:(await db.config()).vapid.privateKey},TTL:Math.max(1,Math.ceil((payload.expiresAt-now)/1000)),urgency:['quran-morning','dhikr'].includes(event.kind)?'normal':'high',timeout:8000});return 'sent';}
   catch(error){if([404,410].includes(error.statusCode)){if(event.kind==='competition')await db.competitionExpire(device.id);else if(event.kind==='staff')await db.staffPushExpire(device.id);else await db.expire(device.id);return 'expired';}return 'retry';}
  }
  return async function handle(request){
@@ -819,7 +864,16 @@ function createPushHandler({db,webpush,fetcher=fetch,clock=Date.now,firebaseSend
         const previous=await db.lastDhikrSent(device.id);
         if(previous&&(cityDay(previous,latest.city.timezone)===event.day||clock()-previous<22*3600000))continue;
        }
-       const hash=(event.kind==='dhikr'?'dhikr-':'')+await digest(JSON.stringify([event.day,event.kind,event.key,event.phase,event.at]));if(!await db.claim(device.id,hash,event.at,clock()))continue;
+       if(event.kind==='quran-morning'){
+        // A lookup failure must never delay another category or send a stale nudge.
+        try{
+         if(await db.heardQuranToday(device.id,event.day))continue;
+         const fresh=await db.get(device.id);
+         if(!fresh?.subscription||fresh.subscription.endpoint!==device.subscription.endpoint||
+            JSON.stringify(preferences(fresh.preferences))!==signature||clock()-event.at>=90000)continue;
+        }catch{console.warn('morning_check_unavailable');continue;}
+       }
+       const hash=event.kind==='quran-morning'?event.id:(event.kind==='dhikr'?'dhikr-':'')+await digest(JSON.stringify([event.day,event.kind,event.key,event.phase,event.at]));if(!await db.claim(device.id,hash,event.at,clock()))continue;
        const result=await send(device,{...event,hash,message:reminderNotificationText(event,p.language),language:p.language});await db.complete(device.id,hash,result);if(result==='sent')delivered++;
        if(result==='expired')break;
       }
@@ -912,6 +966,19 @@ const db={
  async nativeSupportComplete(id,message,state){await sql`update salah_support_private.native_deliveries set state=${state} where device_id=${id}::uuid and message_id=${message}::uuid`;},
  async nativeSupportExpire(id){await sql`update salah_support_private.native_devices set enabled=false,token=null,token_hash=null where id=${id}::uuid`;},
  async active(now){return sql`select id,subscription,preferences from salah_push_private.devices where enabled=true and subscription is not null and preferences is not null and updated_at>to_timestamp(${now}/1000.0)-interval '90 days'`;},
+ // Derive only a yes/no suppression signal. Never put listening data in push preferences.
+ async heardQuranToday(id,day){
+  const [r]=await sql`with latest as (
+   select user_id,session_id,permission from public.app_notification_status
+   where push_device_id=${id}::uuid order by checked_at desc limit 1
+  ) select exists(
+   select 1 from latest n join auth.sessions s on s.id=n.session_id and s.user_id=n.user_id
+   where n.permission='granted' and exists(
+    select 1 from salah_competition_private.award_activity(n.user_id) a where a.day=${day}::date and a.seconds>=60
+   )
+  ) as heard`;
+  return r.heard;
+ },
  async lastDhikrSent(id){const [row]=await sql`select extract(epoch from max(event_at))*1000 as at from salah_push_private.deliveries where device_id=${id}::uuid and event_hash like 'dhikr-%' and state='sent'`;return Number(row?.at)||0;},
  async rate(key,limit,now){const minute=Math.floor(now/60000);const rows=await sql`insert into salah_push_private.limits(key,minute,n) values(${key},${minute},1) on conflict(key,minute) do update set n=salah_push_private.limits.n+1 returning n`;return rows[0].n<=limit;},
  async lease(now){const rows=await sql`update salah_push_private.config set lease_until=to_timestamp(${now}/1000.0)+interval '150 seconds' where id=1 and (lease_until is null or lease_until<to_timestamp(${now}/1000.0)) returning id`;return rows.length===1;},
