@@ -88,6 +88,10 @@
     {
       "path": "scripts/check-release-version-notes.mjs",
       "reason": "Assert the exact Friday button position after the azkar prompt and before the release notice."
+    },
+    {
+      "path": "scripts/check-settings-resume.mjs",
+      "reason": "Run the real Friday shortcut updater when the settings fixture returns home."
     }
   ],
   "generated": [

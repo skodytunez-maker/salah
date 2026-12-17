@@ -27,7 +27,8 @@ const model=createContext({t,translateUi,getLocale,stopLanguageSettings:null,sto
  dateKey:()=>day,addDays:()=>day,cachedDays:()=>({[day]:{timezone:'Asia/Riyadh',timings:{Fajr:'2026-10-02T05:00:00+03:00',Sunrise:'2026-10-02T06:00:00+03:00',Maghrib:'2026-10-02T18:00:00+03:00'}}}),loadMonth:async()=>{loads++;return{[day]:{timezone:'Asia/Riyadh',timings:{Fajr:'2026-10-02T05:00:00+03:00',Sunrise:'2026-10-02T06:00:00+03:00',Maghrib:'2026-10-02T18:00:00+03:00'}}}},ensureTahajjudDays:async()=>{},updateSettings:noop,refreshWeather:()=>weatherChecks++,
  timingsFor:()=>({Asr:'15:45'}),formatTime:value=>value||'—',adhkarPeriod:()=>null,updateAdhkarPeriod:noop,adhkarHomeCard:()=>'',nextPrayer:()=>null,homeEvent:()=>null,atmosphere:noop,reminders:{tick:noop}
 });
-new Script(render+'\n'+refresh+'\n'+tick+'\n'+schedule+'\n'+events+'\n;({refresh,render,tick});').runInContext(model);
+const shortcut=source.slice(source.indexOf('function updateFridayShortcut('),source.indexOf('function home(){'));
+new Script(shortcut+render+'\n'+refresh+'\n'+tick+'\n'+schedule+'\n'+events+'\n;({refresh,render,tick});').runInContext(model);
 const refreshScreen=()=>model.refresh();
 await refreshScreen();assert.equal(rebuilt,1,'Initial settings page must render once');const original=form;
 form.draft='-';form.opened=true;focus=form;glassPreview=100;
