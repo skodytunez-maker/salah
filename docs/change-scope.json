@@ -1,401 +1,93 @@
 {
   "schema": 1,
-  "version": 624,
-  "baseCommit": "38493eddde2c3b88c6e8682fdc3b2d09d46a82da",
-  "note": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground.",
-  "previousReleaseSource": "export const APP_VERSION=623;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
+  "version": 625,
+  "baseCommit": "020fff7a7615b834915780f89264a7fe42ace6ec",
+  "note": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings.",
+  "previousReleaseSource": "export const APP_VERSION=624;\nexport const APP_UPDATED_AT='2026-12-17';\nexport const APP_UPDATE_DATE='17 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":600,\"date\":\"2026-12-15\",\"changes\":[\"Сторис на главной. Нажмите на кружок рядом с SALAH. Золотая рамка означает, что есть новые видео.\",\"Личный QR-код в «Аджре». При регистрации по QR-коду или ссылке код приглашения заполнится автоматически.\"]};\nexport const APP_NEWS_UNTIL='2026-12-22T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/assets/radio-host/clear-station-dua.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-salawat.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-13-28.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-14-7.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-16-128.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-17-53.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-2-152.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-2-153.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-20-8.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-29-69.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-3-139.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-51-55.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-55-60.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-59-24.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-93-11.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/verse-94-5.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-dua.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-salawat.mp3",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/css/daily-listening.css",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/css/listen-together.css",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/index.html",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/app-release.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/app-start.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
       "path": "dist/js/app.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "dist/js/i18n/notifications/ar.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "dist/js/khutbah-archive.js",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "dist/js/i18n/notifications/az.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "dist/js/khutbah-labels.js",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "dist/js/i18n/notifications/de.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "dist/js/khutbah-time.js",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "dist/js/i18n/notifications/en.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n/notifications/kk.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n/notifications/ru.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n/notifications/tg.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n/notifications/uz.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "dist/js/khutbah.js",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
       "path": "dist/js/listen-together.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "dist/js/listening-week.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "dist/js/quran-broadcast.js",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "dist/js/native-reminder-navigation.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/notification-language.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/precipitation.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/push-reminders.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/quran-listen-share-core.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/quran-minute.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/quran-player-bar.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/quran-reciter-library.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/quran.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/radio-broadcast.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/radio-candidates.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/radio-features.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/radio-listening.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/radio-preview.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/radio-studio.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/reciter-popularity.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/reciter-ranking-page.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/reminder-events.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/reminders.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/series-celebration.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/weather-data.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/weather-surface.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/js/weather.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/owner.html",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/share.html",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "dist/quran-player.css",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "dist/weather.css",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "docs/change-scope.json",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "docs/media-rights-register.json",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "mobile/native/android/SalahReminderStore.java",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "scripts/check-interface-shell.mjs",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "mobile/scripts/sync-web.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "scripts/check-khutbah.mjs",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "mobile/tests/licenses.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "scripts/check-listen-together-api.mjs",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "scripts/check-bootstrap-storage.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "supabase/config.toml",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "scripts/check-daily-listening.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "supabase/functions/haramain-khutbah/core.mjs",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "scripts/check-home-weather-continuity.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "supabase/functions/haramain-khutbah/index.ts",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "scripts/check-listen-together.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "supabase/functions/listen-together/core.mjs",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "scripts/check-listening-credit-client.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "supabase/functions/listen-together/index.ts",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "scripts/check-listening-persistence.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "dist/js/app-release.js",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "scripts/check-live-sky-opt-in.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "docs/change-scope.json",
+      "reason": "SALAH 625. Repair shared listening over authenticated Edge transport for Quran and Radio. Add Friday khutbah for Makkah and Madinah with language selection and dated recordings."
     },
     {
-      "path": "scripts/check-owner-sky-access.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-precipitation.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-quran-library-language.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-quran-reading-progress.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-reciter-minute-queue.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-reciter-popularity.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-ruqyah-listening.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-scene-load.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "scripts/check-weather-data.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "supabase/functions/background-reminders/core.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "supabase/functions/background-reminders/index.ts",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "supabase/functions/radio-program/day.mjs",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
-    },
-    {
-      "path": "supabase/migrations/20261217080000_listen_together.sql",
-      "reason": "Shared listening for Quran and Radio with consent, private group totals, personal radio time, weekly view, optional evening reminder, radio requests and rotation, precipitation and seasonal ground."
+      "path": "scripts/check-release-version-notes.mjs",
+      "reason": "Assert the exact Friday button position after the azkar prompt and before the release notice."
     }
   ],
   "generated": [
@@ -2963,7 +2655,7 @@
     },
     {
       "path": "dist/index.html",
-      "sha": "bcd9f4656e6825c676d549b1367634aec0006c2e"
+      "sha": "b5ea8e6eb3c97040f985b6defea8e8d3b5816854"
     },
     {
       "path": "dist/iphone.css",
@@ -3091,7 +2783,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "8004078a2e9f8388dd959458fbf561f737a187fb"
+      "sha": "3ff341eff32fd0a58e62925467b4f4db8da16c78"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3099,7 +2791,7 @@
     },
     {
       "path": "dist/js/app-start.js",
-      "sha": "0458d9c6c5a55ad6001ccc4f14009a1966749f4f"
+      "sha": "acc01e3015a0cc72bc46cfdd24dd9588297f88e8"
     },
     {
       "path": "dist/js/app-state-core.js",
@@ -3111,7 +2803,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "5dfa929a0f3cf6aa473dc47338ae2bac2fd9d2c4"
+      "sha": "2eb95f14233a1730255c72f3510b94af32409091"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3411,35 +3103,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "ec9864e2a7069926858576661c2da7003ed54353"
+      "sha": "146c1d0e56b0cd316953dd3ff1fd93fb802620a6"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "0c5247f51b3a57dadf590a3f62d26c318efac665"
+      "sha": "c8e12477c55af80f717e964f6be215e0987b6ae2"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "4b48bbc318d51acf8f736c1441217c9a88b6d915"
+      "sha": "403d1ec544f9e799d0e3b1945b7f65eac72a30ff"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "a687e3ab7b266b198991dfea79ffcbcaffcb1f58"
+      "sha": "37c5af465d3caa5c3c42f0ff1ec072978a7cdfca"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "8da8abf4e50899b2ab6343a716968df8e996bfae"
+      "sha": "436ecdda30e30c70fda406ee0339932f5be422c0"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "b8bb6365050ddd933aedffa40ba9d463288a78cb"
+      "sha": "af8cb8b75d65ee7b4fe9606ded123bf605015096"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "0f7610919b785ac469503b91969acacdf4695def"
+      "sha": "334b6b2aa522170946d285b99424d8fe1b8ee390"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "d18db2dac4ee9c39fa83e0f0e7cc77b20d352e30"
+      "sha": "923fdea091c7d8c93af3f448a1bd8fb41f59b11b"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -3831,19 +3523,19 @@
     },
     {
       "path": "dist/js/i18n/notifications/ar.js",
-      "sha": "bc07a46afe93e4efe140dbe6344324ae6f69dd5d"
+      "sha": "4abe661b50c99147823fe831b580903092051fb8"
     },
     {
       "path": "dist/js/i18n/notifications/az.js",
-      "sha": "f8eb685da87779ac427e07b138b5cabc6122b92d"
+      "sha": "750dbc831d79fc940c3fb347d1713a7055fc3f91"
     },
     {
       "path": "dist/js/i18n/notifications/de.js",
-      "sha": "d6d1931dbef3e52f4dde08fda267c40f180d4170"
+      "sha": "df9474428a0bc962ab16401d747c166c775dfbd3"
     },
     {
       "path": "dist/js/i18n/notifications/en.js",
-      "sha": "b5e94367c17d21bb474bb4bc97fd24cee000fd1f"
+      "sha": "6bfaa475f5b29396ed5ad2b7ae657889e78f0590"
     },
     {
       "path": "dist/js/i18n/notifications/index.js",
@@ -3851,19 +3543,19 @@
     },
     {
       "path": "dist/js/i18n/notifications/kk.js",
-      "sha": "2ee4e682668cc08e9eb42a152a613e23934db9a6"
+      "sha": "07cd2cfbcded4b3509833639711dc1fc46ae95bc"
     },
     {
       "path": "dist/js/i18n/notifications/ru.js",
-      "sha": "744abc12203b779fd9718ae0758be01cfe9e4ce5"
+      "sha": "054bf4939cf05e0e0b8d7670445e0adf24da4ca0"
     },
     {
       "path": "dist/js/i18n/notifications/tg.js",
-      "sha": "5c45cafa2375f5abdbdb77cbc5ab35f7b5fcf952"
+      "sha": "c40844d677a745a785ef5c710ce7a9725072d783"
     },
     {
       "path": "dist/js/i18n/notifications/uz.js",
-      "sha": "44ddfc71ef6039290969644916552f9e85b12320"
+      "sha": "b4d964b51683bcc4e6d6fec549d8f4f9edc3bdcb"
     },
     {
       "path": "dist/js/i18n/offline/ar.js",
@@ -4655,7 +4347,7 @@
     },
     {
       "path": "dist/js/native-reminder-navigation.js",
-      "sha": "31b2aaf385b519f27151fd40dde624ab183be66d"
+      "sha": "6bfdd2d4fc8d9bcca5b7c957d7b3e5f836c61c2b"
     },
     {
       "path": "dist/js/native-reminder-plan.js",
@@ -4683,7 +4375,7 @@
     },
     {
       "path": "dist/js/notification-language.js",
-      "sha": "d65c4640d27279f04ae25755945847550b709b21"
+      "sha": "8121dd0413325059b7d15fcd44ac83b315b87483"
     },
     {
       "path": "dist/js/notification-status.js",
@@ -4851,7 +4543,7 @@
     },
     {
       "path": "dist/js/push-reminders.js",
-      "sha": "ee9e9bb40e58c3a78e240fa317d8789a2cc88e6d"
+      "sha": "4a068789bffa4bd0e558bcb9f489d08ac431273f"
     },
     {
       "path": "dist/js/pwa-updates.js",
@@ -4939,7 +4631,7 @@
     },
     {
       "path": "dist/js/quran-listen-share-core.js",
-      "sha": "b7b5814bd577754353e83a4572a60e15719dfec2"
+      "sha": "6666d391d1615d751fe4ae231701c4f3e7522208"
     },
     {
       "path": "dist/js/quran-listen-share.js",
@@ -5023,7 +4715,7 @@
     },
     {
       "path": "dist/js/quran-player-bar.js",
-      "sha": "a4d9af58456eaf840e952acba351d95c9fd8602a"
+      "sha": "3c46d50ba9decd8320f7b868ffa3b1153d64e118"
     },
     {
       "path": "dist/js/quran-player-extras.js",
@@ -5071,7 +4763,7 @@
     },
     {
       "path": "dist/js/quran-reciter-library.js",
-      "sha": "47f32ec296bdb1faa15187fbe8e183d8b47804f5"
+      "sha": "aa9efd4b33888fad899c8d429612c2b58d351cde"
     },
     {
       "path": "dist/js/quran-reciter-recording.js",
@@ -5139,15 +4831,15 @@
     },
     {
       "path": "dist/js/quran.js",
-      "sha": "286705e5df0d56c76cfbe82eb83de58b10b83015"
+      "sha": "03b6019e16e2d27532297dbc37bafa73a6b5bc5f"
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "c9b4b7ad28f3c53b540714d093fb6137f113c416"
+      "sha": "b9212ce13bde976bb3142a7d710445a719bcf864"
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "0194a538c160b3f04e05de129a686e71abcae9b4"
+      "sha": "ba2ab5fc5a6a1649a0a3c3fe08cb13c9c8a401ca"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5175,7 +4867,7 @@
     },
     {
       "path": "dist/js/reciter-popularity.js",
-      "sha": "d067d6a0728f940cef3a3e6e0c1142e0710a1c67"
+      "sha": "b13f8182eb8aeff47cc7f74037f81deae2952f52"
     },
     {
       "path": "dist/js/reciter-ranking-core.js",
@@ -5183,7 +4875,7 @@
     },
     {
       "path": "dist/js/reciter-ranking-page.js",
-      "sha": "9a51065341aa4b7ec378986df5ea7d22f05aa8c9"
+      "sha": "cd7311d7337f7b11414675338df260add0b0d555"
     },
     {
       "path": "dist/js/reciter-ranking-view.js",
@@ -5207,11 +4899,11 @@
     },
     {
       "path": "dist/js/reminder-events.js",
-      "sha": "5242689ca4d43fffa3b53c76e49bf538b6a1f2cc"
+      "sha": "ac3116d3f55d1b565fc7c24fd4797113a0cbd891"
     },
     {
       "path": "dist/js/reminders.js",
-      "sha": "5e515c51dbfa182be7fe0da6153a6675a8de8e1b"
+      "sha": "feb4ed232e38413f0249c290fc40575f163167be"
     },
     {
       "path": "dist/js/ruqyah-catalog.js",
@@ -5227,7 +4919,7 @@
     },
     {
       "path": "dist/js/series-celebration.js",
-      "sha": "8a4790906bfea079a3ef62574fec1e2a170f18fd"
+      "sha": "8d895bc37de46cdd51eb1ebc6f5a362ce0dae1ee"
     },
     {
       "path": "dist/js/settings-screens.js",
@@ -5583,11 +5275,11 @@
     },
     {
       "path": "dist/js/weather-data.js",
-      "sha": "98c5c3c504246ee07b3c5758b93164bdc8eb0820"
+      "sha": "5aef2b7dd15c37601581746367af44ab176cf149"
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "87484a930795611cde5f3299b5a04fe275769240"
+      "sha": "4340d4fdc6ac63b54c63cc8ee36ddfc924355ac8"
     },
     {
       "path": "dist/knowledge.css",
@@ -5615,7 +5307,7 @@
     },
     {
       "path": "dist/owner.html",
-      "sha": "adc78eda11ef6d9ff04d859210fe37261627aa43"
+      "sha": "17cd098f797d496ad113468fc12c79f4f512f78b"
     },
     {
       "path": "dist/privacy.html",
@@ -5647,7 +5339,7 @@
     },
     {
       "path": "dist/share.html",
-      "sha": "43c6ef1e6f25694a05d2420b784cca5bb22307c4"
+      "sha": "4ce6827801c05e4e7947e57e9ba24d8a10040e52"
     },
     {
       "path": "dist/soft-depth.css",
@@ -5659,7 +5351,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "e6735a3ba99073468cf08310202ffc7dd1a75071"
+      "sha": "971c451cca995acbc80ee65788712280585402c3"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6151,7 +5843,7 @@
     },
     {
       "path": "dist/weather.css",
-      "sha": "232e88b00c7754f2bdb65f17320ea03934f7a308"
+      "sha": "ad1ab8917781c07ac8789f5f01f0048711397192"
     },
     {
       "path": "docs/about-layout-evidence.md",
@@ -6231,7 +5923,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "554bfffacbb77d80cbca0d77b2378b159ad60a54"
+      "sha": "a58ce27ec48130dc8d8fb91f9a6e8193cceb90d4"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6415,7 +6107,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "e1c3d18edc5b8ec659682f5fdbddd5ecacc41f7d"
+      "sha": "d78dc972d8af34039a4a73cc2523b556f09997cb"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6775,7 +6467,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "4aec3b9045e919b4ab9a52a50bf0ad8b55315f1b"
+      "sha": "25ddfdd3b23b3acb934ba7f7d5fa712ad8121654"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6887,7 +6579,7 @@
     },
     {
       "path": "mobile/native/android/SalahReminderStore.java",
-      "sha": "b4feaa8e9f277eb09aa79809851b7e9415d6dd20"
+      "sha": "adfce046f59eedda55ebc1f2b8a3006e3ed9b8b7"
     },
     {
       "path": "mobile/native/android/SalahSupportMessagingService.java",
@@ -7051,7 +6743,7 @@
     },
     {
       "path": "mobile/scripts/sync-web.mjs",
-      "sha": "11a2b5889c0b5fcdbad6b815d7bb63269b43c0f5"
+      "sha": "967a0d02c1ce1187f6c25c92770dd95eada3bfa6"
     },
     {
       "path": "mobile/scripts/test-play-signing.mjs",
@@ -7091,7 +6783,7 @@
     },
     {
       "path": "mobile/tests/licenses.mjs",
-      "sha": "61a4812376eb41a056e17235f7a4a14a1a19e036"
+      "sha": "991f0476c589d50046462b28b58114fb2c48d75f"
     },
     {
       "path": "mobile/tests/platform-licenses.mjs",
@@ -7311,7 +7003,7 @@
     },
     {
       "path": "scripts/check-bootstrap-storage.mjs",
-      "sha": "484b75beae34a6599f124053bfc7cbe01c79d1d7"
+      "sha": "41b5e7a06cb84a2e4a463ea62dd41dc577163172"
     },
     {
       "path": "scripts/check-broadcast-audio.mjs",
@@ -7535,7 +7227,7 @@
     },
     {
       "path": "scripts/check-home-weather-continuity.mjs",
-      "sha": "4c1d1bbe262f9fd8c314429258fa8f2aa3ef2032"
+      "sha": "35d18022fc0459f7fb715b7950e84c85a29825ac"
     },
     {
       "path": "scripts/check-homework-exchange.mjs",
@@ -7635,7 +7327,7 @@
     },
     {
       "path": "scripts/check-listening-credit-client.mjs",
-      "sha": "a08e509a53fbed7da8700006096d90e78d99dd2a"
+      "sha": "8e82ac7a0e4dc2bb167b326a7b0d45b4e3ee4e8f"
     },
     {
       "path": "scripts/check-listening-credit.mjs",
@@ -7647,7 +7339,7 @@
     },
     {
       "path": "scripts/check-listening-persistence.mjs",
-      "sha": "1ec64737fd6a727566e14e2b43ad3ac005644ba8"
+      "sha": "02c81dee127c214147920c26a262d3e54e6ad8da"
     },
     {
       "path": "scripts/check-listening-totals.mjs",
@@ -7659,7 +7351,7 @@
     },
     {
       "path": "scripts/check-live-sky-opt-in.mjs",
-      "sha": "3e26f7ac0c63c6f6f3198b05ba352254be9072ca"
+      "sha": "492ab7991f46ec0d9202ca77b9f1f0140305a42a"
     },
     {
       "path": "scripts/check-live-update.mjs",
@@ -7859,7 +7551,7 @@
     },
     {
       "path": "scripts/check-owner-sky-access.mjs",
-      "sha": "1bad3fc251b588dd63435cbd53d45acf5f4d7c28"
+      "sha": "9d01e67625fc04f8c36632ae1ba955c6fd1e39e7"
     },
     {
       "path": "scripts/check-owner-support.mjs",
@@ -8007,7 +7699,7 @@
     },
     {
       "path": "scripts/check-quran-library-language.mjs",
-      "sha": "4ef879d1e4f877a81b53e8d809fdf66c1a6f5b8d"
+      "sha": "c1fc8f535858811721b44c9e1da5a2b9edeaccd5"
     },
     {
       "path": "scripts/check-quran-listen-share.mjs",
@@ -8107,7 +7799,7 @@
     },
     {
       "path": "scripts/check-quran-reading-progress.mjs",
-      "sha": "4fad634ae7f7ebd09d1682faa621214c3f30ec96"
+      "sha": "606c058ae9c35fc11e576db2f36f6cd1bca384f0"
     },
     {
       "path": "scripts/check-quran-recognition.mjs",
@@ -8203,11 +7895,11 @@
     },
     {
       "path": "scripts/check-reciter-minute-queue.mjs",
-      "sha": "51344f7a158b392bf5d2304013e48b138cf455ef"
+      "sha": "079e88a000c0982b42785b5e444eb138918d8c35"
     },
     {
       "path": "scripts/check-reciter-popularity.mjs",
-      "sha": "7769b7cbfdfc00034027a61a6aa98c8260c0ca39"
+      "sha": "d8ba489b8e06c0bbdae86f766dc73cbf4312e26c"
     },
     {
       "path": "scripts/check-reciter-ranking.mjs",
@@ -8239,11 +7931,11 @@
     },
     {
       "path": "scripts/check-ruqyah-listening.mjs",
-      "sha": "f917c3af13b4a828b84cd82baaa43aec2f5100b6"
+      "sha": "372e0fae8b20fbe37b48851b4e1c1be206bfdad6"
     },
     {
       "path": "scripts/check-scene-load.mjs",
-      "sha": "94ffc8b5835cd4c96a72e491677b2aacfecfbfae"
+      "sha": "94eb0043fa1127421b0e9860b15b0fcc50589b23"
     },
     {
       "path": "scripts/check-security.mjs",
@@ -8591,7 +8283,7 @@
     },
     {
       "path": "scripts/check-weather-data.mjs",
-      "sha": "d94809355dccc8e29ac899bb94676ab4b8bf871c"
+      "sha": "a4bfb581846d806af3964c3417a7c4333faa160d"
     },
     {
       "path": "scripts/expand-quran-recognition.mjs",
@@ -8703,7 +8395,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/core.mjs",
-      "sha": "521a49c35b54d4b673089539a0115f418ccc8cd2"
+      "sha": "a4a48991b022ea1c9f99a0194d901c522c849d71"
     },
     {
       "path": "supabase/functions/background-reminders/firebase-owner-return.mjs",
@@ -8719,7 +8411,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/index.ts",
-      "sha": "62e314d752135d5025f05e5f0b19d340bc57ed76"
+      "sha": "32141cf14fd8c28a9d5618a9cce7f8c8201c5ebe"
     },
     {
       "path": "supabase/functions/background-reminders/native-support-dispatch.mjs",
@@ -9403,7 +9095,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "a6c89a2f8bf8f9af854e91aafcec25d2ab7481e6"
+      "sha": "8f8cefad77f9c8dd9c105b32aaa755bb26d89978"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9615,11 +9307,11 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "13ac7ec37ce196ac5f4ffae11aea914d15d5437f"
+      "sha": "88246169660e288e24b1bf17aeb17fbe50a2a747"
     },
     {
       "path": "dist/js/radio-studio.js",
-      "sha": "93bf65038e0cf1e7de3fc546cbd857f18d9f6903"
+      "sha": "53b843744bfad4fef5953ee6ac6a08b1625f7c75"
     },
     {
       "path": "dist/js/vendor/livekit-LICENSE.txt",
@@ -9643,7 +9335,7 @@
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "4093fd3a5ccfa28a106984acddb747f8f8dda1a2"
+      "sha": "04f0ba55edd3b48288e3aa53484254d40e45011f"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
@@ -9683,7 +9375,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "717bc7b50f66fec50487398beb12de9e8e232a0a"
+      "sha": "5e30a9ff5d012630419948ba8633f2f1629afd2c"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9719,7 +9411,7 @@
     },
     {
       "path": "supabase/functions/radio-program/day.mjs",
-      "sha": "970849447542a58302aaeef03ef08e489e6e5180"
+      "sha": "48ae433b0f275c4162e43d5020575f87b58f6cd7"
     },
     {
       "path": "supabase/migrations/20261216200000_radio_continuous.sql",
@@ -9804,6 +9496,130 @@
     {
       "path": "scripts/check-morning-worker.mjs",
       "sha": "42988ca774a76b403c9471a736b4f9acb332de94"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-dua.mp3",
+      "sha": "3c9832a45904827919783a804d206e90011733f6"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-salawat.mp3",
+      "sha": "ae8e831ee36fab1169b09e89876999824f12e3c6"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-13-28.mp3",
+      "sha": "74f4bf088729ce944a631e4cde112af9ad7e492e"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-14-7.mp3",
+      "sha": "cc961085e76299fdd2f54adfb60403cf3ed7f988"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-16-128.mp3",
+      "sha": "d8958f332940c41db67815ab104891a944400e2b"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-17-53.mp3",
+      "sha": "3e7428029d528aea7e69a85ca487c5d89d5b4c08"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-2-152.mp3",
+      "sha": "edb3a6123833d1ab7cf439d0e75af6e674dabc57"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-2-153.mp3",
+      "sha": "0ee514d5ee387c22a6401bd2835aeec61ac578ca"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-20-8.mp3",
+      "sha": "0ebdba4f18282ebdb2e1ca5c2830e9b377248300"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-29-69.mp3",
+      "sha": "f3ccb6ba8780739a3c0113c9dae8c1fccdf7bd1c"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-3-139.mp3",
+      "sha": "10419bb2df9bc4134922822a51e8cdaa2d63c75d"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-51-55.mp3",
+      "sha": "0b53940d9f6e3ea508951621fa2d077af381c5ec"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-55-60.mp3",
+      "sha": "f8a83c6603e3ded88009fe3ba5a8b959a001bb71"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-59-24.mp3",
+      "sha": "c24506fb4a44d5efd5f89b23dce9fd4eef8710cf"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-93-11.mp3",
+      "sha": "1bfce90ae93e436204e1c84d954ff12e237891c2"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-94-5.mp3",
+      "sha": "4c6024984f43c31e2905060844f287623849cf39"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-dua.mp3",
+      "sha": "8190a7f955cdbc1508c8a3f6768833bece2dd7c2"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-salawat.mp3",
+      "sha": "1e4202fc95fcdb24d679863e57b058e7e73e86a7"
+    },
+    {
+      "path": "dist/css/daily-listening.css",
+      "sha": "b7b3bc5c4cab1460227d9c2ef3d3aa0b05ec305d"
+    },
+    {
+      "path": "dist/css/listen-together.css",
+      "sha": "cb478977df1898e8842f79ce2ea8ffda8300e4f4"
+    },
+    {
+      "path": "dist/js/listen-together.js",
+      "sha": "567761bfdc18c05ecc06b5d68a312f6e5cd3cd87"
+    },
+    {
+      "path": "dist/js/listening-week.js",
+      "sha": "131b86f53b5a90c12c211a2e47ccac16f72431ea"
+    },
+    {
+      "path": "dist/js/precipitation.js",
+      "sha": "6a211b8be06d81ee1c51d5280485606d800aa5eb"
+    },
+    {
+      "path": "dist/js/quran-minute.js",
+      "sha": "0ce7fd3d2ac9f50785cbb248a110ac0ec9ff2837"
+    },
+    {
+      "path": "dist/js/radio-features.js",
+      "sha": "f36d73959a0af63f63b1b26535db4e8230e4ea00"
+    },
+    {
+      "path": "dist/js/radio-listening.js",
+      "sha": "31cd18ca4a8e06223626b1035e23c9f3b494a874"
+    },
+    {
+      "path": "dist/js/weather-surface.js",
+      "sha": "7751fb18209812e6a0c0f983a776be2748f33871"
+    },
+    {
+      "path": "scripts/check-daily-listening.mjs",
+      "sha": "1c47837e8f6ae1ea7514389ce5de620fcfbfd94e"
+    },
+    {
+      "path": "scripts/check-listen-together.mjs",
+      "sha": "002b2e439e0a877e9bcd453ddabd1e83fc79cb35"
+    },
+    {
+      "path": "scripts/check-precipitation.mjs",
+      "sha": "6ea5224505b33916b11ad975dba40f0aa35c193b"
+    },
+    {
+      "path": "supabase/migrations/20261217080000_listen_together.sql",
+      "sha": "5ef9fed0a6d41a40fb40bd2108d09cf9bf2d5366"
     }
   ]
 }

@@ -26,7 +26,9 @@ let owner=false,ownerChecks=0,resolveOwnerCheck,account={signedIn:true,nickname:
 const day='2026-11-15',times={Fajr:clock+100000,Sunrise:clock+200000,Dhuhr:clock+300000,Asr:clock+400000,Maghrib:clock+500000,Isha:clock+600000};
 let next={key:'Fajr',name:'Фаджр',time:times.Fajr,day};
 const{mountOfflineAutoSetting}=await import('../dist/js/offline-auto-ui.js');
-const ctx=vm.createContext({mountOfflineAutoSetting,settingsSectionLabel,ADVANCED_SKY_AVAILABLE,app,document:doc,window:win,location:win.location,settings,t,translateUi,getLocale,esc,title,languageSettingsMarkup,mountLanguageSettings,
+import {fridayWindow,nearbyMosque} from '../dist/js/khutbah-time.js';
+import {words as khutbahWords} from '../dist/js/khutbah-labels.js';
+const ctx=vm.createContext({fridayWindow,nearbyMosque,getLanguage,khutbahWords,mountOfflineAutoSetting,settingsSectionLabel,ADVANCED_SKY_AVAILABLE,app,document:doc,window:win,location:win.location,settings,t,translateUi,getLocale,esc,title,languageSettingsMarkup,mountLanguageSettings,
  stopSettingsScreens:null,stopLanguageSettings:null,stopGlassSettings:null,mountGlassSettings:node=>mountGlassSettings(node,{doc,win}),mountSettingsScreens:node=>mountSettingsScreens(node,{win}),currentRoute:'settings',counterSyncStatus:()=>account,ownerVerified:()=>owner,verifyOwner:()=>{ownerChecks++;return new Promise(resolve=>{resolveOwnerCheck=resolve;});},
  teamPreviewVerified:()=>false,bindAppSharing(){},appSharingMarkup:()=>'<div class="app-share-row">Пригласить друзей</div>',mountMenuAvatar(){},
  reminders:{mountSettings(){},mountTahajjud(){},mountJumuah(){},reset(){},tick(){}},usesAlHakk:()=>false,tyumenSourceSettings:()=>'',prayers,methods:{3:'Muslim World League',5:'Egyptian General Authority'},
@@ -41,6 +43,7 @@ const ctx=vm.createContext({mountOfflineAutoSetting,settingsSectionLabel,ADVANCE
 ctx.uiLeaf=(await import('../dist/js/ui.js')).uiLeaf;
 vm.runInContext(source.slice(source.indexOf('const settingsIconPaths='),source.indexOf("let historyPeriod='month'")),ctx);
 vm.runInContext(source.split(/\r?\n/).find(line=>line.startsWith('const routes=')),ctx);
+vm.runInContext(source.slice(source.indexOf('function updateFridayShortcut('),source.indexOf('function home(){')),ctx);
 for(const name of ['nav','settingsPage','tick','updateSettingsTranslations'])vm.runInContext(source.split(/\r?\n/).find(line=>line.startsWith('function '+name+'(')),ctx);
 const stopSettingsCopy=subscribeLanguage(ctx.updateSettingsTranslations);
 vm.runInContext(source.slice(source.indexOf('function more(){'),source.indexOf("window.addEventListener('salah:counter-status'")),ctx);
@@ -118,6 +121,14 @@ account.nickname='Настройки';ctx.more();setInterfaceLanguage('de');asse
 owner=true;ctx.more();assert.equal(app.querySelector('[data-i18n="menu.supportOwner"]').textContent,t('menu.supportOwner'));assert.equal(app.querySelector('a[href="#support?owner=1"]')!==null,true);
 
 ctx.currentRoute='home';
+const savedShortcutCity=settings.city;
+app.innerHTML='<button id="home-khutbah" hidden></button>';
+settings.city={latitude:24.47,longitude:39.61};
+ctx.updateFridayShortcut(Date.parse('2026-12-18T09:05:00Z'));
+assert.equal(app.firstChild.hidden,false);assert.equal(app.firstChild.dataset.mosque,'madinah');
+assert.equal(app.firstChild.textContent,khutbahWords(getLanguage())[0]);
+ctx.updateFridayShortcut(Date.parse('2026-12-18T11:00:00Z'));assert.equal(app.firstChild.hidden,true);
+settings.city=savedShortcutCity;
 app.innerHTML=PrayerDisplay({mode:'focus',next,times,hasCity:true,asr:{kind:'calculated',label:'PRIVATE ASR SOURCE'},nextAsr:{kind:'calculated'},tahajjud:{shown:true,text:'01:30',label:'Личный текст расчёта'}})+'<div id="home-adhkar-suggestion"></div>';
 const prayerCodes=[...app.querySelectorAll('[data-prayer]')].map(node=>node.dataset.prayer),timeNodes=[...app.querySelectorAll('time')],timeValues=timeNodes.map(node=>node.textContent),toggle=app.querySelector('[data-time-toggle]');
 for(const language of ['en','de','ar','ru']){

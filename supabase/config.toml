@@ -80,3 +80,11 @@ verify_jwt = false
 [functions.radio-studio]
 # Read-only guests. Verified user for participation, staff gate for moderation.
 verify_jwt = false
+
+[functions.listen-together]
+# Auth verifies the bearer. Each operation also checks the live session in Postgres.
+verify_jwt = false
+
+[functions.haramain-khutbah]
+# Public metadata with the app publishable key checked in the function.
+verify_jwt = false

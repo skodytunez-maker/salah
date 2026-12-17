@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
+import {makeHandler,extractSermons} from '../supabase/functions/haramain-khutbah/core.mjs';
+import {sermonDate,nearbyMosque,fridayWindow} from '../dist/js/khutbah-time.js';
+import {archive} from '../dist/js/khutbah-archive.js';
+import {words} from '../dist/js/khutbah-labels.js';
+import {UI_LANGUAGE_CODES} from '../dist/js/interface-languages.js';
+import {createQuranBroadcast} from '../dist/js/quran-broadcast.js';
+import {setInterfaceLanguage} from '../dist/js/i18n.js';
+const friday=Date.parse('2026-12-11T09:10:00Z');
+assert.equal(sermonDate('1448-07-02',friday,'ru').period,0);
+assert.equal(sermonDate('1448-07-02',friday+86400000,'ru').period,-1);
+assert.equal(sermonDate('1448-07-02',friday-86400000,'ru').period,1);
+assert.equal(fridayWindow(friday),true);
+assert.equal(fridayWindow(Date.parse('2026-12-11T11:00:00Z')),false);
+assert.equal(fridayWindow(friday+86400000),false);
+assert.equal(nearbyMosque({latitude:21.42,longitude:39.82}),'makkah');
+assert.equal(nearbyMosque({latitude:24.48,longitude:39.61}),'madinah');
+assert.equal(nearbyMosque({latitude:57.1,longitude:65.5}),null);
+for(const lang of UI_LANGUAGE_CODES)assert.equal(words(lang).length,19);
+const sample='<h1> المسجد الحرام </h1><div id="ru" class="BlkVid ru"><h2>Russian — 1448-07-02</h2> <iframe src="https://www.youtube.com/embed/aaaaaaaaaaa"></iframe></div>';
+assert.throws(()=>extractSermons('madinah',sample));
+assert.throws(()=>extractSermons('makkah',sample.replace('youtube.com','youtube.com.invalid')));
+assert.throws(()=>extractSermons('makkah',sample.replace('ru','__proto__')));
+assert.throws(()=>extractSermons('makkah',sample.replace('aaaaaaaaaaa','a?x')));
+let count=0,time=0;
+const handler=makeHandler({now:()=>time,request:async url=>{
+ assert.equal(url,'https://services.prh.gov.sa/ar/khotab_makka.php?mode=makkah');
+ count++;return new Response(sample);
+}});
+const ask=city=>handler(new Request('https://test.invalid/?mosque='+city));
+assert.equal((await ask('bad')).status,400);
+const both=await Promise.all([ask('makkah'),ask('makkah')]);
+assert.equal(count,1);assert.equal((await both[0].json()).rows[0].lang,'ru');
+time=47000;await ask('makkah');assert.equal(count,2);
+if(process.argv[2])for(const id of ['makkah','madinah']){
+ const html=await readFile(process.argv[2]+'/portal-'+(id==='makkah'?'makkah':'madina')+'.html','utf8');
+ assert.deepEqual(extractSermons(id,html),archive[id]);
+}
+const win=new Window({url:'https://test.invalid/salah/',settings:{disableIframePageLoading:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true}});
+const doc=win.document,find=s=>doc.querySelector(s),click=s=>find(s).click(),settle=()=>new Promise(r=>setTimeout(r,5));
+doc.body.innerHTML='<main id="app"></main>';
+const playback={pause(){},subscribe(){return ()=>{}}};
+let pending,offline=false;
+const live=createQuranBroadcast({win,doc,playback,now:()=>friday+86400000,loadSermons:async(mosque,signal)=>{
+ if(offline)throw Error('offline');
+ if(mosque==='makkah')return new Promise(resolve=>{pending={resolve,signal};});
+ return archive[mosque];
+}});
+try{
+ setInterfaceLanguage('ru');
+ live.open({khutbah:'makkah'});assert.equal(find('iframe'),null);
+ click('[data-channel="madinah"]');await settle();
+ assert(pending.signal.aborted);
+ pending.resolve(archive.makkah);await settle();
+ assert.equal(find('select').value,'ru');assert.equal(find('.kh-date span').textContent,'Запись');
+ click('.kh-start');
+ const frame=find('iframe');assert(frame.src.includes('iOpnAG1cpSY'));assert(frame.src.includes('cc_lang_pref=ru'));
+ live.minimize();live.open();assert.equal(find('iframe'),frame);
+ setInterfaceLanguage('en');assert.equal(find('iframe'),frame);
+ click('[data-channel="makkah"]');pending.resolve(archive.makkah);await settle();
+ assert.equal(find('select').value,'en');
+ setInterfaceLanguage('tg');assert.equal(find('select').value,'');assert.equal(find('.kh-start').disabled,true);
+ const choose=value=>{find('select').value=value;find('select').dispatchEvent(new win.Event('change'));};
+ choose('ru');click('.kh-start');assert(find('iframe').src.includes('io7Zuun3GH8'));
+ choose('original');assert(find('iframe').src.includes('eC4LfEVxvKg'));assert.equal(doc.querySelectorAll('iframe').length,1);
+ live.stop();offline=true;setInterfaceLanguage('ru');live.open({khutbah:'madinah'});await settle();
+ assert(find('.kh-message').textContent.includes('сохранённая'));assert.equal(find('iframe'),null);
+ click('.kh-start');assert(find('iframe').src.includes('iOpnAG1cpSY'));
+ live.stop();assert.equal(find('iframe'),null);
+ console.log('PASS: portal validation, cache, dates, selection, stale response, language fallback, mini player, archive and teardown');
+}finally{live.stop();await win.happyDOM.close()}

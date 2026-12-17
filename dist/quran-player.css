@@ -340,3 +340,45 @@ html[data-glass-mode="on"] .glass-preview .glass-preview-player{
 html[data-glass-mode="on"] body.home-page #quran-global-player:not(.is-expanded) .quran-global-controls :is([data-expand],[data-dismiss-player]){background:rgba(8,15,26,.84);color:#eadbb3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html[data-glass-mode="on"] body.home-page #quran-global-player:not(.is-expanded) .quran-global-controls :is([data-expand],[data-dismiss-player]){background:#080f1a}}
 @media(forced-colors:active){html[data-glass-mode="on"] body.home-page #quran-global-player:not(.is-expanded) .quran-global-controls :is([data-expand],[data-dismiss-player]){background:Canvas;color:CanvasText;box-shadow:none}}
+
+/* Friday sermon. Keep the same connected frame when minimizing. */
+.kh-toggle,#home-khutbah{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(115deg,#203954,#13233a);border:1px solid #e8c99a57;color:#f6dfa9;border-radius:16px;min-height:44px;font:600 15px/1.35 system-ui,sans-serif;padding:10px 14px;cursor:pointer}
+.kh-toggle::before,#home-khutbah::before{content:"";width:14px;height:13px;border:2px solid currentColor;border-bottom:0;border-radius:12px 12px 0 0;box-shadow:inset 4px -4px 0 -2px currentColor,inset -4px -4px 0 -2px currentColor}
+.kh-toggle{width:100%;margin-bottom:10px}
+#home-khutbah{flex:none;min-width:190px;max-width:100%;border-radius:24px;box-shadow:0 6px 20px #0002}
+#home-khutbah[hidden],.quran-broadcast-overlay [hidden],.quran-broadcast-overlay.is-mini :is([data-kh-panel],.kh-toggle),.quran-broadcast-overlay:not(.is-khutbah) [data-kh-panel],.quran-broadcast-overlay.is-khutbah :is([data-broadcast-audio],.quran-broadcast-external,.quran-broadcast-note){display:none!important}
+.home-page .app-home-shell:has(#home-khutbah:not([hidden])){height:auto;min-height:100svh}
+.home-page .home-prayer-center:has(#home-khutbah:not([hidden])){flex:1 0 auto}
+.is-khutbah .kh-toggle{border:none;background:none;justify-content:flex-start;padding:6px 0;margin:0;color:#ccdaea;font-size:14px;font-weight:500}
+.is-khutbah .kh-toggle::before{content:"‹";box-shadow:none;border:0;width:auto;height:auto;font-size:24px;line-height:1}
+.is-khutbah .kh-toggle:dir(rtl)::before{content:"›"}
+.is-khutbah .quran-broadcast-place{margin:14px 0 0}
+[data-kh-panel]{border-radius:19px;border:1px solid #91b5dc38;background:radial-gradient(ellipse at 5% 0%,#233858,transparent 68%),#101e33;padding:16px}
+.kh-date,.kh-links,.kh-select{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kh-date{font:600 16px/1.4 system-ui,sans-serif;color:#f8e3b6;padding:0 0 12px;border-bottom:1px solid #a2b9d529}
+.kh-date bdi{font-size:14px;color:#c3d1e6;font-weight:500}
+.kh-select{margin:14px 0 0;color:#d4dfef;font-size:14px;flex-wrap:wrap}
+.kh-select select{background:#0d192b;color:#f5f6fa;font:500 15px system-ui,sans-serif;max-width:100%;width:auto;flex:1;min-width:min(128px,100%);height:44px;padding:0 8px;border:1px solid #9db8d954;border-radius:12px}
+.kh-start{display:block;width:100%;border-radius:14px;min-height:48px;margin-top:16px;background:linear-gradient(110deg,#f9e4b7,#e6c588);border:none;color:#162338;font:650 16px system-ui,sans-serif;padding:10px}
+.kh-start::before{content:"▶";font-size:12px;margin-inline-end:9px}
+.kh-start:disabled{opacity:.55}
+.kh-links{margin:8px 0 -10px;flex-wrap:wrap}
+.kh-links a,.kh-links button{color:#d9c398;font:500 13px/1.45 system-ui,sans-serif;text-decoration:none;background:none;border:none;padding:10px 0;min-height:40px}
+.kh-links button{color:#c6d6ee}
+.kh-message{margin:12px 0 0;font:400 14px/1.45 system-ui,sans-serif;color:#d3dff1}
+.is-khutbah .quran-broadcast-screen{margin-top:12px}
+.is-khutbah.is-mini .quran-broadcast-screen{margin-top:0}
+.is-khutbah .quran-broadcast-dialog{overscroll-behavior:contain}
+
+.is-khutbah .quran-broadcast-heading .eyebrow{letter-spacing:.1em}
+.is-khutbah .quran-broadcast-dialog .quran-broadcast-place{min-height:110px;border:1px solid #d5bd8433;border-radius:16px;box-sizing:border-box;display:flex;align-items:flex-end;padding:34px 14px 12px;color:#ffedc9;font:600 16px/1.35 system-ui,sans-serif;text-shadow:0 2px 6px #000;background-image:linear-gradient(180deg,#07132100 30%,#06101abd 86%,#081221ed),var(--kh-scene);background-position:50% 62%;background-size:cover;background-color:#17253b}
+.is-khutbah .quran-broadcast-dialog:has([data-channel="makkah"][aria-pressed=true]){--kh-scene:url("./wallpapers/makkah/night-phone-v1.webp")}
+.is-khutbah .quran-broadcast-dialog:has([data-channel="madinah"][aria-pressed=true]){--kh-scene:url("./wallpapers/madinah/night-phone-v1.webp")}
+.is-khutbah.is-mini .quran-broadcast-dialog .quran-broadcast-place,.is-khutbah .quran-broadcast-dialog:has(.kh-playing) .quran-broadcast-place{display:none}
+.is-khutbah .quran-broadcast-dialog .kh-toggle{min-height:42px}
+@media(max-height:650px){.is-khutbah .quran-broadcast-dialog .quran-broadcast-place{min-height:72px;margin-top:8px;padding:22px 10px 8px;font-size:14px}.is-khutbah .quran-broadcast-dialog .kh-toggle{min-height:36px}.is-khutbah [data-kh-panel]{padding:12px}.is-khutbah .quran-broadcast-dialog h2{font-size:19px;margin-bottom:8px}}
+@media(max-width:355px){.is-khutbah .quran-broadcast-dialog h2{font-size:18px}.is-khutbah .kh-select{gap:6px}.is-khutbah .kh-select select{min-width:105px;font-size:14px}}
+
+.is-khutbah .quran-broadcast-dialog:has([data-channel="makkah"][aria-pressed=true]) .quran-broadcast-place{background-position:50% 67%}
+.is-khutbah .kh-playing .kh-message{font-size:12px;margin:10px 0 0}
+.is-khutbah .kh-playing .kh-links{margin-top:0}

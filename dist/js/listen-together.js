@@ -15,15 +15,30 @@ function setPending(user,id){try{if(id)localStorage.setItem(localKey(user),id);e
 
 // Bind both request and response to the account that initiated the action.
 async function transport(getClient,user,payload){
- const {data}=await getClient().auth.getSession();
- if(!data?.session||data.session.user.id!==user)throw Error('session');
- const response=await fetch(OWNER_PROJECT_URL+'/rest/v1/rpc/salah_listen_together',{
-  method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000),
-  headers:{apikey:OWNER_PUBLIC_KEY,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},
-  body:JSON.stringify({payload})
- });
- if(!response.ok)throw Error(response.status===404?'missing':'connection');
- return response.json();
+ // Retrying reads is safe. A timed-out invitation or join may have succeeded already.
+ const retryable=payload.op==='status'||payload.op==='preview';
+ for(let attempt=0;;attempt++){
+  const {data,error}=await getClient().auth.getSession();
+  if(error)throw Error('connection');
+  if(!data?.session?.access_token||data.session.user.id!==user)throw Error('session');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetch(OWNER_PROJECT_URL+'/functions/v1/listen-together',{
+    method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:controller.signal,
+    headers:{apikey:OWNER_PUBLIC_KEY,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},
+    body:JSON.stringify({payload})
+   });
+   if(response.status===401||response.status===403)throw Error('session');
+   if(response.status===404)throw Error('missing');
+   if(!response.ok)throw Error(response.status>=500?'unavailable':'request');
+   const result=await response.json();
+   if(!result||typeof result!=='object'||Array.isArray(result))throw Error('unavailable');
+   return result;
+  }catch(e){
+   if(!retryable||attempt||['session','missing','request'].includes(e.message)||globalThis.navigator?.onLine===false)throw e;
+  }finally{clearTimeout(timer);}
+  await new Promise(resolve=>setTimeout(resolve,500));
+ }
 }
 
 export function initTogether({playback,ruqyah,getAccount,getClient,credit,request=transport}){
@@ -102,7 +117,9 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
    due=Date.now()+(room?5000:contacts.length||offer?20000:60000);
   }catch(e){
    if(epoch!==token)return;
-   error=e.message==='missing'?'Совместное прослушивание пока недоступно.':'Не удалось связаться с SALAH. Повторите попытку.';
+   error=e.message==='session'?'Не удалось подтвердить вход. Проверьте аккаунт и повторите попытку.':
+    e.message==='unavailable'?'Совместное прослушивание временно недоступно. Попробуйте чуть позже.':
+    e.message==='missing'?'Совместное прослушивание пока недоступно.':'Не удалось связаться с SALAH. Повторите попытку.';
    due=Date.now()+(room||depart?6000:60000);
   }finally{
    if(epoch===token){

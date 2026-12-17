@@ -55,7 +55,7 @@ await w.happyDOM.close();
 // Actual CSS cascade with explicit media flattening;no browser/layout-engine claim.
 const css=await fs.readFile(new URL('../dist/home-selected.css',import.meta.url),'utf8');
 const homeSource=await fs.readFile(new URL('../dist/js/app.js',import.meta.url),'utf8');
-assert.match(homeSource,/centralSurface\(\)\+.{0,65}home-adhkar-suggestion.{0,45}home-owner-update/,'Show the azkar prompt directly under the timetable');
+assert.match(homeSource,/centralSurface\(\)\+.{0,65}home-adhkar-suggestion.{0,24}<button type="button" id="home-khutbah" hidden><\/button><div id="home-owner-update/,'Show the azkar prompt directly under the timetable');
 assert.match(css,/body\.home-page\.has-quran-audio \.app-home-shell:has\(\.central-prayer\.timetable\)\{[^}]*--quran-audio-reserve[^}]*overflow-y:auto/,'Scroll above the player when content does not fit');
 function activeCSS(win,rules){return Array.from(rules).map(rule=>rule.type===4?(rule.conditionText.split(',').some(q=>win.matchMedia(q.trim()).matches)?activeCSS(win,rule.cssRules):''):rule.type===12?'':rule.cssText).join('\n');}
 for(const[width,height]of [[390,844],[393,852],[375,812],[375,667],[390,780],[844,390],[768,1024]])for(const mode of ['timetable','focus']){

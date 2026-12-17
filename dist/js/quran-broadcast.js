@@ -3,7 +3,12 @@ import{actionIcon,actionLabel}from './action-icons.js';
 import{setForegroundAudio}from './audio-focus.js';
 import{quranPlayback}from './quran-session.js';
 import{createBroadcastAudio}from './broadcast-audio.js';
-import{t,subscribeLanguage}from './i18n.js';
+import{t,subscribeLanguage,getLanguage}from './i18n.js';
+import{words}from './khutbah-labels.js';
+import{mountKhutbah}from './khutbah.js';
+import{nearbyMosque}from './khutbah-time.js';
+import{settings}from './storage.js';
+import{personalDataAllowed}from './audience.js';
 import{uiLeaf,uiAttribute,setUiAttribute,translateQuranUi}from './quran-ui.js';
 import{esc}from './ui.js';
 export const BROADCAST_CHANNELS=Object.freeze([
@@ -13,7 +18,8 @@ export const BROADCAST_CHANNELS=Object.freeze([
 export const broadcastIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="m10 8 5 3-5 3zM8 21h8M12 17v4"/></svg>';
 export function broadcastButton(compact=false){return '<button type="button" class="quran-broadcast-button'+(compact?' is-compact':'')+'" data-quran-broadcast>'+broadcastIcon+'<span><strong>'+uiLeaf(compact?'quranUi.broadcastCompact':'quranUi.broadcastLive')+'</strong>'+(compact?'':'<small>'+uiLeaf('quranUi.broadcastPlaces')+'</small>')+'</span><span class="quran-live-badge"><i></i>'+uiLeaf('quranUi.broadcastBadge')+'</span></button>'}
 // Keep the same iframe connected to the body: reparenting or recreating it restarts YouTube.
-export function createQuranBroadcast({doc=document,win=window,playback=quranPlayback,createAudio=createBroadcastAudio}={}){
+export function createQuranBroadcast({doc=document,win=window,playback=quranPlayback,createAudio=createBroadcastAudio,loadSermons,now=Date.now}={}){
+ let sermon=null,translated=false,spoken=null;
  let root=null,section=null,screen=null,selected=null,mini=false,detach=null,returnFocus=null,inertSiblings=[],audioMode=false,liveAudio=null,offLanguage=null,lastAudioStatus='loading';
  const audioOwner={};registerPlayback(audioOwner,stop);
  const restorePage=()=>{for(const [element,previous]of inertSiblings)element.inert=previous;inertSiblings=[]};
@@ -36,6 +42,19 @@ export function createQuranBroadcast({doc=document,win=window,playback=quranPlay
   section.querySelector('.quran-broadcast-place').textContent=selected.place;section.querySelector('.quran-broadcast-title').textContent=selected.name;
   section.querySelector('[data-broadcast-audio]').textContent=t(audioMode?'quranUi.broadcastVideo':'quranUi.broadcastAudio');
   section.querySelector('.quran-broadcast-note').textContent=t(audioMode?'quranUi.broadcastStreamSource':'quranUi.broadcastVideoSource');
+  const switcher=section.querySelector('[data-kh-toggle]');
+  if(switcher){
+   const l=words(getLanguage());
+   switcher.textContent=translated?l[6]:l[0];
+   switcher.setAttribute('aria-pressed',String(translated));
+   switcher.hidden=!personalDataAllowed();
+   if(translated){
+    section.querySelector('.quran-broadcast-title').textContent=l[0];
+    section.querySelector('.quran-broadcast-heading .eyebrow').textContent=selected.name;
+    sermon?.paint();return;
+   }
+   section.querySelector('.quran-broadcast-heading .eyebrow').textContent=t('quranUi.broadcastHeading');
+  }
   const frame=screen.querySelector('iframe');if(frame)frame.title=t('quranUi.broadcastFrame',{name:selected.name});paintAudioText();
  }
  function renderAudio(){
@@ -47,36 +66,54 @@ export function createQuranBroadcast({doc=document,win=window,playback=quranPlay
  function show(id,{force=false}={}){
   const channel=BROADCAST_CHANNELS.find(c=>c.id===id);if(!channel||selected?.id===id&&!force)return;selected=channel;
   for(const button of section.querySelectorAll('[data-channel]'))button.setAttribute('aria-pressed',String(button.dataset.channel===id));
-  section.querySelector('.quran-broadcast-place').textContent=channel.place;section.querySelector('.quran-broadcast-title').textContent=channel.name;section.querySelector('a').href=channel.url;
+  section.querySelector('.quran-broadcast-place').textContent=channel.place;section.querySelector('.quran-broadcast-title').textContent=channel.name;(section.querySelector('.quran-broadcast-external')||section.querySelector('a')).href=channel.url;
+  sermon?.stop();sermon=null;
+  root.classList.toggle('is-khutbah',translated);
+  if(translated){
+   screen.replaceChildren();setForegroundAudio(audioOwner,false);
+   sermon=mountKhutbah({section,screen,doc,mosque:id,load:loadSermons,now,previousLanguage:spoken,
+    original:()=>{spoken=null;switchSermon(id,false);},remember:language=>{spoken=language;},onPlay:value=>setForegroundAudio(audioOwner,value)});
+   paintLabels();return;
+  }
   if(audioMode){screen.replaceChildren();renderAudio();paintLabels();return}
   setForegroundAudio(audioOwner,true);const frame=doc.createElement('iframe');frame.title=t('quranUi.broadcastFrame',{name:channel.name});frame.src='https://www.youtube-nocookie.com/embed/'+channel.video+'?autoplay=1&playsinline=1&rel=0';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');screen.replaceChildren(frame);paintLabels();
  }
+ function switchSermon(id,enabled){
+  if(enabled&&!personalDataAllowed())return;
+  if(enabled===translated&&selected?.id===id)return;
+  if(audioMode){liveAudio?.stop();liveAudio=null;audioMode=false;root.classList.remove('is-audio');section.querySelector('[data-broadcast-audio]').setAttribute('aria-pressed','false');}
+  translated=enabled;show(id,{force:true});
+ }
  function switchAudio(){audioMode=!audioMode;root.classList.toggle('is-audio',audioMode);if(!audioMode){liveAudio?.stop();liveAudio=null}section.querySelector('[data-broadcast-audio]').setAttribute('aria-pressed',String(audioMode));show(selected.id,{force:true})}
  function stop(){
-  setForegroundAudio(audioOwner,false);if(!root)return;offLanguage?.();offLanguage=null;const wasFull=!mini;restorePage();detach?.();detach=null;win.removeEventListener('hashchange',route);liveAudio?.stop();liveAudio=null;audioMode=false;screen.replaceChildren();root.remove();root=section=screen=selected=null;doc.body.classList.remove('has-quran-broadcast');if(wasFull)focusBack();returnFocus=null;
+  setForegroundAudio(audioOwner,false);if(!root)return;sermon?.stop();sermon=null;translated=false;spoken=null;offLanguage?.();offLanguage=null;const wasFull=!mini;restorePage();detach?.();detach=null;win.removeEventListener('hashchange',route);liveAudio?.stop();liveAudio=null;audioMode=false;screen.replaceChildren();root.remove();root=section=screen=selected=null;doc.body.classList.remove('has-quran-broadcast');if(wasFull)focusBack();returnFocus=null;
  }
  const route=()=>minimize({focus:false});
- function open(){
+ function open(initial){
+  const city=initial?.khutbah;const requested=personalDataAllowed()&&BROADCAST_CHANNELS.some(c=>c.id===city);
   claimPlayback(audioOwner);
-  if(root){returnFocus=doc.activeElement;setMode(false);return}
+  if(root){returnFocus=doc.activeElement;if(requested)switchSermon(city,true);setMode(false);return}
   playback.pause();returnFocus=doc.activeElement;root=doc.createElement('aside');root.className='quran-broadcast-overlay';
-  root.innerHTML='<section class="quran-broadcast-dialog"><div class="quran-broadcast-heading"><div><span class="eyebrow">'+uiLeaf('quranUi.broadcastHeading')+'</span><h2 class="quran-broadcast-title"></h2></div><div class="quran-broadcast-controls"><button type="button" data-broadcast-size '+uiAttribute('quranUi.broadcastCollapse')+' aria-expanded="true">'+actionIcon('collapse')+'</button><button type="button" data-broadcast-stop '+uiAttribute('quranUi.broadcastStop')+'>×</button></div></div><div class="quran-broadcast-tabs" role="group" '+uiAttribute('quranUi.broadcastChannelChoice')+'>'+BROADCAST_CHANNELS.map(c=>'<button type="button" data-channel="'+c.id+'" aria-pressed="false">'+uiLeaf(c.id==='makkah'?'quranUi.broadcastMakkah':'quranUi.broadcastMadinah')+'</button>').join('')+'</div><p class="quran-broadcast-place"></p><div class="quran-broadcast-screen"></div><p class="quran-broadcast-note"></p><a class="text-button quran-broadcast-external" target="_blank" rel="noopener noreferrer">'+uiLeaf('quranUi.broadcastExternal')+' '+actionIcon('external')+'</a></section>';
+  root.innerHTML='<section class="quran-broadcast-dialog"><div class="quran-broadcast-heading"><div><span class="eyebrow">'+uiLeaf('quranUi.broadcastHeading')+'</span><h2 class="quran-broadcast-title"></h2></div><div class="quran-broadcast-controls"><button type="button" data-broadcast-size '+uiAttribute('quranUi.broadcastCollapse')+' aria-expanded="true">'+actionIcon('collapse')+'</button><button type="button" data-broadcast-stop '+uiAttribute('quranUi.broadcastStop')+'>×</button></div></div><div class="quran-broadcast-tabs" role="group" '+uiAttribute('quranUi.broadcastChannelChoice')+'>'+BROADCAST_CHANNELS.map(c=>'<button type="button" data-channel="'+c.id+'" aria-pressed="false">'+uiLeaf(c.id==='makkah'?'quranUi.broadcastMakkah':'quranUi.broadcastMadinah')+'</button>').join('')+'</div><p class="quran-broadcast-place"></p><button type="button" class="kh-toggle" data-kh-toggle></button><div data-kh-panel></div><div class="quran-broadcast-screen"></div><p class="quran-broadcast-note"></p><a class="text-button quran-broadcast-external" target="_blank" rel="noopener noreferrer">'+uiLeaf('quranUi.broadcastExternal')+' '+actionIcon('external')+'</a></section>';
   doc.body.append(root);section=root.querySelector('.quran-broadcast-dialog');screen=section.querySelector('.quran-broadcast-screen');
   const audioButton=doc.createElement('button');audioButton.type='button';audioButton.className='button secondary quran-broadcast-audio-button';audioButton.setAttribute('data-broadcast-audio','');audioButton.setAttribute('aria-pressed','false');audioButton.textContent=t('quranUi.broadcastAudio');screen.before(audioButton);audioButton.onclick=switchAudio;
+  const toggle=section.querySelector('[data-kh-toggle]');
+  if(toggle)toggle.onclick=()=>switchSermon(selected.id,!translated);
   for(const button of section.querySelectorAll('[data-channel]'))button.onclick=()=>show(button.dataset.channel);
   section.querySelector('[data-broadcast-size]').onclick=()=>setMode(!mini);section.querySelector('[data-broadcast-stop]').onclick=stop;
   root.onclick=event=>{if(event.target===root&&!mini)minimize()};
   root.onkeydown=event=>{
    if(event.key==='Escape'&&!mini){event.preventDefault();minimize();return}
-   if(event.key!=='Tab'||mini)return;const controls=[...section.querySelectorAll('button,a[href],iframe')];const first=controls[0],last=controls.at(-1);if(event.shiftKey&&doc.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&doc.activeElement===last){event.preventDefault();first.focus()}
+   if(event.key!=='Tab'||mini)return;const controls=[...section.querySelectorAll('button,a[href],iframe,select')];const first=controls[0],last=controls.at(-1);if(event.shiftKey&&doc.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&doc.activeElement===last){event.preventDefault();first.focus()}
   };
-  offLanguage=subscribeLanguage(paintLabels);show('makkah');setMode(false);doc.body.classList.add('has-quran-broadcast');win.addEventListener('hashchange',route);
+  offLanguage=subscribeLanguage(paintLabels);translated=requested;show(requested?city:nearbyMosque(settings.city)||'makkah');setMode(false);doc.body.classList.add('has-quran-broadcast');win.addEventListener('hashchange',route);
   detach=playback.subscribe(state=>{if(['loading','playing'].includes(state.status))stop()});
  }
  return{open,minimize,stop,get state(){return{active:!!root,minimized:mini,channel:selected?.id||null,audio:audioMode}}};
 }
 let broadcast=null;
 export function openQuranBroadcast(){(broadcast??=createQuranBroadcast()).open()}
+export function openKhutbah(city){(broadcast??=createQuranBroadcast()).open({khutbah:city})}
 export function minimizeQuranBroadcast(){broadcast?.minimize({focus:false})}
 export function stopQuranBroadcast(){broadcast?.stop()}
 export function bindQuranBroadcast(container){for(const button of container.querySelectorAll('[data-quran-broadcast]'))button.onclick=openQuranBroadcast}
