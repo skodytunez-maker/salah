@@ -1,301 +1,185 @@
 {
   "schema": 1,
-  "version": 630,
-  "baseCommit": "d2e5ceb2319a6bdb6dac94d31b740b1e12df2620",
-  "note": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls.",
-  "previousReleaseSource": "export const APP_VERSION=629;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
+  "version": 631,
+  "baseCommit": "6bc68d168f2b75e21c188ed1669cf13805bd0577",
+  "note": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons.",
+  "previousReleaseSource": "export const APP_VERSION=630;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/assets/reciters/abdulazizalzahrani.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "dist/assets/reciters/abdulrahmanalsuwayid.webp",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "dist/assets/reciters/abdullahalmousa.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "dist/assets/reciters/alwaleedalshamsan.webp",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "dist/assets/reciters/abdullahalqarafi.webp",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "dist/assets/reciters/jaberalqaytan.webp",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "dist/assets/reciters/abdulwalialarkani.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "dist/assets/reciters/khalilalsaghir.webp",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "dist/assets/reciters/adelalkalbani.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "dist/assets/reciters/salmanalmutairi.webp",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "dist/assets/reciters/aymanrushdisuwaid.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/assets/reciters/fatihseferagic.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/assets/reciters/muhammadtahaaljunaid.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/assets/reciters/mustafaraadalazzawi.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/assets/reciters/omaralqazabri.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/assets/reciters/omarhisham.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/assets/reciters/sherifmostafa.jpg",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/data/recognition/catalog-v2.json",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/data/recognition/fingerprints-v2.bin.gz",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/index.html",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "dist/css/radio-preview.css",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/app.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/backup.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/competition-client.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "dist/js/competition-page.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "dist/js/competition-view.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "dist/js/quran-reciter-discovery.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/quran-reciter-library.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "dist/js/quran-data.js",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "dist/js/quran-reciters.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/quran-recognition-data.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/radio-features.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/radio-preview.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "dist/js/radio-station.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/radio-studio.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/reciter-popularity.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/release-illustrations.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/support-client.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/js/support-voice-recorder.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/owner.html",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/quran.css",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "dist/reciter-portrait-credits.html",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/share.html",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "dist/sw.js",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "docs/media-rights-register.json",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "docs/qarafi-portrait-provenance.json",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "docs/reciters-630-provenance.json",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "docs/reciters-631-provenance.json",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "mobile/scripts/build-web-update.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "scripts/check-listener-presence.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "path": "scripts/check-account-referrals.mjs",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+    },
+    {
+      "path": "scripts/check-competition-fast-progress.mjs",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+    },
+    {
+      "path": "scripts/check-guest-competition.mjs",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+    },
+    {
+      "path": "scripts/check-listener-presence-sql.mjs",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-quran-continuity.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "scripts/check-quran-recognition.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-quran-streaming-reciters.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-radio-all-reciters.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "scripts/check-radio-broadcast.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-radio-continuous.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-radio-day.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-reading-reciters-460.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+    },
+    {
+      "path": "scripts/check-reciter-competition.mjs",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-reciter-expansion-418.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-reciter-favorites.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "scripts/check-reciter-popularity.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "scripts/check-recognition-expanded.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "scripts/check-security.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "scripts/check-support-conversation-ui.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "scripts/check-support-voice-recorder.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "supabase/functions/guest-competition/competition-core.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "supabase/functions/radio-program/day.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "supabase/functions/reciter-competition/core.mjs",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+    },
+    {
+      "path": "supabase/functions/reciter-competition/guest-board.mjs",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
       "path": "supabase/functions/reciter-popularity/index.ts",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     },
     {
-      "path": "supabase/migrations/20261217200500_abdullah_al_qarafi_listening.sql",
-      "reason": "SALAH 630. Add online reciters and portraits, retire one reader, update listening eligibility, protect radio transitions and studio return, and improve recording and playback controls."
-    },
-    {
-      "path": "dist/assets/reciters/kamilsamigullin-460-v2.webp",
-      "reason": "Retire previous reader artwork"
-    },
-    {
-      "path": "dist/assets/updates/new-reciters-460.png",
-      "reason": "Retire previous reader artwork"
+      "path": "supabase/migrations/20261217213000_five_streaming_reciters.sql",
+      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
     }
   ],
   "generated": [
@@ -1186,10 +1070,6 @@
       "sha": "30ec172c26c67ec8a4e92161efd530dd572a5c55"
     },
     {
-      "path": "dist/assets/reciters/kamilsamigullin-460-v2.webp",
-      "sha": "e917a1200cbb7cecbb9f23185a90d5be83123cb2"
-    },
-    {
       "path": "dist/assets/reciters/khalidaljalil.jpg",
       "sha": "0cd8025d3232e5bb5c2d5d9a36e1ce11b9b8220d"
     },
@@ -1504,10 +1384,6 @@
     {
       "path": "dist/assets/updates/nature-video-rain-495.jpg",
       "sha": "1ca71a1ae7d35e6ec0d34c445f82f80274083bc1"
-    },
-    {
-      "path": "dist/assets/updates/new-reciters-460.png",
-      "sha": "8e7bfdfc267e1e431b1e2a5e35fc4c928568e355"
     },
     {
       "path": "dist/assets/updates/night-credit-499.svg",
@@ -2803,7 +2679,7 @@
     },
     {
       "path": "dist/data/recognition/catalog-v2.json",
-      "sha": "eb2c82e2edce259ce628c29f9ea818936e446a24"
+      "sha": "dd736809b7fde619f251f0d2d6a76054bd0a6c9b"
     },
     {
       "path": "dist/data/recognition/fingerprints-v1.bin.gz",
@@ -2811,7 +2687,7 @@
     },
     {
       "path": "dist/data/recognition/fingerprints-v2.bin.gz",
-      "sha": "c44fe115f9b224c745eab2b800e540b1889d2926"
+      "sha": "b6df6459f5e825c4bb993005951077542bc7487f"
     },
     {
       "path": "dist/data/tyumen-december-2026.json",
@@ -2863,7 +2739,7 @@
     },
     {
       "path": "dist/index.html",
-      "sha": "6a35c3ccec82b5f6f5e803d1095c2ada6fba1446"
+      "sha": "d7b04d5be6fb84ad6b1a526d083f9ff51cbfa1c9"
     },
     {
       "path": "dist/iphone.css",
@@ -2991,7 +2867,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "800862f4596504e75e312af032b465a5e8fa9b74"
+      "sha": "4776e096a8d86b2809bfda1df1abc1ad61b0d86b"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3011,7 +2887,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "44150cbf083b1fb9dd7734224fc8d793437634e9"
+      "sha": "9d8384698f4ffc78113e5c9c5034e835df1afff5"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3071,7 +2947,7 @@
     },
     {
       "path": "dist/js/backup.js",
-      "sha": "88d15ed3768386ad9c59920536454c655ab28575"
+      "sha": "a495a8912db2b0d16d38c2b621c0be2090173d73"
     },
     {
       "path": "dist/js/billing-sandbox-entry.js",
@@ -3111,7 +2987,7 @@
     },
     {
       "path": "dist/js/competition-client.js",
-      "sha": "6bdc46fc1557ceae3c8102ad2c0d3b0779a80d15"
+      "sha": "19c13cadb6ed9d7600c796cc7ee1067377e7c9f6"
     },
     {
       "path": "dist/js/competition-fast-progress.js",
@@ -3123,11 +2999,11 @@
     },
     {
       "path": "dist/js/competition-page.js",
-      "sha": "26313b2e18db22b1e66993585a96de0012891be1"
+      "sha": "27235b3a849fa62fdc9413fe6083a07f088eb9d7"
     },
     {
       "path": "dist/js/competition-view.js",
-      "sha": "6babd1a26d7478aa71fe7fca1e4e2afafccaf978"
+      "sha": "b1300fdb28df7ba36b607437188a4d40992c8bf7"
     },
     {
       "path": "dist/js/conversation-theme-assets.js",
@@ -4963,7 +4839,7 @@
     },
     {
       "path": "dist/js/quran-reciter-discovery.js",
-      "sha": "88ca88a875d12a2ceb5e67a011075477c91b16ee"
+      "sha": "b6963f651f556fc466f988421ce2c22a8675008c"
     },
     {
       "path": "dist/js/quran-reciter-favorites.js",
@@ -4971,7 +4847,7 @@
     },
     {
       "path": "dist/js/quran-reciter-library.js",
-      "sha": "aa9efd4b33888fad899c8d429612c2b58d351cde"
+      "sha": "672a64ff718062987b69cc5028c18ed0714f3c18"
     },
     {
       "path": "dist/js/quran-reciter-recording.js",
@@ -4979,7 +4855,7 @@
     },
     {
       "path": "dist/js/quran-reciters.js",
-      "sha": "57b4b978b4cc95fbef1f049ff8eac08444845bed"
+      "sha": "908e5d6fa097be05644ed7f95a493ffa5fa70b42"
     },
     {
       "path": "dist/js/quran-recognition-core.js",
@@ -4987,7 +4863,7 @@
     },
     {
       "path": "dist/js/quran-recognition-data.js",
-      "sha": "9d1141b7e94267524444000e77fe2fc38d494936"
+      "sha": "7a8d2efaa62856eb3cc3cd3bde3e61b3ac049e7e"
     },
     {
       "path": "dist/js/quran-recognition-worker.js",
@@ -5043,11 +4919,11 @@
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "a1b18debc13cad0cb0336ee229ccd7d6ae5460e6"
+      "sha": "4a3f73efd2752fd6e56c0497f32d1f3f17595c56"
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "85113b732d13cccf54587b37e8b86c2b522eb03b"
+      "sha": "663f40f7477abbba43000dfc3717394b8d7ce2ac"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5075,7 +4951,7 @@
     },
     {
       "path": "dist/js/reciter-popularity.js",
-      "sha": "6339ebf9ec816b1b91337b757fda8fd2bca5f584"
+      "sha": "512b6b3a265d52bcffde0bf8f3792f611afda2b8"
     },
     {
       "path": "dist/js/reciter-ranking-core.js",
@@ -5099,7 +4975,7 @@
     },
     {
       "path": "dist/js/release-illustrations.js",
-      "sha": "3be69b97a52ccd2a967654c58b213d2ffbc0999e"
+      "sha": "cf2f5f44ff166cac6d87f904e6b097aec4363201"
     },
     {
       "path": "dist/js/reminder-before.js",
@@ -5243,7 +5119,7 @@
     },
     {
       "path": "dist/js/support-client.js",
-      "sha": "e5e26fe3e6e2de23fc955f9040bc8bd22b660322"
+      "sha": "5b14737e1b6a2dfd0362f6b8f9369440e17b66a7"
     },
     {
       "path": "dist/js/support-diagnostics.js",
@@ -5283,7 +5159,7 @@
     },
     {
       "path": "dist/js/support-voice-recorder.js",
-      "sha": "f1810f42b55b0ca551f9f54dd2732d740e3760c5"
+      "sha": "235c26652f9ac5088f244e473333d520bd8b7d76"
     },
     {
       "path": "dist/js/support.js",
@@ -5515,7 +5391,7 @@
     },
     {
       "path": "dist/owner.html",
-      "sha": "85b1b3866c9b4545dfce5a5b33029f7df24f8ad7"
+      "sha": "064be1789722323afb2a0d94406a07c3f398a236"
     },
     {
       "path": "dist/privacy.html",
@@ -5531,11 +5407,11 @@
     },
     {
       "path": "dist/quran.css",
-      "sha": "b2160a10be322ff4c31d063210b539560054f3df"
+      "sha": "0d659655f33caf11d2f5b84ea8f63b54189be8a8"
     },
     {
       "path": "dist/reciter-portrait-credits.html",
-      "sha": "1f4e10654daf085a5aa0feed0aea80e5c0ef7716"
+      "sha": "03b7de4b310646add54920db68eb52575e5b4b93"
     },
     {
       "path": "dist/recover.html",
@@ -5547,7 +5423,7 @@
     },
     {
       "path": "dist/share.html",
-      "sha": "1b1b976bcea99d9b2126a78241b3cf2cf99fb075"
+      "sha": "53916472b59c19a261dba861c2eb2b12fbf9f238"
     },
     {
       "path": "dist/soft-depth.css",
@@ -5559,7 +5435,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "2c0f9da80adcd0afc16c3119a799dcc830eb38af"
+      "sha": "d1799f7c574000e404a2696decb02359c6136fe6"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6131,7 +6007,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "5c92dfa2c386dd6ad2ac4b3362e576c204d84047"
+      "sha": "d6422d323057fbf4ee710effbade7a5e4e8f0f21"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6315,7 +6191,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "d78dc972d8af34039a4a73cc2523b556f09997cb"
+      "sha": "6f0bb7bc4301863c4b704050c8276f38601cd9fa"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6675,7 +6551,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "bfc591a4c2313d8e617743e6dd610614a7bfbdcd"
+      "sha": "f80736f1472323ddcd4814a0e33b83e17d0d6422"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6891,7 +6767,7 @@
     },
     {
       "path": "mobile/scripts/build-web-update.mjs",
-      "sha": "6e6060a06236b562d7852caea6e1ee806ce7c89f"
+      "sha": "5dfaec607872a0edb0f8b62474249b6131f40d4f"
     },
     {
       "path": "mobile/scripts/check-web-update.py",
@@ -7531,7 +7407,7 @@
     },
     {
       "path": "scripts/check-listener-presence.mjs",
-      "sha": "01fba447c7cc674ca036f330e3ba81e2db253b3c"
+      "sha": "eae5cbccb69d236d965ecbdf38752c71b4646316"
     },
     {
       "path": "scripts/check-listening-credit-client.mjs",
@@ -7887,7 +7763,7 @@
     },
     {
       "path": "scripts/check-quran-continuity.mjs",
-      "sha": "06ac49ba4fefc6f5ac1a53cc2fa3c0fd50451f51"
+      "sha": "d429637fe2c9fd834ed67be8a1fb22fec5388330"
     },
     {
       "path": "scripts/check-quran-dismiss-resume.mjs",
@@ -8011,7 +7887,7 @@
     },
     {
       "path": "scripts/check-quran-recognition.mjs",
-      "sha": "2ec831c2456c2da28dad171f68e8edfd2a0f1dc0"
+      "sha": "bfa6315304cf20978cfcd8819a9991c8f7f6e8fd"
     },
     {
       "path": "scripts/check-quran-ruqyah.mjs",
@@ -8039,7 +7915,7 @@
     },
     {
       "path": "scripts/check-quran-streaming-reciters.mjs",
-      "sha": "b4830bfcf3ac053933b572647f824851b49e797a"
+      "sha": "6d9078d1ee3b3e9ee8f0154f488231d9fd5175dc"
     },
     {
       "path": "scripts/check-quran-system-pause.mjs",
@@ -8067,11 +7943,11 @@
     },
     {
       "path": "scripts/check-radio-all-reciters.mjs",
-      "sha": "8eb47133f0d74ba52d0b7d1623c38d13693dd021"
+      "sha": "0ac6bd6d78aa62417534f19e0f49d64901b281c7"
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "73b7ebc41756c362e21bdbf5fcf9de6ed5335a0f"
+      "sha": "d6aacb72aacd8531ceee42639fecfba7f623b27e"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -8079,7 +7955,7 @@
     },
     {
       "path": "scripts/check-reading-reciters-460.mjs",
-      "sha": "1419d2b9e546e3371a0703bee22be9a129df59a3"
+      "sha": "2d3d083d51c070b3519a0dc49c4facf9d608996a"
     },
     {
       "path": "scripts/check-reciter-audience.mjs",
@@ -8091,15 +7967,15 @@
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
-      "sha": "1ec4b0f7f67db55ca7c54422f5341da078767b16"
+      "sha": "0f54be7c43b3ce0dcce0265bf420a77df1636621"
     },
     {
       "path": "scripts/check-reciter-expansion-418.mjs",
-      "sha": "889f219ef8ef9c46948003309f61d49375fab995"
+      "sha": "db5a1ec45a7f26df36d4b36f64ff78b6e0e05006"
     },
     {
       "path": "scripts/check-reciter-favorites.mjs",
-      "sha": "959119fe3a7add7437218b20e111f3267bec970c"
+      "sha": "7e6cce1f158ee488eea75000705ce7723bba33b6"
     },
     {
       "path": "scripts/check-reciter-minute-queue.mjs",
@@ -8107,7 +7983,7 @@
     },
     {
       "path": "scripts/check-reciter-popularity.mjs",
-      "sha": "d8ba489b8e06c0bbdae86f766dc73cbf4312e26c"
+      "sha": "94bc8a6310660060db964941941f445f36e206e3"
     },
     {
       "path": "scripts/check-reciter-ranking.mjs",
@@ -8119,7 +7995,7 @@
     },
     {
       "path": "scripts/check-recognition-expanded.mjs",
-      "sha": "5f9c9ba4359be975404a03920ba55c552b56af4d"
+      "sha": "702ded3a89b89f4eec725be9ae39b218fac318cb"
     },
     {
       "path": "scripts/check-recognition-ui.mjs",
@@ -8147,7 +8023,7 @@
     },
     {
       "path": "scripts/check-security.mjs",
-      "sha": "5d1c20ec00a4de0caa4f754dcc69efc07a5cc15c"
+      "sha": "4935f0ecb61d7b4d19a132faddbb4fdbab558974"
     },
     {
       "path": "scripts/check-series-celebration.mjs",
@@ -8307,7 +8183,7 @@
     },
     {
       "path": "scripts/check-support-conversation-ui.mjs",
-      "sha": "1eb0f3075a5f203a2856eef5dc0e616fcb87a370"
+      "sha": "3ea78267b9f91d1453f41fab64a6e0cca67eff35"
     },
     {
       "path": "scripts/check-support-diagnostics.mjs",
@@ -8379,7 +8255,7 @@
     },
     {
       "path": "scripts/check-support-voice-recorder.mjs",
-      "sha": "5e703e382746b187499d252e9aa560dc5b043037"
+      "sha": "78fbf58611286c6af0dd335875bcf2a7e8d884a5"
     },
     {
       "path": "scripts/check-swipe-motion.mjs",
@@ -8703,7 +8579,7 @@
     },
     {
       "path": "supabase/functions/guest-competition/competition-core.mjs",
-      "sha": "3f636895cabde6fa16a0f58d5591b4248ddba3a7"
+      "sha": "cffd5e1f3c87bde9446fd099610e8ad57c7aaada"
     },
     {
       "path": "supabase/functions/guest-competition/core.mjs",
@@ -8779,7 +8655,7 @@
     },
     {
       "path": "supabase/functions/reciter-competition/core.mjs",
-      "sha": "3f636895cabde6fa16a0f58d5591b4248ddba3a7"
+      "sha": "cffd5e1f3c87bde9446fd099610e8ad57c7aaada"
     },
     {
       "path": "supabase/functions/reciter-competition/guest-board.mjs",
@@ -8823,7 +8699,7 @@
     },
     {
       "path": "supabase/functions/reciter-popularity/index.ts",
-      "sha": "3fd11adfd7648f8f207803559fd5741c60c0fa9f"
+      "sha": "f038e4c7084845e9032407e9d708e4853e183913"
     },
     {
       "path": "supabase/functions/reciter-popularity/listener-labels.mjs",
@@ -9303,7 +9179,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "73894f26c86fcf14e9e98b1a41e0d74a59662291"
+      "sha": "07aa97c8dcd4994c87e74d6fb4a94049ae356d3f"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9519,7 +9395,7 @@
     },
     {
       "path": "dist/js/radio-studio.js",
-      "sha": "498104bd8c5bef71d96de65093e1827a9a0c8302"
+      "sha": "7ab037f7782f121d8f66fe9236250f0aa7fd1a42"
     },
     {
       "path": "dist/js/vendor/livekit-LICENSE.txt",
@@ -9535,15 +9411,15 @@
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "4baa726a9464950ca4a0134e0843a040766b4895"
+      "sha": "1075cac5a7a6654a094112437a1258e89fd288db"
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "sha": "c9b6327c98c417799c8f341469462750cc2e842c"
+      "sha": "b6a6c6724c87ffbd1ac7e8acc7518d3e6b29b19e"
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "14584387f628acf5902eafaf92b45ba6898a2101"
+      "sha": "10b84e46961485c6c156fe6948573dd9a7fec356"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
@@ -9583,7 +9459,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "88be66466973773ba270723a3366be52067f9ef3"
+      "sha": "dd73787b4001194866f46d5c8e528b1e26858a16"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9607,7 +9483,7 @@
     },
     {
       "path": "scripts/check-radio-day.mjs",
-      "sha": "6324fcf40af800316d1301b6aec95ed59d51eea1"
+      "sha": "4e43de95eaa241da3862c4bd2860084ea6a939e1"
     },
     {
       "path": "scripts/build-radio-continuous.mjs",
@@ -9615,11 +9491,11 @@
     },
     {
       "path": "scripts/check-radio-continuous.mjs",
-      "sha": "b858c49fc1b708b0e7aed1719e61aa0298e68153"
+      "sha": "2d5850a53d932b78545cea6fb12b9eb2de62462a"
     },
     {
       "path": "supabase/functions/radio-program/day.mjs",
-      "sha": "48ae433b0f275c4162e43d5020575f87b58f6cd7"
+      "sha": "64b8b30e84ee82d75cbe3df6a4bd2d33f4073bd4"
     },
     {
       "path": "supabase/migrations/20261216200000_radio_continuous.sql",
@@ -9803,7 +9679,7 @@
     },
     {
       "path": "dist/js/radio-features.js",
-      "sha": "f36d73959a0af63f63b1b26535db4e8230e4ea00"
+      "sha": "6d7bea9bce9da86d0e9b8688367030563e08a32d"
     },
     {
       "path": "dist/js/radio-listening.js",
@@ -9912,6 +9788,66 @@
     {
       "path": "supabase/migrations/20261217191029_radio_listener_badge.sql",
       "sha": "7b3aec92d8a6b2e1d6f4f950a50dd8155ecdb1fb"
+    },
+    {
+      "path": "dist/assets/reciters/abdulazizalzahrani.jpg",
+      "sha": "a2d46b334d82287626651fd1dea12d356fa1cad8"
+    },
+    {
+      "path": "dist/assets/reciters/abdullahalmousa.jpg",
+      "sha": "eb3e2177d52e044d9fd5cac56c442398d2b89a52"
+    },
+    {
+      "path": "dist/assets/reciters/abdullahalqarafi.webp",
+      "sha": "5578051f5714f08f0cd89f580e5178b86499900e"
+    },
+    {
+      "path": "dist/assets/reciters/abdulwalialarkani.jpg",
+      "sha": "553a773d4b7d7a801776dd34ec1a82f591431cd2"
+    },
+    {
+      "path": "dist/assets/reciters/adelalkalbani.jpg",
+      "sha": "0539ce353f508639be3e26e5853f682c56875638"
+    },
+    {
+      "path": "dist/assets/reciters/aymanrushdisuwaid.jpg",
+      "sha": "2c563e3e4316e260bde8a7fb726012d1b8af77f9"
+    },
+    {
+      "path": "dist/assets/reciters/fatihseferagic.jpg",
+      "sha": "03a2f2a7c194b5dc23b4e51e78af23c5b44656cf"
+    },
+    {
+      "path": "dist/assets/reciters/muhammadtahaaljunaid.jpg",
+      "sha": "f8222a8a78e419e88bf85f34ec6cb7e28c019401"
+    },
+    {
+      "path": "dist/assets/reciters/mustafaraadalazzawi.jpg",
+      "sha": "c91213d987932ad23f41f0eda81d93be448afa44"
+    },
+    {
+      "path": "dist/assets/reciters/omaralqazabri.jpg",
+      "sha": "53a6f53b90fe369328b558247c3aae8ddc3b1a66"
+    },
+    {
+      "path": "dist/assets/reciters/omarhisham.jpg",
+      "sha": "fa6214768beb130c4f0ed5256bd86196a9b663f2"
+    },
+    {
+      "path": "dist/assets/reciters/sherifmostafa.jpg",
+      "sha": "1d306ee50dbfad2dd35dbf520e61b883b877df5f"
+    },
+    {
+      "path": "docs/qarafi-portrait-provenance.json",
+      "sha": "faf753feaa5340212477b2c5777c5d20406bba42"
+    },
+    {
+      "path": "docs/reciters-630-provenance.json",
+      "sha": "799baf0e2ad6606c4fe87606bd3d0428eb6f131a"
+    },
+    {
+      "path": "supabase/migrations/20261217200500_abdullah_al_qarafi_listening.sql",
+      "sha": "fa33055e1fb4077d49e7e8134af3735abb98b510"
     }
   ]
 }

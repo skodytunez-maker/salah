@@ -29,7 +29,12 @@ export const COMPETITION_RECITERS=["ar.alafasy","ar.husary","ar.minshawi","ar.ma
   "ar.adelalkalbani",
   "ar.mustafaraadalazzawi",
   "ar.aymanrushdisuwaid",
-  "ar.omaralqazabri"
+  "ar.omaralqazabri",
+  "ar.salmanalmutairi",
+  "ar.khalilalsaghir",
+  "ar.abdulrahmanalsuwayid",
+  "ar.alwaleedalshamsan",
+  "ar.jaberalqaytan"
 ];
 export const COMPETITION_PERIODS=['day','week','month','all'];
 const competitionUUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;

@@ -437,7 +437,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   const correcting=Math.abs(a.currentTime-pos)>tolerance;
   if(correcting){
    job.meter?.stop();
-   try{a.currentTime=pos;resetAudience(job);}catch{job.resumeMeter?.();return true;}
+   try{a.currentTime=pos;resetAudience(job);if(job.returnProbe)job.returnProbe.position=pos;}catch{job.resumeMeter?.();return true;}
   }
   job.position=pos;job.restoring=false;
   // A synchronous correction may not emit seeked. Restart the baseline
@@ -530,7 +530,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  }
  function holdStream(job,reason){
   if(active!==job||!playing||job.held==='user')return;
-  job.held=reason;resetAudience(job);job.meter?.stop();win.clearTimeout(job.timer);
+  job.held=reason;job.returnProbe=null;resetAudience(job);job.meter?.stop();win.clearTimeout(job.timer);
   if(reason==='user'){
    playbackSession.setIntent(false,{retainPlayback:true});
    if(!job.audio.paused)job.audio.pause();
@@ -847,6 +847,33 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   try{win.localStorage.setItem('salah:radio-day:'+key,String(at));}catch{}
   return true;
  }
+ // On iOS an apparently playing audio element can stop decoding during
+ // suspension. Check the media clock before each programme correction.
+ // A seek made by align() is not proof of playback.
+ function checkReturn(job,stamp){
+  const probe=job.returnProbe,a=job.audio;
+  if(!probe||doc.hidden)return false;
+  if(job.held||a.error||a.ended||a.muted||a.volume===0||foregroundAudioBusyExcept(job)){
+   job.returnProbe=null;return false;
+  }
+  try{if(win.navigator.audioSession?.state==='interrupted')return true;}catch{}
+  if(job.began&&!job.restoring&&!a.paused&&!a.seeking&&!job.buffering&&a.currentTime>probe.position+.08){
+   job.returnProbe=null;return false;
+  }
+  // Don't chase the timeline with repeated seeks while waiting for
+  // actual audio. A fresh source is tried once, at the live position.
+  if(stamp<probe.deadline)return true;
+  job.returnProbe=null;
+  if(probe.restarted){
+   stop();report('rsError');return true;
+  }
+  if(win.navigator.onLine===false){waitForConnection();return true;}
+  stop(true);start('stream',false,0,{retried:true});
+  if(active?.slot&&active.key==='stream'&&!active.held){
+   active.returnProbe={position:active.position,deadline:stamp+12000,restarted:true};
+  }
+  return true;
+ }
  function refresh(){
   if(!ready()){previous=null;if(active||waiting||networkWait)stop();return;}
   if(active?.held){previous=null;return;}
@@ -879,6 +906,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   const event=scheduled&&(!broadcast||playing)&&dueEvent(clock,previous,stamp,!!broadcast&&playing),due=event?.key;previous=stamp;
   if(!due){
    if(timeline&&!playing&&!active)showLive();
+   if(active?.returnProbe&&checkReturn(active,stamp))return;
    if(active?.slot&&active.began&&!active.audio.paused&&!active.audio.ended)align(active,1.5);
    if(waiting&&playing&&!active)start('stream');
    return;
@@ -1028,9 +1056,23 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   setProgram(readings);
  }
  const visibility=()=>{if(!playing)previous=null;refresh();};
+ let away=doc.hidden;
+ const lifecycle=()=>{
+  if(doc.hidden){away=true;if(active)active.returnProbe=null;}
+  else if(away){
+   away=false;
+   if(playing&&broadcast&&active?.slot&&active.key==='stream'&&!active.held){
+    active.returnProbe={position:active.audio.currentTime,deadline:now()+3000,restarted:false};
+    if(active.began&&!active.audio.paused&&!active.audio.ended)align(active,1.5);
+   }
+  }
+  visibility();
+ };
  libraryPanel.addEventListener('change',updateSelection);
  panel.addEventListener('click',click);file?.addEventListener('change',choose);
- doc.addEventListener('visibilitychange',visibility);
+ const pageHidden=()=>{away=true;};
+ doc.addEventListener('visibilitychange',lifecycle);
+ win.addEventListener('pagehide',pageHidden);win.addEventListener('pageshow',lifecycle);
  const detach=listener?()=>{}:pickers(panel,choices,key=>{if(active?.key===key&&!active.automatic)stop();day=radioDay(clock,choices);});
  paintSchedule();refresh();const timer=win.setInterval(()=>{refresh();if(!doc.hidden&&timeline)onProgramme?.();},2000);
  function resetAudience(job){
@@ -1105,6 +1147,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   },
   readings:()=>draft,vocals:()=>[featured],tab(key){panel.hidden=key!=='air';visibility();},dispose(){
   notifyDock=null;closed=true;identListener=null;detach();stop();playbackSession.destroy();win.clearInterval(timer);libraryPanel.removeEventListener('change',updateSelection);releaseFiles(library.length?library:personal);library=[];personal=[];queue=[];
-  doc.removeEventListener('visibilitychange',visibility);panel.removeEventListener('click',click);file?.removeEventListener('change',choose);panel.remove();
+  win.removeEventListener('pagehide',pageHidden);win.removeEventListener('pageshow',lifecycle);
+  doc.removeEventListener('visibilitychange',lifecycle);panel.removeEventListener('click',click);file?.removeEventListener('change',choose);panel.remove();
  }};
 }

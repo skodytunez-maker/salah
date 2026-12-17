@@ -46,6 +46,11 @@ for(const [query,id] of [["عبدالعزيز الزهراني","ar.abdulazizalz
  assert.deepEqual(cards().filter(c=>!c.hidden).map(cardId),[id]);
  box.value='';box.oninput();
 }
+for(const [query,id] of [["Салман Убайд аль-Мутайри","ar.salmanalmutairi"],["Халиль ас-Сагир","ar.khalilalsaghir"],["Абдуррахман ас-Сувайид","ar.abdulrahmanalsuwayid"],["Аль-Валид аш-Шамсан","ar.alwaleedalshamsan"],["Джабир аль-Кайтан","ar.jaberalqaytan"]]){
+ const box=host.querySelector('#reciter-search');box.value=query;box.oninput();
+ assert.deepEqual(cards().filter(c=>!c.hidden).map(cardId),[id]);
+ box.value='';box.oninput();
+}
 const omar=cards().find(card=>cardId(card)==='ar.omaribndiyaaldin');
 assert.match(omar.textContent,/Омар ибн Дия ад-Дин/);
 assert.equal(host.querySelector('a[href*="UCtU4a32r3E1-RLHI72u_JbA"]'),null);
@@ -84,6 +89,14 @@ cleanup();
 clock=Date.parse(reciterInfo('ar.abdulazizalzahrani').addedAt);
 cleanup=api.mountReciterLibrary(host,{surahs:[]},null,'new');
 for(const id of ["ar.abdulazizalzahrani","ar.adelalkalbani","ar.mustafaraadalazzawi","ar.aymanrushdisuwaid","ar.omaralqazabri","ar.abdullahalqarafi"]){
+ const c=cards().find(item=>cardId(item)===id);
+ assert.ok(c?.querySelector('.reciter-new-badge'),id);
+ assert.equal(c.querySelector('img').getAttribute('src'),'./'+reciterInfo(id).portrait);
+}
+cleanup();
+clock=Date.parse(reciterInfo('ar.jaberalqaytan').addedAt);
+cleanup=api.mountReciterLibrary(host,{surahs:[]},null,'new');
+for(const id of ["ar.salmanalmutairi","ar.khalilalsaghir","ar.abdulrahmanalsuwayid","ar.alwaleedalshamsan","ar.jaberalqaytan"]){
  const c=cards().find(item=>cardId(item)===id);
  assert.ok(c?.querySelector('.reciter-new-badge'),id);
  assert.equal(c.querySelector('img').getAttribute('src'),'./'+reciterInfo(id).portrait);

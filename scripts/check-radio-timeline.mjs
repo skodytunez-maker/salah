@@ -345,3 +345,46 @@ while(ids.length<10){
 assert.equal(new Set(ids).size,10);
 assert.equal(radioIdent(null,0,queue[0]),'station');
 console.log('PASS: shared rotating IDs, actual mid-ID join, next surah, offline voice assets');
+
+// A retained iPhone player can report playing after returning without decoding.
+// Live clock corrections must never count as audio progress.
+function visible(win,show){
+ Object.defineProperty(win.document,'hidden',{value:!show,configurable:true});
+ win.document.dispatchEvent(new win.Event('visibilitychange'));
+}
+await listen(40000,10,({win,wait,click,ready,tick,audio,calls,expect,station})=>{
+ click();ready();visible(win,false);wait(8000);visible(win,true);
+ for(let i=0;i<2;i++){wait(2000);tick();}
+ assert.equal(calls.length,2,'A frozen audio clock must rejoin once after foreground return');
+ ready();expect('one',17.167);
+ wait(2000);audio.currentTime+=2;tick();
+ assert.ok(station.audible('show'));
+});
+
+await listen(40000,10,({win,wait,click,ready,tick,audio,calls,station,commands})=>{
+ click();ready();visible(win,false);wait(8000);visible(win,true);
+ audio.currentTime+=.5;wait(2000);tick();wait(3000);tick();
+ assert.equal(calls.length,1,'healthy return');
+ visible(win,false);commands.get('pause')();visible(win,true);wait(5000);tick();
+ assert.equal(calls.length,1);assert.ok(station.dockState().paused);
+});
+await listen(40000,10,({win,wait,click,ready,tick,audio,calls,station})=>{
+ click();ready();visible(win,false);audio.seeking=true;wait(8000);visible(win,true);
+ win.document.dispatchEvent(new win.Event('visibilitychange'));
+ wait(4000);tick();assert.equal(calls.length,2,'stuck seek');
+ wait(13000);tick();wait(4000);tick();
+ assert.equal(calls.length,2,'no retry loop');assert.equal(station.listening(),false);
+});
+
+await listen(40000,10,({win,wait,click,ready,tick,audio,calls,station,expect})=>{
+ click();ready();win.dispatchEvent(new win.Event('pagehide'));wait(9000);
+ win.dispatchEvent(new win.Event('pageshow'));wait(3200);tick();
+ assert.equal(calls.length,2,'Resume from a cached page without visibilitychange');
+ ready();expect('one',17.367);station.stopListening();wait(15000);tick();
+ assert.equal(calls.length,2);assert.equal(station.listening(),false);
+});
+await listen(40000,10,({win,wait,click,ready,tick,audio,calls,station,commands})=>{
+ click();ready();visible(win,false);wait(5000);visible(win,true);
+ wait(1000);commands.get('pause')();wait(4000);tick();
+ assert.equal(calls.length,1,'Pause during return cancels pending recovery');assert.ok(station.dockState().paused);
+});

@@ -412,7 +412,8 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 .rb-chat .rb-feed article.rb-announcement strong{color:var(--rs)}
 .rb-chat .rb-announcement .rb-initial{border:1px solid #dcbf8299;background:#152034;color:var(--rs);font:600 19px Georgia,serif}
 .rb-studio .rb-chat form{background:#091427;border:1px solid #98abc449;border-radius:26px;margin:7px 0 1px;padding:3px 4px 3px 12px;padding-inline:12px 4px;flex-wrap:nowrap}
-.rb-chat form:focus-within{border-color:var(--rs)}
+.rb-studio .rb-chat form:focus-within{border-color:var(--rs,#efcd97);box-shadow:inset 0 0 0 1px var(--rs,#efcd97)}
+.rb-studio .rb-chat form>input:focus{outline:none;box-shadow:none;border:0}
 .rb-studio .rb-chat input{border:0;background:none;min-width:0;min-height:40px;padding:3px;color:#f6f7fa;font-size:16px}
 .rb-studio .rb-chat input::placeholder{color:#a7b6cc}
 .radio-station .rb-chat .rb-chat-send{display:grid;place-items:center;width:42px;height:42px;min-height:42px;margin:0;padding:0;flex:none;background:#e7ce9e;border-radius:50%;color:#0d1b32}

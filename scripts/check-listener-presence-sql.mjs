@@ -11,7 +11,7 @@ import {publicListenerRows} from '../supabase/functions/reciter-competition/list
 import * as core from '../supabase/functions/reciter-competition/core.mjs';
 import {readListeningTotals} from '../supabase/functions/reciter-competition/listening-totals.mjs';
 const pg=new PGlite(),uid='11111111-1111-4111-8111-111111111111',sid='22222222-2222-4222-8222-222222222222',tab='33333333-3333-4333-8333-333333333333',tab2='44444444-4444-4444-8444-444444444444',publicId='55555555-5555-4555-8555-555555555555';
-await pg.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema salah_together_private;create table salah_together_private.days(person uuid,day date,ms bigint,primary key(person,day));create schema storage;create schema salah_competition_private;
+await pg.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema salah_together_private;create table salah_together_private.members(person uuid primary key,room uuid);create table salah_together_private.rooms(id uuid primary key,owner_id uuid,source text,created timestamptz,progress timestamptz,measured bigint,paused boolean,stopped boolean);create table salah_together_private.days(person uuid,day date,ms bigint,primary key(person,day));create schema storage;create schema salah_competition_private;
 create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean,banned_until timestamptz,raw_user_meta_data jsonb);
 create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
 create table salah_competition_private.preferences(user_id uuid primary key,enabled boolean);
@@ -61,6 +61,27 @@ assert.equal((await db.update(user,onRadio)).accepted,false);
 assert.equal((await ctx.board('all','2026-10-27')).items[0].activeRadio,undefined,'The remaining active tab is ordinary playback');
 let board=await ctx.board('all','2026-10-27');assert.equal(board.items[0].activeForSeconds,45,'Another playing tab retains status');assert.equal(board.items[0].seconds,120);const response=JSON.stringify(board);assert.ok(!response.includes(uid)&&!response.includes(sid)&&!response.includes(tab2),'Public status never contains account/session/tab IDs');
 await pg.query("update salah_competition_private.listener_presence set reported_at=now()-interval '46 seconds'");assert.equal((await ctx.board('all','2026-10-27')).items[0].activeForSeconds,0,'Lost connections expire');
+const sharedBadge=async thin=>(await combinedPublicBoard(sql,'all','2026-10-27',{},true,{thin,shared:true})).items[0];
+await pg.query("insert into salah_together_private.rooms values($1,$2,'radio',now(),now(),1000,false,false)",[tab,tab2]);
+assert.equal((await sharedBadge(true)).activeForSeconds,0,'Invitation alone is insufficient');
+await pg.query("insert into salah_together_private.members values($1,$2)",[uid,tab]);
+for(const thin of [false,true]){
+ const joined=await sharedBadge(thin);
+ assert.equal(joined.activeRadio,true,'Accepted radio listener gets the live radio badge');
+ assert.ok(joined.activeForSeconds>0&&joined.activeForSeconds<=12);
+ assert.equal(joined.seconds,120);
+ assert(!JSON.stringify(joined).includes(tab2));
+}
+await pg.query("update salah_together_private.rooms set source='quran'");
+assert.equal((await sharedBadge(true)).activeRadio,undefined);
+assert.ok((await sharedBadge(true)).activeForSeconds>0);
+for(const change of ["paused=true","stopped=true","progress=now()-interval '13 seconds'","measured=0","owner_id='"+uid+"'"]){
+ await pg.query('update salah_together_private.rooms set '+change);
+ assert.equal((await sharedBadge(false)).activeForSeconds,0,change);
+ await pg.query("update salah_together_private.rooms set source='radio',paused=false,stopped=false,progress=now(),measured=1000,owner_id=$1",[tab2]);
+}
+await pg.query("delete from salah_together_private.members");
+assert.equal((await sharedBadge(true)).activeForSeconds,0);
 await db.update(user,packet(2,true,tab2));await pg.query("update public.reciter_listener_visibility set mode='initial'");const anonymous=(await ctx.board('all','2026-10-27')).items[0];assert.equal(anonymous.activeForSeconds,45);assert.ok(!anonymous.nickname&&!anonymous.hasPhoto,'Anonymous playback never exposes a name or photo');assert.equal((await db.update(user,packet(3,true,tab2))).playing,true);
 await pg.query("update public.reciter_listener_visibility set mode='hidden'");assert.equal((await ctx.board('all','2026-10-27')).items.length,0);assert.equal((await db.update(user,packet(4,true,tab2))).playing,false,'Hidden participants never publish listening status');
 await pg.query("update public.reciter_listener_visibility set mode='profile'");await db.update(user,packet(5,true,tab2));await pg.query('update salah_competition_private.preferences set enabled=false');assert.equal((await ctx.board('all','2026-10-27')).items.length,0);await pg.query('update salah_competition_private.preferences set enabled=true');

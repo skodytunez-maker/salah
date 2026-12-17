@@ -38,6 +38,16 @@ export async function buildWebUpdate(source,out,version=APP_VERSION){
   else {if(/[.](apk|aab|dex|jar|class|so|jks|keystore|p12|pfx)$/i.test(name)||entry.name.startsWith('.env'))throw Error('Private/native file forbidden');files.push({name,bytes:await fs.readFile(path.join(dir,entry.name))});}
  }}
  await walk(source);
+ // In the native update only, share byte-identical PWA icons. Preserve
+ // the two different manifest purposes and any future distinct artwork.
+ const mask=files.find(f=>f.name==='icon-maskable.png');
+ const icon=files.find(f=>f.name==='icon-512.png');
+ if(mask&&icon&&mask.bytes.equals(icon.bytes)){
+  for(const entry of files.filter(f=>['manifest.json','owner-manifest.json'].includes(f.name))){
+   entry.bytes=Buffer.from(entry.bytes.toString().replaceAll('icon-maskable.png','icon-512.png'));
+  }
+  files.splice(files.indexOf(mask),1);
+ }
  for(const name of ['index.html','js/native-entry.js','js/app-release.js','js/app.js','js/vendor/capacitor-core.js'])if(!files.some(f=>f.name===name))throw Error('Incomplete web update: '+name);
  if(version>=445&&!files.some(f=>f.name==='js/native-startup-recovery.js'))throw Error('Missing native startup recovery');
  if(files.length>5000||files.reduce((n,f)=>n+f.bytes.length,0)>180*1024*1024)throw Error('Update exceeds native limits');

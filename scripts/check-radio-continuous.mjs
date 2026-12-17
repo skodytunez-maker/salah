@@ -17,6 +17,15 @@ const fetch0=globalThis.fetch;
 globalThis.fetch=async()=>Response.json(catalog);
 try{await loadIndex();}finally{globalThis.fetch=fetch0;}
 const zone='Asia/Yekaterinburg',day=86400000;
+// The first read after a catalogue upgrade must preserve the prior day.
+{
+ const start=Date.UTC(2026,11,16,19),cursor={at:start+day+72000,sequence:1,curated:true,mixed:true};
+ const ongoing=continuousDay(start,zone,cursor);
+ const added=new Set(['ar.salmanalmutairi','ar.khalilalsaghir','ar.abdulrahmanalsuwayid','ar.alwaleedalshamsan','ar.jaberalqaytan']);
+ assert(!ongoing.tracks.some(t=>added.has(t.reciter)));
+ assert.deepEqual(ongoing,edgeDay(start,zone,cursor));
+ assert(continuousDay(start,zone,ongoing.next).tracks.some(t=>added.has(t.reciter)));
+}
 for(const tz of [zone,'Europe/Berlin','Asia/Kathmandu']){
  const start=Date.UTC(2026,2,26,tz===zone?19:17);
  let c,last,voices=new Set(),evenings=new Set();
@@ -43,9 +52,9 @@ for(const tz of [zone,'Europe/Berlin','Asia/Kathmandu']){
   }
   assert.equal(seen.size,p.tracks.length);last=p.tracks.at(-1);c=p.next;
  }
- assert.equal(voices.size,76);assert(!voices.has('ar.kamilsamigullin')&&!voices.has('ar.abdullahkhayyat')&&!voices.has('ar.zainmuhammadahmad'));assert(voices.has('ar.abdullahalqarafi'));assert.ok(evenings.size>=5);
+ assert.equal(voices.size,81);assert(!voices.has('ar.kamilsamigullin')&&!voices.has('ar.abdullahkhayyat')&&!voices.has('ar.zainmuhammadahmad'));assert(voices.has('ar.abdullahalqarafi'));assert.ok(evenings.size>=5);
 }
-console.log('PASS 18 days, complete track boundaries, DST, 76 voices, matching Edge and client schedules');
+console.log('PASS 18 days, complete track boundaries, DST, 81 voices, matching Edge and client schedules');
 const db=new PGlite();
 await db.exec('create role anon;create role authenticated;create schema salah_radio_private;create schema salah_push_private;create table salah_push_private.devices(id uuid primary key);');
 for(const m of ['20261216054000_radio_program','20261216200000_radio_continuous','20261216220000_radio_shuffle'])await db.exec(await source('supabase/migrations/'+m+'.sql'));

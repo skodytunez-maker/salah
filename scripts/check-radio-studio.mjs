@@ -1,5 +1,6 @@
 import {PGlite} from '../tests/staff/node_modules/@electric-sql/pglite/dist/index.js';
 import assert from 'node:assert/strict';
+const chatStyles=await readFile(new URL('../dist/css/radio-preview.css',import.meta.url),'utf8');
 import {readFile} from 'node:fs/promises';
 import {execute,validate,access} from '../supabase/functions/radio-studio/studio.mjs';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
@@ -124,6 +125,11 @@ assert.ok(doc.querySelector('.rb-feed .rb-initial').getAttribute('aria-hidden')=
 assert.equal(doc.querySelector('.rb-feed .rb-initial').textContent,'ن');
 assert.equal(doc.querySelector('.rb-feed img,.rb-feed picture'),null);
 const quick=doc.querySelector('.rb-phrases'),draft=doc.querySelector('.rb-chat input');
+
+assert.ok(draft.matches('.rb-studio .rb-chat form>input'));
+assert.ok(chatStyles.includes('.rb-studio .rb-chat form:focus-within{border-color:var(--rs'));
+assert.ok(chatStyles.includes('.rb-studio .rb-chat form>input:focus{outline:none;box-shadow:none;border:0}'));
+
 assert.equal(quick.hidden,false);
 assert.equal(quick.querySelectorAll('button[type=button]').length,6);
 assert.equal(quick.querySelector('button').textContent,'Ассаляму алейкум!');

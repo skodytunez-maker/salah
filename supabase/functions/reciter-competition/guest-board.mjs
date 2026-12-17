@@ -22,7 +22,7 @@ export async function combinedPublicBoard(sql,period,day,holders={},withTotals=f
  upper(left(coalesce(nullif(btrim(u.raw_user_meta_data->>'nickname'),''),'Слушатель'),2))prefix,
  case when not ${thin} and v.mode='profile'then left(coalesce(nullif(btrim(u.raw_user_meta_data->>'nickname'),''),'Слушатель'),40)end nickname,
  case when not ${thin} and v.mode='profile'then exists(select 1 from storage.objects o where o.bucket_id='profile-avatars' and o.name=u.id::text||'/profile.jpg')else false end has_photo,
- coalesce(presence.remaining,0)active_for_seconds,coalesce(presence.is_radio,false)active_radio
+ coalesce(presence.remaining,joined.remaining,0)active_for_seconds,coalesce(presence.is_radio,joined.is_radio,false)active_radio
  from scores s
  join salah_competition_private.preferences p using(user_id)join public.reciter_listener_visibility v using(user_id)join auth.users u on u.id=s.user_id
  left join lateral (
@@ -30,6 +30,18 @@ export async function combinedPublicBoard(sql,period,day,holders={},withTotals=f
   from salah_competition_private.listener_presence lp join auth.sessions a on a.id=lp.session_id and a.user_id=lp.user_id where lp.user_id=s.user_id and lp.playing and lp.reported_at>statement_timestamp()-interval '45 seconds' and (a.not_after is null or a.not_after>statement_timestamp()) and (u.banned_until is null or u.banned_until<=statement_timestamp())
   order by lp.reported_at desc,lp.is_radio desc limit 1
  ) presence on true
+ -- A joined listener has no local audio. Use the same active window as the
+ -- room, only after measured progress. Never expose room or host identifiers.
+ left join lateral (
+  select ceil(extract(epoch from (least(r.progress+interval '12 seconds',r.created+interval '6 hours')-statement_timestamp())))::int remaining,
+   r.source='radio' is_radio
+  from salah_together_private.members m join salah_together_private.rooms r on r.id=m.room
+  where ${shared} and m.person=s.user_id and r.owner_id<>m.person and r.measured>0
+   and not r.paused and not r.stopped and r.progress>statement_timestamp()-interval '12 seconds'
+   and r.created>statement_timestamp()-interval '6 hours'
+   and (u.banned_until is null or u.banned_until<=statement_timestamp())
+   and exists(select from auth.sessions a where a.user_id=m.person and (a.not_after is null or a.not_after>statement_timestamp()))
+ ) joined on true
  left join salah_competition_private.favorite_state f on f.user_id=s.user_id and f.period=${period} and f.bucket=case ${period} when 'all'then '1970-01-01'::date when 'week'then date_trunc('week',${day}::timestamp)::date when 'month'then date_trunc('month',${day}::timestamp)::date else ${day}::date end
  where p.enabled and (s.reciter<>'@together' or u.banned_until is null or u.banned_until<=statement_timestamp()) and v.mode in('initial','profile') and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false)
  union all

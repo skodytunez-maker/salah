@@ -2,22 +2,32 @@ import assert from 'node:assert/strict';import fs from 'node:fs/promises';import
 const index=JSON.parse(await fs.readFile(new URL('../dist/data/quran-index.json',import.meta.url),'utf8'));const fetchOriginal=globalThis.fetch;globalThis.fetch=async()=>Response.json(index);await loadIndex();globalThis.fetch=fetchOriginal;
 const omitted=['ar.abdullahalmousa','ar.abdulwalialarkani','ar.fatihseferagic','ar.muhammadtahaaljunaid','ar.omarhisham','ar.sherifmostafa','ar.abdulazizalzahrani','ar.adelalkalbani','ar.mustafaraadalazzawi','ar.aymanrushdisuwaid','ar.omaralqazabri','ar.abdullahkhayyat','ar.zainmuhammadahmad'];
 assert.deepEqual(RADIO_VOICES,RECITERS.filter(r=>!r.variantOf&&!omitted.includes(r.id)).map(r=>r.id));
-assert.equal(RADIO_VOICES.length,76);
+assert.equal(RADIO_VOICES.length,81);
 for(const id of omitted)assert.equal(reciterInfo(id).id,id);
 assert.deepEqual(radioCandidateBatch(index,[...omitted,'ar.kamilsamigullin']),[]);
 assert(RADIO_VOICES.includes('ar.abdullahalqarafi'));
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {requestPicker} from '../dist/js/radio-features.js';
-import {planRadioDay} from '../dist/js/radio-candidates.js';
+import {planRadioDay,scheduledRadioUrl,measuredRadioLength} from '../dist/js/radio-candidates.js';
 const w=new Window(),doc=w.document,chat=doc.createElement('div');
 const picker=requestPicker(chat,doc.createElement('input'),index);
 picker.open=true;picker.ontoggle();
 const [surah,reciter]=picker.querySelectorAll('select');
-for(const number of [1,15,20,112]){
+const added=["ar.salmanalmutairi","ar.khalilalsaghir","ar.abdulrahmanalsuwayid","ar.alwaleedalshamsan","ar.jaberalqaytan"];
+for(const number of Array.from({length:114},(_,i)=>i+1)){
  surah.value=String(number);surah.onchange();
  const ids=Array.from(reciter.options,o=>o.value);
  assert(omitted.every(id=>!ids.includes(id)));
- assert(ids.includes('ar.abdullahalqarafi'));
+ if([1,15,20,112].includes(number))assert(ids.includes('ar.abdullahalqarafi'));
+ for(const id of added){
+  const available=reciterHasSurah(id,number);
+  assert.equal(ids.includes(id),available,id+' in picker '+number);
+  const ms=measuredRadioLength(id,number);
+  if(!available){assert.equal(ms,undefined);continue;}
+  assert.ok(ms>=10000);
+  const file=id==='ar.khalilalsaghir'&&[53,56].includes(number)?number:String(number).padStart(3,'0');
+  assert.equal(scheduledRadioUrl(id,number,ms/1000),reciterInfo(id).server+file+'.mp3');
+ }
 }
 await w.happyDOM.abort();
 const preferred=omitted.map(reciter=>({reciter,surah:112,duration:20,url:'https://fixture.invalid/112.mp3'}));

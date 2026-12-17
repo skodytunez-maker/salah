@@ -130,6 +130,10 @@ assert.equal(clockHost.querySelector('[data-radio-seconds]').textContent,'0:40:0
 api.bindCompetitionView(clockHost,radioAccess);clockHost.querySelector('#competition-all').click();
 assert.equal(rankList.querySelectorAll('.competition-radio-link[href="#radio?listen=1"]').length,2);
 rankDialog.open=false;rankList.innerHTML='';
+const invited={...radioBoard[0],radioSeconds:0,activeRadio:true,listeningUntil:Date.now()+12000};
+assert.match(api.competitionMarkup([invited],radioAccess),/competition-radio-link/);
+assert.match(api.competitionMarkup([invited],radioAccess),/data-on-radio/);
+assert.doesNotMatch(api.competitionMarkup([{...invited,listeningUntil:0}],radioAccess),/competition-radio-link/);
 assert.doesNotMatch(api.competitionMarkup([{...radioBoard[0],radioSeconds:0}],radioAccess),/competition-radio-link/);
 const chosen=new Map();let toggled=0;
 clockHost.innerHTML=api.competitionMarkup(totals,{},'total');api.bindCompetitionView(clockHost,{},'total',chosen,()=>toggled++);

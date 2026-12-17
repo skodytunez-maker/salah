@@ -152,7 +152,7 @@ await context.showRadioPreview(host,{probe:async(_url,signal)=>{probeCalls++;if(
 const operationTabs=[...host.querySelectorAll('[data-radio-tab]')];
 host.querySelector('[data-radio-tab="program"]').click();
 assert.equal(host.querySelectorAll('[data-programme] li').length,48);
-assert.match(host.querySelector('.radio-draw').textContent,/5[01] из 76/);
+assert.match(host.querySelector('.radio-draw').textContent,/54 из 81/);
 const firstPage=host.querySelector('[data-programme] ol').textContent;
 assert.match(firstPage,/\d\d:\d\d:\d\d/);
 host.querySelector('[data-page="1"]').click();
