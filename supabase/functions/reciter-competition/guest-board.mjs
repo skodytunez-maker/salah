@@ -1,31 +1,42 @@
 import{publicListenerRows}from './listener-labels.mjs';
-export async function combinedPublicBoard(sql,period,day,holders={},withTotals=false,{thin=false}={}){
- const [snapshot]=await sql`with source as(
+export async function combinedPublicBoard(sql,period,day,holders={},withTotals=false,{thin=false,shared=false}={}){
+ const [snapshot]=await sql`with scores as(
+ select user_id,reciter,seconds from public.competition_scores(${period},${day}::date)
+ union all
+ -- The ledger only credits connected listeners, never the device playing the audio.
+ -- Fold fractional guest time once per participant and period, outside the reciter scores.
+ select d.person,'@together',floor(sum(d.ms)/1000)::bigint
+ from salah_together_private.days d
+ where ${shared} and (${period}='all' or d.day between
+   case ${period} when 'week' then date_trunc('week',${day}::timestamp)::date
+    when 'month' then date_trunc('month',${day}::timestamp)::date else ${day}::date end and ${day}::date)
+ group by d.person having sum(d.ms)>=1000
+ ), source as(
  select s.user_id,v.public_id as id,v.mode,false as guest,s.reciter,s.seconds,f.reciter as preferred,
  upper(left(coalesce(nullif(btrim(u.raw_user_meta_data->>'nickname'),''),'Слушатель'),1))initial,
  upper(left(coalesce(nullif(btrim(u.raw_user_meta_data->>'nickname'),''),'Слушатель'),2))prefix,
  case when not ${thin} and v.mode='profile'then left(coalesce(nullif(btrim(u.raw_user_meta_data->>'nickname'),''),'Слушатель'),40)end nickname,
  case when not ${thin} and v.mode='profile'then exists(select 1 from storage.objects o where o.bucket_id='profile-avatars' and o.name=u.id::text||'/profile.jpg')else false end has_photo,
  coalesce((select least(45,greatest(0,ceil(extract(epoch from(max(lp.reported_at)+interval '45 seconds'-statement_timestamp())))))::int from salah_competition_private.listener_presence lp join auth.sessions a on a.id=lp.session_id and a.user_id=lp.user_id where lp.user_id=s.user_id and lp.playing and lp.reported_at>statement_timestamp()-interval '45 seconds' and (a.not_after is null or a.not_after>statement_timestamp()) and (u.banned_until is null or u.banned_until<=statement_timestamp())),0)active_for_seconds
- from public.competition_scores(${period},${day}::date)s
+ from scores s
  join salah_competition_private.preferences p using(user_id)join public.reciter_listener_visibility v using(user_id)join auth.users u on u.id=s.user_id
  left join salah_competition_private.favorite_state f on f.user_id=s.user_id and f.period=${period} and f.bucket=case ${period} when 'all'then '1970-01-01'::date when 'week'then date_trunc('week',${day}::timestamp)::date when 'month'then date_trunc('month',${day}::timestamp)::date else ${day}::date end
- where p.enabled and v.mode in('initial','profile') and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false)
+ where p.enabled and (s.reciter<>'@together' or u.banned_until is null or u.banned_until<=statement_timestamp()) and v.mode in('initial','profile') and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false)
  union all
  select null::uuid,g.public_id,'profile',true,s.reciter,s.seconds,null::text,'Г','Г',coalesce(alias.nickname,'Гость'),false,
  coalesce((select least(45,greatest(0,ceil(extract(epoch from(max(a.reported_at)+interval '45 seconds'-statement_timestamp())))))::int from salah_visits_private.guest_activity_presence a where a.device_hash=g.activity_hash and a.kind='listening' and a.active and a.reported_at>statement_timestamp()-interval '45 seconds'),0)
  from salah_competition_private.guest_scores(${period},${day}::date)s join salah_competition_private.guest_players g on g.public_id=s.guest_id left join salah_competition_private.guest_aliases alias on alias.guest_id=g.public_id where g.claimed_by is null
  ), heard as(
- select *,sum(seconds)over(partition by id)::bigint total_seconds,row_number()over(partition by id order by seconds desc,case when reciter=preferred then 0 else 1 end,reciter)favorite from source
+ select *,sum(seconds)over(partition by id)::bigint total_seconds,row_number()over(partition by id order by (reciter='@together'),seconds desc,case when reciter=preferred then 0 else 1 end,reciter)favorite from source
  ), ranked as (
  select *,rank()over(order by case when ${withTotals} then total_seconds else seconds end desc)place,
- row_number()over(order by case when ${withTotals} then total_seconds else seconds end desc,id)ordinal from heard where favorite=1
+ row_number()over(order by case when ${withTotals} then total_seconds else seconds end desc,id)ordinal from heard where favorite=1 and (${withTotals} or reciter<>'@together')
  ), podium as(
- select h.id,json_agg(json_build_object('reciter',h.reciter,'seconds',h.seconds)order by h.favorite)reciters from heard h join ranked r using(id)where r.ordinal<=3 group by h.id
+ select h.id,json_agg(json_build_object('reciter',h.reciter,'seconds',h.seconds)order by h.favorite)reciters from heard h join ranked r using(id)where r.ordinal<=3 and h.reciter<>'@together' group by h.id
  ), result as(
- select r.*,p.reciters,sum(r.total_seconds)over()listening_total from ranked r left join podium p using(id)order by r.place,r.id limit 1000
+ select r.*,p.reciters from ranked r left join podium p using(id)order by r.place,r.id limit 1000
  )
- select coalesce(jsonb_agg(to_jsonb(r)order by r.place,r.id),'[]'::jsonb)items,coalesce(max(r.listening_total),0)listening_total,
+ select coalesce(jsonb_agg(to_jsonb(r)order by r.place,r.id),'[]'::jsonb)items,coalesce((select sum(seconds) from source),0)listening_total,
  floor(extract(epoch from statement_timestamp())*1000000)::bigint revision from result r`;
  const rows=snapshot.items,revision=Number(snapshot.revision),listeningTotal=Number(snapshot.listening_total);
  if(!Number.isSafeInteger(revision)||revision<=0||!Number.isSafeInteger(listeningTotal)||listeningTotal<0||!Array.isArray(rows))throw Error('invalid_board');

@@ -11,7 +11,7 @@ import {publicListenerRows} from '../supabase/functions/reciter-competition/list
 import * as core from '../supabase/functions/reciter-competition/core.mjs';
 import {readListeningTotals} from '../supabase/functions/reciter-competition/listening-totals.mjs';
 const pg=new PGlite(),uid='11111111-1111-4111-8111-111111111111',sid='22222222-2222-4222-8222-222222222222',tab='33333333-3333-4333-8333-333333333333',tab2='44444444-4444-4444-8444-444444444444',publicId='55555555-5555-4555-8555-555555555555';
-await pg.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema storage;create schema salah_competition_private;
+await pg.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema salah_together_private;create table salah_together_private.days(person uuid,day date,ms bigint,primary key(person,day));create schema storage;create schema salah_competition_private;
 create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean,banned_until timestamptz,raw_user_meta_data jsonb);
 create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
 create table salah_competition_private.preferences(user_id uuid primary key,enabled boolean);

@@ -29,7 +29,7 @@ const db=new PGlite();
 try{
  await db.exec(`
   create role anon; create role authenticated; create role service_role;
-  create schema auth; create schema storage; create schema salah_visits_private;
+  create schema auth;create schema salah_together_private;create table salah_together_private.days(person uuid,day date,ms bigint,primary key(person,day)); create schema storage; create schema salah_visits_private;
   create table auth.users(id uuid primary key,created_at timestamptz default now(),raw_user_meta_data jsonb,email_confirmed_at timestamptz,is_anonymous boolean,banned_until timestamptz);
   create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
   create table storage.objects(bucket_id text,name text);

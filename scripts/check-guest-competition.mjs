@@ -12,7 +12,7 @@ import{competitionMarkup}from '../dist/js/competition-view.js';
 import{ownerUserCard}from '../dist/js/owner-user-card.js';
 const device=randomUUID(),activity=randomUUID(),secret='a'.repeat(64),user={id:randomUUID(),session:randomUUID()},other={id:randomUUID(),session:randomUUID()},day=listeningDayKey(Date.now()),reciter='ar.alafasy';
 const pg=new PGlite();await pg.exec(`create role anon;create role authenticated;create role service_role bypassrls;
-create schema auth;create schema storage;create schema salah_competition_private;create schema salah_visits_private;
+create schema auth;create schema salah_together_private;create table salah_together_private.days(person uuid,day date,ms bigint,primary key(person,day));create schema storage;create schema salah_competition_private;create schema salah_visits_private;
 create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean,banned_until timestamptz,raw_user_meta_data jsonb);
 create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
 create table storage.objects(bucket_id text,name text);

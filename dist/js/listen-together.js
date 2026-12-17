@@ -7,8 +7,13 @@ import {QURAN_SHARE_BASE,togetherCode,parseListeningQr} from './quran-listen-sha
 const label=source=>source==='radio'?'Радио SALAH':'Коран';
 const errors={expired:'Приглашение истекло. Попросите новый QR-код.',wait:'Приглашение уже отправлено.',unknown:'Обновите список близких.',inactive:'Встреча уже завершена.',full:'Вместе могут слушать до 10 человек.'};
 const people='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2c3 1 4 3 4 6"/></svg>';
+const groupIcon='<svg viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="10" cy="7" r="4.25"/><circle cx="20" cy="8" r="3.55" opacity=".8"/><path d="M1.5 19.3c0-4.1 3.9-6.7 8.5-6.7s8.5 2.6 8.5 6.7c0 1.4-.8 2-2.2 2H3.7c-1.4 0-2.2-.6-2.2-2Z"/><path opacity=".8" d="M17.3 13.5c1-.4 1.9-.5 2.8-.5 3.7 0 6.5 2.5 6.5 5.7 0 1.2-.6 1.8-1.9 1.8h-4.4c.4-2.6-.7-5-3-7Z"/></svg>';
 const action=(op,title,style='',id='')=>'<button type="button" class="'+style+'" data-lt="'+op+'" data-id="'+esc(id)+'">'+title+'</button>';
 const saveBox='<label class="lt-save"><input type="checkbox" data-save> Добавить друг друга в «Близкие»</label>';
+const groupLimit=10;
+function participants(count){
+ return '<div class="lt-participants"><span>Участники</span><strong>'+groupIcon+count+'</strong></div>';
+}
 const localKey=user=>'salah:together-leave:'+user;
 function pending(user){try{return localStorage.getItem(localKey(user));}catch{return null;}}
 function setPending(user,id){try{if(id)localStorage.setItem(localKey(user),id);else localStorage.removeItem(localKey(user));}catch{}}
@@ -172,28 +177,33 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   if(depart)return '<p>Завершаем совместное прослушивание…</p>'+action('retry','Повторить');
   if((code&&!offer)||(!ready&&!offer))return error?action('retry','Повторить'):'<p>Проверяем подключение…</p>';
   if(room){
-   const header='<div class="lt-banner"><span>'+label(room.source)+'</span><strong>'+(room.active?'Слушаем':'Пауза')+' · '+room.count+'</strong></div>';
-   if(!room.control)return header+'<p>'+(room.host?'Вы управляете звуком с другого устройства.':'Звук на устройстве <bdi>'+esc(room.nick)+'</bdi>. Ваше время сохраняется в «Мой топ».')+'</p>'+
+   const header='<div class="lt-banner"><span>'+label(room.source)+'</span><strong>'+(room.active?'Слушаем':'Пауза')+'</strong></div>'+participants(room.count);
+   if(!room.control)return header+'<p>'+(room.host?'Вы управляете звуком с другого устройства.':'Звук на устройстве <bdi>'+esc(room.nick)+'</bdi>. Время сохраняется в «Мой топ» и учитывается в общем зачёте, если вы участвуете в «Топ SALAH».')+'</p>'+
     action('leave',room.host?'Завершить для всех':'Выйти из группы','lt-danger');
-   return header+(room.link?'<div class="lt-qr" role="img" aria-label="QR-код для подключения"></div><p>Покажите код близким. Он действует 10 минут с начала встречи.</p>'+action('share','Поделиться ссылкой','lt-main'):
+   if(room.count>=groupLimit)return header+'<p>Все места заняты. Когда кто-то выйдет, вы сможете снова пригласить слушателя.</p>'+action('leave','Завершить для всех','lt-danger');
+   return header+(room.link?'<div class="lt-qr" role="img" aria-label="QR-код для подключения"></div><p>Покажите один QR-код всем участникам. Он действует 10 минут с начала встречи.</p>'+action('share','Поделиться ссылкой','lt-main'):
     '<p>Срок QR-кода истёк. Можно пригласить близких из списка.</p>')+
     list()+action('leave','Завершить для всех','lt-danger');
   }
-  if(offer)return '<div class="lt-banner"><span>'+label(offer.source)+'</span><strong>Приглашение</strong></div><p><bdi>'+esc(offer.nick)+'</bdi> приглашает вас слушать вместе.</p><p>Звук останется на одном телефоне. Ваше время начнёт считаться после подключения.</p>'+
+  if(offer)return '<div class="lt-banner"><span>'+label(offer.source)+'</span><strong>Приглашение</strong></div><p><bdi>'+esc(offer.nick)+'</bdi> приглашает вас слушать вместе.</p><p>Звук останется на одном телефоне. Время начнёт считаться после подключения. Если вы участвуете в «Топ SALAH», оно войдёт в общий зачёт.</p>'+
     (offer.save?saveBox:'')+action('join','Присоединиться','lt-main',offer.id)+action('decline','Отклонить','lt-dim',offer.id);
-  return '<div class="lt-banner"><span>'+label(source)+'</span><strong>Один плеер</strong></div><p>Звук останется на вашем телефоне. Время сохранится у каждого в «Мой топ».</p><p>Группа закроется через 10 минут паузы или через 6 часов с начала встречи.</p>'+
-   saveBox+action('start','Пригласить слушателя','lt-main')+action('scan','Сканировать QR-код')+list();
+  return '<div class="lt-banner"><span>'+label(source)+'</span></div><p>Пригласите слушателей по QR-коду или ссылке. Звук останется на вашем телефоне, а время сохранится у каждого.</p><p>Группа закроется через 10 минут паузы или через 6 часов с начала встречи.</p>'+
+   saveBox+action('start','Пригласить слушателей','lt-main')+action('scan','Сканировать QR-код')+list();
  }
  function paint(){
-  if((room||offer)&&!chip){
-   chip=document.createElement('button');chip.type='button';chip.className='lt-chip';
-   chip.onclick=()=>open();document.body.append(chip);
-  }
-  if(chip){
-   chip.hidden=!!dialog?.open||!user||(!room&&!offer);
-   const title=depart?'Выход…':room?(error?'Нет связи':(room.active?'Вместе':'Пауза')+' · '+room.count):'Приглашение';
-   if(chip.textContent!==title)chip.innerHTML=people+'<span>'+title+'</span>';
-  }
+  const home=(room||offer)&&user&&document.querySelector('.app-home-top');
+  if(home){
+   if(!chip){
+    chip=document.createElement('button');chip.type='button';chip.className='lt-chip';
+    chip.innerHTML=groupIcon+'<span aria-hidden="true"></span>';
+    chip.onclick=()=>open();
+   }
+   if(chip.parentNode!==home)home.append(chip);
+   chip.hidden=!!dialog?.open;
+   const title=depart?'Выход…':room?(error?'Нет связи':(room.active?'Слушаем вместе':'Пауза')+' · '+room.count):'Приглашение слушать вместе';
+   chip.setAttribute('aria-label',title);chip.title=title;
+   chip.querySelector('span').textContent=depart?'…':room?String(room.count):'+';
+  }else if(chip){chip.remove();chip=null;}
   if(!dialog?.open)return;
   const section=dialog.querySelector('section'),html=contents();
   if(html!==lastView){
@@ -259,6 +269,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
  document.addEventListener('click',e=>{
   const btn=e.target.closest?.('[data-together]');if(btn)open(btn.dataset.together);
  });
+ window.addEventListener('salah:together-home',paint);
  window.addEventListener('hashchange',fromLink);
  window.addEventListener('salah:counter-status',()=>{checkUser();tick();});
  window.addEventListener('storage',e=>{if(user&&e.key===localKey(user)&&e.newValue===room?.id)leave();});

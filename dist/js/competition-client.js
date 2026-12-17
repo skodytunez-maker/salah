@@ -49,7 +49,7 @@ export async function saveCompetitionSettings(values){await request({action:'set
 export function sharedPersonalTotals(local,period){const cloud=competitionOwn()?.totals?.[period];if(!cloud)return local;const merged={...local};for(const[id,n]of Object.entries(cloud))if(allowed.has(id)&&Number.isSafeInteger(n)&&n>=0)merged[id]=Math.max(merged[id]||0,n);return merged;}
 function favoriteOrder(rows){
  if(!rows.some(row=>row.totalSeconds!==undefined))return rows;
- const sorted=rows.slice().sort((a,b)=>b.seconds-a.seconds||a.id.localeCompare(b.id));let rank=1;
+ const sorted=rows.filter(row=>row.reciter!=='@together').sort((a,b)=>b.seconds-a.seconds||a.id.localeCompare(b.id));let rank=1;
  return sorted.map((row,index)=>{if(index&&row.seconds!==sorted[index-1].seconds)rank=index+1;return {...row,rank};});
 }
 const boardStore=mode=>mode==='favorite'?favoriteBoards:boards;
@@ -65,9 +65,14 @@ function saveAggregate(day,period,seconds,revision){
  aggregateTotals.set(key,{seconds,revision});return !before||before.seconds!==seconds;
 }
 function pruneBoards(day){for(const cache of[boards,favoriteBoards,aggregateTotals,rowRevisions,thinRosters])for(const key of cache.keys())if(!key.startsWith(day+':'))cache.delete(key);}
+// A shared-only total carries no reciter. Never accept this marker as a real recording.
+function validBoardSource(row){
+ if(row.reciter!=='@together')return allowed.has(row.reciter);
+ return row.guest!==true&&row.totalSeconds===row.seconds&&(!row.reciters||Array.isArray(row.reciters)&&!row.reciters.length);
+}
 function parseFullRows(items,startedAt){
  const seen=new Set();return items.flatMap(row=>{
-  const person=safeListener(row);if(!person||seen.has(person.id)||!allowed.has(row.reciter)||!Number.isSafeInteger(row.seconds)||row.seconds<=0||!Number.isSafeInteger(row.rank)||row.rank<=0)return[];seen.add(person.id);
+  const person=safeListener(row);if(!person||seen.has(person.id)||!validBoardSource(row)||!Number.isSafeInteger(row.seconds)||row.seconds<=0||!Number.isSafeInteger(row.rank)||row.rank<=0)return[];seen.add(person.id);
   const total=Number.isSafeInteger(row.totalSeconds)&&row.totalSeconds>=row.seconds?row.totalSeconds:null,ids=new Set();
   const reciters=total!==null&&Array.isArray(row.reciters)?row.reciters.filter(item=>{if(!allowed.has(item?.reciter)||ids.has(item.reciter)||!Number.isSafeInteger(item.seconds)||item.seconds<=0||item.seconds>total)return false;ids.add(item.reciter);return true;}).map(({reciter,seconds})=>({reciter,seconds})):[];
   return[{...person,...(total!==null?{totalSeconds:total,reciters}:{}),listeningUntil:Number.isInteger(row.activeForSeconds)&&row.activeForSeconds>0&&row.activeForSeconds<=45?startedAt+row.activeForSeconds*1000:0,reciter:row.reciter,seconds:row.seconds,rank:row.rank,awards:Array.isArray(row.awards)?row.awards.filter(k=>k==='week'||k==='month').slice(0,2):[]}];
@@ -108,7 +113,7 @@ export async function loadCompetition(period='all',{force=false,mode='total'}={}
  else{
   const controller=new AbortController(),startedAt=Date.now(),epoch=readEpoch,scope=currentReadScope(),timeout=setTimeout(()=>controller.abort(),11000),entry={controller,task:null};
   entry.task=(async()=>{
-   let response;for(let attempt=0;attempt<2;attempt++){try{response=await fetch(endpoint+'?boards=1'+(legacy?'':'&details=reciters')+'&day='+day,{headers:{apikey:OWNER_PUBLIC_KEY},credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});if(![502,503,504].includes(response.status)||attempt)break;}catch(error){if(controller.signal.aborted||attempt||error.name==='AbortError')throw error;}await new Promise(resolve=>setTimeout(resolve,400));if(controller.signal.aborted)throw Error('cancelled');}
+   let response;for(let attempt=0;attempt<2;attempt++){try{response=await fetch(endpoint+'?boards=1'+(legacy?'':'&details=reciters')+'&day='+day+'&shared=1',{headers:{apikey:OWNER_PUBLIC_KEY},credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});if(![502,503,504].includes(response.status)||attempt)break;}catch(error){if(controller.signal.aborted||attempt||error.name==='AbortError')throw error;}await new Promise(resolve=>setTimeout(resolve,400));if(controller.signal.aborted)throw Error('cancelled');}
    if(!response.ok)throw Error('unavailable');const data=await response.json();if(data.day!==day||!data.boards)throw Error('invalid');
    const parsed=[];for(const p of['all','day','week','month']){const board=data.boards[p];if(!Array.isArray(board?.items))throw Error('invalid');parsed.push([p,parseFullRows(board.items,startedAt),board.limited===true,readRevision(board.revision)]);}
    if(controller.signal.aborted||epoch!==readEpoch||!personalDataAllowed()||scope!==currentReadScope()||day!==listeningDayKey(Date.now()))throw Error('cancelled');pruneBoards(day);
@@ -134,7 +139,7 @@ export async function loadCompetition(period='all',{force=false,mode='total'}={}
 function parseThinRows(items){
  if(!Array.isArray(items)||items.length>1000)throw Error('invalid_live_items');const seen=new Set();
  return items.map(row=>{
-  if(!row||!/^[-a-f0-9]{36}$/i.test(row.id||'')||seen.has(row.id)||!['initial','profile'].includes(row.mode)||typeof row.guest!=='boolean'||!allowed.has(row.reciter)||!Number.isSafeInteger(row.seconds)||row.seconds<=0||!Number.isSafeInteger(row.totalSeconds)||row.totalSeconds<row.seconds||!Number.isSafeInteger(row.rank)||row.rank<1)throw Error('invalid_live_row');seen.add(row.id);
+  if(!row||!/^[-a-f0-9]{36}$/i.test(row.id||'')||seen.has(row.id)||!['initial','profile'].includes(row.mode)||typeof row.guest!=='boolean'||!validBoardSource(row)||!Number.isSafeInteger(row.seconds)||row.seconds<=0||!Number.isSafeInteger(row.totalSeconds)||row.totalSeconds<row.seconds||!Number.isSafeInteger(row.rank)||row.rank<1)throw Error('invalid_live_row');seen.add(row.id);
   const ids=new Set(),reciters=row.reciters===undefined?[]:row.reciters;
   if(!Array.isArray(reciters)||reciters.length>allowed.size)throw Error('invalid_live_reciters');
   const parsed=reciters.map(item=>{if(!allowed.has(item?.reciter)||ids.has(item.reciter)||!Number.isSafeInteger(item.seconds)||item.seconds<=0||item.seconds>row.totalSeconds)throw Error('invalid_live_reciters');ids.add(item.reciter);return{reciter:item.reciter,seconds:item.seconds};});
@@ -170,7 +175,7 @@ async function fetchCompetitionUpdate(period='all',{mode='total',signal,getScope
  const day=listeningDayKey(Date.now()),scope=getScope(),epoch=readEpoch,startedAt=Date.now(),controller=new AbortController(),abort=()=>controller.abort(),timeout=setTimeout(abort,10000);
  if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});liveControllers.add(controller);
  try{
-  const response=await fetch(endpoint+'?live=1&day='+day+'&period='+period+'&mode='+mode,{headers:{apikey:OWNER_PUBLIC_KEY},credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});if(!response.ok)throw Error('unavailable');const data=await response.json();
+  const response=await fetch(endpoint+'?live=1&day='+day+'&period='+period+'&mode='+mode+'&shared=1',{headers:{apikey:OWNER_PUBLIC_KEY},credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});if(!response.ok)throw Error('unavailable');const data=await response.json();
   if(controller.signal.aborted||epoch!==readEpoch||!personalDataAllowed()||scope!==getScope()||day!==listeningDayKey(Date.now()))throw Error('cancelled');
   if(data.day!==day||data.period!==period||data.mode!==mode||readRevision(data.revision)===null||!Number.isSafeInteger(data.listeningTotal)||data.listeningTotal<0)throw Error('invalid_live_scope');
   pruneBoards(day);return{...applyThinBoard(data,startedAt),day,period,mode,revision:data.revision};

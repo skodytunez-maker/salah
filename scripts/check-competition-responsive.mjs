@@ -42,7 +42,7 @@ const db=new PGlite();
 const uid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 await db.exec(`
  create role anon;create role authenticated;create role service_role bypassrls;
- create schema auth;create schema storage;create schema salah_competition_private;
+ create schema auth;create schema salah_together_private;create table salah_together_private.days(person uuid,day date,ms bigint,primary key(person,day));create schema storage;create schema salah_competition_private;
  create table auth.users(id uuid primary key,raw_user_meta_data jsonb,banned_until timestamptz,email_confirmed_at timestamptz,is_anonymous boolean);
  create table auth.sessions(id uuid,user_id uuid,not_after timestamptz);
  create table storage.objects(bucket_id text,name text);
@@ -153,6 +153,34 @@ await db.exec("update reciter_listener_visibility set mode='initial' where user_
 const photo=await(await serve(new Request('https://fixture.invalid?boards=1&details=reciters&day='+testDay))).json();
 assert.equal(photo.boards.day.items[0].totalSeconds,19);
 assert.equal(photo.listeningTotals.day,19,'The screenshot case must display 19 both above and inside the single participant card');
+// A shared guest can have direct scores, or no direct recording at all.
+await db.exec(`insert into salah_together_private.days values
+ ('${uid(1)}','${testDay}',31900),('${uid(2)}','${testDay}',60700),('${uid(5)}','${testDay}',600000),('${uid(6)}','${testDay}',600000);
+ update reciter_listener_visibility set mode='initial' where user_id in ('${uid(2)}','${uid(6)}');
+ delete from fixture_reciter_seconds where user_id='${uid(2)}';`);
+const groupBoard=async()=>await(await serve(new Request('https://fixture.invalid?boards=1&details=reciters&shared=1&day='+testDay))).json();
+const joint=await groupBoard();
+for(const period of ['day','week','month','all']){
+ const group=joint.boards[period].items;
+ assert.equal(group.length,2);
+ assert.equal(group[0].reciter,'@together');assert.equal(group[0].totalSeconds,60);assert.equal(group[0].rank,1);
+ assert.equal(group[1].totalSeconds,50);assert.equal(group[1].seconds,19);
+ assert.equal(group[1].reciters.some(r=>r.reciter==='@together'),false);
+ assert.equal(joint.listeningTotals[period],110);
+}
+assert.equal(JSON.stringify(joint).includes(uid(2)),false);
+assert.equal((await groupBoard()).listeningTotals.day,110);
+const groupLive=await(await serve(new Request('https://fixture.invalid?live=1&shared=1&mode=total&period=day&day='+testDay))).json();
+assert.equal(groupLive.listeningTotal,110);assert.equal(groupLive.items[1].totalSeconds,50);
+const favoriteLive=await(await serve(new Request('https://fixture.invalid?live=1&shared=1&mode=favorite&period=day&day='+testDay))).json();
+assert.equal(favoriteLive.listeningTotal,110);assert.equal(favoriteLive.items.length,1);assert.equal(favoriteLive.items[0].seconds,19);
+await db.exec(`update salah_together_private.days set ms=47000 where person='${uid(1)}'`);
+const increased=await groupBoard();
+assert.equal(increased.boards.day.items[0].totalSeconds,66);assert.equal(increased.listeningTotals.day,126);
+assert.equal(increased.boards.day.items[0].reciter,'ar.alafasy');
+const oldApp=await(await serve(new Request('https://fixture.invalid?boards=1&details=reciters&day='+testDay))).json();
+assert.equal(oldApp.listeningTotals.day,19);
+console.log('PASS: shared time credited once across four periods, hidden/disabled excluded, live totals include guest-only days and favorite reciter unchanged.');
 await db.close();
 assert.equal(reciterHasSurah('ar.siratulloraupov',1),true);assert.equal(reciterHasSurah('ar.siratulloraupov',2),false);assert.equal(adjacentReciterSurah('ar.siratulloraupov',1,1),16);assert.equal(reciterHasSurah('ar.siratulloraupov',114),true);
 console.log('PASS: one four-period transport, cache/abort/privacy, delayed-result coalescing, instant warm switches, stale-period rejection, live seconds without duplicate credit or invented ranks, legacy Edge compatibility and verified Raupov availability.');

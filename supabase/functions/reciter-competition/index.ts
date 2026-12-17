@@ -31,7 +31,7 @@ async function ensure(user:any,initialEnabled=true){const hash=await hashFor(use
  await tx`insert into salah_competition_private.legacy_days(user_id,day,reciter,seconds)select ${user.id}::uuid,m.day,m.reciter,case when exists(select 1 from salah_competition_private.totals t where t.user_id=${user.id}::uuid and t.reciter=m.reciter)then 0 else m.minutes::bigint*60+m.extra_seconds end from public.reciter_popularity_minutes m where listener_hash=${hash} on conflict(user_id,day,reciter)do nothing`;
  await tx`select public.competition_refresh()`;
 });}
-async function publicBoard(period:string,day:string,holders:any={},withTotals=false){return combinedPublicBoard(sql,period,day,holders,withTotals);}
+async function publicBoard(period:string,day:string,holders:any={},withTotals=false,shared=false){return combinedPublicBoard(sql,period,day,holders,withTotals,{shared});}
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
  try{
@@ -46,13 +46,14 @@ Deno.serve(async req=>{
  }
  if(req.method==='GET'&&params.get('winners')==='1')return reply(await awardWinners(sql));
  if(req.method==='GET'&&params.get('own')!=='true'){
+  const shared=params.get('shared')==='1';
   const period=params.get('period')||'all';if(!COMPETITION_PERIODS.includes(period))return reply({error:'invalid_period'},400);const day=competitionDay(params.get('day')||new Date().toISOString().slice(0,10));
-  if(params.get('live')==='1'){const mode=params.get('mode')||'total';if(!['total','favorite'].includes(mode))return reply({error:'invalid_mode'},400);try{return reply(await liveBoard(sql,period,day,mode));}catch(error){if(error?.message==='live_resource_limit')return reply({error:'live_resource_limit'},503);throw error;}}
+  if(params.get('live')==='1'){const mode=params.get('mode')||'total';if(!['total','favorite'].includes(mode))return reply({error:'invalid_mode'},400);try{return reply(await liveBoard(sql,period,day,mode,shared));}catch(error){if(error?.message==='live_resource_limit')return reply({error:'live_resource_limit'},503);throw error;}}
   const holders=await currentTitleHolders(sql);
   if(params.get('boards')==='1'){
    const boards:any={},listeningTotals:any={},withTotals=params.get('details')==='reciters';
    for(const p of COMPETITION_PERIODS){
-    let board;try{board=await publicBoard(p,day,holders,withTotals);}catch(error){if(!withTotals)throw error;board=await publicBoard(p,day,holders);}
+    let board;try{board=await publicBoard(p,day,holders,withTotals,shared);}catch(error){if(!withTotals)throw error;board=await publicBoard(p,day,holders);}
     const {listeningTotal,...publicResult}=board;boards[p]=publicResult;
     if(Number.isSafeInteger(listeningTotal)&&listeningTotal>=0)listeningTotals[p]=listeningTotal;
    }

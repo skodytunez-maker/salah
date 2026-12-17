@@ -6,7 +6,7 @@ import {togetherCode,parseListeningQr,QURAN_SHARE_BASE} from '../dist/js/quran-l
 const valid=randomUUID(),hash='#quran?invite='+valid;
 assert.equal(togetherCode(parseListeningQr(QURAN_SHARE_BASE+hash).hash),valid);
 for(const value of [QURAN_SHARE_BASE+hash+'&qr=secret',QURAN_SHARE_BASE+hash+'x','https://fake.invalid/salah/'+hash,QURAN_SHARE_BASE+'?extra=1'+hash])assert.equal(parseListeningQr(value),null);
-const db=new PGlite(),users=Array.from({length:5},()=>randomUUID()),device=randomUUID();
+const db=new PGlite(),users=Array.from({length:12},()=>randomUUID()),device=randomUUID();
 const run=async(i,op,params={})=>{
  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[users[i]]);
  const {rows}=await db.query('select public.salah_listen_together($1::jsonb) as result',[JSON.stringify({op,device,nick:'User '+i,zone:'Asia/Yekaterinburg',...params})]);
@@ -92,5 +92,24 @@ await run(1,'join',{room});
 await age(130);
 assert.equal((await run(1,'status')).room,undefined);
 assert.equal((await run(0,'pulse',{room,ms:180000})).room,undefined);
+// Nine guests may reuse one code. Rejoining is idempotent and an exit frees a seat.
+for(const source of ['quran','radio']){
+ const host=0,members=[1,2,3,5,6,7,8,9,10],spare=11;
+ const {room:{id:group}}=await run(host,'start',{source});
+ const before=[];for(const n of members)before.push((await run(n,'status')).total);
+ for(const [index,n] of members.entries()){
+  assert.equal((await run(n,'preview',{room:group})).preview.id,group);
+  assert.equal((await run(n,'join',{room:group})).room.count,index+2);
+ }
+ assert.equal((await run(10,'join',{room:group})).room.count,10);
+ assert.equal((await run(spare,'join',{room:group})).error,'full');
+ await age(5);await run(host,'pulse',{room:group,ms:4000});
+ for(const [index,n] of members.entries())assert.equal((await run(n,'status')).total,before[index]+4000);
+ assert.equal((await run(spare,'status')).total,0);
+ await run(9,'leave',{room:group});
+ assert.equal((await run(spare,'join',{room:group})).room.count,10);
+ await run(host,'leave',{room:group,ms:4000});
+ assert.equal((await run(spare,'status')).room,undefined);
+}
 console.log('OK: private shared accounting, both sources, roles, consent, retry, pause, leave, contacts, expiry');
 }catch(e){console.error(e.message,e.where,e.stack?.slice(-500));process.exitCode=1;}finally{await db.close()}
