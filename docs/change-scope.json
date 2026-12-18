@@ -114,6 +114,10 @@
       "reason": "Storage messages and compiled translations"
     },
     {
+      "path": "scripts/check-interface-shell.mjs",
+      "reason": "Load real clock helpers in the interface shell regression test"
+    },
+    {
       "path": "dist/js/app-release.js",
       "reason": "Release 633 version and maintenance record"
     },

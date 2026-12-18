@@ -44,7 +44,11 @@ ctx.uiLeaf=(await import('../dist/js/ui.js')).uiLeaf;
 vm.runInContext(source.slice(source.indexOf('const settingsIconPaths='),source.indexOf("let historyPeriod='month'")),ctx);
 vm.runInContext(source.split(/\r?\n/).find(line=>line.startsWith('const routes=')),ctx);
 vm.runInContext(source.slice(source.indexOf('function updateFridayShortcut('),source.indexOf('function home(){')),ctx);
-for(const name of ['nav','settingsPage','tick','updateSettingsTranslations'])vm.runInContext(source.split(/\r?\n/).find(line=>line.startsWith('function '+name+'(')),ctx);
+// Load the real clock helpers and tick together, including multiline declarations.
+const clockStart=source.indexOf('function setClockText('),clockEnd=source.indexOf('const onboardingHighlights=',clockStart);
+assert.ok(clockStart>=0&&clockEnd>clockStart,'clock definitions are present');
+vm.runInContext(source.slice(clockStart,clockEnd),ctx);
+for(const name of ['nav','settingsPage','updateSettingsTranslations'])vm.runInContext(source.split(/\r?\n/).find(line=>line.startsWith('function '+name+'(')),ctx);
 const stopSettingsCopy=subscribeLanguage(ctx.updateSettingsTranslations);
 vm.runInContext(source.slice(source.indexOf('function more(){'),source.indexOf("window.addEventListener('salah:counter-status'")),ctx);
 
