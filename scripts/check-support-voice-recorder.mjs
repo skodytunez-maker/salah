@@ -113,3 +113,20 @@ console.log('PASS Support microphone: permission, timer, maximum duration, local
  set('idle');mic.onpointerdown(down);tick+=500;set('recording');tick+=40;mic.onpointerup(down);
  assert.equal(sent,1);assert.equal(cancelled,5);
 }
+
+// No pointer capture: use the same explicit click as a keyboard or a
+// device without capture. Never arm automatic send on a failed hold.
+{
+ let status='idle',cancelled=0,sent=0,starts=0;
+ const mic={dataset:{},setPointerCapture(){throw new DOMException('Unavailable','NotFoundError');}};
+ const start=()=>{starts++;status='requesting';return true;};
+ bindVoiceHold(mic,{state:()=>status,start,stop(){sent++;},cancel(){cancelled++;status='idle';}});
+ const down={button:0,pointerId:8,clientX:10,clientY:20,preventDefault(){assert.fail('native click must be preserved');}};
+ mic.onpointerdown(down);mic.onpointerup(down);
+ assert.equal(starts,0);
+ let suppressed=false;
+ mic.onclick({detail:1,preventDefault(){},stopPropagation(){suppressed=true;}});
+ if(!suppressed)start(); // delegated click on the reply form
+ assert.equal(starts,1);assert.equal(cancelled,0);assert.equal(sent,0);
+ assert.equal(mic.dataset.voiceGesture,undefined);
+}

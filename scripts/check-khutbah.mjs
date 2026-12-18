@@ -69,5 +69,13 @@ try{
  assert(find('.kh-message').textContent.includes('сохранённая'));assert.equal(find('iframe'),null);
  click('.kh-start');assert(find('iframe').src.includes('iOpnAG1cpSY'));
  live.stop();assert.equal(find('iframe'),null);
+ offline=false;live.open({khutbah:'makkah'});
+ pending.resolve([{lang:'ru',video:'freshlink01',date:'1448-01-03'}]);await settle();
+ assert.equal(find('select').value,'ru');
+ offline=true;click('.kh-links button');await settle();
+ assert.match(find('.kh-message').textContent,/сохранённая/);
+ click('.kh-start');assert.ok(find('iframe').src.includes('freshlink01'),'failed refresh must keep last fetched translation');
+ live.stop();
  console.log('PASS: portal validation, cache, dates, selection, stale response, language fallback, mini player, archive and teardown');
 }finally{live.stop();await win.happyDOM.close()}
+

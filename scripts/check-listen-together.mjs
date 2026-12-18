@@ -3,6 +3,22 @@ import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {PGlite} from '../tests/staff/node_modules/@electric-sql/pglite/dist/index.js';
 import {togetherCode,parseListeningQr,QURAN_SHARE_BASE} from '../dist/js/quran-listen-share-core.js';
+import {meetingSummary} from '../dist/js/listen-together.js';
+{
+ const host={id:'one',control:true,host:true,count:1};
+ let summary=meetingSummary(null,host,0,20);
+ assert.equal(summary.ms,0);
+ summary=meetingSummary(summary,{...host,count:3},null,9);
+ assert.equal(summary.ms,9000);assert.equal(summary.peak,3);
+ summary=meetingSummary(summary,host,null,30);
+ assert.equal(summary.ms,9000);assert.equal(summary.peak,3);
+ const guest={id:'two',host:false,control:false,count:2};
+ summary=meetingSummary(summary,guest,60000);
+ assert.equal(summary.ms,0);assert.equal(summary.peak,2);
+ for(const total of [65000,65000,63000,null])summary=meetingSummary(summary,guest,total);
+ assert.equal(summary.ms,5000);
+ assert.equal(meetingSummary(summary,null,null),null);
+}
 const valid=randomUUID(),hash='#quran?invite='+valid;
 assert.equal(togetherCode(parseListeningQr(QURAN_SHARE_BASE+hash).hash),valid);
 for(const value of [QURAN_SHARE_BASE+hash+'&qr=secret',QURAN_SHARE_BASE+hash+'x','https://fake.invalid/salah/'+hash,QURAN_SHARE_BASE+'?extra=1'+hash])assert.equal(parseListeningQr(value),null);
@@ -46,7 +62,7 @@ for(const source of ['quran','radio']){
  const {room:{id:room}}=await run(0,'start',{source});
  for(const i of [1,2])assert.equal((await run(i,'join',{room})).room.count,i+1);
  let elapsed=0;
- for(const seconds of [5,4,6,45]){
+ for(const seconds of [1,1,1,1,1,4,6,45]){
   await age(seconds+1);
   elapsed+=seconds*1000;
   await run(0,'pulse',{room,ms:elapsed});

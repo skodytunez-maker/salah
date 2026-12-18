@@ -26,7 +26,7 @@ export function mountKhutbah({section,screen,doc,mosque,load=fetchSermons,now=Da
   const l=words(getLanguage()),item=playing||chosen(),pending=!rows.length&&busy;
   const arabic=!item&&!manual&&getLanguage()==='ar'&&!pending;
   const date=item?sermonDate(item.date,now(),getLocale()):null;
-  const period=failed?-1:date?.period;
+  const period=failed?(rows===archive[mosque]?-1:null):date?.period;
   find('.kh-date span').textContent=!item?l[0]:period===-1?l[4]:period===0?l[5]:period===1?l[13]:l[0];
   find('.kh-date bdi').textContent=date?.text||'';
   find('.kh-select span').textContent=l[1];
@@ -76,7 +76,10 @@ export function mountKhutbah({section,screen,doc,mosque,load=fetchSermons,now=Da
    rows=next;failed=false;
   }catch{
    if(closed||ticket!==serial||playing)return;
-   if(!rows.length||!silent){rows=archive[mosque];failed=true;}
+   // A failed refresh must not replace this mosque's last successful
+   // translation links with the older bundled recordings.
+   if(!rows.length)rows=archive[mosque];
+   failed=true;
   }finally{
    if(!closed&&ticket===serial){
     clearTimeout(timer);busy=false;

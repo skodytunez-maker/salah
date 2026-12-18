@@ -1,3 +1,14 @@
+.story-week{margin:14px 0;border-radius:22px;border:1px solid #e8c48a55;background:radial-gradient(ellipse at 20% 5%,#2b4563,#101d34 70%);color:#fff;overflow:hidden}
+.story-week summary{display:flex;align-items:center;text-align:start;gap:14px;padding:14px;cursor:pointer;list-style:none}
+.story-week summary::-webkit-details-marker{display:none}
+.story-week img{width:60px;height:60px;object-fit:cover;border-radius:50%;border:2px solid #f3d9a5;box-shadow:0 0 0 4px #f4d79a1f}
+.story-week summary>span{display:grid;gap:5px}
+.story-week small{color:#f4d79a;letter-spacing:.025em}
+.story-week[open] summary{flex-direction:column;text-align:center;padding:32px 16px 12px;gap:24px}
+.story-week[open] img{width:min(50%,190px);height:auto;aspect-ratio:1;box-shadow:0 0 0 7px #ecd59c22,0 0 0 15px #ecd59c0a}
+.story-week[open] strong{font:1.55rem/1.2 Georgia,serif}
+.story-week p{text-align:center;margin:0 12px 20px;color:#c3d1e6}
+.story-week a.button{display:flex;justify-content:center;margin:12px 22px 24px;min-height:44px;width:auto}
 .video-stories [data-story-list]:not([hidden]){display:grid;gap:14px}
 .video-stories h3{margin:8px 0;font-size:1rem}
 .video-stories [role="status"]{margin:0}

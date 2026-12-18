@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "videoStories.reciterWeek": "Апта қарисы",
+ "videoStories.sevenDays": "7 күнде ең көп тыңдалған",
  "videoStories.quickReactions": "Жылдам реакциялар",
  "videoStories.insertEmoji": "Мәтінге эмодзи қосу",
  "videoStories.viewers": "Көрермендер",

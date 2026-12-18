@@ -132,10 +132,14 @@ export function bindVoiceHold(button,{start,stop,cancel,state,now=()=>Date.now()
  const abort=e=>{if(owns(e)){reset();ignoreUntil=now()+700;cancel();}};
  button.onpointerdown=e=>{
   if(!touch)ignoreUntil=0;
-  if(!button.setPointerCapture||e.button!==0||e.isPrimary===false||touch||!['idle','error'].includes(state())||!start())return;
-  e.preventDefault();
+  if(!button.setPointerCapture||e.button!==0||e.isPrimary===false||touch||!['idle','error'].includes(state()))return;
+  // Secure the gesture before opening the permission sheet. If capture is
+  // unavailable, leave the normal click intact for manual start/stop.
+  try{button.setPointerCapture(e.pointerId);}catch{return;}
   touch={id:e.pointerId,x:e.clientX,y:e.clientY,at:now(),ready:null};
-  try{button.setPointerCapture(e.pointerId);}catch{reset();cancel();return;}
+  if(!start()){reset();return;}
+  e.preventDefault();
+  if(!touch)return;
   button.dataset.voiceGesture='hold';
  };
  button.onpointermove=e=>{

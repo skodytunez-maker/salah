@@ -1,185 +1,273 @@
 {
   "schema": 1,
-  "version": 631,
-  "baseCommit": "6bc68d168f2b75e21c188ed1669cf13805bd0577",
-  "note": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons.",
-  "previousReleaseSource": "export const APP_VERSION=630;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
+  "version": 632,
+  "baseCommit": "69649e6f4170e4dcb5b3fec082530b10f46d69a5",
+  "note": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal.",
+  "previousReleaseSource": "export const APP_VERSION=631;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/assets/reciters/abdulrahmanalsuwayid.webp",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/css/listen-together.css",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "dist/assets/reciters/alwaleedalshamsan.webp",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/css/video-stories.css",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "dist/assets/reciters/jaberalqaytan.webp",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "dist/assets/reciters/khalilalsaghir.webp",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "dist/assets/reciters/salmanalmutairi.webp",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "dist/css/radio-preview.css",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/index.html",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
       "path": "dist/js/app-release.js",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "dist/js/competition-page.js",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/js/competition-client.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "dist/js/competition-view.js",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/js/i18n/ranking/ar.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "dist/js/quran-data.js",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/js/i18n/ranking/az.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "dist/js/quran-reciters.js",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/js/i18n/ranking/de.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "dist/js/radio-candidates.js",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/js/i18n/ranking/en.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/ranking/kk.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/ranking/ru.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/ranking/tg.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/ranking/uz.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/ar.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/az.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/de.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/en.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/kk.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/ru.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/tg.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n/video-stories/uz.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/khutbah.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/listen-together.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/listening-week.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/quran-audio.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/quran-reciter-library.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/quran-reciter-profiles.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/quran.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
       "path": "dist/js/radio-station.js",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "dist/reciter-portrait-credits.html",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "dist/js/sky-atmosphere.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/support-voice-recorder.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/video-stories.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/weather-surface.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/js/weather.js",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/owner.html",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/quran.css",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+    },
+    {
+      "path": "dist/share.html",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
       "path": "dist/sw.js",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "docs/change-scope.json",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "docs/media-rights-register.json",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "docs/reciters-631-provenance.json",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "docs/reciter-profiles.md",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
       "path": "mobile/scripts/build-web-update.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-account-referrals.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-app-bootstrap.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-competition-fast-progress.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-competition-adhkar.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-guest-competition.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-competition-live.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-listener-presence-sql.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-daily-listening.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-quran-continuity.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-khutbah.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-quran-streaming-reciters.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-listen-together.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-radio-all-reciters.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-live-update.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-radio-continuous.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-quran-background-transition.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-radio-day.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-quran-saved-library.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-radio-preview.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "scripts/check-radio-studio.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "scripts/check-reading-reciters-460.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "scripts/check-reciter-competition.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-radio-reconnect.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-reciter-expansion-418.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-reciter-profiles.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-reciter-favorites.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-sky-atmosphere.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "scripts/check-recognition-expanded.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-support-voice-recorder.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "supabase/functions/guest-competition/competition-core.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-together-cadence.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "supabase/functions/radio-program/day.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "scripts/check-video-stories.mjs",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     },
     {
-      "path": "supabase/functions/reciter-competition/core.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "supabase/functions/reciter-competition/guest-board.mjs",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "supabase/functions/reciter-popularity/index.ts",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
-    },
-    {
-      "path": "supabase/migrations/20261217213000_five_streaming_reciters.sql",
-      "reason": "SALAH 631. Enable five online Quran reciters in radio, show active shared playback badges, fix the radio chat focus ring and resume stalled radio on return. Deduplicate identical native package icons."
+      "path": "docs/change-scope.json",
+      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
     }
   ],
   "generated": [
@@ -1635,7 +1723,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "baa0c8618b457b6ef9361f8222ec6f638564addf"
+      "sha": "dc56e54b855aeb888c8e54513498c831038b76e8"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2867,7 +2955,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "4776e096a8d86b2809bfda1df1abc1ad61b0d86b"
+      "sha": "0f56101b05ee22b499a133a19a0384b244cb4c40"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -2999,11 +3087,11 @@
     },
     {
       "path": "dist/js/competition-page.js",
-      "sha": "27235b3a849fa62fdc9413fe6083a07f088eb9d7"
+      "sha": "9dee8c86b21256bf20f17b334f26f9d5ad0616fb"
     },
     {
       "path": "dist/js/competition-view.js",
-      "sha": "b1300fdb28df7ba36b607437188a4d40992c8bf7"
+      "sha": "82cebb30d2574e65ea849d1ff27f44e611fb4068"
     },
     {
       "path": "dist/js/conversation-theme-assets.js",
@@ -4703,7 +4791,7 @@
     },
     {
       "path": "dist/js/quran-data.js",
-      "sha": "57e30ff5bd8ba6d01b0a211d100ed1272cbfc631"
+      "sha": "3f6da9499d47eee78a0ba3f03fb4b20d673c803a"
     },
     {
       "path": "dist/js/quran-downloads.js",
@@ -4855,7 +4943,7 @@
     },
     {
       "path": "dist/js/quran-reciters.js",
-      "sha": "908e5d6fa097be05644ed7f95a493ffa5fa70b42"
+      "sha": "53606a5d31c4b24ec91af34fb0851ff0d9ce8322"
     },
     {
       "path": "dist/js/quran-recognition-core.js",
@@ -4919,7 +5007,7 @@
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "4a3f73efd2752fd6e56c0497f32d1f3f17595c56"
+      "sha": "e67fe7b12129e8b9acaef5fa4f725b41b8400ad2"
     },
     {
       "path": "dist/js/radio-preview.js",
@@ -5411,7 +5499,7 @@
     },
     {
       "path": "dist/reciter-portrait-credits.html",
-      "sha": "03b7de4b310646add54920db68eb52575e5b4b93"
+      "sha": "8a4c9f2dd0bd83b72e8cd548eb475e973fed43d2"
     },
     {
       "path": "dist/recover.html",
@@ -5435,7 +5523,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "d1799f7c574000e404a2696decb02359c6136fe6"
+      "sha": "1dd8bccaf9c7f3f3b586f0e78e851e394c3e0445"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6007,7 +6095,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "d6422d323057fbf4ee710effbade7a5e4e8f0f21"
+      "sha": "490048596e786fbbfb72244ba201248027190350"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6191,7 +6279,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "6f0bb7bc4301863c4b704050c8276f38601cd9fa"
+      "sha": "d660c43a7a71d517a813dd680e35bfb89a329478"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6551,7 +6639,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "f80736f1472323ddcd4814a0e33b83e17d0d6422"
+      "sha": "f5772bf8ae94e627b7ba8918ae5ca1ae502b22b9"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6767,7 +6855,7 @@
     },
     {
       "path": "mobile/scripts/build-web-update.mjs",
-      "sha": "5dfaec607872a0edb0f8b62474249b6131f40d4f"
+      "sha": "6a43061e56f2493db412ac393da1569d8c3636f7"
     },
     {
       "path": "mobile/scripts/check-web-update.py",
@@ -6939,7 +7027,7 @@
     },
     {
       "path": "scripts/check-account-referrals.mjs",
-      "sha": "cee030e284d77718364df19726cce0a615550cd5"
+      "sha": "57acc132faf8fc0572546798d0891312806fff49"
     },
     {
       "path": "scripts/check-activity-presence.mjs",
@@ -7159,7 +7247,7 @@
     },
     {
       "path": "scripts/check-competition-fast-progress.mjs",
-      "sha": "1a8344b20ef3946cbad594394e7339bd23bdae64"
+      "sha": "9a437795236ed129b9ff2124ec16af4a93f38b1a"
     },
     {
       "path": "scripts/check-competition-live.mjs",
@@ -7275,7 +7363,7 @@
     },
     {
       "path": "scripts/check-guest-competition.mjs",
-      "sha": "9dac5e87e778c7fb64116b8690df14898ea0acca"
+      "sha": "5de6dc50e191af6ab8b57bf3607b040a1fb9e7df"
     },
     {
       "path": "scripts/check-guest-context.mjs",
@@ -7403,7 +7491,7 @@
     },
     {
       "path": "scripts/check-listener-presence-sql.mjs",
-      "sha": "0c98cb94b8da71b9fc954c9d7906c35dfcf6624b"
+      "sha": "23a4de8906e9dcbfb09173bdd414299d922cd403"
     },
     {
       "path": "scripts/check-listener-presence.mjs",
@@ -7763,7 +7851,7 @@
     },
     {
       "path": "scripts/check-quran-continuity.mjs",
-      "sha": "d429637fe2c9fd834ed67be8a1fb22fec5388330"
+      "sha": "1aa47acc431698c6851ac4ac3ed6b013c53f3744"
     },
     {
       "path": "scripts/check-quran-dismiss-resume.mjs",
@@ -7915,7 +8003,7 @@
     },
     {
       "path": "scripts/check-quran-streaming-reciters.mjs",
-      "sha": "6d9078d1ee3b3e9ee8f0154f488231d9fd5175dc"
+      "sha": "b42c8788999845b704300378fe50f07dc09b2082"
     },
     {
       "path": "scripts/check-quran-system-pause.mjs",
@@ -7943,11 +8031,11 @@
     },
     {
       "path": "scripts/check-radio-all-reciters.mjs",
-      "sha": "0ac6bd6d78aa62417534f19e0f49d64901b281c7"
+      "sha": "961b776f12d44356a1397a5622448d5edf24839c"
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "d6aacb72aacd8531ceee42639fecfba7f623b27e"
+      "sha": "b7aee0a3b3dbde6038c5ecf2f6ebc301f9bae05b"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
@@ -7955,7 +8043,7 @@
     },
     {
       "path": "scripts/check-reading-reciters-460.mjs",
-      "sha": "2d3d083d51c070b3519a0dc49c4facf9d608996a"
+      "sha": "f663fb08bd74bdae11887eb32f13486a7475001f"
     },
     {
       "path": "scripts/check-reciter-audience.mjs",
@@ -7963,19 +8051,19 @@
     },
     {
       "path": "scripts/check-reciter-competition.mjs",
-      "sha": "29fc0dcd16247279f1c7f0c89cec0cd6241290a2"
+      "sha": "1af425079ba6b2afd0556f542809ede864e051f5"
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
-      "sha": "0f54be7c43b3ce0dcce0265bf420a77df1636621"
+      "sha": "2d83ef770212e20032e868bd7f03d68d6e78a6be"
     },
     {
       "path": "scripts/check-reciter-expansion-418.mjs",
-      "sha": "db5a1ec45a7f26df36d4b36f64ff78b6e0e05006"
+      "sha": "8e4483ddfb1d17eac0fc53b5000366e76c253ce4"
     },
     {
       "path": "scripts/check-reciter-favorites.mjs",
-      "sha": "7e6cce1f158ee488eea75000705ce7723bba33b6"
+      "sha": "2fc43afd58190a51bd0a9f2f2c9344dac2e35b83"
     },
     {
       "path": "scripts/check-reciter-minute-queue.mjs",
@@ -7995,7 +8083,7 @@
     },
     {
       "path": "scripts/check-recognition-expanded.mjs",
-      "sha": "702ded3a89b89f4eec725be9ae39b218fac318cb"
+      "sha": "b0688c28fdedd0e4eec4c7f61c0ab8951d381396"
     },
     {
       "path": "scripts/check-recognition-ui.mjs",
@@ -8579,7 +8667,7 @@
     },
     {
       "path": "supabase/functions/guest-competition/competition-core.mjs",
-      "sha": "cffd5e1f3c87bde9446fd099610e8ad57c7aaada"
+      "sha": "2dd6ff5114a11b5e13dca555a095a0e7ccd06123"
     },
     {
       "path": "supabase/functions/guest-competition/core.mjs",
@@ -8655,11 +8743,11 @@
     },
     {
       "path": "supabase/functions/reciter-competition/core.mjs",
-      "sha": "cffd5e1f3c87bde9446fd099610e8ad57c7aaada"
+      "sha": "2dd6ff5114a11b5e13dca555a095a0e7ccd06123"
     },
     {
       "path": "supabase/functions/reciter-competition/guest-board.mjs",
-      "sha": "aa9d2a354fc4726253e4b96f514f4e47de0938a3"
+      "sha": "a15d6fee9f401ce2f23a2a2a6b365ea0248628d8"
     },
     {
       "path": "supabase/functions/reciter-competition/index.ts",
@@ -8699,7 +8787,7 @@
     },
     {
       "path": "supabase/functions/reciter-popularity/index.ts",
-      "sha": "f038e4c7084845e9032407e9d708e4853e183913"
+      "sha": "3eb4c71106dfc9e350dc6be98fe35cba1d6fc335"
     },
     {
       "path": "supabase/functions/reciter-popularity/listener-labels.mjs",
@@ -9179,7 +9267,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "07aa97c8dcd4994c87e74d6fb4a94049ae356d3f"
+      "sha": "f5d40e98fc3f682449e296b2e339c41ae1470002"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9415,7 +9503,7 @@
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "sha": "b6a6c6724c87ffbd1ac7e8acc7518d3e6b29b19e"
+      "sha": "46539985fb1025c682a776f37fceea0d1834d94d"
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
@@ -9459,7 +9547,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "dd73787b4001194866f46d5c8e528b1e26858a16"
+      "sha": "d0dfcacbe36c6820f7132a73aa9b8fea67989eb8"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9483,7 +9571,7 @@
     },
     {
       "path": "scripts/check-radio-day.mjs",
-      "sha": "4e43de95eaa241da3862c4bd2860084ea6a939e1"
+      "sha": "ee4d41203bef8bff6944ee57553046469d1221a3"
     },
     {
       "path": "scripts/build-radio-continuous.mjs",
@@ -9491,11 +9579,11 @@
     },
     {
       "path": "scripts/check-radio-continuous.mjs",
-      "sha": "2d5850a53d932b78545cea6fb12b9eb2de62462a"
+      "sha": "b4705e26ae3628428074165d7bce080dd70f3da6"
     },
     {
       "path": "supabase/functions/radio-program/day.mjs",
-      "sha": "64b8b30e84ee82d75cbe3df6a4bd2d33f4073bd4"
+      "sha": "b15ed5cf158836c306b404647052947fcf214efe"
     },
     {
       "path": "supabase/migrations/20261216200000_radio_continuous.sql",
@@ -9848,6 +9936,34 @@
     {
       "path": "supabase/migrations/20261217200500_abdullah_al_qarafi_listening.sql",
       "sha": "fa33055e1fb4077d49e7e8134af3735abb98b510"
+    },
+    {
+      "path": "dist/assets/reciters/abdulrahmanalsuwayid.webp",
+      "sha": "883885b7b2723cd798093fe63782d6eebbf5de88"
+    },
+    {
+      "path": "dist/assets/reciters/alwaleedalshamsan.webp",
+      "sha": "971162a80da6bfc31b4f51d726b8031b3c7c16d5"
+    },
+    {
+      "path": "dist/assets/reciters/jaberalqaytan.webp",
+      "sha": "105f05d7db4012ee68808ff23f08833409d8a7e8"
+    },
+    {
+      "path": "dist/assets/reciters/khalilalsaghir.webp",
+      "sha": "0ea1cad2b14a118ad8046c025e72738d79d493d3"
+    },
+    {
+      "path": "dist/assets/reciters/salmanalmutairi.webp",
+      "sha": "80c522e352f8de28e1f33ff5137e4287ede04978"
+    },
+    {
+      "path": "docs/reciters-631-provenance.json",
+      "sha": "a6f6cec699ee8245e22c0bfb8f2a4af199bfe602"
+    },
+    {
+      "path": "supabase/migrations/20261217213000_five_streaming_reciters.sql",
+      "sha": "972ed941e15bc2c7cc64fd23e9f4a4f5cb4f3cc8"
     }
   ]
 }

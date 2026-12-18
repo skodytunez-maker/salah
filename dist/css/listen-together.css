@@ -33,6 +33,7 @@ dialog.lt-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:
 @media(max-width:370px){#quran-global-player.is-expanded .quran-output-actions .quran-handoff-button{padding:7px 10px}.lt-dialog header{gap:6px}dialog.lt-dialog{padding:16px}}
 .lt-participants{display:flex;align-items:center;justify-content:space-between;margin:16px 2px;color:#d4deed;font-size:14px}
 .lt-participants strong{display:inline-flex;align-items:center;gap:6px;color:#f5dcaa;font-variant-numeric:tabular-nums}
+.lt-summary:not([hidden]){display:block;color:#ecd5a9;font-size:.84rem;text-align:center;line-height:1.55;font-variant-numeric:tabular-nums;text-wrap:balance}
 .lt-participants svg{width:21px;height:18px}
 .lt-chip.lt-new::after{content:"";position:absolute;inset-block-start:5px;inset-inline-end:-2px;border-radius:50%;width:7px;height:7px;background:#8be3c9;box-shadow:0 0 0 2px #142135}
 .lt-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#081324bd;border:1px solid #a6bfe133;border-radius:17px}

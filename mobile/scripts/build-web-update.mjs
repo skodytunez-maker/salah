@@ -12,7 +12,12 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 // Current clients load catalog-v2 and its pinned fingerprints; they never request v1.
 const legacyRecognitionInputs=new Set(['data/recognition/catalog-v1.json','data/recognition/fingerprints-v1.bin.gz']);
 const lazyThemeImages=new Set(CONVERSATION_THEMES.filter(theme=>theme.wallpaper?.startsWith('./themes/')).map(theme=>theme.wallpaper.slice(2)));
-export const excludeFromWebBundle=name=>name==='assets/radio-host'||name.startsWith('assets/radio-host/')||name==='mobile-updates'||name.startsWith('mobile-updates/')||/^assets\/player-nature-video-\d+(?:\/|$)/.test(name)||legacyRecognitionInputs.has(name)||lazyThemeImages.has(name)||Object.hasOwn(MAKKAH_CLOCK_IMAGES,name);
+// Editorial modules are build inputs. The app reads the generated
+// i18n-runtime bundles. The service worker also caches the base locales
+// and the owner's separate Russian dictionary.
+const translationInput=name=>name==='js/i18n-source-catalogues.js'||
+ (/^js\/i18n\/.+\.js$/.test(name)&&!/^js\/i18n\/(?:[a-z]{2}\.js|owner\/)/.test(name));
+export const excludeFromWebBundle=name=>translationInput(name)||name==='assets/radio-host'||name.startsWith('assets/radio-host/')||name==='mobile-updates'||name.startsWith('mobile-updates/')||/^assets\/player-nature-video-\d+(?:\/|$)/.test(name)||legacyRecognitionInputs.has(name)||lazyThemeImages.has(name)||Object.hasOwn(MAKKAH_CLOCK_IMAGES,name);
 export function crc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
 export function packZip(files){
  const chunks=[],central=[];let offset=0;

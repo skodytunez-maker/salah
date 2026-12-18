@@ -11,7 +11,12 @@ class Audio {
  play(){this.playCalls++;this.paused=false;this.ended=false;return Promise.resolve();}
  pause(){this.paused=true;}
 }
-for(const manual of [true,false])for(const {offline,pendingCache} of [{offline:false},{offline:true},{offline:false,pendingCache:true}]){
+for(const signal of ['manual','ended','suspended'])for(const {offline,pendingCache} of [{offline:false},{offline:true},{offline:false,pendingCache:true}]){
+ const manual=signal==='manual',timers=new Map();
+ const virtual=signal==='suspended'?{
+  setTimer(fn,ms){timers.set(fn,ms);return fn;},
+  clearTimer(fn){timers.delete(fn);}
+ }:{};
  let controls,blocked=false,audio,cacheReads=0,metadataReads=0,category='auto';const categories=[],sources=[],updates=[],samples=[];
  const nav={audioSession:{get type(){return category;},set type(value){categories.push(value);category=value;}}};
  const session=createQuranSession({
@@ -21,14 +26,21 @@ for(const manual of [true,false])for(const {offline,pendingCache} of [{offline:f
   loadSaved:async()=>[{surah:7},{surah:8}],
   getAudio:async()=>{cacheReads++;assert.equal(blocked,false,'Next cache lookup happens while audio is running');return pendingCache?new Promise(()=>{}):offline?new Blob(['test']):null;},
   createAudio:src=>{audio=new Audio(src);let value=src;Object.defineProperty(audio,'src',{get:()=>value,set:next=>{sources.push(next);value=next;}});return audio;},
-  createPlayer:opts=>createQuranPlayer({...opts,audioNavigator:nav,loadTimings:async()=>null,getAudio:async()=>{cacheReads++;assert.equal(blocked,false,'No IndexedDB wait after ended');return offline?new Blob(['test']):null;}})
+  createPlayer:opts=>createQuranPlayer({...opts,...virtual,audioNavigator:nav,loadTimings:async()=>null,getAudio:async()=>{cacheReads++;assert.equal(blocked,false,'No IndexedDB wait after ended');return offline?new Blob(['test']):null;}})
  });
  session.subscribe(state=>samples.push(state));
  await session.start(reciterRecording(catalog,7),'ar.alafasycontinuous',0,true,offline);await flush();
  assert.equal(session.state.status,'playing');const original=audio,reads=cacheReads,lookups=metadataReads;
  categories.length=0;sources.length=0;updates.length=0;blocked=true;
  if(manual){audio.currentTime=21;controls.nexttrack();}
- else{audio.currentTime=60;audio.ended=true;audio.paused=true;audio.onended();}
+ else{audio.currentTime=60;audio.ended=true;audio.paused=true;
+  if(signal==='suspended'){
+   const probe=[...timers].find(([,delay])=>delay===15000)?.[0];
+   assert.ok(probe);timers.delete(probe);probe();
+   assert.equal(session.state.surah.number,8,'undelivered end must use the prepared chapter');
+   audio.onended({type:'ended'});
+  }else audio.onended();
+ }
  assert.equal(session.state.surah.number,8,'The next chapter is selected in the ended handler');
  assert.equal(audio,original,'Keep the media element already allowed by the listener');
  assert.equal(audio.playCalls,2,'Start the next audio synchronously, before any async continuation');
@@ -85,3 +97,4 @@ console.log('PASS: Daussari 113 → 114, foreground position retained, final com
  session.stop();assert.equal(hint,'none');assert.equal(nav.audioSession.type,'auto');
 }
 console.log('PASS: twenty consecutive hidden chapter transitions keep MediaSession playing; one audio element; actual system Pause and Stop still win.');
+

@@ -32,13 +32,27 @@ export function localCompetitionTotals(period='all'){
 }
 export const competitionAvatar=id=>endpoint+'?avatar='+encodeURIComponent(id);
 const announce=()=>window.dispatchEvent(new Event('salah:competition-updated'));
+// The SDK can still be waiting for its session lock when the transport
+// deadline expires. Release this request's slot without cancelling shared
+// auth work. A late session result must never start another upload.
+function sessionWithinDeadline(signal){
+ return new Promise((resolve,reject)=>{
+  const abort=()=>reject(Error('cancelled'));
+  if(signal.aborted)return abort();
+  signal.addEventListener('abort',abort,{once:true});
+  Promise.resolve().then(()=>client().auth.getSession()).then(resolve,reject)
+   .finally(()=>signal.removeEventListener('abort',abort));
+ });
+}
 async function request(body=null,{signal,keepalive=false,userId=account().userId}={}){
  if(!personalDataAllowed())throw Error('Личные данные защищены');
  const user=userId;if(!account().signedIn||!user||account().userId!==user)throw Error('Войдите в аккаунт');
  // Auth status events can run inside the SDK session lock. Leave that callback before requesting the session.
  await new Promise(resolve=>setTimeout(resolve,0));if(account().userId!==user)throw Error('Аккаунт изменился');
- const{data,error}=await client().auth.getSession();if(error||data?.session?.user?.id!==user||account().userId!==user)throw Error('Войдите в аккаунт');
- const requestSignal=signal||AbortSignal.timeout(15000);if(requestSignal.aborted)throw Error('cancelled');
+ const requestSignal=signal||AbortSignal.timeout(15000);
+ const{data,error}=await sessionWithinDeadline(requestSignal);
+ if(error||data?.session?.user?.id!==user||account().userId!==user)throw Error('Войдите в аккаунт');
+ if(requestSignal.aborted)throw Error('cancelled');
  const response=await fetch(endpoint+(body?'':'?own=true&day='+listeningDayKey(Date.now())+'&participation='+(enabled()?'on':'off')),{method:body?'POST':'GET',headers:{apikey:OWNER_PUBLIC_KEY,Authorization:'Bearer '+data.session.access_token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),credentials:'omit',referrerPolicy:'no-referrer',signal:requestSignal,keepalive});
  if(account().userId!==user)throw Error('Аккаунт изменился');if(!response.ok){const error=Error(response.status===429?'Повторим синхронизацию чуть позже':'Не удалось сохранить. Проверьте соединение.');error.status=response.status;throw error;}const result=await response.json();if(requestSignal.aborted)throw Error('cancelled');if(account().userId!==user)throw Error('Аккаунт изменился');credit?.receive('account:'+user,result,{resumeCredit:body?.resumeCredit});return result;
 }

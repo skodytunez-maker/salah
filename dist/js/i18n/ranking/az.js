@@ -1,5 +1,6 @@
 // Interface text only; names, saved awards and competition rules are not modified.
 export default Object.freeze({
+ "rankingUi.suggested": "Bu gün sizin üçün",
   "rankingUi.timeSeconds": "{seconds} san",
   "rankingUi.timeMinutes": "{minutes} dəq",
   "rankingUi.timeMinutesSeconds": "{minutes} dəq {seconds} san",

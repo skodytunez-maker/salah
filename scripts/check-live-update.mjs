@@ -4,7 +4,30 @@ import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {inflateRawSync} from 'node:zlib';
-import {packZip,crc32,buildWebUpdate} from '../mobile/scripts/build-web-update.mjs';
+import {packZip,crc32,buildWebUpdate,excludeFromWebBundle} from '../mobile/scripts/build-web-update.mjs';
+// The editorial inputs are compiled into i18n-runtime. Keep shell cache
+// dependencies, the separate owner UI and all eight generated languages.
+for(const lang of ['ru','en','ar','de','uz','kk','tg','az']){
+ for(const folder of ['i18n','i18n-runtime']){
+  const name='js/'+folder+'/'+lang+'.js';
+  assert(!excludeFromWebBundle(name));
+  await fs.access(new URL('../dist/'+name,import.meta.url));
+ }
+}
+assert(!excludeFromWebBundle('js/i18n/owner/ru.js'));
+assert(excludeFromWebBundle('js/i18n-source-catalogues.js'));
+assert(excludeFromWebBundle('js/i18n/quran/index.js'));
+assert(excludeFromWebBundle('js/i18n/quran/ru.js'));
+const dist=new URL('../dist/',import.meta.url);
+for(const entry of await fs.readdir(new URL('js/',dist),{recursive:true})){
+ const name='js/'+entry.replaceAll('\\','/');
+ if(!name.endsWith('.js')||excludeFromWebBundle(name))continue;
+ const contents=await fs.readFile(new URL(name,dist),'utf8');
+ for(const [,ref] of contents.matchAll(/['"]((?:\.\.?\/)+[^'"]*?i18n(?:\/|-source-catalogues)[^'"]*?\.js)['"]/g)){
+  assert(!excludeFromWebBundle(path.posix.join(path.posix.dirname(name),ref)),name+' imports '+ref);
+ }
+}
+for(const [,ref] of (await fs.readFile(new URL('sw.js',dist),'utf8')).matchAll(/"\.\/(js\/i18n[^"]+\.js)"/g))assert(!excludeFromWebBundle(ref),ref);
 const fixture=[{name:'index.html',bytes:Buffer.from('SALAH')},{name:'js/app.js',bytes:Buffer.from('console.log("سلام")')}];
 const zip=packZip(fixture);let offset=0;
 for(const file of fixture){assert.equal(zip.readUInt32LE(offset),0x04034b50);const length=zip.readUInt16LE(offset+26),size=zip.readUInt32LE(offset+18),start=offset+30+length;assert.equal(zip.subarray(offset+30,start).toString(),file.name);assert.deepEqual(inflateRawSync(zip.subarray(start,start+size)),file.bytes);assert.equal(zip.readUInt32LE(offset+14),crc32(file.bytes));offset=start+size;}

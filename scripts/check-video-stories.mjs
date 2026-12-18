@@ -203,7 +203,8 @@ let tickCapture,clockOffset=0;
 const clock=class extends Date{static now(){return Date.now()+clockOffset;}};
 const completePart=()=>{clockOffset=55100;try{tickCapture();}finally{clockOffset=0;}};
 let stallClock;
-const view=vm.runInNewContext(viewSource.replace(/^import .*\n/gm,'').replace(/^export /gm,'')+'\n({videoStoriesMarkup,mountVideoStories,mountHomeVideoStories})',{
+const view=vm.runInNewContext(viewSource.replace(/^import .*\n/gm,'').replace(/^export /gm,'')+'\n({videoStoriesMarkup,mountVideoStories,mountHomeVideoStories,weeklyReciter})',{
+ RECITERS:[{id:'blocked',name:'Hidden',portrait:'private'},{id:'valid',name:'Test Reader',portrait:'reader.webp'}],reciterIsAvailable:id=>id==='valid',reciterImageUrl:p=>'./'+p,
  personalDataAllowed:()=>true,window,document,MutationObserver:window.MutationObserver,AbortController,AbortSignal,crypto,URL,URLSearchParams,Date:clock,Intl,clearInterval,setTimeout:(fn,ms,...args)=>ms===12000&&stallClock?stallClock(fn):setTimeout(fn,ms,...args),clearTimeout,
  setInterval:(fn,delay)=>{if(delay===150){tickCapture=fn;return;}return setInterval(fn,delay);},
  fetch:async(url,opts)=>String(url).endsWith('.mp4')?new Response(video,{headers:{'content-type':'video/mp4'}}):Response.json({items:shared}),esc,uiLeaf,t,getLocale,translateUi:()=>{},subscribeLanguage:()=>()=>{},OWNER_PROJECT_URL:'https://test.invalid',OWNER_PUBLIC_KEY:'local fixture',
@@ -245,7 +246,12 @@ Object.assign(keyboard,{height:812,offsetTop:0});
 Object.defineProperty(window,'visualViewport',{value:keyboard,configurable:true});
 let failQuick=false,holdQuick=null;
 let shared=[],attempts=[],requestedIds=[],ownerActive=true,ownerChanged,delayedList,failPeoplePage=true;
-const unmount=view.mountVideoStories(root,{watchActor:fn=>{onActorChange=actor=>{viewSocial=newStorySocial();fn(actor);};onActorChange('test-account');return ()=>{};},ownerAccess:()=>ownerActive,confirmAccess:async()=>true,observeAccess:fn=>{ownerChanged=fn;return()=>{};},resolveMedia:value=>value,request:async(params,options)=>{
+const weeklySource=async signal=>view.weeklyReciter(signal,async(url,options)=>{
+ assert.equal(options.credentials,'omit');assert.match(url,/period=week$/);
+ return Response.json({windowDays:7,items:['unknown','blocked','valid']});
+});
+assert.equal(await view.weeklyReciter(new AbortController().signal,async()=>Response.json({windowDays:30,items:['valid']})),null);
+const unmount=view.mountVideoStories(root,{loadWeek:weeklySource,watchActor:fn=>{onActorChange=actor=>{viewSocial=newStorySocial();fn(actor);};onActorChange('test-account');return ()=>{};},ownerAccess:()=>ownerActive,confirmAccess:async()=>true,observeAccess:fn=>{ownerChanged=fn;return()=>{};},resolveMedia:value=>value,request:async(params,options)=>{
 
  if(params.viewerPage!==undefined){
   assert.ok(options.owner);assert.equal(params.archive,'1');requestedIds.push(params.id);
@@ -283,6 +289,9 @@ const unmount=view.mountVideoStories(root,{watchActor:fn=>{onActorChange=actor=>
  const item={id:params.id,publishedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+48*3600000).toISOString(),highlighted:true};
  shared=[item,{...item,id:second}];return {item};
 }});
+await new Promise(r=>setImmediate(r));
+assert.equal(root.querySelector('.story-week strong')?.textContent,'Test Reader');
+assert.equal(root.querySelector('.story-week a').getAttribute('href'),'#quran?view=reciters&reciter=valid');
 const preview=form.querySelector('video'),submit=form.querySelector('[type="submit"]');
 Object.defineProperty(camera,'files',{value:[new File([video],'sample.mp4',{type:'video/mp4'})]});
 Object.defineProperty(preview,'duration',{value:30});

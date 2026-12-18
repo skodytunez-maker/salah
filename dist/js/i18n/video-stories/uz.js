@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "videoStories.reciterWeek": "Hafta qorisi",
+ "videoStories.sevenDays": "7 kunda eng ko‘p tinglangan",
  "videoStories.quickReactions": "Tezkor reaksiyalar",
  "videoStories.insertEmoji": "Matnga emoji qo‘shish",
  "videoStories.viewers": "Tomoshabinlar",

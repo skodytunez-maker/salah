@@ -29,7 +29,14 @@ let saved=null,place,lastWrite=0;
 export function observeSurface(key,now,view,temp,preview,depth){
  const city=Array.from(key||'').reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261);
  if(preview)return {snow:view.kind==='snow'?.8:0,water:view.kind==='rain'?.85:0};
- if(!view.fresh||!Number.isFinite(temp))return {snow:0,water:0};
+ if(!view.fresh||!Number.isFinite(temp)){
+  // Preserve settled snow through a short weather outage. Never extend the
+  // observation timestamp, transfer it to a new city or imply fresh rain.
+  const age=now-saved?.at;
+  if(place!==city||!(age>=0&&age<1800000))return {snow:0,water:0};
+  const keep=1-smooth((age-1500000)/300000);
+  return {water:0,snow:Math.round(saved.snow*keep*100)/100,depth:Math.round((saved.depth||0)*keep*1000)/1000};
+ }
  if(place!==city){
   place=city;saved=null;lastWrite=0;
   try{

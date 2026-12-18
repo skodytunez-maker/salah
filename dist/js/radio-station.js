@@ -771,6 +771,13 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    const atHiddenEnd=()=>doc.hidden&&active===job&&point&&playing&&job.began&&
     !job.held&&!job.restoring&&!audio.error&&!audio.seeking&&!interrupted()&&
     (audio.ended||Number.isFinite(audio.duration)&&audio.duration>0&&audio.currentTime>=audio.duration);
+   // A suspended document can miss both the final timeupdate and ended.
+   // Consult the media element, never the broadcast clock, before advancing.
+   job.finishIfEnded=()=>{
+    if(active!==job||!point||!playing||!job.began||job.held||job.restoring||
+       !audio.ended||audio.error||audio.seeking||interrupted())return false;
+    finish();return true;
+   };
    audio.onpause=()=>{
     if(active!==job||!audio.paused||audio.error||job.held)return;
     if(atHiddenEnd())return finish();
@@ -906,6 +913,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   const event=scheduled&&(!broadcast||playing)&&dueEvent(clock,previous,stamp,!!broadcast&&playing),due=event?.key;previous=stamp;
   if(!due){
    if(timeline&&!playing&&!active)showLive();
+   if(active?.finishIfEnded?.())return;
    if(active?.returnProbe&&checkReturn(active,stamp))return;
    if(active?.slot&&active.began&&!active.audio.paused&&!active.audio.ended)align(active,1.5);
    if(waiting&&playing&&!active)start('stream');

@@ -45,6 +45,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
  const whole=reciterInfo(reciter).format==='surah',timed=!!timingUrl(surah,reciter);
  let startOffset=0,next=null,durationTable=null,durationTask=null,durationStatus=whole?'ready':'loading';const durationController=new AbortController();
  let audio=null,objectUrl=null,token=0,disposed=false,current=0,continuous=false,status='stopped',ayah=null,timings=null,timingController=null,timingStatus=whole?(timed?'loading':'unavailable'):'ready';
+ let finishMissedEnd=null;
  let watchdog=null,watchedPosition=0,watchedAt=0,useFallback=false,retryingSource=false,preparedTimings=null,resumeRevision=0,resumeTask=null,playWanted=false,lockResume=null,pendingNativeCompletion=false,completionPublication=null;
  const playOwner={};
  // The Quran queue owns one OS session across chapter players. Standalone
@@ -72,6 +73,9 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
  function watch(id){
   clearWatchdog();watchedAt=now();watchedPosition=Number.isFinite(audio?.currentTime)?audio.currentTime:startOffset;
   watchdog=setTimer(()=>{watchdog=null;if(disposed||id!==token||!['loading','playing'].includes(status))return;
+   // If iOS suspended delivery of every final media event, check the
+   // same track and user intent before treating silence as a network stall.
+   if(finishMissedEnd?.())return;
    if(observeLockResume()){sync(id);watch(id);emit();return;}
    if(lockResume){
     const track=audio,shouldReplay=!lockResume.retried&&!!track&&!track.paused&&!track.seeking&&track.readyState>=3;
@@ -125,7 +129,7 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
    prepared.onerror=()=>{if(next===pending)clearNext();};prepared.load?.();
   }catch{if(next===pending){if(pending.resource)clearNext();else{next=null;if(preparedUrl)URL.revokeObjectURL(preparedUrl);}}}})();
  }
- function release(retainSource=false){clearCompletionPublication();pendingNativeCompletion=false;resumeRevision++;resumeTask=null;lockResume=null;clearWatchdog();timingController?.abort();timingController=null;timings=null;if(audio){audio.onplay=null;audio.onpause=null;audio.onended=null;audio.onerror=null;audio.ontimeupdate=null;audio.onseeking=null;audio.onseeked=null;audio.onloadedmetadata=null;if(!retainSource){audio.pause();clearMediaOutputSources(audio);audio.src='';}audio=null}if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}}
+ function release(retainSource=false){finishMissedEnd=null;clearCompletionPublication();pendingNativeCompletion=false;resumeRevision++;resumeTask=null;lockResume=null;clearWatchdog();timingController?.abort();timingController=null;timings=null;if(audio){audio.onplay=null;audio.onpause=null;audio.onended=null;audio.onerror=null;audio.ontimeupdate=null;audio.onseeking=null;audio.onseeked=null;audio.onloadedmetadata=null;if(!retainSource){audio.pause();clearMediaOutputSources(audio);audio.src='';}audio=null}if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}}
  function sync(id,force=false){
   if(disposed||id!==token||!audio||!whole)return;
   if(timings&&Number.isFinite(audio.duration)&&timings.at(-1).end>audio.duration+3){timings=null;timingStatus='unavailable';force=true}
@@ -184,6 +188,12 @@ export function createQuranPlayer({surah,reciter,offlineOnly=false,automaticHand
    const atFinalSample=()=>whole&&continuous&&playWanted&&status==='playing'&&
     track.ended&&track.paused&&!track.seeking&&!track.error&&Number.isFinite(track.duration)&&
     track.duration>0&&Number.isFinite(track.currentTime)&&Math.abs(track.duration-track.currentTime)<=.05;
+   finishMissedEnd=()=>{
+    if(track!==audio||id!==token||!atFinalSample())return false;
+    if(audioNavigator?.audioSession?.state==='interrupted')pause();
+    else finishTrack();
+    return true;
+   };
    const checkFinalSample=()=>{
     if(!atFinalSample()||completionPublication!==null)return;
     if(audioNavigator?.audioSession?.state==='interrupted'){pause();return;}

@@ -375,7 +375,7 @@ function sceneLayer(){
  return scene;
 }
 
-const weatherPreviews={clear:{kind:'clear',clouds:0,precipitation:0,fresh:true},clouds:{kind:'overcast',clouds:1,precipitation:0,fresh:true},rain:{kind:'rain',clouds:.9,precipitation:.7,fresh:true},snow:{kind:'snow',clouds:.85,precipitation:.65,fresh:true}};
+const weatherPreviews={clear:{kind:'clear',clouds:0,precipitation:0,fresh:true},clouds:{kind:'overcast',clouds:1,veil:.30,precipitation:0,fresh:true},rain:{kind:'rain',clouds:.9,precipitation:.7,fresh:true},snow:{kind:'snow',clouds:.85,precipitation:.65,fresh:true}};
 export function startWeatherPreview(){stopScenePreview();weatherPreview='rain';return true;}
 function stopWeatherPreview(){weatherPreview=null;document.getElementById('weather-preview-controls')?.remove();syncLiveSkyMode(document.getElementById('home-scene'));}
 function weatherLayer(effect){
@@ -577,7 +577,7 @@ function paintWeather(effect,now,weather,frame,home,scene){
  effect.style.setProperty('--weather-snow',active&&view.kind==='snow'?String(view.precipitation):'0');
  effect.style.setProperty('--weather-mist',active?(fog?'.86':view.kind==='overcast'?'.12':'0'):'0');
  effect.style.setProperty('--weather-fog-color',[35+Math.round(frame.day*139),48+Math.round(frame.day*133),65+Math.round(frame.day*123)].join(','));
- if(home&&liveSkyActive())ground=active?observeSurface(weatherKey(settings.city),Number(now),view,weather?.temperature_2m,scenePreview||weatherPreview!==null,weather?.snow_depth):{snow:0,water:0};
+ if(home&&liveSkyActive())ground=(active||settings.weather)?observeSurface(weatherKey(settings.city),Number(now),view,weather?.temperature_2m,scenePreview||weatherPreview!==null,weather?.snow_depth):{snow:0,water:0};
  renderUnifiedSky(scene,weatherReset);
  updatePrecipitation(effect,scene,moving,wet,view,weather,frame.day);
  if(weatherPreview!==null&&!document.getElementById('weather-preview-controls')){

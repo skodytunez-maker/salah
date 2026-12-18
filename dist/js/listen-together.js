@@ -11,6 +11,26 @@ const groupIcon='<svg viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"
 const action=(op,title,style='',id='')=>'<button type="button" class="'+style+'" data-lt="'+op+'" data-id="'+esc(id)+'">'+title+'</button>';
 const saveBox='<label class="lt-save"><input type="checkbox" data-save> Добавить друг друга в «Близкие»</label>';
 const groupLimit=10;
+// Display-only summary. Never submit it as listening credit. A host hears
+// one interval, however many participants are present. A guest receives
+// absolute personal totals, so replayed snapshots must not add another delta.
+export function meetingSummary(previous,room,total,measuredSeconds=0){
+ if(!room?.id)return null;
+ const same=previous?.id===room.id&&previous.control===room.control&&previous.host===room.host;
+ const valid=Number.isSafeInteger(total)&&total>=0;
+ const base=same&&previous.base!==null?previous.base:valid?total:null;
+ const peak=Math.max(same?previous.peak:1,Math.min(groupLimit,room.count||1));
+ let ms=same?previous.ms:0;
+ if(room.control&&room.count>1&&Number.isFinite(measuredSeconds)&&measuredSeconds>0)ms+=measuredSeconds*1000;
+ else if(!room.host&&base!==null&&valid)ms=Math.max(ms,total-base);
+ return {id:room.id,control:room.control,host:room.host,base,ms,peak};
+}
+function summaryLine(summary){
+ if(!summary||summary.peak<2)return '';
+ const seconds=Math.floor(summary.ms/1000);
+ const value=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+ return (summary.host&&!summary.control?'':'Вместе · '+value+'  ·  ')+'Максимум участников · '+summary.peak;
+}
 function participants(count){
  return '<div class="lt-participants"><span>Участники</span><strong>'+groupIcon+count+'</strong></div>';
 }
@@ -62,8 +82,28 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   paint();
  }
  let peers=[],tab='meeting',manage=false;
+ let summary=null;
+ function paintSummary(){
+  const line=dialog?.open&&dialog.querySelector('[data-lt-summary]');
+  if(!line)return;
+  line.textContent=summaryLine(summary);line.hidden=!line.textContent;
+ }
  let user='',device='',source='quran',room=null,contacts=[],offer=null,code='',dialog,chip,scanner,
      lastView='',error='',note='',busy=false,ready=false,epoch=0,ms=0,due=0,depart='',lastBeat=0,changed=false,paused=false;
+ // Only measured audio advances the shared ledger. Schedule from the start
+ // of a request so a round trip does not add another delay to each second.
+ let wake=null,rosterAt=0,lastSentMs=0;
+ function cancelWake(){if(wake!==null)clearTimeout(wake);wake=null;}
+ function fastRoom(){
+  if(!room||depart||room.count<2)return false;
+  if(room.control)return !paused;
+  return !room.host&&!document.hidden&&(dialog?.open||/^#quran\?.*\bfilter=(?:my-top|salah-top)\b/.test(location.hash));
+ }
+ function scheduleWake(){
+  cancelWake();
+  if(!fastRoom()||busy||navigator.onLine===false)return;
+  wake=setTimeout(()=>{wake=null;tick();},Math.max(0,due-Date.now())+(room.control?100:0));
+ }
  const playing=()=>radioListeningState()?.status==='playing'?'radio':ruqyah?.state?.status==='playing'?'ruqyah':playback.state.status==='playing'?'quran':'';
  // A private signal can only request a refresh, never open or accept a room.
  let watch=null,refreshPending=false;
@@ -75,7 +115,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   checkUser();
   if(!user||document.hidden||depart||code)return;
   if(busy){refreshPending=true;return;}
-  refreshPending=false;
+  refreshPending=false;rosterAt=0;
   void send(room?.control?'pulse':'status');
  }
  async function watchInvitations(){
@@ -102,7 +142,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
  function checkUser(){
   const auth=getAccount(),id=personalDataAllowed()&&auth.signedIn&&auth.userId||'';
   if(user===id)return;
-  stopWatching();++epoch;clearInvites();peers=[];tab='meeting';manage=false;user=id;device=id?crypto.randomUUID():'';
+  stopWatching();cancelWake();rosterAt=lastSentMs=0;++epoch;summary=null;clearInvites();peers=[];tab='meeting';manage=false;user=id;device=id?crypto.randomUUID():'';
   scanner?.();scanner=null;room=null;contacts=[];offer=null;ms=0;lastBeat=0;due=0;changed=paused=false;ready=false;busy=false;
   depart=id?pending(id)||'':'';error=note=lastView='';
   if(!id){code='';dialog?.close();}
@@ -114,6 +154,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   if(!room.host||room.control&&room.source!==kind){leave();return;}
   if(!room.control||!Number.isFinite(seconds)||seconds<=0)return;
   ms+=seconds*1000;
+  summary=meetingSummary(summary,room,null,seconds);paintSummary();
   if(Date.now()>=due)tick();
  }
  function checkPlayback(){
@@ -135,8 +176,12 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   checkUser();
   if(!user||busy)return;
   if(depart)op='leave';
-  const token=epoch,selected=code,prior=room?.id;
-  const payload={op,device,circle:true,room:depart||room?.id||code||offer?.id||null,...extra};
+  cancelWake();
+  const token=epoch,selected=code,prior=room?.id,started=Date.now();
+  // Intermediate checkpoints only need the room and cumulative totals.
+  // Refresh contacts periodically and always on user actions or a join hint.
+  const compact=fastRoom()&&started-rosterAt<5000&&['status','pulse'].includes(op)&&!changed;
+  const payload={op,device,circle:!compact,room:depart||room?.id||code||offer?.id||null,...extra};
   if(op==='start'||op==='join')payload.nick=getAccount().nickname;
   if(op==='pulse'||op==='leave'){
    payload.ms=Math.floor(ms);payload.paused=paused;changed=false;
@@ -158,23 +203,30 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
      depart='';note='Совместное прослушивание завершено';
      if(!room?.host)setTimeout(()=>{if(epoch===token&&!room&&!busy&&!code)void send('status');},9000);
     }
-    if(data.contacts)contacts=data.contacts;
+    if(data.contacts&&(!compact||!data.room))contacts=data.contacts;
     room=data.room||null;
-    peers=room?(data.peers||[]):[];
+    if(!compact)rosterAt=started;
+    if(room?.id!==prior)lastSentMs=0;
+    else if(room?.control&&op==='pulse')lastSentMs=payload.ms;
+    summary=meetingSummary(summary,room,data.total);
+    if(!compact||room?.id!==prior)peers=room?(data.peers||[]):[];
     if(!contacts.length)manage=false;
     if(room?.id!==prior)clearInvites();
     for(const id of inviteErrors.keys())if(!canInvite(id))inviteErrors.delete(id);
     if(room?.id!==prior){ms=0;changed=paused=false;manage=false;tab='meeting';}
     if(op==='accept')note='Вы добавили друг друга в «Близкие».';
     if(op==='forget')note='Контакт удалён у обоих участников.';
-    if(room?.control&&(op==='pulse'||op==='start'))lastBeat=Date.now();
+    if(room?.control&&['pulse','start','status'].includes(op))lastBeat=Date.now();
     if(room||op==='decline'){code='';offer=null;}
     else if(!code)offer=data.invitation||null;
     if(prior&&!room&&op!=='leave')note='Встреча завершена';
     ready=true;credit(user,data);
     checkPlayback();
    }
-   due=room?.control&&!['pulse','start'].includes(op)?Math.min(due,Date.now()+5000):Date.now()+(room?5000:contacts.length||offer||dialog?.open?(watch?.online?20000:4000):60000);
+   if(fastRoom()&&!data.error){
+    const next=Math.max(started+1000,Date.now()+50);
+    due=room.control&&op!=='pulse'&&due>started&&prior===room.id?Math.min(due,next):next;
+   }else due=room?.control&&!['pulse','start'].includes(op)?Math.min(due,Date.now()+5000):Date.now()+(room?5000:contacts.length||offer||dialog?.open?(watch?.online?20000:4000):60000);
   }catch(e){
    if(epoch!==token)return;
    error=e.message==='session'?'Не удалось подтвердить вход. Проверьте аккаунт и повторите попытку.':
@@ -196,15 +248,22 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
     else if(code&&code!==offer?.id&&!error)void send('preview');
     else if(invitations.size)flushInvites();
     else if(refreshPending){refreshPending=false;refreshTogether();}
+    if(!busy)scheduleWake();
    }
   }
  }
  function tick(){
   checkUser();
-  if(!user||busy||Date.now()<due)return;
+  if(!user||busy||Date.now()<due||navigator.onLine===false)return;
   if(depart){void send('leave');return;}
   if(room?.control){
    if(Date.now()-lastBeat>120000){void send('status');return;}
+   // Give a simultaneous media callback a chance to deliver its last sample.
+   // During buffering only the existing slow keepalive is needed.
+   if(fastRoom()&&!changed&&Date.now()-lastBeat<5000){
+    if(Math.floor(ms)===lastSentMs)return;
+    if(ms-lastSentMs<999&&Date.now()<due+100)return;
+   }
    void send('pulse');return;
   }
   if(document.hidden)return;
@@ -225,6 +284,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   }
   if(!dialog.open)dialog.showModal();
   paint();
+  rosterAt=0;
   if(user&&!busy)void send(code?'preview':room?.control?'pulse':'status');
  }
  function close(){dialog?.close();}
@@ -272,7 +332,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
      room.link?'<div class="lt-qr" role="img" aria-label="QR-код для подключения"></div><p>QR-код действует 10 минут с начала встречи.</p>'+action('share','Поделиться ссылкой','lt-main'):
       '<p>Срок QR-кода истёк. Пригласите слушателей во вкладке «Близкие».</p>':
      '<p>'+(room.host?'Вы управляете звуком с другого устройства.':'Звук на устройстве <bdi>'+esc(room.nick)+'</bdi>. Время сохраняется в «Мой топ» и учитывается в общем зачёте, если вы участвуете в «Топ SALAH».')+'</p>';
-   return header+tabs()+(tab==='circle'?list():details)+action('leave','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+   return header+'<small class="lt-summary" data-lt-summary hidden></small>'+tabs()+(tab==='circle'?list():details)+action('leave','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
     (room.host?'<circle cx="12" cy="12" r="9"/><rect x="8" y="8" width="8" height="8" rx="1.5" stroke="none" fill="currentColor"/>':'<path d="M10 4H5v16h5m5-13 5 5-5 5m5-5H9"/>')+'</svg>'+
     (room.host?'Завершить для всех':'Выйти из группы'),'lt-danger lt-finish');
   }
@@ -314,6 +374,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
     }).catch(()=>{box.hidden=true;});
    }
   }
+  paintSummary();
   for(const btn of section.querySelectorAll('[data-lt]')){
    if(btn.dataset.lt==='invite'){
     const waiting=invitations.has(btn.dataset.id);
@@ -381,14 +442,17 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   const btn=e.target.closest?.('[data-together]');if(btn)open(btn.dataset.together);
  });
  window.addEventListener('salah:together-home',paint);
- window.addEventListener('hashchange',fromLink);
+ window.addEventListener('hashchange',()=>{
+  fromLink();
+  if(!busy&&fastRoom()&&!room.control){due=Math.min(due,Date.now()+1000);scheduleWake();}
+ });
  window.addEventListener('salah:counter-status',()=>{checkUser();tick();});
  window.addEventListener('storage',e=>{if(user&&e.key===localKey(user)&&e.newValue===room?.id)leave();});
  function resume(){
-  checkUser();void watchInvitations();due=0;tick();
+  checkUser();void watchInvitations();rosterAt=0;due=0;tick();
  }
  window.addEventListener('online',resume);
- window.addEventListener('offline',stopWatching);
+ window.addEventListener('offline',()=>{cancelWake();stopWatching();});
  window.addEventListener('pagehide',stopWatching);
  window.addEventListener('pageshow',e=>{if(e.persisted)resume();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWatching();else resume();});

@@ -79,6 +79,24 @@ assert.equal(storm.moonGate,0);
 assert.equal(render({...twilight,fog:1}).moonGate,0);
 assert.ok(render({...twilight,veil:.15}).style.skyLight>storm.style.skyLight);
 assert.equal(render({...twilight,day:0,sun:{altitude:-14}}).moonGate,render({...twilight,day:0,sun:{altitude:-14},veil:0}).moonGate);
+// Dry low cover and missing layer data can both coincide with a bright
+// blue sky just after sunset. Check the composite, not just the gradient.
+for(const veil of [.15,.30]){
+ for(const state of [twilight,{...twilight,day:1,sun:{...twilight.sun,altitude:12}}]){
+  const overcast=render({...state,clouds:1,veil});
+  const field=cloudCanvas.context.pixels;
+  const avg=[0,0,0];
+  for(let i=0;i<field.length;i+=4){
+   const alpha=field[i+3]/255;
+   for(let c=0;c<3;c++)avg[c]+=(field[i+c]*alpha+overcast.style.middle[c]*(1-alpha))*4/field.length;
+  }
+  assert.ok(avg[2]>175&&avg[2]-avg[0]>45,'Dry sky should stay blue with a light cloud layer. RGB '+avg.map(Math.round));
+  assert.equal(overcast.skyVisibility,0);
+  assert.equal(overcast.moonGate,0);
+ }
+}
+assert.deepEqual(render({...twilight,veil:0}).style,storm.style);
+assert.ok(storm.style.middle[2]<150);
 const late={...twilight,day:.048,sun:{...twilight.sun,altitude:-4.47}};
 const violet=render(late).style;
 assert.ok(violet.middle[2]>160&&violet.middle[2]<blue.style.middle[2]);

@@ -27,13 +27,17 @@ const w=new Window({url:'https://fixture.invalid/#quran?view=reciters'}),doc=w.d
 let clock=now;class Clock extends Date{static now(){return clock;}};
 const store=new Map([[RECITER_FAVORITES_KEY,saved]]),timers=new Map();let timerId=0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const playback={state:{status:'stopped'},subscribe(fn){fn(this.state);return()=>{};}},queue={state:{},subscribe(){return()=>{};}};
-const ctx=vm.createContext({reciterIsAvailable,visibleReciters,createImagePresenter,watchDecodedImages,...interfaceLanguage,...quranUi,mountReciterAudience,RECITERS,reciterInfo,reciterHasSurah,RECITER_FAVORITES_KEY,normalizeReciterFavorites,toggleReciterFavorite,reciterIsPromoted,recentReciters,orderReciterCatalog,reciterFilterTabs,reciterImageUrl:p=>'./'+p,
+const playback={state:{status:'stopped'},subscribe(fn){fn(this.state);return()=>{};}},queue={state:{completed:[],pending:[]},subscribe(){return()=>{};}};
+import {reciterProfile} from '../dist/js/quran-reciter-profiles.js';
+const ctx=vm.createContext({reciterProfile,reciterIsAvailable,visibleReciters,createImagePresenter,watchDecodedImages,...interfaceLanguage,...quranUi,mountReciterAudience,RECITERS,reciterInfo,reciterHasSurah,RECITER_FAVORITES_KEY,normalizeReciterFavorites,toggleReciterFavorite,reciterIsPromoted,recentReciters,orderReciterCatalog,reciterFilterTabs,reciterImageUrl:p=>'./'+p,
 read:(k,f)=>store.get(k)??f,write:(k,v)=>{store.set(k,v);return true;},esc,toast(){},recognitionEntry:()=>'<a href="#quran?view=recognize" aria-label="Распознать чтение"></a>',actionIcon:()=>'',actionLabel:(_,label)=>label,ruqyahFor:()=>[],ruqyahMarkup:()=>'',bindRuqyah:()=>()=>{},bindPopularConsent(){},showListeningScanner(){},quranPlayback:playback,quranDownloadQueue:queue,offlineAudioStore:{listRecordings:async()=>[]},listeningDayKey:t=>new Date(t).toISOString().slice(0,10),window:w,document:doc,Event:w.Event,Date:Clock,Intl,Set,Map,
 setInterval:fn=>{const id=++timerId;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id)});
 const source=await fs.readFile(new URL('../dist/js/quran-reciter-library.js',import.meta.url),'utf8');const api=vm.runInContext(source.replace(/^import.*\n/gm,'').replace(/export /g,'')+';({mountReciterLibrary});',ctx);
 const cards=()=>[...host.querySelectorAll('.reciter-card')],cardId=c=>new URL(c.querySelector('a').href).hash.split('reciter=')[1];
 let cleanup=api.mountReciterLibrary(host,{surahs:[]},null,null);
+const badgeFor=id=>cards().find(c=>cardId(c)===id)?.querySelector('[data-imam]');
+assert.match(badgeFor('ar.mahermuaiqly').getAttribute('aria-label'),/Мекка/);
+assert.equal(badgeFor('ar.saudalshuraim'),null);
 assert.equal(host.querySelector('.reciter-audience details summary').textContent,interfaceLanguage.t('reciterAudience.options'));
 assert.equal(host.querySelector('[aria-labelledby="women-reciter-title"]').hidden,true);
 for(const query of ['Курафи','Абдуллах аль Карафи','عبدالله القرافي','Abdullah Al-Qarafi']){
@@ -102,5 +106,34 @@ for(const id of ["ar.salmanalmutairi","ar.khalilalsaghir","ar.abdulrahmanalsuway
  assert.equal(c.querySelector('img').getAttribute('src'),'./'+reciterInfo(id).portrait);
 }
 cleanup();
+for(const [id,place] of [['ar.nabilalrifai','Джидда'],['ar.salahalbudair','Медина'],['ar.saudalshuraim',null]]){
+ interfaceLanguage.setInterfaceLanguage('ru');
+ const unmount=api.mountReciterLibrary(host,{surahs:[{number:1,name:'Аль-Фатиха',ayahs:7}]},id,null);
+ assert.equal(host.querySelector('.reciter-back-catalog').getAttribute('href'),'#quran?view=reciters');
+ assert.equal(host.querySelectorAll('.reciter-topnav [data-reciter-favorite]').length,1);
+ assert.ok(host.querySelector('[data-reciter-play="1"]'));
+ assert.ok(host.querySelector('.reciter-about p').textContent);
+ const appointment=()=>host.querySelector('.reciter-appointment');
+ if(place)assert.ok(appointment().textContent.includes(place));
+ else assert.equal(appointment(),null);
+ const fav=()=>host.querySelector('[data-reciter-favorite]');
+ const before=fav().getAttribute('aria-pressed');
+ fav().click();
+ assert.notEqual(fav().getAttribute('aria-pressed'),before);
+ const play=host.querySelector('[data-reciter-play="1"]');
+ const star=fav();
+ for(const lang of ['en','de','uz','kk','tg','az','ar','ru']){
+  interfaceLanguage.setInterfaceLanguage(lang);
+  const info=reciterProfile(reciterInfo(id),lang);
+  const text=host.querySelector('.reciter-about p');
+  assert.equal(text.lang,lang);
+  assert.equal(text.textContent,info.bio);
+  if(place)assert.ok(appointment().textContent.includes(info.imam.location));
+  else assert.equal(appointment(),null);
+  assert.equal(host.querySelector('[data-reciter-play="1"]'),play);
+  assert.equal(fav(),star);
+ }
+ unmount();
+}
 assert.equal(reciterInfo('ar.raadalkurdi').portrait,'assets/reciters/raadalkurdi-v349.png');
 console.log('PASS: seven-day promotion and filter, UTC boundaries, favorites priority, stable old order, actual catalog DOM, search, expiry fallback, hidden empty tab, future batch return and cleanup.');await w.happyDOM.abort();

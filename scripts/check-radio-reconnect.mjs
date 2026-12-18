@@ -140,6 +140,26 @@ try{
   source=value;audio.ended=false;audio.currentTime=0;audio.duration=NaN;
  }});
  audio.removeAttribute=key=>{if(key==='src')unloads++;};
+ for(const mode of ['locked','return','opening','manual']){
+  hide(false);
+  startedAt=mode==='opening'?t:t-64833;
+  desk=reopen('suspended-'+mode);
+  press();metadata();hide(true);
+  const count=plays.length,oldEnd=audio.onended;
+  if(mode==='manual')commands.get('pause')();
+  t+=mode==='opening'?4833:50000;
+  audio.currentTime=audio.duration;audio.paused=true;audio.ended=true;
+  // Simulate iOS suspending delivery of both timeupdate and ended.
+  if(mode==='locked')tick();else hide(false);
+  assert.equal(plays.length,count+(mode==='manual'?0:1),'undelivered end: '+mode);
+  if(mode!=='manual'){
+   assert.equal(audio.src,mode==='opening'?initial[0].src:initial[2].src);
+   metadata();position(0);
+   oldEnd();audio.onended({type:'ended'});tick();
+   assert.equal(plays.length,count+1,'late end cannot advance twice');
+  }
+  desk.dispose();
+ }
  for(const listener of [true,false]){
   for(const signal of ['pause','timeupdate','ended','pause-ended','late-ended']){
    hide(false);startedAt=t-64833; // 5 seconds into the second surah
@@ -182,3 +202,4 @@ try{
 }finally{
  win.setInterval=set;win.clearInterval=clear;await win.happyDOM.abort();
 }
+

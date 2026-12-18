@@ -1,4 +1,5 @@
 export default Object.freeze({
+ "rankingUi.suggested": "لك اليوم",
   "rankingUi.timeSeconds": "{seconds} ث",
   "rankingUi.timeMinutes": "{minutes} د",
   "rankingUi.timeMinutesSeconds": "{minutes} د {seconds} ث",

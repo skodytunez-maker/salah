@@ -1,4 +1,6 @@
-import {esc,modal,uiLeaf} from './ui.js';
+import {RECITERS,reciterIsAvailable} from './quran-reciters.js';
+import {reciterImageUrl} from './approved-catalog.js';
+import {esc,modal,uiLeaf,closeModal} from './ui.js';
 import {getLocale,t,translateUi,subscribeLanguage} from './i18n.js';
 import {OWNER_PROJECT_URL,OWNER_PUBLIC_KEY,ownerVerified,ownerPreviewAccessToken,verifyOwner,onOwnerChange,accountAuthClient} from './owner-auth.js';
 import {claimPlayback,registerPlayback} from './media-playback-focus.js';
@@ -114,6 +116,22 @@ function watchStoryAccount(change){
  return ()=>data.subscription.unsubscribe();
 }
 
+// Use only the aggregate order. Do not retain listeners, profile data
+// or modify the period currently selected on the rankings screen.
+export async function weeklyReciter(signal,request=fetch){
+ if(signal.aborted||!personalDataAllowed())return null;
+ const response=await request(OWNER_PROJECT_URL+'/functions/v1/reciter-popularity?period=week',{
+  headers:{apikey:OWNER_PUBLIC_KEY},credentials:'omit',referrerPolicy:'no-referrer',signal
+ });
+ if(!response.ok||signal.aborted)return null;
+ const data=await response.json();
+ if(signal.aborted||!personalDataAllowed()||data?.windowDays!==7||!Array.isArray(data.items))return null;
+ for(const id of data.items.slice(0,100)){
+  const reciter=RECITERS.find(item=>item.id===id&&!item.variantOf);
+  if(reciter?.portrait&&reciterIsAvailable(id))return reciter;
+ }
+ return null;
+}
 export function videoStoriesMarkup(){
  return '<div class="video-stories"><div data-story-list><div class="modal-head"><h2 tabindex="-1" autofocus>'+leaf('title')+'</h2><button type="button" class="text-button" data-close>'+uiLeaf('common.close')+'</button></div>'+
   '<p class="muted" role="status" data-story-status></p><div class="video-story-feed" data-story-feed></div>'+
@@ -145,7 +163,7 @@ export function videoStoriesMarkup(){
   '<input type="range" class="story-scrub" data-story-seek min="0" max="1" value="0" step="0.05" disabled data-i18n-aria-label="videoStories.seek"><p class="video-story-player-status" role="status" data-story-play-status></p></div>'+engagementMarkup()+'</section></div>';
 }
 
-export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,confirmAccess=verifyOwner,observeAccess=onOwnerChange,resolveMedia=mediaAddress,watchActor=watchStoryAccount,openStories=null}={}){
+export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,confirmAccess=verifyOwner,observeAccess=onOwnerChange,resolveMedia=mediaAddress,watchActor=watchStoryAccount,loadWeek=null,openStories=null}={}){
  const life=new AbortController(),signal=life.signal,dialog=root.closest('dialog');
  const get=selector=>root.querySelector(selector),list=get('[data-story-list]'),feed=get('[data-story-feed]'),archive=get('[data-story-archive]'),
   editor=get('[data-story-owner]'),form=get('[data-story-form]'),preview=form.querySelector('video'),playback=get('[data-story-player]'),player=playback.querySelector('video'),
@@ -741,7 +759,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   const seen=seenStories(),start=active.find(item=>!seen.has(item.id))||active[0];
   feed.innerHTML=(start?'<div data-story-collection="active"><button class="story-series" type="button" data-story-play="'+esc(start.id)+'"><span class="video-story-progress" aria-hidden="true">'+active.map(item=>'<progress max="1" value="'+Number(seen.has(item.id))+'"></progress>').join('')+'</span><span>▷ &nbsp; SALAH · '+active.length+'</span><small>'+esc(date(start))+'</small></button></div>':'')+
    (highlights.length?'<h3>'+leaf('highlights')+'</h3><div class="video-story-row" data-story-collection="highlights">'+highlights.map(storyButton).join('')+'</div>':'');
-  if(loaded&&!active.length&&!highlights.length&&status.dataset.loadError!=='1')status.textContent=word('empty');
+  if(loaded&&!active.length&&!highlights.length&&!get('.story-week')&&status.dataset.loadError!=='1')status.textContent=word('empty');
   else if(loaded&&status.dataset.loadError!=='1')status.textContent='';
   archive.innerHTML=owner&&owned.length?'<h3>'+leaf('archive')+'</h3>'+owned.map(item=>'<div class="video-story-archive-row">'+
    '<button type="button" class="text-button" data-story-play="'+esc(item.id)+'" data-archive="1">'+esc(date(item))+'</button><button type="button" class="text-button" data-story-highlight="'+esc(item.id)+'" aria-pressed="'+item.highlighted+'">'+leaf(item.highlighted?'unpin':'addHighlight')+'</button><button type="button" class="text-button" data-story-remove="'+esc(item.id)+'">'+leaf('remove')+'</button></div>').join(''):'';
@@ -1222,6 +1240,24 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
   window.removeEventListener('hashchange',dispose);dialog?.removeEventListener('close',dispose);
   cancelRecording();resetDraft();if(viewer)stopViewer();else resetPlayer();
  }
+ if(loadWeek&&personalDataAllowed()){
+  const task=new AbortController();
+  const timerId=setTimeout(()=>task.abort(),9000);
+  signal.addEventListener('abort',()=>{clearTimeout(timerId);task.abort();},{once:true});
+  void loadWeek(task.signal).then(reciter=>{
+   if(!reciter||!alive()||task.signal.aborted||!personalDataAllowed())return;
+   const box=document.createElement('details');
+   box.className='story-week';
+   box.innerHTML='<summary><img alt="" width="60" height="60"><span><small>'+leaf('reciterWeek')+'</small><strong></strong></span></summary>'+
+    '<p>'+leaf('sevenDays')+'</p><a class="button" href="#quran?view=reciters&reciter='+encodeURIComponent(reciter.id)+'">'+uiLeaf('quranUi.listen')+'</a>';
+   const image=box.querySelector('img');
+   image.onerror=()=>{image.hidden=true;};
+   image.src=reciterImageUrl(reciter.portrait);
+   box.querySelector('strong').textContent=reciter.name;
+   box.querySelector('a').onclick=()=>closeModal();
+   feed.after(box);render();
+  }).catch(()=>{}).finally(()=>clearTimeout(timerId));
+ }
  if(ownerAccess())syncOwner();else{void refresh();void Promise.resolve().then(confirmAccess).then(syncOwner).catch(()=>{});}
  if(Array.isArray(openStories)){
   items=activeStories(openStories.filter(storyItem));
@@ -1234,7 +1270,7 @@ export function mountVideoStories(root,{request=api,ownerAccess=ownerVerified,co
 export function showVideoStories(openStories=null){
  modal(videoStoriesMarkup());
  const root=document.querySelector('#modal-content .video-stories');
- if(root)mountVideoStories(root,{openStories});
+ if(root)mountVideoStories(root,{openStories,loadWeek:weeklyReciter});
 }
 
 let homeStories=[],homeFetched=0,pendingHomeStories=null;

@@ -15,6 +15,13 @@ assert.match(css,/\.app-bootstrap__actions\[hidden\]\{display:none!important\}/,
 
 const webEntry='<script type="module" src="./js/app.js"></script>',nativeEntry='<script type="module" src="./js/native-entry.js"></script>';
 assert.ok(html.includes(webEntry),'Preserve the exact entry consumed by the native bundle builder');
+for(const shell of [html,ownerHtml,shareHtml]){
+ const head=shell.split('</head>')[0];
+ for(const module of ['app','i18n','i18n-catalogues']){
+  assert.equal(head.split('<link rel="modulepreload" href="./js/'+module+'.js">').length,2);
+  await readFile(new URL('../dist/js/'+module+'.js',import.meta.url));
+ }
+}
 const nativeHtml=html.replace(webEntry,nativeEntry);
 function setup({preference='ru',raw,browserLanguages=['en-GB'],deniedStorage=false,missingSettings=false,alreadyRendered=false,documentHtml=html,native=false,timingQuery=''}={}){
  const win=new Window({url:'https://example.test/salah/?from=phone'+timingQuery+'#quran?view=surah&n=5',settings:{disableJavaScriptFileLoading:true,disableJavaScriptEvaluation:true,disableCSSFileLoading:true}}),doc=win.document;

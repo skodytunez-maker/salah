@@ -114,7 +114,7 @@ function library(){
  const resume=host.querySelector('#quran-resume-listening');if(resume)resume.onclick=async()=>{resume.disabled=true;try{const target=readListeningPosition()||listened;const data=await loadSurah(target.surah);await quranPlayback.start(data,target.reciter,target.index,true,target.offlineOnly,target.seconds,false);location.hash=positionUrl(target.surah,target.ayah||1)+'&reciter='+encodeURIComponent(target.reciter)+(target.offlineOnly?'&offline=1':'');}catch{resume.disabled=false;toast(t('quranUi.resumeListeningFailed'));}};
  const moment=host.ownerDocument.createElement('div');
  host.querySelector('.quran-top-actions').after(moment);
- closeMinute=mountMinute(moment,index);closeWeek=mountWeek(moment);
+ closeMinute=mountMinute(moment,index);closeWeek=mountWeek(moment,index);
  mountDailyAyah(host.querySelector('#quran-daily-ayah'),index,(surah,ayah)=>quranPlayback.start(surah,preferences().reciter,ayah-1,true),{compact:true});
  unsubscribePlayback?.();unsubscribePlayback=quranPlayback.subscribe(state=>{const resume=host.querySelector('#quran-resume-listening');if(resume)resume.hidden=!!state.surah;});
  bindQuranBroadcast(host);unmountDownloads?.();unmountDownloads=null;

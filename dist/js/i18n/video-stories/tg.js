@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "videoStories.reciterWeek": "Қории ҳафта",
+ "videoStories.sevenDays": "Дар 7 рӯз бештар шунида шуд",
  "videoStories.quickReactions": "Вокунишҳои зуд",
  "videoStories.insertEmoji": "Ба матн эмодзи гузоред",
  "videoStories.viewers": "Тамошобинон",

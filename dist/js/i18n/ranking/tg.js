@@ -1,5 +1,6 @@
 // Interface text only; names, saved awards and competition rules are not modified.
 export default Object.freeze({
+ "rankingUi.suggested": "Имрӯз барои шумо",
   "rankingUi.timeSeconds": "{seconds} сон",
   "rankingUi.timeMinutes": "{minutes} дақ",
   "rankingUi.timeMinutesSeconds": "{minutes} дақ {seconds} сон",

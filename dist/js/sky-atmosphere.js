@@ -28,11 +28,14 @@ export function skyAtmosphereStyle(frame={}){
  // Dry cover and its transmission are separate from rain, snow and fog.
  const dry=clamp(finite(frame.veil))*(1-smooth(fog/.78));
  const blueHour=smooth((altitude+6.6)/4.8)*(1-smooth((altitude-.5)/7))*smooth(day/.10)*(1-smooth((day-.64)/.36));
+ // A low or unclassified dry deck need not be a dark storm. Keep the
+ // daylight scattered by its clouds, without relaxing the Moon cutoff.
+ const diffuse=Math.max(dry,.78*smooth(dry/.15)*smooth(day/.018)*(1-smooth(fog/.78)));
  const afterLight=blueHour*smooth(dry/.15);
- const skyLight=mix(groundLight,1,afterLight*(.46+.47*smooth(dry/.72)));
+ const skyLight=mix(groundLight,1,afterLight*(.46+.47*smooth(diffuse/.72)));
  // No separate red horizon band: all weather palettes form one colour field.
- const veil=dry*smooth(clouds/.65)*Math.max(smooth(day/.48),blueHour,smooth((altitude+9)/5)*(1-smooth((altitude+2)/2))*smooth(dry/.5)*smooth(day/.018));
- const duskBlue=afterLight*(1-clouds*.84*(1-smooth(dry/.78)));
+ const veil=diffuse*smooth(clouds/.65)*Math.max(smooth(day/.48),blueHour,smooth((altitude+9)/5)*(1-smooth((altitude+2)/2))*smooth(diffuse/.5)*smooth(day/.018));
+ const duskBlue=afterLight*(1-clouds*.84*(1-smooth(diffuse/.78)));
  const lunarHaze=smooth(day/.018)*smooth((altitude+10)/5)*(1-smooth((altitude+.5)/2.5))*smooth(dry/.45)*smooth((clouds-.60)/.32)*
   (1-smooth((clouds-.975)/.025)*(1-smooth((dry-.32)/.44)));
  const blueShift=(seed(0)-.5)*9,gray=smooth((clouds-.12)/.86)*(1-veil*.93);
@@ -49,7 +52,7 @@ export function skyAtmosphereStyle(frame={}){
  // after the upper sky has shifted from pale blue towards indigo.
  const indigo=smooth((-altitude-2.4)/2.05)*smooth((altitude+7.5)/3.1)*
   smooth(day/.011)*(1-smooth((day-.64)/.36))*smooth(dry/.15)*(1-gray*.85);
- const cloudTint=smooth((-altitude-2.3)/2.9)*smooth(dry/.74)*smooth(day/.004)*(1-smooth((day-.64)/.36));
+ const cloudTint=smooth((-altitude-2.3)/2.9)*smooth(diffuse/.74)*smooth(day/.004)*(1-smooth((day-.64)/.36));
  zenith=rgbMix(zenith,[50,89,164],indigo);
  middle=rgbMix(middle,[65,129,201],indigo);
  horizon=rgbMix(horizon,[101,152,204],indigo);

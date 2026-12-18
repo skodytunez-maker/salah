@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "videoStories.reciterWeek": "Rezitator der Woche",
+ "videoStories.sevenDays": "In 7 Tagen am meisten gehört",
  "videoStories.quickReactions": "Schnellreaktionen",
  "videoStories.insertEmoji": "Emoji in den Text einfügen",
  "videoStories.viewers": "Zuschauer",

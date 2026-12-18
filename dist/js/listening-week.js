@@ -1,6 +1,7 @@
 import {personalListening,goalMinutes,saveGoal} from './reciter-popularity.js';
 import {listeningDayKey} from './reciter-popularity-core.js';
-import {reciterInfo} from './quran-reciters.js';
+import {t,getLanguage} from './i18n.js';
+import {RECITERS,reciterIsAvailable,reciterHasSurah,reciterInfo} from './quran-reciters.js';
 
 export function weekSummary(days,date=new Date(),radioDays={}){
  const totals=new Map(),week=[];
@@ -53,7 +54,49 @@ export function paintWeek(canvas,slide,week,date=new Date()){
  }
  text('S A L A H',1735,53);
 }
-export function mountWeek(parent){
+// A daily pair derived solely from this device's individual reciter
+// history. Radio and shared totals cannot identify a preferred voice.
+export function dailySuggestions(summary,index,goal=0){
+ if(!summary.leader||!index?.surahs)return [];
+ const original=RECITERS.find(r=>r.id===summary.leader[0]);
+ const favorite=RECITERS.find(r=>r.id===(original?.variantOf||original?.id));
+ if(!favorite||!reciterIsAvailable(favorite.id))return [];
+ const date=summary.date;
+ const seed=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
+ const candidates=RECITERS.filter(r=>!r.variantOf&&r.id!==favorite.id&&reciterIsAvailable(r.id));
+ const related=candidates.filter(r=>r.group&&r.group===favorite.group);
+ const pool=related.length?related:candidates;
+ const picks=[];
+ for(const reader of [favorite,pool[seed%pool.length]]){
+  if(!reader)continue;
+  const eligible=index.surahs.filter(s=>s&&s.number>=1&&s.number<=114&&!picks.some(p=>p.surah.number===s.number)&&reciterHasSurah(reader.id,s.number));
+  const short=goal>0?eligible.filter(s=>s.ayahs<=goal*5):[];
+  const choices=short.length?short:eligible;
+  if(choices.length)picks.push({reader,surah:choices[(seed+picks.length)%choices.length]});
+ }
+ return picks;
+}
+function mountSuggestions(box,index){
+ const area=box.ownerDocument.createElement('div');area.className='week-suggestions';
+ box.append(area);let last='';
+ return (summary,goal)=>{
+  if(!box.open){area.replaceChildren();last='';return;}
+  const stamp=summary.leader?.[0]+'|'+summary.date.toDateString()+'|'+goal+'|'+getLanguage();
+  if(last===stamp)return;
+  last=stamp;area.replaceChildren();
+  const picks=dailySuggestions(summary,index,goal);
+  if(!picks.length)return;
+  const doc=box.ownerDocument,title=doc.createElement('small');
+  title.textContent=t('rankingUi.suggested');area.append(title);
+  for(const {reader,surah} of picks){
+   const link=doc.createElement('a'),name=doc.createElement('strong'),voice=doc.createElement('span');
+   link.href='#quran?surah='+surah.number+'&ayah=1&reciter='+encodeURIComponent(reader.id);
+   name.textContent=surah.name;voice.textContent=reader.name;
+   link.append(name,voice);area.append(link);
+  }
+ };
+}
+export function mountWeek(parent,index){
  const doc=parent.ownerDocument,win=doc.defaultView;
  const box=doc.createElement('details');
  box.className='salah-feature weekly';
@@ -63,9 +106,11 @@ export function mountWeek(parent){
  for(const m of [0,5,10,15,20,30,45,60]){
   const item=doc.createElement('option');item.value=m;item.textContent=m?m+' мин':'Без цели';select.append(item);
  }
+ const suggest=mountSuggestions(box,index);
  let dialog,last;
  function refresh(){
   const heard=personalListening(),data=weekSummary(heard.days,new Date(),heard.extraDays||heard.radioDays),goal=goalMinutes(),today=data.week[6];
+  suggest(data,goal);
   select.value=String(goal);
   bar.hidden=!goal;bar.max=goal*60||1;bar.value=today;bar.setAttribute('aria-label','Прослушано сегодня');
   box.querySelector('small').textContent=duration(today)+(goal?' / '+goal+' мин':' сегодня');
