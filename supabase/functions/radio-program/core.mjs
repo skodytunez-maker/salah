@@ -53,7 +53,7 @@ async function resolveDay(state,programme){
   }
   // Existing fixed-duration clients also understand a current-day clock.
   return {now:state.now,live:{...live,cursor:undefined,startedAt:cursor.at,originAt:start,endsAt:plan.until+300000,
-   tracks:plan.tracks,dayUntil:plan.until,nextCursor:plan.next}};
+   tracks:plan.tracks,dayUntil:plan.until,episode:plan.episode,nextCursor:plan.next}};
  }
  throw Error('radio clock contention');
 }

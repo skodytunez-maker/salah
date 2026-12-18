@@ -5093,6 +5093,26 @@
       "rightsReviewStatus": "needs-review",
       "rightsEvidence": "docs/reciters-631-provenance.json",
       "note": "Source recorded. Explicit redistribution permission has not been recorded."
+    },
+    {
+      "path": "dist/assets/radio-host/clear-minute.mp3",
+      "gitBlobSha": "696b420d28c3852ae96542315ffe3d58fe5fb436",
+      "bytes": 42380,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH. Original Russian introduction for A Minute with the Quran, locally synthesized with Supertonic 3 stock voice M2. Speech only."
+    },
+    {
+      "path": "dist/assets/radio-host/warm-minute.mp3",
+      "gitBlobSha": "fbdfa4ce6e1bbb2faf2f9d48e2a5afc86c75c37e",
+      "bytes": 42380,
+      "kind": "audio",
+      "rightsReviewStatus": "origin-supported",
+      "originUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "rightsEvidence": "docs/work-queue.md",
+      "note": "Radio SALAH. Original Russian introduction for A Minute with the Quran, locally synthesized with Supertonic 3 stock voice M5. Speech only."
     }
   ],
   "wallpaperSets": [

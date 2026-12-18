@@ -441,3 +441,32 @@ await listen(40000,10,({win,wait,click,ready,tick,audio,calls,station,commands})
  wait(1000);commands.get('pause')();wait(4000);tick();
  assert.equal(calls.length,1,'Pause during return cancels pending recovery');assert.ok(station.dockState().paused);
 });
+
+// One complete daily show: full surah, announcement, original verse, meaning, next day.
+{
+ const {minuteLength}=await import('../dist/js/radio-rotation.js');
+ const cutoff=64833,end=cutoff+minuteLength(0);
+ Object.assign(durations,{'clear-minute.mp3':3.449,'6095.mp3':4.425,'verse-94-5.mp3':3.834});
+ const show={id:'daily-close',tracks:[track('one',60)],vocals:[],startedAt:0,continuous:true,episode:0,dayUntil:end,
+  roll:()=>({...show,startedAt:end,dayUntil:end*2,tracks:[track('two',120)],episode:1})};
+ await listen(90000,63.833,({click,ready,wait,station,expect,calls,audio})=>{
+  click();ready();expect('one',59);
+  const finish=ms=>{wait(ms);audio.currentTime=audio.duration;audio.onended();ready();};
+  finish(1000);expect('clear-minute.mp3',0);
+  assert.equal(station.dockState().title,'Минута с Кораном');
+  assert.equal(station.programme().minuteAt,cutoff);
+  finish(3449);expect('6095.mp3',0);
+  assert.match(station.dockState().artist,/Афаси/);
+  finish(4425);expect('verse-94-5.mp3',0);
+  assert.match(station.dockState().artist,/Кулиев/);
+  finish(3834);expect('opening.mp3',0);
+  finish(4833);expect('two',0);
+  assert.equal(calls.length,6);
+ },show);
+ await listen(70000,70.282,({click,ready,wait,station,expect})=>{
+  click();ready();expect('6095.mp3',2);
+  station.toggleListening();wait(3425);station.toggleListening();ready();
+  expect('verse-94-5.mp3',1);
+ },show);
+}
+

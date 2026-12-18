@@ -1,4 +1,4 @@
-import{radioTimeline,RADIO_OPENING_MS,RADIO_IDENT_MS}from './radio-rotation.js';
+import{radioTimeline,RADIO_OPENING_MS,RADIO_IDENT_MS,minuteReadings,minuteLength}from './radio-rotation.js';
 import{RECITERS,reciterInfo,reciterHasSurah,reciterIsAvailable}from './quran-reciters.js';
 import{reciterRecording}from './quran-reciter-recording.js';
 import{audioUrl}from './quran-data.js';
@@ -287,7 +287,13 @@ export function continuousDay(start,zone,cursor={at:start,sequence:0,curated:tru
  if(limit<=0||limit>86400000)throw Error('Invalid radio cursor');
  // Restore the already published day with its original pool until the next complete boundary.
  const previousCatalogue=!cursor.catalogue&&(cursor.sequence>0||!!cursor.prefix);
- return drawRadio({...cursor,previousCatalogue,limit,continuous:true,startedAt:cursor.at,zone,day:radioDayNumber(start,zone)+cursor.sequence});
+ const day=radioDayNumber(start,zone)+cursor.sequence;
+ const plan=drawRadio({...cursor,previousCatalogue,limit,continuous:true,startedAt:cursor.at,zone,day});
+ // Append only after the final complete surah. A shuffled tail keeps the same episode.
+ plan.episode=((day%minuteReadings.length)+minuteReadings.length)%minuteReadings.length;
+ plan.until+=minuteLength(plan.episode);
+ plan.next.at=plan.until;
+ return plan;
 }
 // Only a server-owned prefix is eligible. Keep at least two polling
 // intervals intact so other devices can fetch the change before it plays.

@@ -12,6 +12,7 @@ const data=fragment('const dayCatalogue=','// The same clock');
 const catalogue=JSON.parse(data.slice(data.indexOf('['),-1).replace(/,\s*\]$/,']')).map(([id,,values])=>[id,null,values]);
 const result=['// Generated from radio-candidates.js. Run node scripts/build-radio-continuous.mjs.',
  timing.match(/const RADIO_OPENING_MS=.*?;/)[0],
+ timing.slice(timing.indexOf('export const minuteReadings='),timing.indexOf('export function radioTimeline')).trimEnd(),
  'const dayCatalogue='+JSON.stringify(catalogue)+';',
  fragment('export function radioDayNumber','export function radioVerseLengths'),
  fragment('// BEGIN shared draw','// END shared draw'),''].join('\n');

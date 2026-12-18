@@ -1,113 +1,89 @@
 {
   "schema": 1,
-  "version": 634,
-  "baseCommit": "e1961e9dcc1e4526a4918454c53529d66bbdf48d",
-  "note": "SALAH 634. Radio microphone test, on-air input and return to the current reading. Diffuse daylight on snow under cloud cover. Quiet maintenance release.",
-  "previousReleaseSource": "export const APP_VERSION=633;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
+  "version": 635,
+  "baseCommit": "8c58ab129b1f93d12b1984c3dfa63e8de68174ff",
+  "note": "SALAH 635. About and Sources mobile dock alignment. A Minute with the Quran closes each continuous programme day, with replay only in Radio. Quiet release.",
+  "previousReleaseSource": "export const APP_VERSION=634;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Release 634 version and maintenance record"
+      "reason": "Release 635"
+    },
+    {
+      "path": "dist/style.css",
+      "reason": "Center the shared mobile dock on About and Sources"
+    },
+    {
+      "path": "dist/quran-player.css",
+      "reason": "Center the shared mobile dock on About and Sources"
+    },
+    {
+      "path": "scripts/check-glass-style.mjs",
+      "reason": "Center the shared mobile dock on About and Sources"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-minute.mp3",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-minute.mp3",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+    },
+    {
+      "path": "dist/js/quran-minute.js",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+    },
+    {
+      "path": "dist/js/quran.js",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+    },
+    {
+      "path": "dist/js/radio-broadcast.js",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+    },
+    {
+      "path": "dist/js/radio-candidates.js",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+    },
+    {
+      "path": "dist/js/radio-rotation.js",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+    },
+    {
+      "path": "dist/js/radio-station.js",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+    },
+    {
+      "path": "docs/media-rights-register.json",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Release 634 version and maintenance record"
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
     },
     {
-      "path": "dist/js/weather-surface.js",
-      "reason": "Softer daylight shadows on snow in cloudy weather"
+      "path": "scripts/build-radio-continuous.mjs",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
     },
     {
-      "path": "dist/js/weather.js",
-      "reason": "Softer daylight shadows on snow in cloudy weather"
+      "path": "scripts/check-daily-listening.mjs",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
     },
     {
-      "path": "scripts/check-winter-yard.mjs",
-      "reason": "Softer daylight shadows on snow in cloudy weather"
-    },
-    {
-      "path": "dist/js/playback-audio-session.js",
-      "reason": "Microphone checks, live capture and radio return"
-    },
-    {
-      "path": "dist/js/radio-studio.js",
-      "reason": "Microphone checks, live capture and radio return"
-    },
-    {
-      "path": "dist/css/radio-preview.css",
-      "reason": "Microphone checks, live capture and radio return"
-    },
-    {
-      "path": "scripts/check-radio-studio.mjs",
-      "reason": "Microphone checks, live capture and radio return"
+      "path": "scripts/check-radio-continuous.mjs",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Microphone checks, live capture and radio return"
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
     },
     {
-      "path": "dist/js/i18n/team/ar.js",
-      "reason": "Local microphone prompts and compiled translations"
+      "path": "supabase/functions/radio-program/core.mjs",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
     },
     {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n/team/az.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n/team/de.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n/team/en.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n/team/kk.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n/team/ru.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n/team/tg.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n/team/uz.js",
-      "reason": "Local microphone prompts and compiled translations"
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Local microphone prompts and compiled translations"
+      "path": "supabase/functions/radio-program/day.mjs",
+      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
     },
     {
       "path": "dist/sw.js",
@@ -1571,7 +1547,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "dc56e54b855aeb888c8e54513498c831038b76e8"
+      "sha": "ed9a859928ee49b6c5ed5010614b53e161942fe0"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2803,7 +2779,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "c8e058c5ceb5627f69a0aa5c11e9f3ce5758402d"
+      "sha": "a6eac69e692b41404237b5e3a4ff4ca8f6dd8f73"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3123,35 +3099,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "522681f364c1c9ace644199caa2ee43b2540dd37"
+      "sha": "6bf29b39ba64821689be9aab1229ac29857d02de"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "5a030252a3582ffde1d10fe40b2ae935d66c60ff"
+      "sha": "48da32834be0126a09c71e4acbfd560349b8198d"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "e3bd5530470a083d83a0e480a8d1ed3cf8eb72c4"
+      "sha": "cb7ab1b12332c9ae850e83bcb7e43ea7fbe8b861"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "aea741e6f55a4378e6d24cce98e03febe6096d87"
+      "sha": "00e356c7c9366f2eba865559997441f66df10015"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "08cbd20910b02a95dde23cceade657c87a4dc5c8"
+      "sha": "44867ddda2a50ecc192cecf20a2c5ab16536d246"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "2e8134695c33d4e7c1b0d52f96ca00ab049be888"
+      "sha": "1df2c112cd04370117fb977c971ae744b901873e"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "3e776fa910eec7767686fa09bb3e83cf67e96b0f"
+      "sha": "67d2e1a4bfc59f00a7b07cea7ce3708a9c388d3b"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "0e72b1bf0029d0635e5117dc680f7281a6e197b4"
+      "sha": "132824ba5fb945f801cb98cdc96f693b829c972b"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4099,19 +4075,19 @@
     },
     {
       "path": "dist/js/i18n/team/ar.js",
-      "sha": "8cdd9701da6cce20f48e7f5d952d769bb6b1db16"
+      "sha": "dc4fe39127ad3a38fb7f581c0090b255850b1a12"
     },
     {
       "path": "dist/js/i18n/team/az.js",
-      "sha": "631790a548f1fe849372fdf311392013f1083ca5"
+      "sha": "c2ac12a06cd99eff27118517313b262f869569bb"
     },
     {
       "path": "dist/js/i18n/team/de.js",
-      "sha": "39464c74232f1528d017d297b91bb09a08657c53"
+      "sha": "9bc47ba630b66091a9fd7bd98000e8d74eab589e"
     },
     {
       "path": "dist/js/i18n/team/en.js",
-      "sha": "9c472b92a97237bb040c4cf31a176952c879d3b9"
+      "sha": "986c1e50c213dfd829821fb4f3b085253499613c"
     },
     {
       "path": "dist/js/i18n/team/index.js",
@@ -4119,19 +4095,19 @@
     },
     {
       "path": "dist/js/i18n/team/kk.js",
-      "sha": "44ad4fa532bb16ff6b74c5784092f65fc2f0dfea"
+      "sha": "fedaaf631c924545e32fcc7291f78e99e1891abc"
     },
     {
       "path": "dist/js/i18n/team/ru.js",
-      "sha": "d0cf3a424ae10b1480d32170e6e5fcdb32ff8db2"
+      "sha": "a32b2a72e2e9033e7bb48cd6b3c6c2cb2726ee78"
     },
     {
       "path": "dist/js/i18n/team/tg.js",
-      "sha": "f7729cd1fe2f041522934c8bd8cc4e9f3d1666ef"
+      "sha": "07e177dac03dceae3f2b213fb1a139dd5ae5638c"
     },
     {
       "path": "dist/js/i18n/team/uz.js",
-      "sha": "53083cc754696d7c6359cb4079d08a11d7845fd2"
+      "sha": "128253c2df6a164aac1c50d816c0cb385acc3beb"
     },
     {
       "path": "dist/js/i18n/tg.js",
@@ -4535,7 +4511,7 @@
     },
     {
       "path": "dist/js/playback-audio-session.js",
-      "sha": "fd9bd27ab765b9a438d0ad8dd8d201f52d546616"
+      "sha": "cb05329933455ab2c3e6cbe399211cf5d35539e1"
     },
     {
       "path": "dist/js/practice-i18n.js",
@@ -5299,7 +5275,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "8a04e1ea34708a518b24dcc3b76ae680cb73d2fc"
+      "sha": "d4a17bd154a05af1525b035c53f66b5184db5347"
     },
     {
       "path": "dist/knowledge.css",
@@ -5371,7 +5347,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "f1b4387b5adec0b0f3d4993acca6f070dad92fab"
+      "sha": "ea0065895d71ee683a36cf2ae2e7758666f749b5"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5943,7 +5919,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "b812328c42af3efc5e759137e198033460389e83"
+      "sha": "9ce5d076efbfcb0b0c1d819f3406c79b46d1b8ab"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6487,7 +6463,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "21c567c942b9a96a63b863379fef18f79fe100ac"
+      "sha": "fed8fa78c814712204c9066c2a357e92ff5b86af"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -9331,7 +9307,7 @@
     },
     {
       "path": "dist/js/radio-studio.js",
-      "sha": "7ab037f7782f121d8f66fe9236250f0aa7fd1a42"
+      "sha": "14960be6aa4f04243d21e5c5e58d5bb22da474f5"
     },
     {
       "path": "dist/js/vendor/livekit-LICENSE.txt",
@@ -9351,7 +9327,7 @@
     },
     {
       "path": "scripts/check-radio-studio.mjs",
-      "sha": "46539985fb1025c682a776f37fceea0d1834d94d"
+      "sha": "3573f36b08e7c6ec739bc339e9a88a6c35f425ed"
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
@@ -9395,7 +9371,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "d0dfcacbe36c6820f7132a73aa9b8fea67989eb8"
+      "sha": "12dc5292940245a53561d516962811d693d197c9"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9623,7 +9599,7 @@
     },
     {
       "path": "dist/js/weather-surface.js",
-      "sha": "a0e292e9c32ee2170da160f357b26467c35f839d"
+      "sha": "1d78b1030ff00f667287267a5686bde14cff826a"
     },
     {
       "path": "scripts/check-daily-listening.mjs",
@@ -9715,7 +9691,7 @@
     },
     {
       "path": "scripts/check-winter-yard.mjs",
-      "sha": "507f163039e00fc66bd95ca85f37c8d596b131ff"
+      "sha": "a720c6487a08488bd260df56ebae63a12e890e9d"
     },
     {
       "path": "supabase/migrations/20261217173000_radio_progress.sql",

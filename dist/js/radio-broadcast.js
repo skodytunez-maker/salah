@@ -151,7 +151,7 @@ export function mountBroadcast(root,{catalog,station,staff,allowed,restoreTracks
   const plan=advanceDay(current.originAt,current.zone,cursor);
   const tracks=restoreTracks(plan.tracks);
   if(!tracks.length||tracks.length!==plan.tracks.length)return null;
-  live={...live,startedAt:cursor.at,dayUntil:plan.until,nextCursor:plan.next,tracks:plan.tracks};
+  live={...live,startedAt:cursor.at,dayUntil:plan.until,episode:plan.episode,nextCursor:plan.next,tracks:plan.tracks};
   return {...live,tracks,roll};
  }
  function apply({live:next,now},monitor,roundTrip=0){
@@ -163,7 +163,7 @@ export function mountBroadcast(root,{catalog,station,staff,allowed,restoreTracks
   const changedShow=next?.id!==live?.id;
   // A programme can be revised while the chat, deadline and show ID survive.
   const revised=!changedShow&&next&&(
-   next.startedAt!==live.startedAt||next.vocals.join()!==live.vocals.join()||
+   next.startedAt!==live.startedAt||next.episode!==live.episode||next.vocals.join()!==live.vocals.join()||
    next.tracks.length!==live.tracks.length||next.tracks.some((t,i)=>{
     const old=live.tracks[i];
     return t.reciter!==old.reciter||t.surah!==old.surah||t.duration!==old.duration;

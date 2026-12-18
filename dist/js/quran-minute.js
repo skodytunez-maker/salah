@@ -3,10 +3,11 @@ import {registerPlayback,claimPlayback} from './media-playback-focus.js';
 import {setForegroundAudio,subscribeAudioOwners,foregroundAudioBusyExcept} from './audio-focus.js';
 import {dateKey} from './prayers.js';
 
-const readings=[[94,5],[2,152],[93,11],[55,60],[20,8],[3,139],[2,153],[16,128],[29,69],[17,53],[51,55],[14,7],[59,24],[13,28]];
+import {minuteReadings} from './radio-rotation.js';
+const radioRoot='./assets/radio-host/';
 export function minuteFor(day){
  const d=Date.parse(day+'T00:00:00Z')/86400000;
- return readings[((d%readings.length)+readings.length)%readings.length];
+ return minuteReadings[((d%minuteReadings.length)+minuteReadings.length)%minuteReadings.length].slice(0,2);
 }
 export function mountMinute(parent,index,station){
  const doc=parent.ownerDocument,win=doc.defaultView;
@@ -18,18 +19,20 @@ export function mountMinute(parent,index,station){
  let epoch=0,job;
  function stop(message=''){
   const old=job;job=null;
-  if(old){old.off();old.unsubscribe?.();old.audio.pause();old.audio.removeAttribute('src');setForegroundAudio(old,false);}
+  if(old){old.off();old.unsubscribe?.();old.audio.onended=old.audio.onerror=null;old.audio.pause();old.audio.removeAttribute('src');setForegroundAudio(old,false);}
   play.textContent='▶ Слушать с переводом';status.textContent=message;
  }
  box.ontoggle=async()=>{
   const token=++epoch;
   stop();
   if(!box.open)return;
-  const [n,i]=minuteFor(dateKey());
+  const {episode,minuteAt}=station?.programme?.()??{};
+  const [n,i]=minuteReadings[episode]??minuteFor(dateKey());
   play.disabled=share.disabled=true;
   arabic.textContent=meaning.textContent='';
   const meta=index.surahs[n-1];
-  box.querySelector('small').textContent=meta.name+' · '+n+':'+i;
+  const time=Number.isFinite(minuteAt)?new Intl.DateTimeFormat('ru',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}).format(minuteAt):'';
+  box.querySelector('small').textContent=meta.name+' · '+n+':'+i+(time?' · В эфире '+time:'');
   try{
    const surah=await loadSurah(n);
    if(token!==epoch||!box.open)return;
@@ -38,6 +41,7 @@ export function mountMinute(parent,index,station){
    share.onclick=async()=>{const {showAyahCard}=await import('./quran-ayah-card.js');if(epoch===token)showAyahCard(surah,verse,meta);};
    play.disabled=share.disabled=false;
    play.onclick=()=>{
+    if(token!==epoch||!box.open)return;
     if(job)return stop();
     if(station?.listening())return stop('Чтобы послушать аят отдельно, приостановите эфир.');
     const current={audio:new win.Audio()};
@@ -50,17 +54,31 @@ export function mountMinute(parent,index,station){
     if(foregroundAudioBusyExcept(current))return stop('Уже играет другая запись.');
     setForegroundAudio(current,true);
     current.unsubscribe=subscribeAudioOwners(()=>{if(owner()&&foregroundAudioBusyExcept(current))stop();});
-    const fail=()=>{if(owner())stop('Не удалось воспроизвести запись. Попробуйте ещё раз.');};
-    const run=src=>{audio.src=src;audio.play().catch(fail);};
-    play.textContent='■ Остановить';status.textContent='Чтение · Мишари аль-Афаси';
-    audio.onerror=fail;
-    audio.onended=()=>{
+    const voice=station?.voice?.()??'clear';
+    const stages=[
+     ...(voice==='off'?[]:[['В эфире · Минута с Кораном',radioRoot+(voice==='warm'?'warm':'clear')+'-minute.mp3']]),
+     ['Чтение · Мишари аль-Афаси',audioUrl(verse.number,'ar.alafasy',n)],
+     ['Перевод смыслов · Эльмир Кулиев',radioRoot+'verse-'+n+'-'+i+'.mp3']
+    ];
+    let phase=-1;
+    function next(){
      if(!owner())return;
-     audio.onended=()=>{if(owner())stop();};
-     status.textContent='Перевод смыслов';
-     run('./assets/radio-host/'+'verse-'+n+'-'+i+'.mp3');
-    };
-    run(audioUrl(verse.number,'ar.alafasy',n));
+     const at=++phase;
+     if(at===stages.length)return stop();
+     const [label,src]=stages[at];
+     status.textContent=label;
+     const valid=()=>owner()&&phase===at;
+     const fail=()=>{
+      if(!valid())return;
+      // Do not lose the reading if just the station announcement is unavailable.
+      if(stages.length===3&&at===0)return next();
+      stop('Не удалось воспроизвести запись. Попробуйте ещё раз.');
+     };
+     audio.onerror=fail;
+     audio.onended=event=>{if(valid()&&!(event?.type==='ended'&&audio.ended===false))next();};
+     try{audio.src=src;Promise.resolve(audio.play()).catch(fail);}catch{fail();}
+    }
+    play.textContent='■ Остановить';next();
    };
   }catch{if(token===epoch)status.textContent='Не удалось загрузить аят. Откройте карточку ещё раз.';}
  };

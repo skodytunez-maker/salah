@@ -36,9 +36,10 @@ for(const tz of [zone,'Europe/Berlin','Asia/Kathmandu']){
   assert.ok(p.until>=start+(i+1)*day&&p.until<start+(i+1)*day+10800000);
   assert.notEqual(p.tracks[0].reciter,last?.reciter);
   assert.notEqual(p.tracks[0].surah,last?.surah);
-  const point=radioTimeline(p.tracks,p.until-at),seen=new Set();
+  const point=radioTimeline(p.tracks,p.until-at,p.episode),seen=new Set(),stages=[];
   for(let ms=0;ms<p.until-at;){
    const slot=point(ms/1000);assert.equal(slot.from,ms);
+   if(slot.key==='minute'){assert.equal(seen.size,p.tracks.length);stages.push(slot.stage);}
    if(slot.key==='stream'){
     const t=p.tracks[slot.index],key=t.reciter+':'+t.surah;
     assert.ok(!seen.has(key));seen.add(key);voices.add(t.reciter);
@@ -50,6 +51,7 @@ for(const tz of [zone,'Europe/Berlin','Asia/Kathmandu']){
    }
    ms=slot.until;assert.ok(ms<=p.until-at);
   }
+  assert.deepEqual(stages,[0,1,2]);assert.equal(p.next.at,p.until);
   assert.equal(seen.size,p.tracks.length);last=p.tracks.at(-1);c=p.next;
  }
  assert.equal(voices.size,81);assert(!voices.has('ar.kamilsamigullin')&&!voices.has('ar.abdullahkhayyat')&&!voices.has('ar.zainmuhammadahmad'));assert(voices.has('ar.abdullahalqarafi'));assert.ok(evenings.size>=5);

@@ -47,10 +47,9 @@ function positionUrl(surah,ayah=1){return '#quran?surah='+surah+'&ayah='+ayah}
 function bookmarks(){const saved=read('quran-bookmarks',[]);return Array.isArray(saved)?saved.filter(v=>validPosition(index,v)):[]}
 function savePosition(){clearTimeout(saveTimer);if(lastPosition&&index&&validPosition(index,lastPosition)){if(!saveReadingPosition(index,lastPosition))toast(t('quranUi.positionFailed'));const params=new URLSearchParams(location.hash.split('?')[1]||'');if(!params.has('view')&&Number(params.get('surah'))===lastPosition.surah){params.set('ayah',String(lastPosition.ayah));history.replaceState(history.state,'','#quran?'+params.toString());}}lastPosition=null}
 function cancelTranslationSearch(){searchController?.abort();searchController=null;}
-import{mountMinute}from './quran-minute.js';
 import{mountWeek}from './listening-week.js';
-let closeWeek,closeMinute;
-export function stopQuran(){closeWeek?.();closeWeek=null;closeMinute?.();closeMinute=null;stopPageCoverage?.();stopPageCoverage=null;stopReaderSwipe?.();stopReaderSwipe=null;readerMeaningController?.abort();readerMeaningController=null;cancelTranslationSearch();unmountTranslationPicker?.();unmountTranslationPicker=null;activeMeaning=null;unmountUi?.();unmountUi=null;repaintReaderLabels=null;minimizeQuranBroadcast();readingProgress?.dispose();readingProgress=null;unmountRecognition?.();unmountRecognition=null;readerScript?.dispose();readerScript=null;unmountMushaf?.();unmountMushaf=null;closeDailyAyah();unmountListeningShare?.();unmountListeningShare=null;unmountReciters?.();unmountReciters=null;unmountDownloads?.();unmountDownloads=null;generation++;searchGeneration++;clearTimeout(searchTimer);savePosition();unsubscribePlayback?.();unsubscribePlayback=null;readerDownload?.dispose();readerDownload=null;document.body.classList.remove('quran-focus')}
+let closeWeek;
+export function stopQuran(){closeWeek?.();closeWeek=null;stopPageCoverage?.();stopPageCoverage=null;stopReaderSwipe?.();stopReaderSwipe=null;readerMeaningController?.abort();readerMeaningController=null;cancelTranslationSearch();unmountTranslationPicker?.();unmountTranslationPicker=null;activeMeaning=null;unmountUi?.();unmountUi=null;repaintReaderLabels=null;minimizeQuranBroadcast();readingProgress?.dispose();readingProgress=null;unmountRecognition?.();unmountRecognition=null;readerScript?.dispose();readerScript=null;unmountMushaf?.();unmountMushaf=null;closeDailyAyah();unmountListeningShare?.();unmountListeningShare=null;unmountReciters?.();unmountReciters=null;unmountDownloads?.();unmountDownloads=null;generation++;searchGeneration++;clearTimeout(searchTimer);savePosition();unsubscribePlayback?.();unsubscribePlayback=null;readerDownload?.dispose();readerDownload=null;document.body.classList.remove('quran-focus')}
 export async function showQuran(container){
  const destination=new URLSearchParams(location.hash.split('?')[1]||'');
  if(container===host&&destination.get('view')==='mushaf'&&!destination.has('listen')&&unmountMushaf?.navigateTo?.(destination.get('page')))return;
@@ -114,7 +113,7 @@ function library(){
  const resume=host.querySelector('#quran-resume-listening');if(resume)resume.onclick=async()=>{resume.disabled=true;try{const target=readListeningPosition()||listened;const data=await loadSurah(target.surah);await quranPlayback.start(data,target.reciter,target.index,true,target.offlineOnly,target.seconds,false);location.hash=positionUrl(target.surah,target.ayah||1)+'&reciter='+encodeURIComponent(target.reciter)+(target.offlineOnly?'&offline=1':'');}catch{resume.disabled=false;toast(t('quranUi.resumeListeningFailed'));}};
  const moment=host.ownerDocument.createElement('div');
  host.querySelector('.quran-top-actions').after(moment);
- closeMinute=mountMinute(moment,index);closeWeek=mountWeek(moment,index);
+ closeWeek?.();closeWeek=mountWeek(moment,index);
  mountDailyAyah(host.querySelector('#quran-daily-ayah'),index,(surah,ayah)=>quranPlayback.start(surah,preferences().reciter,ayah-1,true),{compact:true});
  unsubscribePlayback?.();unsubscribePlayback=quranPlayback.subscribe(state=>{const resume=host.querySelector('#quran-resume-listening');if(resume)resume.hidden=!!state.surah;});
  bindQuranBroadcast(host);unmountDownloads?.();unmountDownloads=null;

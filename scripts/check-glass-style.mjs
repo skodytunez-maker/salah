@@ -25,6 +25,26 @@ for(const page of ['', 'menu-page', 'settings-page', 'home-page']){
  }
  await w.happyDOM.close();
 }
+// About and Sources share the same shell. The footer must not position the dock.
+for(const width of [320,390,402,430,844]){
+ const w=new Window({width,height:width===844?390:852}),d=w.document;
+ const style=d.createElement('style');style.textContent=css;d.head.append(style);
+ d.body.innerHTML='<div class="workspace"><main id="app"></main><footer class="author-footer">SALAH</footer></div><div id="app-bottom-dock"><nav id="mobile-nav"></nav><section class="quran-global-player"></section></div>';
+ const read=selector=>w.getComputedStyle(d.querySelector(selector));
+ for(const audio of ['', ' has-quran-audio']){
+  d.body.className='about-screen'+audio;
+  const dock=read('#app-bottom-dock'),nav=read('#mobile-nav'),player=read('.quran-global-player');
+  assert.equal(dock.position,'fixed','Viewport dock on About at '+width);
+  assert.equal(nav.position,'absolute');
+  assert.equal(nav.marginLeft,'auto');
+  assert.equal(nav.marginRight,'auto');
+  assert.equal(nav.maxWidth,'350px');
+  assert.equal(nav.pointerEvents,'auto');
+  assert.equal(player.position,'absolute');
+  assert.equal(player.pointerEvents,'auto');
+ }
+ await w.happyDOM.close();
+}
 const bar=await fs.readFile(new URL('../dist/js/quran-player-bar.js',import.meta.url),'utf8'),expression=bar.match(/^\s*panel\.innerHTML=(.*);$/m)?.[1];assert.ok(expression);
 const playerMarkup=vm.runInNewContext(expression,{t,icon:()=>'',actionIcon:()=>'',previous:'',next:'',play:''});
 const surfaces=['.central-prayer.timetable','#quran-global-player'];
