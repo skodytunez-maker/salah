@@ -6,7 +6,27 @@ import{isSaudiMakkah,makkahCountry}from './makkah-prayer.js';
 
 export let storageAvailable=true;
 export const storageWarnings=[];
-export function storageProblem(message){storageAvailable=false;if(!storageWarnings.includes(message))storageWarnings.push(message)}
+// Keep read and write failures separate. A successful cache update says
+// nothing about an unsaved preference or bookmark. Never retain payloads.
+const failedReads=new Set(),failedWrites=new Map();
+let unresolvedOperation=false;
+export let storageNoticeKey='';
+function refreshStorageNotice(){
+ let next='';
+ if(unresolvedOperation||failedReads.size)next='homeExtra.storageUnavailable';
+ else for(const issue of failedWrites.values()){
+  if(issue==='homeExtra.storageQuota'){next=issue;break;}
+  if(!next||issue!=='homeExtra.storageCache')next=issue;
+ }
+ if(next===storageNoticeKey)return;
+ storageNoticeKey=next;storageAvailable=!next;
+ try{window.dispatchEvent(new window.Event('salah:storage-notice'));}catch{}
+}
+export function storageProblem(message){
+ unresolvedOperation=true;
+ if(!storageWarnings.includes(message))storageWarnings.push(message);
+ refreshStorageNotice();
+}
 const warn=(warnings,message)=>{if(!warnings.includes(message))warnings.push(message)};
 export const isRecord=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 export function validDay(value){
@@ -30,17 +50,31 @@ export function jsonCopy(value){
  }
  check(value,0);return JSON.parse(JSON.stringify(value));
 }
-export function read(key,fallback){
- let raw;try{raw=localStorage.getItem('salah:'+key)}catch{storageProblem('Хранилище недоступно. Данные сохраняются только в текущем сеансе.');return fallback}
+// Ordinary reads may use a fallback. A read before modifying a record
+// must distinguish missing data from denied access or malformed JSON.
+export function read(key,fallback,unreadable=fallback){
+ let raw;try{raw=localStorage.getItem('salah:'+key)}catch{failedReads.add(key);refreshStorageNotice();return unreadable}
+ if(failedReads.delete(key))refreshStorageNotice();
  if(raw===null)return fallback;
  try{
   const value=JSON.parse(raw);
   if(fallback!==null&&typeof fallback==='object'&&(value===null||typeof value!=='object'||Array.isArray(value)!==Array.isArray(fallback)))throw Error('shape');
   return value;
- }catch{warn(storageWarnings,'Повреждённые данные «'+key+'» не загружены.');return fallback}
+ }catch{warn(storageWarnings,'Повреждённые данные «'+key+'» не загружены.');return unreadable}
 }
 export function write(key,value){
- try{localStorage.setItem('salah:'+key,JSON.stringify(value));return true}catch{storageProblem('Не удалось сохранить данные. Проверьте свободное место и доступ к хранилищу.');return false}
+ try{
+  const raw=JSON.stringify(value);
+  if(raw===undefined)throw Error('Not JSON');
+  localStorage.setItem('salah:'+key,raw);
+  if(failedWrites.delete(key))refreshStorageNotice();
+  return true;
+ }catch(error){
+  const quota=error?.name==='QuotaExceededError';
+  const cache=/^(?:weather:|quran-duration-v1:)/.test(key);
+  failedWrites.set(key,!quota?'homeExtra.storageUnavailable':cache?'homeExtra.storageCache':'homeExtra.storageQuota');
+  refreshStorageNotice();return false;
+ }
 }
 export const defaults={uiLanguage:'auto',tyumenTimeSource:'auto',madhhab:'general',city:null,travelEnabled:false,travelHomeCity:null,travelCity:null,travelActive:'home',method:3,school:1,highLatitude:3,offsets:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},tableOffsets:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},weather:false,weatherAnimation:true,liveSky:false,glassEnabled:false,glassTransparency:80,glassTableTransparency:80,glassPlayerTransparency:65,dynamic:true,backgroundMode:'auto',wallpaper:'mosque',landmarkCity:'auto',ambientEnabled:false,ambientSound:'rain',ambientVolume:18,transitions:true,motion:false,haptic:true,mosque:false,mosqueTimes:{},juma:'',showTahajjud:false,tahajjudTime:'',onboarded:false,hijriOffset:0};
 const PRAYERS=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
@@ -144,12 +178,28 @@ export function updateSettings(value){
  if(!isRecord(value))return false;
  // A resumed tab may have an older in-memory snapshot. Partial changes must
  // preserve the latest saved choices from other tabs / the installed app.
- const latest=normalizeSettings(read('settings',settings),{warnings:storageWarnings});
+ const stored=read('settings',settings,null);
+ if(!stored)return false;
+ const latest=normalizeSettings(stored,{warnings:storageWarnings});
  const merged={...latest,...value,offsets:{...latest.offsets,...(isRecord(value.offsets)?value.offsets:{})},tableOffsets:{...latest.tableOffsets,...(isRecord(value.tableOffsets)?value.tableOffsets:{})},mosqueTimes:{...latest.mosqueTimes,...(isRecord(value.mosqueTimes)?value.mosqueTimes:{})}};
  if(!Object.hasOwn(value,'backgroundMode')&&Object.hasOwn(value,'dynamic'))merged.backgroundMode=value.dynamic===false?'dark':'auto';
  const normalized=normalizeSettings(merged,{warnings:storageWarnings});replace(settings,normalized);const saved=write('settings',settings);if(saved)notifySettingsChanged();return saved;
 }
 export function markPrayer(day,key,value){
  if(!validDay(day)||!PRAYERS.includes(key)||!['done','ontime','later',null].includes(value))return false;
- if(!history[day])history[day]={};history[day][key]=value;return write('history',history);
+ // An earlier tab or another window may have recorded other prayers.
+ // Save just this change over the latest complete record, and update
+ // the UI's shared reference only once the write has succeeded.
+ const stored=read('history',{},null);
+ if(!stored)return false;
+ // Preserve unknown and legacy fields on disk. Only normalize the view.
+ const exists=Object.hasOwn(stored,day);
+ if(exists&&!isRecord(stored[day]))return false;
+ if(Object.keys(stored).length+(exists?0:1)>20000)return false;
+ if(!exists)stored[day]={};
+ stored[day][key]=value;
+ const next=normalizeHistory(stored,{warnings:storageWarnings});
+ if(!write('history',stored))return false;
+ replace(history,next);
+ return true;
 }

@@ -1,273 +1,133 @@
 {
   "schema": 1,
-  "version": 632,
-  "baseCommit": "69649e6f4170e4dcb5b3fec082530b10f46d69a5",
-  "note": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal.",
-  "previousReleaseSource": "export const APP_VERSION=631;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
+  "version": 633,
+  "baseCommit": "683ffccf23d17597f73d9c2e0ef8f1fb1133c555",
+  "note": "SALAH 633. Radio controls and handoffs, bounded Together and Adjr session waits, Home tick performance, storage recovery, preferences and prayer history integrity. Quiet maintenance release.",
+  "previousReleaseSource": "export const APP_VERSION=632;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/listen-together.css",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/css/video-stories.css",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/index.html",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/app-release.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/competition-client.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/ranking/ar.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/ranking/az.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/ranking/de.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/ranking/en.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/ranking/kk.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/ranking/ru.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/ranking/tg.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/ranking/uz.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/ar.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/az.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/de.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/en.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/kk.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/ru.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/tg.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n/video-stories/uz.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/khutbah.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/listen-together.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/listening-week.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/quran-audio.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/quran-reciter-library.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/quran-reciter-profiles.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/quran.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
       "path": "dist/js/radio-station.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/sky-atmosphere.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/support-voice-recorder.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/video-stories.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/weather-surface.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/js/weather.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/owner.html",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/quran.css",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/share.html",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "dist/sw.js",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "docs/reciter-profiles.md",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "docs/work-queue.md",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "mobile/scripts/build-web-update.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-app-bootstrap.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-competition-adhkar.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-competition-live.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-daily-listening.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-khutbah.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-listen-together.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-live-update.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-quran-background-transition.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-quran-saved-library.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+      "reason": "Radio handoff and interrupted lock-screen controls"
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+      "reason": "Radio handoff and interrupted lock-screen controls"
     },
     {
-      "path": "scripts/check-reciter-discovery.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-reciter-profiles.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-sky-atmosphere.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
-    },
-    {
-      "path": "scripts/check-support-voice-recorder.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+      "path": "dist/js/listen-together.js",
+      "reason": "Shared listener auth deadline and recovery"
     },
     {
       "path": "scripts/check-together-cadence.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+      "reason": "Shared listener auth deadline and recovery"
     },
     {
-      "path": "scripts/check-video-stories.mjs",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+      "path": "dist/js/account-referrals.js",
+      "reason": "Adjr session deadline and reduced-motion-aware total"
+    },
+    {
+      "path": "dist/css/quran-awards.css",
+      "reason": "Adjr session deadline and reduced-motion-aware total"
+    },
+    {
+      "path": "scripts/check-account-referrals.mjs",
+      "reason": "Adjr session deadline and reduced-motion-aware total"
+    },
+    {
+      "path": "dist/js/app.js",
+      "reason": "Home text updates and actionable storage notices"
+    },
+    {
+      "path": "dist/js/storage.js",
+      "reason": "Home text updates and actionable storage notices"
+    },
+    {
+      "path": "scripts/check-bootstrap-storage.mjs",
+      "reason": "Home text updates and actionable storage notices"
+    },
+    {
+      "path": "scripts/check-settings-resume.mjs",
+      "reason": "Home text updates and actionable storage notices"
+    },
+    {
+      "path": "dist/js/i18n/settings/ar.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n/settings/az.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n/settings/de.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n/settings/en.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n/settings/kk.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n/settings/ru.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n/settings/tg.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n/settings/uz.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "Storage messages and compiled translations"
+    },
+    {
+      "path": "dist/js/app-release.js",
+      "reason": "Release 633 version and maintenance record"
+    },
+    {
+      "path": "docs/work-queue.md",
+      "reason": "Release 633 version and maintenance record"
+    },
+    {
+      "path": "dist/sw.js",
+      "reason": "Updated resource sizes and review scope"
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "SALAH 632. Reciter profiles and verified imam badges, synchronized shared listening and presence, Quran and radio recovery, chat recording, stories, khutbah, snow and lighter dry sky. Keep existing preferences and news dismissal."
+      "reason": "Updated resource sizes and review scope"
     }
   ],
   "generated": [
@@ -1747,7 +1607,7 @@
     },
     {
       "path": "dist/css/video-stories.css",
-      "sha": "a7ff85cb2c29c3e8ce70c864e61d46a9ade53f26"
+      "sha": "59c7c88adb0346f89594551ee195ea58762b0a03"
     },
     {
       "path": "dist/daily-dua.css",
@@ -2827,7 +2687,7 @@
     },
     {
       "path": "dist/index.html",
-      "sha": "d7b04d5be6fb84ad6b1a526d083f9ff51cbfa1c9"
+      "sha": "61e8bc52e9ec7eacdad1242af720def48236de75"
     },
     {
       "path": "dist/iphone.css",
@@ -2955,7 +2815,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "0f56101b05ee22b499a133a19a0384b244cb4c40"
+      "sha": "e8432bf6232a38c9419cd6bf221b5f986f8bed57"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3075,7 +2935,7 @@
     },
     {
       "path": "dist/js/competition-client.js",
-      "sha": "19c13cadb6ed9d7600c796cc7ee1067377e7c9f6"
+      "sha": "60bffc387db2962d7b23c830fb5ea0f92886225f"
     },
     {
       "path": "dist/js/competition-fast-progress.js",
@@ -3275,35 +3135,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "82995475920729a89a29d9b4e7b2fcd100388b81"
+      "sha": "1239a41bcc26eb326674dbec66dbddb3ce2d0c2d"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "d907ebc66a130ac8f9be53fe8dab8a57ea5b339e"
+      "sha": "7537b88296d6b48cb3841be0b198c4aaeb3f8219"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "601823936f25f6836d6e848517fefdcd1795112f"
+      "sha": "733ef985566b8684a44faeb59debcf21f3a00f39"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "35df37168f4af81afdf6e17d2395f38c2116d0b3"
+      "sha": "36755db2d1d9190f785b6e5944fb6e952b4e4ed7"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "3563b7239c43d23a7d0dc10fc9ee0e476b28654a"
+      "sha": "7a6912503c4d84f2884dc6ea4e4a984747d4826c"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "b1b4ee3067cf3ae7c8461e611ffe112106aee335"
+      "sha": "6283a2df99fa38882dd05de37e90b09ab6567e2f"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "b4dd446a14dea34bea30287d288cd344016f6c66"
+      "sha": "f72d8d4412270e6d5dd533d2568b35074f0f73f9"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "2b1e3ac554f2c23fae6b0b38a157024ba58bd1db"
+      "sha": "1ae8cc9ec80670fb8226684385eb31bb7945bb4c"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4019,19 +3879,19 @@
     },
     {
       "path": "dist/js/i18n/ranking/ar.js",
-      "sha": "fb73a20fff86bcece2f7197b295ddb3fcb278810"
+      "sha": "5b87fed3a6adf6d4f9b88478fdb5e21d5496d177"
     },
     {
       "path": "dist/js/i18n/ranking/az.js",
-      "sha": "c3adb372b91cb0a3437e362bb971598feb993b9c"
+      "sha": "c0b7b8aa3c39db363289c22aa13a580fff2b0259"
     },
     {
       "path": "dist/js/i18n/ranking/de.js",
-      "sha": "03da353a5b971963c3e6642564714fdd818ccc71"
+      "sha": "df5ee755e20b8004e08a0d4133fdccb97e79b063"
     },
     {
       "path": "dist/js/i18n/ranking/en.js",
-      "sha": "25273a5d47bb8e90ce52ca64e2962ad554c10266"
+      "sha": "ea1d5757638ff1e4974081fd7de16a130c6c2ae1"
     },
     {
       "path": "dist/js/i18n/ranking/index.js",
@@ -4039,19 +3899,19 @@
     },
     {
       "path": "dist/js/i18n/ranking/kk.js",
-      "sha": "76fd9feafb7406694c62baabf7cb903295c5dfe3"
+      "sha": "93bed0fbcebe4a7b5aef764d674a16fca8d4687e"
     },
     {
       "path": "dist/js/i18n/ranking/ru.js",
-      "sha": "2a75203b0c2f369932abaff75983423fb2e08521"
+      "sha": "9a3e83b7eb398da08dc64668fa080f1c4ec8688f"
     },
     {
       "path": "dist/js/i18n/ranking/tg.js",
-      "sha": "8fca515afda424bf037c5c3ca6501ecdd37c91b0"
+      "sha": "a901695bef448b224d8e65a9a3e7d7698252d2ce"
     },
     {
       "path": "dist/js/i18n/ranking/uz.js",
-      "sha": "fac494aa3c88bb1c9b253f5887deda54e5d89c1e"
+      "sha": "c5ed3e88ceea254ef2f28dd52f9f43a4aec30f00"
     },
     {
       "path": "dist/js/i18n/reciter-audience.js",
@@ -4331,19 +4191,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/ar.js",
-      "sha": "f1986fd034e14d37e3545efe4d2e4f21d1538bec"
+      "sha": "ed1f19828202211e17b187dc7ba4e7d714e8b3cb"
     },
     {
       "path": "dist/js/i18n/video-stories/az.js",
-      "sha": "9ac56f3b5e3520c4c92d61712b725cec004a00aa"
+      "sha": "29ec81014ce1d23481ca7125d85fb69547195d28"
     },
     {
       "path": "dist/js/i18n/video-stories/de.js",
-      "sha": "e3ac17ea89cb12f23330b1c136ef0e8843236179"
+      "sha": "1c06a12ef5b6aba8a23b8542aedf405a19a3bff2"
     },
     {
       "path": "dist/js/i18n/video-stories/en.js",
-      "sha": "4b038132c0882ed4d38e3a43ba9fa3cf773a5fa7"
+      "sha": "e7267f9ce556af296b662baf341004c4f79a56d2"
     },
     {
       "path": "dist/js/i18n/video-stories/index.js",
@@ -4351,19 +4211,19 @@
     },
     {
       "path": "dist/js/i18n/video-stories/kk.js",
-      "sha": "03ace48adc725f0ab582b17784f990af5fc6bbe6"
+      "sha": "94e26d9eb17190e745f330285e7d3c841bdb899b"
     },
     {
       "path": "dist/js/i18n/video-stories/ru.js",
-      "sha": "e2f0b2cdb5a1c7ff6c453667d91b295091ff0b5a"
+      "sha": "59ac9014236609d495845995bc47e88dba4ee698"
     },
     {
       "path": "dist/js/i18n/video-stories/tg.js",
-      "sha": "a90392a131099184bdde9edaf53422acb2024354"
+      "sha": "73e39d2277369065acc82657204f5263be5a27c8"
     },
     {
       "path": "dist/js/i18n/video-stories/uz.js",
-      "sha": "fec7f67b4407df1a92965e9227bdd9243371381f"
+      "sha": "411b665d909f156166944492133a42d00af896d7"
     },
     {
       "path": "dist/js/image-presentation.js",
@@ -4767,7 +4627,7 @@
     },
     {
       "path": "dist/js/quran-audio.js",
-      "sha": "66ba7cf1e5b1c9073222e2d5495f9320dab1379b"
+      "sha": "061b402dfa9a79915f8e3f97dc1bb0d5b38928f0"
     },
     {
       "path": "dist/js/quran-award-history.js",
@@ -4935,7 +4795,7 @@
     },
     {
       "path": "dist/js/quran-reciter-library.js",
-      "sha": "672a64ff718062987b69cc5028c18ed0714f3c18"
+      "sha": "276ceeb3b988b919dd8d979140dc66c74221e5ea"
     },
     {
       "path": "dist/js/quran-reciter-recording.js",
@@ -5003,7 +4863,7 @@
     },
     {
       "path": "dist/js/quran.js",
-      "sha": "03b6019e16e2d27532297dbc37bafa73a6b5bc5f"
+      "sha": "622fd49cd5031979771597e1ff6319a48e90ff1b"
     },
     {
       "path": "dist/js/radio-candidates.js",
@@ -5107,7 +4967,7 @@
     },
     {
       "path": "dist/js/sky-atmosphere.js",
-      "sha": "e672d50219904a2285e480a0062fad757bac2f5e"
+      "sha": "9acb0c21c40793a39d07fe4f8dab1aac99f32b6f"
     },
     {
       "path": "dist/js/sky-city-matte-data.js",
@@ -5247,7 +5107,7 @@
     },
     {
       "path": "dist/js/support-voice-recorder.js",
-      "sha": "235c26652f9ac5088f244e473333d520bd8b7d76"
+      "sha": "af85ed557ec395060ecc7768da931f37d94987f1"
     },
     {
       "path": "dist/js/support.js",
@@ -5435,7 +5295,7 @@
     },
     {
       "path": "dist/js/video-stories.js",
-      "sha": "97e2207770b138bb4d884016ee4cc24ce6fe8cd1"
+      "sha": "ba5621164e4c4bca6af1e75ec5e19437d9582052"
     },
     {
       "path": "dist/js/wallpaper-layout.js",
@@ -5451,7 +5311,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "4340d4fdc6ac63b54c63cc8ee36ddfc924355ac8"
+      "sha": "8a04e1ea34708a518b24dcc3b76ae680cb73d2fc"
     },
     {
       "path": "dist/knowledge.css",
@@ -5479,7 +5339,7 @@
     },
     {
       "path": "dist/owner.html",
-      "sha": "064be1789722323afb2a0d94406a07c3f398a236"
+      "sha": "deb533258c0b0f9188f704051877a2fdd82193ce"
     },
     {
       "path": "dist/privacy.html",
@@ -5495,7 +5355,7 @@
     },
     {
       "path": "dist/quran.css",
-      "sha": "0d659655f33caf11d2f5b84ea8f63b54189be8a8"
+      "sha": "c5ab673efeb5a846a136518898ad64b09f545b53"
     },
     {
       "path": "dist/reciter-portrait-credits.html",
@@ -5511,7 +5371,7 @@
     },
     {
       "path": "dist/share.html",
-      "sha": "53916472b59c19a261dba861c2eb2b12fbf9f238"
+      "sha": "23af6dc7a2b4ef42c7a987bb781342914073cc40"
     },
     {
       "path": "dist/soft-depth.css",
@@ -5523,7 +5383,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "1dd8bccaf9c7f3f3b586f0e78e851e394c3e0445"
+      "sha": "9e5af08bb0870ffe0d59983e01099cfc244a4cc8"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6095,7 +5955,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "490048596e786fbbfb72244ba201248027190350"
+      "sha": "5bae95b73622daa9fd3693ae6071002006df7a6c"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6639,7 +6499,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "f5772bf8ae94e627b7ba8918ae5ca1ae502b22b9"
+      "sha": "1fe2a20c4600df4128039f3c95b807aa0cd04b82"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6855,7 +6715,7 @@
     },
     {
       "path": "mobile/scripts/build-web-update.mjs",
-      "sha": "6a43061e56f2493db412ac393da1569d8c3636f7"
+      "sha": "58416de7e435b99f2aae0d82f7b6857b13fdc14b"
     },
     {
       "path": "mobile/scripts/check-web-update.py",
@@ -7103,7 +6963,7 @@
     },
     {
       "path": "scripts/check-app-bootstrap.mjs",
-      "sha": "cbb8c0639194d88ce4544b557bc1dc28d4d28480"
+      "sha": "349a09b986eea2d0b54022dff2c26129395e14f1"
     },
     {
       "path": "scripts/check-app-sharing.mjs",
@@ -7251,7 +7111,7 @@
     },
     {
       "path": "scripts/check-competition-live.mjs",
-      "sha": "d93dbc4c697b76792170736091683379df9976a4"
+      "sha": "0d2802ccda5b073fa3901e1b93db1da8b16afb68"
     },
     {
       "path": "scripts/check-competition-period-consistency.mjs",
@@ -7527,7 +7387,7 @@
     },
     {
       "path": "scripts/check-live-update.mjs",
-      "sha": "722edec397fd1b9779fe5da5ace801487e02f94f"
+      "sha": "95fad02d50801fa632d7aadfd8fbfca12feeadb4"
     },
     {
       "path": "scripts/check-location-permissions.mjs",
@@ -7843,7 +7703,7 @@
     },
     {
       "path": "scripts/check-quran-background-transition.mjs",
-      "sha": "6dc8cf93e36a7dce454757c5541e455a442f107f"
+      "sha": "142069dbfb3068c0b20f7aaae07cbb6de087f80f"
     },
     {
       "path": "scripts/check-quran-broadcast.mjs",
@@ -7983,7 +7843,7 @@
     },
     {
       "path": "scripts/check-quran-saved-library.mjs",
-      "sha": "e0e4716cf09fb6d5f85fbf70304f0c22b094f1f4"
+      "sha": "f877b67766bc51cd29c9039807e3d9bb5d4f020e"
     },
     {
       "path": "scripts/check-quran-session-recovery.mjs",
@@ -8055,7 +7915,7 @@
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
-      "sha": "2d83ef770212e20032e868bd7f03d68d6e78a6be"
+      "sha": "1afea3acb492f629760cd95518b28514056e595a"
     },
     {
       "path": "scripts/check-reciter-expansion-418.mjs",
@@ -8151,7 +8011,7 @@
     },
     {
       "path": "scripts/check-sky-atmosphere.mjs",
-      "sha": "96679b21418fb69916a336c565ade3cc73f68074"
+      "sha": "168e200fcc587c7418f62870082da764de0f1a89"
     },
     {
       "path": "scripts/check-sky-matte-repair.mjs",
@@ -8343,7 +8203,7 @@
     },
     {
       "path": "scripts/check-support-voice-recorder.mjs",
-      "sha": "78fbf58611286c6af0dd335875bcf2a7e8d884a5"
+      "sha": "98dacead7fc8bc270154e98595470316dd4aa4d0"
     },
     {
       "path": "scripts/check-swipe-motion.mjs",
@@ -8447,7 +8307,7 @@
     },
     {
       "path": "scripts/check-video-stories.mjs",
-      "sha": "baaa643bfecf9ff421fb3f700151ef0621d48835"
+      "sha": "de3c664b556f299924e8b26042b2e57883cf8f2f"
     },
     {
       "path": "scripts/check-wallpapers.mjs",
@@ -9267,7 +9127,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "f5d40e98fc3f682449e296b2e339c41ae1470002"
+      "sha": "5724edd31afdd0dd291b756521e0408709823deb"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9463,7 +9323,7 @@
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "sha": "05bebc311992637e46a43e615d14ebb0e2b80c82"
+      "sha": "df7907d97a8d1d47c17a6fcdcc1c91c3218fcc6c"
     },
     {
       "path": "scripts/check-radio-rotation.mjs",
@@ -9747,15 +9607,15 @@
     },
     {
       "path": "dist/css/listen-together.css",
-      "sha": "6d2e99766138643c433a5d22cd385c3a2b7929fb"
+      "sha": "8dc620c61765072e0b135d55e37b11980f46954f"
     },
     {
       "path": "dist/js/listen-together.js",
-      "sha": "d42c495cc15964e6bea6dda56fc07f55cd57a445"
+      "sha": "513a1836fd936322f6e5e301e3a8b0b0eb15702c"
     },
     {
       "path": "dist/js/listening-week.js",
-      "sha": "131b86f53b5a90c12c211a2e47ccac16f72431ea"
+      "sha": "38a29b0d0fdc99dfa190b25efca708fffd0f4e97"
     },
     {
       "path": "dist/js/precipitation.js",
@@ -9775,15 +9635,15 @@
     },
     {
       "path": "dist/js/weather-surface.js",
-      "sha": "8ebd2a4353be341ff60ceb512d9890f39b213fc7"
+      "sha": "a0e292e9c32ee2170da160f357b26467c35f839d"
     },
     {
       "path": "scripts/check-daily-listening.mjs",
-      "sha": "1c47837e8f6ae1ea7514389ce5de620fcfbfd94e"
+      "sha": "8c99044b2616b9a528c9cd0ec48ca06a4ebddfd8"
     },
     {
       "path": "scripts/check-listen-together.mjs",
-      "sha": "b96de691e6f4bf192d6fa9b0106bbfadedeed186"
+      "sha": "bf9fe41ad08109d485e38e70b924365742e712a0"
     },
     {
       "path": "scripts/check-precipitation.mjs",
@@ -9807,11 +9667,11 @@
     },
     {
       "path": "dist/js/khutbah.js",
-      "sha": "15cc9e065e39ae198aff1f851ccd93ac60cdc770"
+      "sha": "6f526f411aa2452635d347262425f8f4d8db41c7"
     },
     {
       "path": "scripts/check-khutbah.mjs",
-      "sha": "acf8bbec34bb1a80301078d96a43bb28321dd736"
+      "sha": "afc6516014ea8fdea46365ab12a0022c5dec98d9"
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
@@ -9964,6 +9824,26 @@
     {
       "path": "supabase/migrations/20261217213000_five_streaming_reciters.sql",
       "sha": "972ed941e15bc2c7cc64fd23e9f4a4f5cb4f3cc8"
+    },
+    {
+      "path": "dist/js/quran-reciter-profiles.js",
+      "sha": "4b7f188b1315afc4a76c98845e1a2456030e4690"
+    },
+    {
+      "path": "docs/reciter-profiles.md",
+      "sha": "d80e82e8ae01d69fe2a7000ab1db175d99a407c4"
+    },
+    {
+      "path": "scripts/check-competition-adhkar.mjs",
+      "sha": "33b9eebb71c106ba3fd98116ec1b7d4532366cc8"
+    },
+    {
+      "path": "scripts/check-reciter-profiles.mjs",
+      "sha": "4887ddb5a44b3df994129c9ae361400232185c36"
+    },
+    {
+      "path": "scripts/check-together-cadence.mjs",
+      "sha": "1a35d9a3df5dd1ae7294ad2c104df5b72c8ca3e6"
     }
   ]
 }

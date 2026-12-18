@@ -13,6 +13,22 @@ import {parseSalahQr} from '../dist/js/qr-scanner.js';
 import {invitationFromHash} from '../dist/js/app-start.js';
 import {t,setInterfaceLanguage,translateUi} from '../dist/js/i18n.js';
 
+// A pending session lookup used to leave the refresh action disabled forever.
+{
+ const source=await readFile(new URL('../dist/js/account-referrals.js',import.meta.url),'utf8');
+ const block=source.slice(source.indexOf('async function accountReferralRequest('),source.indexOf('// A prepared invitation'));
+ let release,post=0;const timers=new Map();
+ const sandbox=vm.createContext({accountAuthClient:()=>({auth:{getSession:()=>new Promise(r=>{release=r;})}}),
+  setTimeout:(fn,delay)=>{timers.set(fn,delay);return fn;},clearTimeout:id=>timers.delete(id),
+  fetch:async()=>{post++;throw Error('late write');},AbortSignal,OWNER_PROJECT_URL:'https://example.invalid',OWNER_PUBLIC_KEY:'demo'});
+ const request=vm.runInContext(block+';accountReferralRequest',sandbox);
+ const pending=request('create','test');await Promise.resolve();
+ assert.equal(timers.size,1,'Adjr session deadline');
+ const [[fire,delay]]=timers;assert.ok(delay<=15000);fire();
+ await assert.rejects(pending,/referrals_unavailable/);
+ release({data:{session:{user:{id:'test'},access_token:'test'}}});await new Promise(r=>setImmediate(r));
+ assert.equal(post,0);assert.equal(timers.size,0);
+}
 const owner='11111111-1111-4111-8111-111111111111';
 const other='22222222-2222-4222-8222-222222222222';
 const listener='33333333-3333-4333-8333-333333333333';
@@ -331,6 +347,9 @@ try{
  assert.equal(share.hidden,false);
  assert.deepEqual(requested,[['summary',owner]]);
  const stat=ajr.querySelector('[data-referral-total]');
+ const number=stat.querySelector('[data-referral-duration] strong');
+ await stat.querySelector('[data-referral-refresh]').onclick();
+ assert.equal(stat.querySelector('[data-referral-duration] strong'),number,'no animation or repeated announcement on identical refresh');
  assert.ok(stat.querySelector('[data-referral-refresh] svg'));
  assert.equal(copy.textContent,t('referralUi.copy'));
  assert.ok(copy.querySelector('svg[aria-hidden="true"]'));

@@ -4,6 +4,31 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync('dist/js/listen-together.js','utf8').replace(/^import .*$/gm,'').replace(/export /g,'');
+// A pending auth lock cannot monopolise the single transport slot. A late
+// resolution must not submit an old pulse or a second invitation.
+for(const op of ['pulse','invite','status']){
+ const jobs=new Map(),posts=[];
+ let serial=0,unlock,outcome='';
+ const sandbox=vm.createContext({OWNER_PROJECT_URL:'https://example.invalid',OWNER_PUBLIC_KEY:'test',AbortController,
+  setTimeout:(fn,delay)=>{jobs.set(++serial,{fn,delay});return serial;},clearTimeout:id=>jobs.delete(id),
+  fetch:async(_,init)=>{posts.push(JSON.parse(init.body).payload.op);return {ok:true,json:async()=>({ok:true})};}});
+ const transport=vm.runInContext(source+';transport',sandbox);
+ const session={data:{session:{user:{id:'guest'},access_token:'test'}}};
+ const locked=new Promise(resolve=>{unlock=resolve;});
+ const client=()=>({auth:{getSession:()=>locked}});
+ const pending=transport(client,'guest',{op}).then(()=>{outcome='unexpected';},()=>{outcome='timeout';});
+ const drain=()=>new Promise(resolve=>setImmediate(resolve));
+ await drain();
+ const guard=[...jobs.values()].find(x=>x.delay>0&&x.delay<=12000);
+ assert.ok(guard,op+' needs a deadline while waiting for session');
+ guard.fn();await drain();
+ assert.equal(outcome,'timeout');await pending;
+ await transport(()=>({auth:{getSession:async()=>session}}),'guest',{op:'status'});
+ unlock(session);await drain();
+ assert.deepEqual(posts,['status'],'no late side effects after timeout');
+ assert.equal(jobs.size,0);
+}
+console.log('PASS stalled session expires, next call succeeds and old session cannot submit');
 for(const kind of ['quran','radio']){
  let now=0,serial=0,total=0,active=true,joined=true,audio=true,delay=120;
  const timers=new Map();

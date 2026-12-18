@@ -539,7 +539,10 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(reason==='system')playbackSession.notifyPause();
  }
  function continueStream(job,explicit=false){
-  if(!job?.held||!canContinue(job)||(!explicit&&job.held!=='system'))return;
+  if(!canContinue(job)||(!explicit&&job.held!=='system'))return;
+  // iOS may have suspended the element without dispatching pause.
+  // Never rewind an already playing programme on a duplicate Play.
+  if(!job.held&&(!job.slot||!explicit||!job.audio.paused&&!job.audio.ended))return;
   job.held=null;previous=now();
   playbackSession.setIntent(true,{reacquire:explicit});
   setForegroundAudio(job,true);if(active!==job)return;
@@ -739,6 +742,13 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
     // A city cue occupies only this listener's player. Rejoin by server time.
     stop(resume,key==='station'&&job.began,resume);if(resume)start('stream',false,0,{minimum:point?point.slot.until/1000:minimum,handoff:!!point||handoff});
    };
+   // A quick Pause → Play can reject the old promise after a successful
+   // restart on the very same element and job. Only the latest attempt owns it.
+   let attempt=0;
+   const playAudio=onFailure=>{
+    const token=++attempt;
+    Promise.resolve(audio.play()).catch(error=>{if(token===attempt)onFailure(error);});
+   };
    const fail=error=>{
     if(active!==job)return;
     if(job.held){if(audio.error)stop();return;}
@@ -755,7 +765,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
      job.fallback=true;
      try{
       audio.src=backup;
-      describe();watch();Promise.resolve(audio.play()).catch(fail);return;
+      describe();watch();playAudio(fail);return;
      }catch{}
     }
     if(automatic&&playing&&error?.name!=='NotAllowedError'){stop(true);return start('stream',false,0,{minimum:point?point.slot.until/1000:0});}
@@ -774,7 +784,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    // A suspended document can miss both the final timeupdate and ended.
    // Consult the media element, never the broadcast clock, before advancing.
    job.finishIfEnded=()=>{
-    if(active!==job||!point||!playing||!job.began||job.held||job.restoring||
+    if(active!==job||!point||!playing||!job.began||job.held==='user'||job.restoring||
        !audio.ended||audio.error||audio.seeking||interrupted())return false;
     finish();return true;
    };
@@ -782,13 +792,14 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
     if(active!==job||!audio.paused||audio.error||job.held)return;
     if(atHiddenEnd())return finish();
     if(audio.ended)return;
-    if(playing&&job.began&&(interrupted()||doc.hidden&&win.navigator.standalone===true))holdStream(job,'system');
+    // The new live source may be suspended before its first playing event.
+    if(playing&&(job.began||point)&&(interrupted()||doc.hidden&&win.navigator.standalone===true))holdStream(job,'system');
     else end();
    };
    audio.onended=finish;audio.onerror=fail;
    job.restart=()=>{
     const failed=()=>{if(active===job&&!job.held){stop();report('rsError');}};
-    try{watch();Promise.resolve(audio.play()).catch(failed);}catch{failed();}
+    try{watch();playAudio(failed);}catch{failed();}
    };
    audio.onplaying=()=>{if(active===job){
     if(job.held==='user'){if(!audio.paused)audio.pause();return;}
@@ -839,7 +850,10 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    }
    setForegroundAudio(job,true);if(active!==job)return;
    paint(key,true);describe();panel.classList.remove('is-playing');
-   Promise.resolve(audio.play()).catch(fail);
+   // The previous media handlers point at the outgoing job until playing.
+   // Keep OS control of the live station through the whole source switch.
+   if(point)syncControls(job,'loading');
+   playAudio(fail);
   }catch{if(!job||active===job){stop();report('rsError');}}
  }
  // Both the app reminder and the radio timer can arrive first.
@@ -883,7 +897,13 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  }
  function refresh(){
   if(!ready()){previous=null;if(active||waiting||networkWait)stop();return;}
-  if(active?.held){previous=null;return;}
+  if(active?.held){
+   previous=null;
+   // The final pause may arrive just before ended becomes true. Treat
+   // only a confirmed end as completion and never override user intent.
+   if(active.held==='system'&&!foregroundAudioBusyExcept(active))active.finishIfEnded?.();
+   return;
+  }
   const stamp=now();clock=readClock()||{};day=radioDay(clock,choices);
   canSchedule=day.some(r=>Number.isFinite(r.at));
   if(broadcast&&playing&&canSchedule&&scheduleChoice!==false&&!scheduled)setSchedule(true);

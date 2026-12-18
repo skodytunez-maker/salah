@@ -197,6 +197,68 @@ try{
  state('active');await Promise.resolve();metadata();
  assert.equal(plays.length,calls+1);assert.equal(audio.src,initial[2].src);
  desk.dispose();delete session.state;hide(false);
+ // Lock-screen actions belong to the incoming source even while play()
+ // has been requested but no playing event has arrived yet.
+ for(const listener of [true,false]){
+  for(const action of ['pause','stop','play']){
+   hide(false);startedAt=t-64833;
+   desk=reopen('loading-'+action,listener);press();metadata();hide(true);
+   begin=false;t+=50000;audio.currentTime=55;audio.ended=true;audio.paused=true;audio.onended();
+   assert.equal(audio.src,initial[2].src);const count=plays.length;
+   assert.equal(media.playbackState,'playing');
+   if(action==='play'){
+    // A native pause during suspension without a delivered pause event.
+    audio.paused=true;begin=true;t+=2000;commands.get('play')();
+    assert.equal(plays.length,count+1,'system Play must resume a silently paused source');
+    metadata();position(2);commands.get('play')();
+    assert.equal(plays.length,count+1,'duplicate Play cannot restart healthy audio');
+   }else{
+    commands.get(action)();
+    assert.ok(!desk.listening(),'lock-screen '+action+' must reach the loading surah');
+    begin=true;hide(false);await Promise.resolve();t+=8000;tick();
+    assert.equal(plays.length,count,'return must respect '+action);
+    if(action==='pause'){
+     commands.get('play')();metadata();position(8);
+     assert.equal(plays.length,count+1);
+    }else assert.equal(foregroundAudioBusy(),false);
+   }
+   desk.dispose();hide(false);
+  }
+ }
+ for(const action of ['resume','cancel']){
+  startedAt=t-64833;desk=reopen('native-pause-loading-'+action);press();metadata();hide(true);
+  begin=false;t+=50000;audio.currentTime=55;audio.ended=true;audio.paused=true;audio.onended();
+  const duringLoad=plays.length;
+  audio.pause();
+  assert.equal(typeof commands.get('play'),'function','native pause during loading must retain lock-screen Play');
+  assert.equal(plays.length,duringLoad,'no autonomous retry while locked');
+  begin=true;t+=8000;
+  if(action==='resume'){
+   commands.get('play')();metadata();position(8);
+  }else commands.get('pause')();
+  hide(false);await Promise.resolve();tick();
+  assert.equal(plays.length,duringLoad+(action==='resume'?1:0),'only an intentional resume may start after explicit pause');
+  desk.dispose();
+ }
+ startedAt=t-64833;desk=reopen('pending-play');press();metadata();hide(true);
+ const originalPlay=audio.play;let rejectLoad;
+ audio.play=function(){this.paused=false;plays.push(this.src);return new Promise((_,reject)=>{rejectLoad=reject;});};
+ t+=50000;audio.currentTime=55;audio.ended=true;audio.paused=true;audio.onended();
+ const loadingCount=plays.length;
+ commands.get('pause')();audio.play=originalPlay;t+=2500;commands.get('play')();metadata();
+ rejectLoad(Object.assign(new Error('interrupted by pause'),{name:'AbortError'}));await Promise.resolve();
+ assert.equal(plays.length,loadingCount+1,'an obsolete play failure must not reload the current surah');
+ assert.ok(desk.listening());position(2.5);
+ desk.dispose();hide(false);
+ state('active');startedAt=t-64833;
+ desk=reopen('pause-before-end');press();metadata();hide(true);
+ t+=50000;audio.currentTime=54.95;audio.pause();
+ const beforeEnd=plays.length;tick();
+ assert.equal(plays.length,beforeEnd,'never advance on a near-end pause alone');
+ audio.currentTime=55;audio.ended=true;hide(false);
+ assert.equal(plays.length,beforeEnd+1,'a system pause followed by an undelivered end must advance');
+ assert.equal(audio.src,initial[2].src);desk.dispose();delete session.state;
+ console.log('PASS lock screen during loading and missed end after system pause');
  console.log('PASS hidden broadcast handoff for studio and listener, no empty source or double start');
  console.log('PASS radio offline, exact verse and offset, bounded retry, local adhan, stale events, focus, stop, tabs, permission and disposal');
 }finally{

@@ -43,7 +43,13 @@ async function transport(getClient,user,payload){
  // Retrying reads is safe. A timed-out invitation or join may have succeeded already.
  const retryable=payload.op==='status'||payload.op==='preview';
  for(let attempt=0;;attempt++){
-  const {data,error}=await getClient().auth.getSession();
+  // Don't pin the room's only transport slot on a stalled auth lock.
+  // Expire only this waiter. Late credentials cannot initiate a POST.
+  let deadline;
+  const {data,error}=await Promise.race([
+   getClient().auth.getSession(),
+   new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('connection')),12000);})
+  ]).finally(()=>clearTimeout(deadline));
   if(error)throw Error('connection');
   if(!data?.session?.access_token||data.session.user.id!==user)throw Error('session');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);

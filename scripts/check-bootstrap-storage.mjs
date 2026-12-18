@@ -54,4 +54,101 @@ runInNewContext("Object.defineProperty(globalThis,'localStorage',{get(){throw Er
 await Promise.resolve();await Promise.resolve();
 assert.deepEqual(lateCalls,['analytics','counterAccounts','observeExistingAuth','readExistingSession','activity','guest','learning','staff','ranking','appState','guestNudge','listening']);assert.equal(authClients,1);assert.equal(presenceRequests,0);assert.equal(permissionCalls,0);assert.equal(mutations,0);
 await win.happyDOM.close();
+
+ // A transient failure must be recoverable without a reload. Reading a
+ // different key or restoring just read access cannot confirm a failed save.
+ {
+  const values=new Map(),denied=new Set(),full=new Set();
+  const memory={getItem(key){if(denied.has(key))throw new Error('denied');return values.get(key)??null;},
+   setItem(key,value){if(full.has(key))throw new DOMException('fixture','QuotaExceededError');values.set(key,value);}};
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:memory});
+  const store=await import('../dist/js/storage.js?recover-test');
+  const ui=new Window(),root=ui.document.createElement('main');
+  const paint=runInNewContext(app.slice(app.indexOf('function paintStorageNotice('),app.indexOf('function syncPrayerWidget('))+';paintStorageNotice',{
+   app:root,document:ui.document,t:key=>key,get storageNoticeKey(){return store.storageNoticeKey;},
+   get storageAvailable(){return store.storageAvailable;},storageWarnings:store.storageWarnings
+  });
+  const previousWindow=Object.getOwnPropertyDescriptor(globalThis,'window');
+  Object.defineProperty(globalThis,'window',{configurable:true,value:ui});
+  ui.addEventListener('salah:storage-notice',paint);
+  // A denied read must not turn a partial update into a replacement with
+  // defaults. Exercise both a cold start and an older resumed tab.
+  const day='2026-12-18',previous='2026-12-17';
+  const originalSettings=JSON.stringify({school:0,uiLanguage:'ar',weather:true,reminders:{enabled:false}});
+  const originalHistory=JSON.stringify({[previous]:{Fajr:'ontime'},[day]:{Dhuhr:'done'}});
+  values.set('salah:settings',originalSettings);
+  values.set('salah:history',originalHistory);
+  denied.add('salah:history');denied.add('salah:settings');
+  const cold=await import('../dist/js/storage.js?blocked-start');
+  assert.equal(cold.updateSettings({haptic:false}),false,'do not overwrite unread preferences');
+  assert.equal(cold.markPrayer(day,'Asr','later'),false,'do not overwrite unread prayer history');
+  assert.equal(values.get('salah:settings'),originalSettings);
+  assert.equal(values.get('salah:history'),originalHistory);
+  denied.clear();
+  assert.ok(cold.updateSettings({haptic:false}));assert.equal(cold.settings.uiLanguage,'ar');
+  assert.equal(cold.settings.reminders.enabled,false);assert.equal(cold.settings.weather,true);
+  const ref=cold.history;assert.ok(cold.markPrayer(day,'Asr','later'));
+  assert.equal(cold.history,ref);assert.equal(cold.history[previous].Fajr,'ontime');
+  assert.equal(cold.history[day].Dhuhr,'done');assert.equal(cold.storageAvailable,true);
+  assert.ok(store.markPrayer(day,'Maghrib','done'));
+  assert.ok(cold.markPrayer(day,'Asr',null));
+  assert.deepEqual(JSON.parse(values.get('salah:history')),{[previous]:{Fajr:'ontime'},[day]:{Dhuhr:'done',Asr:null,Maghrib:'done'}});
+  full.add('salah:history');
+  assert.equal(cold.markPrayer(day,'Isha','done'),false);
+  assert.equal(cold.history[day].Isha,undefined,'never display an uncommitted mark as saved');
+  full.clear();assert.ok(cold.markPrayer(day,'Isha','done'));
+  assert.equal(cold.storageAvailable,true);
+  const partial={[previous]:{Fajr:'unexpected',Dhuhr:true},[day]:{Asr:'done',Custom:'legacy'}};
+  values.set('salah:history',JSON.stringify(partial));
+  assert.ok(cold.markPrayer(day,'Isha','ontime'),'preserve other days even when one mark is invalid');
+  assert.deepEqual(JSON.parse(values.get('salah:history')),{...partial,[day]:{...partial[day],Isha:'ontime'}});
+  assert.deepEqual(cold.history[previous],{Dhuhr:'done'});
+  assert.deepEqual(cold.history[day],{Asr:'done',Isha:'ontime'});
+  const invalidDay=JSON.stringify({[day]:'unreadable'});
+  values.set('salah:history',invalidDay);
+  assert.equal(cold.markPrayer(day,'Isha',null),false);
+  assert.equal(values.get('salah:history'),invalidDay);
+  assert.equal(cold.history[day].Isha,'ontime');
+  for(const broken of ['{','null','[]']){
+   values.set('salah:history',broken);values.set('salah:settings',broken);
+   assert.equal(cold.markPrayer(day,'Isha',null),false);
+   assert.equal(cold.updateSettings({weather:false}),false);
+   assert.equal(values.get('salah:history'),broken);assert.equal(values.get('salah:settings'),broken);
+  }
+  values.clear();
+  console.log('PASS preserve unread settings, history, stale tabs, failed marks and malformed snapshots');
+  const key='quran-last-position';
+  full.add('salah:'+key);
+  assert.equal(store.write(key,12),false);
+  assert.equal(store.storageAvailable,false);
+  assert.equal(root.querySelector('.storage-warning')?.textContent,'homeExtra.storageQuota');
+  assert.equal(store.write('settings',{}),true);
+  assert.equal(store.read(key,null),null);
+  assert.equal(store.storageAvailable,false,'a different write cannot repair lost progress');
+  full.clear();assert.equal(store.write(key,14),true);
+  assert.equal(store.storageAvailable,true,'a successful retry must clear the stale warning');
+  assert.equal(root.querySelector('.storage-warning'),null,'no reload needed after a successful retry');
+  assert.equal(store.storageWarnings.length,0);
+  full.add('salah:weather:fixture');
+  assert.equal(store.write('weather:fixture',{}),false);
+  assert.equal(store.storageNoticeKey,'homeExtra.storageCache');
+  full.add('salah:'+key);
+  store.write(key,15);
+  assert.equal(store.storageNoticeKey,'homeExtra.storageQuota');
+  denied.add('salah:test');store.read('test',null);full.clear();store.write(key,16);
+  assert.equal(store.storageNoticeKey,'homeExtra.storageUnavailable');
+  denied.clear();store.read('test',null);assert.equal(store.storageNoticeKey,'homeExtra.storageCache');
+  store.write('weather:fixture',{});
+  assert.equal(store.storageAvailable,true);
+  values.set('salah:test','{');store.read('test',null);assert.equal(store.storageWarnings.length,1);
+  assert.equal(store.write('bad',1n),false);
+  assert.equal(store.storageNoticeKey,'homeExtra.storageUnavailable');
+  store.write('bad',1);assert.equal(store.storageAvailable,true);
+  assert.equal(store.storageWarnings.length,1,'never mask malformed records');
+  store.storageProblem('restore failed');store.write('settings',{});assert.equal(store.storageAvailable,false);
+  if(previousWindow)Object.defineProperty(globalThis,'window',previousWindow);else delete globalThis.window;
+  await ui.happyDOM.close();
+  console.log('PASS isolated cache, quota, denied storage, serialization, retry and restore errors');
+ }
+
 console.log('PASS: actual early and late app bootstrap initializers survive denied localStorage getter; activity/guest/listening setup continues, existing Auth observation, injected stores, refusal receipts and verified team visibility are preserved without permission/RPC/state mutations.');

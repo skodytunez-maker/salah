@@ -47,7 +47,12 @@ export function referralRecommendationsMarkup(recommendations,formatTime=value=>
 }
 
 async function accountReferralRequest(action,userId){
- const {data,error}=await accountAuthClient().auth.getSession();
+ // An unresolved session lock must not disable Retry indefinitely.
+ let deadline;
+ const {data,error}=await Promise.race([
+  accountAuthClient().auth.getSession(),
+  new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('referrals_unavailable')),15000);})
+ ]).finally(()=>clearTimeout(deadline));
  const session=data?.session;
  if(error||session?.user?.id!==userId)throw Error('invalid_session');
  const response=await fetch(OWNER_PROJECT_URL+'/functions/v1/account-referrals',{
@@ -158,7 +163,7 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
    qrBox.innerHTML=qr.createSvgTag({cellSize:6,margin:24,scalable:true});
   }catch{if(current())setUiMessage(qrBox,uiMessage('referralUi.unavailable'));}
  };
- let busy=false,feedbackTimer;
+ let busy=false,feedbackTimer,shownDuration='';
  function feedback(message){
   clearTimeout(feedbackTimer);
   setUiMessage(copyStatus,message?uiMessage(message):'');
@@ -187,9 +192,10 @@ export function mountAccountReferrals(area,{userId,isActive,request=accountRefer
     if(total.hidden)actions.append(refresh);
     else if(refresh.parentElement!==total)total.insertBefore(refresh,totalDuration);
     actions.hidden=!total.hidden;
-    totalDuration.innerHTML=code||community?
+    const display=code||community?
      uiLeaf(community?'referralUi.communityListening':'referralUi.invitedListening')+
      '<strong>'+esc(duration(seconds).replace(/(\p{N})\s+(?=\p{L})/gu,'$1\u00a0'))+'</strong>':'';
+   if(display!==shownDuration){totalDuration.innerHTML=display;shownDuration=display;}
    }else setUiMessage(totalDuration,code||community?uiMessage(totalKey,{duration:duration(seconds)}):'');
    const invited=panel.querySelector('[data-referral-invitees]');
    const opened=invited.querySelector('details')?.open;

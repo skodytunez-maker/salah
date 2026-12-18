@@ -7,6 +7,39 @@ setInterfaceLanguage('ru');
 const source=await readFile(new URL('../dist/js/app.js',import.meta.url),'utf8');
 const lines=source.split('\n');
 const pick=prefix=>{const line=lines.find(line=>line.startsWith(prefix));assert.ok(line,prefix);return line};
+// Instrument the real second tick. Repeated assignments on the home screen
+// can wake translation observers even while only the countdown changes.
+{
+ const elements={},writes=[];
+ for(const id of ['countdown','next-name','next-prefix','next-time','next-note','next-source','weather-status']){
+  const attrs=new Map();let value='',hidden=false;
+  elements[id]={get textContent(){return value;},set textContent(v){value=v;writes.push(id);},
+   get hidden(){return hidden;},set hidden(v){hidden=v;writes.push(id);},
+   getAttribute:k=>attrs.get(k)??null,setAttribute(k,v){attrs.set(k,v);writes.push(id);},
+   removeAttribute(k){attrs.delete(k);writes.push(id);}};
+ }
+ let second=0,prayer='Asr',language='ru',weather='clear';
+ const state=createContext({app:{querySelector:()=>null,querySelectorAll:()=>[]},
+  document:{getElementById:id=>elements[id]},Date:{now:()=>second*1000},dateKey:()=>1,currentDay:1,
+  reminders:{tick(){}},currentRoute:'home',updateFridayShortcut(){},lastTick:0,adhkarPeriod(){},timingsFor(){},
+  days:{},nextPrayer:()=>({day:1,key:prayer,time:100000}),homeEvent:(_,next)=>next,
+  t:k=>language+k,formatTime:String,countdown:String,asrInfo:()=>({kind:'calculated'}),weather,
+  weatherLabel:()=>weather,settings:{weather:true},atmosphere(){},lastWeatherCheck:0,WEATHER_REFRESH_INTERVAL:999999});
+ const clock=new Script(source.slice(source.indexOf('function setClockText('),source.indexOf('function tick('))+pick('function tick(')+';tick').runInContext(state);
+ clock();writes.length=0;
+ for(second=1;second<=60;second++)clock();
+ assert.equal(writes.length,60,'Only countdown text should change across 60 stable home ticks');
+ assert.ok(writes.every(k=>k==='countdown'));
+ prayer='Sunrise';weather='snow';clock();
+ assert.equal(elements['next-name'].textContent,'ruhome.sunrise');
+ assert.equal(elements['next-prefix'].textContent,'');
+ assert.equal(elements['next-source'].hidden,true);
+ assert.equal(elements['weather-status'].textContent,'snow');
+ prayer='Fajr';language='ar';clock();
+ assert.equal(elements['next-name'].textContent,'arhome.fajr');
+ assert.equal(elements['next-prefix'].textContent,'arhome.nextPrefix');
+ console.log('PASS 60 stable Home ticks, prayer rollover, language and weather refresh');
+}
 const render=source.slice(source.indexOf('function render('),source.indexOf('function tick(')),refresh=pick('async function refresh('),tick=pick('function tick(');
 const schedule=source.slice(source.indexOf('function updateSettingsSchedule(){'),source.indexOf('function prayerOffsetValues(){'));
 const events=pick("window.addEventListener('hashchange'").split(";document.getElementById('location-button')")[0]+';';
