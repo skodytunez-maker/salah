@@ -321,10 +321,86 @@ assert.equal((await run('view',other)).state.listeners,0);
  grant(getTrack());await sleep();assert.equal(tracks.at(-1).stops,1);
  assert.equal(actions.filter(a=>a==='mic').length,before,'Late permission never goes on air');
  studio.setParked(false);await sleep();
- w.navigator.mediaDevices.getUserMedia=async()=>{throw Error('denied');};
+ const category={type:'playback'};
+ Object.defineProperty(w.navigator,'audioSession',{value:category,configurable:true});
+ let denied=0;
+ w.navigator.mediaDevices.getUserMedia=async()=>{denied++;throw new DOMException('denied','NotAllowedError');};
  press('Включить микрофон');await sleep();assert.ok(doc.querySelector('[data-mic-test]'));
+ assert.match(doc.querySelector('.rb-voice-note').textContent,/Разрешите/);
+ assert.equal(denied,1);assert.equal(category.type,'playback');
+ w.navigator.mediaDevices.getUserMedia=()=>new Promise(r=>{grant=r;});
+ press('Включить микрофон');await sleep();assert.equal(category.type,'auto');
+ studio.setParked(true);assert.equal(category.type,'playback');
+ grant(getTrack());await sleep();assert.equal(tracks.at(-1).stops,1);
+ delete w.navigator.audioSession;
  assert.equal(actions.filter(a=>a==='mic').length,before);
  studio.dispose();
+}
+
+// A local check must work with a playback-only audio session and a browser
+// requiring AudioContext.resume() inside the original tap.
+{
+ const nav=w.navigator,states=[],events=[],calls=[];
+ const session={type:'playback'};
+ Object.defineProperty(nav,'audioSession',{value:session,configurable:true});
+ let gesture=false,mode='ok',granted,level=136,track,contexts=0;
+ w.AudioContext=class{
+  constructor(){contexts++;}
+  async resume(){events.push(gesture?'tap':'late');if(!gesture)throw Error('gesture');}
+  createMediaStreamSource(){return {connect(){}};}
+  createAnalyser(){return {getByteTimeDomainData(b){b.fill(level);}};}
+  async close(){contexts--;}
+ };
+ const stream=()=>{track={enabled:true,readyState:'live',stop(){this.readyState='ended';}};return {getAudioTracks:()=>[track]};};
+ nav.mediaDevices.getUserMedia=async()=>{
+  states.push(session.type);
+  if(mode==='denied')throw new DOMException('permission','NotAllowedError');
+  if(mode==='retry'){mode='ok';throw new DOMException('busy','NotReadableError');}
+  if(mode==='late')return new Promise(r=>{granted=r;});
+  return stream();
+ };
+ const studio=mountStudio(doc.querySelector('#panel'),{id,staff:true,allowed:()=>true,
+  station:{listening:()=>false},request:async({action})=>{
+   calls.push(action);return {media:true,room:null,queue:[],blocked:[],messages:[],chat:true};
+  }});
+ await sleep();
+ const hit=()=>{gesture=true;doc.querySelector('[data-mic-test]').click();gesture=false;};
+ const status=()=>doc.querySelector('.rb-voice [data-mic-status]')?.textContent;
+ hit();await sleep();
+ assert.equal(states[0],'auto','Release playback-only category before microphone capture');
+ assert.equal(events[0],'tap','Start audio context within original tap');
+ assert.match(status(),/Звук есть/);assert.ok(doc.querySelector('.rb-mic-level').value>0);
+ hit();assert.equal(session.type,'playback');assert.equal(contexts,0);assert.equal(track.readyState,'ended');
+ mode='denied';hit();await sleep();assert.match(status(),/Разрешите/);
+ assert.equal(session.type,'playback');assert.equal(contexts,0);
+ mode='retry';hit();await new Promise(r=>setTimeout(r,380));
+ assert.equal(states.length,4);assert.match(status(),/Звук есть/);
+ hit();assert.equal(contexts,0);
+ mode='late';hit();hit();granted(stream());await sleep();
+ assert.equal(track.readyState,'ended');assert.equal(session.type,'playback');assert.equal(contexts,0);
+ const startContext=w.AudioContext;
+ w.AudioContext=undefined;mode='ok';hit();await sleep();
+ assert.match(status(),/Не удалось/);assert.equal(session.type,'playback');
+ w.AudioContext=startContext;
+ const {createPlaybackAudioSession}=await import('../dist/js/playback-audio-session.js');
+ session.type='auto';
+ const player=createPlaybackAudioSession({nav,win:w,doc});
+ player.setIntent(true);assert.equal(session.type,'playback');
+ hit();await sleep();player.setIntent(false);hit();
+ assert.equal(session.type,'auto','Do not reinstate playback after a player stops during a check');
+ player.destroy();
+ session.type='playback';level=128;
+ const prevTimeout=w.setTimeout;
+ let deadline;
+ w.setTimeout=(fn,ms,...args)=>ms===30000?(deadline=fn,undefined):prevTimeout.call(w,fn,ms,...args);
+ hit();await sleep();assert.match(status(),/Скажите/);
+ deadline();assert.match(status(),/Звука нет/);
+ assert.equal(track.readyState,'ended');assert.equal(contexts,0);
+ w.setTimeout=prevTimeout;hit();await sleep();
+ session.type='play-and-record';studio.setParked(true);
+ assert.equal(session.type,'play-and-record');assert.equal(track.readyState,'ended');assert.equal(contexts,0);
+ assert.deepEqual(calls,['desk'],'The local check never contacts the broadcast API');
+ studio.dispose();delete nav.audioSession;
 }
 
 await run('mic',host);

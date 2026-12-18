@@ -495,7 +495,12 @@ function paintSeaHaze(canvas,edge,photoHeight,amount,water){
  ctx.restore();
 }
 function renderForeground(scene,cache,weather,haze=0){
- const canvas=scene.querySelector('.scene-foreground');if(!canvas)return false;const b=cache.bounds,day=Math.round(skyFrame.day*10000)/10000,key=[day,haze,ground.snow,ground.water,ground.depth,Math.round(weather.fog*10000),Math.round(skyFrame.day*1000)].join(':');
+ const canvas=scene.querySelector('.scene-foreground');if(!canvas)return false;
+ const b=cache.bounds,day=Math.round(skyFrame.day*10000)/10000;
+ // Quantize sky changes to avoid repainting the full snow layer every frame.
+ const diffuse=day>0&&(ground.snow>0||ground.depth>0)
+  ?Math.round(8*Math.max(0,Math.min(1,((weather.clouds||0)-.35)/.6)))/8:0;
+ const key=[day,haze,diffuse,ground.snow,ground.water,ground.depth,Math.round(weather.fog*10000),Math.round(skyFrame.day*1000)].join(':');
  for(const[k,v]of Object.entries({left:b.left,top:b.top,width:b.width,height:b.height}))canvas.style[k]=v+'px';
  if(canvas.width!==b.pixelsW||canvas.height!==b.pixelsH){canvas.width=b.pixelsW;canvas.height=b.pixelsH;cache.mix=null;}
  // The Tyumen daylight photo has direct sunlight baked into the facade.
@@ -506,7 +511,7 @@ function renderForeground(scene,cache,weather,haze=0){
   cache.cloudShade=cloudShade;
  }
  if(cache.mix===key)return true;blendForeground(canvas,cache.night,cache.day,day);
- paintSurface(canvas,skySurface.dayMetrics?.sourceKey,cache.dayPlan,b,day,ground);
+ paintSurface(canvas,skySurface.dayMetrics?.sourceKey,cache.dayPlan,b,day,{...ground,diffuse});
  if(haze)paintSeaHaze(canvas,(foregroundSkyBottom(cache)-b.top)*b.scaleY,cache.dayPlan.main.height*b.scaleY,haze,true);
  if(weather.fog>0){const c=canvas.getContext('2d'),color=[22,29,41].map((v,i)=>Math.round(v+([165,174,183][i]-v)*skyFrame.day)).join(','),g=c.createLinearGradient(0,0,0,canvas.height);g.addColorStop(0,'rgba('+color+','+weather.fog*.34+')');g.addColorStop(.6,'rgba('+color+','+weather.fog*.20+')');g.addColorStop(1,'rgba('+color+','+weather.fog*.07+')');c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fillRect(0,0,canvas.width,canvas.height);c.globalCompositeOperation='source-over';}
  cache.mix=key;return true;

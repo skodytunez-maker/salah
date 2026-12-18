@@ -146,7 +146,7 @@ function makeYard(canvas,omsk,rows){
  }
  return {ctx,image,relief,light,lamp,ridge,omsk,rows};
 }
-function winterYard(c,x,y,day,snow,omsk){
+function winterYard(c,x,y,day,snow,omsk,diffuse){
  const w=x(1)-x(0),h=y(1)-y(0),base=omsk?1615:1518,top=y(base/1844);
  if(w<=0||h<=0||top-h*60/1844>=c.canvas.height)return;
  const rows=Math.max(64,Math.min(640,Math.ceil((c.canvas.height-top)*1844/h)+1));
@@ -156,7 +156,9 @@ function winterYard(c,x,y,day,snow,omsk){
  }
  const {ctx,image,relief,light,lamp,ridge}=yard;
  day=Math.round(day*200)/200;
- const key=day+':'+Math.round(snow*1000);
+ // Cloud light lifts the dark side of snow banks without moving the snow.
+ const soft=clamp(diffuse)*day;
+ const key=day+':'+Math.round(snow*1000)+':'+soft;
  if(yard.key!==key){
   const data=image.data,full=smooth((snow-.30)/.44),rise=Math.sqrt(snow);
   data.fill(0,0,853*60*4);
@@ -165,7 +167,7 @@ function winterYard(c,x,y,day,snow,omsk){
    const side=Math.abs(u-426)/426;
    const drift=relief[k],fine=grain[(k*7)&65535];
    const cover=smooth((snow-.31+.25*side*side+.77*drift+.08*fine)/.29);
-   const shade=light[k],warm=lamp[k]*(1-day);
+   const shade=light[k]*(1-.52*soft)+.10*soft,warm=lamp[k]*(1-day);
    const slope=drift-relief[k>=853?k-853:k];
    const micro=fine*(4+Math.min(7,v*.05))+drift*30+clamp(slope*2)*16;
    data[i]=65+day*164+micro-shade*(14+day*41)+warm*106;
@@ -196,7 +198,7 @@ function winterYard(c,x,y,day,snow,omsk){
      const dz=(ridge[k+853]-ridge[k-(v?853:0)])*rise*.23;
      const normal=1/Math.sqrt(1+dx*dx+dz*dz);
      const sun=clamp((.69+.55*dx+.64*dz)*normal);
-     const shade=.09+normal*.27+sun*.58;
+     const shade=.09+normal*.27+(sun*(1-.64*soft)+.64*soft*.66)*.58;
      const heat=(1-day)*lamp[k]*(.34+.57*sun);
      const amount=smooth(snow/.42)*smooth(height/5.5);
      for(let j=Math.floor(prev)+1;j<=pos;j++){
@@ -311,7 +313,7 @@ function courtyard(c,y,day,snow,water,marble){
  }
  c.restore();
 }
-export function paintSurface(canvas,source,plan,b,day,{snow,water,depth=0}){
+export function paintSurface(canvas,source,plan,b,day,{snow,water,depth=0,diffuse=0}){
  const c=canvas.getContext('2d');
  const rect=plan.main;
  const x=f=>(rect.left-b.left+rect.width*f)*b.scaleX;
@@ -327,7 +329,7 @@ export function paintSurface(canvas,source,plan,b,day,{snow,water,depth=0}){
    const omsk=source.endsWith('/omsk/day-mosque-v1.webp');
    if(omsk)frostBehindGate(c,x,y,day,snow);
    if(wet>0)courtyard(c,Math.round(y(floor)),day,0,wet,false);
-   winterYard(c,x,y,day,snow,omsk);
+   winterYard(c,x,y,day,snow,omsk,diffuse);
    return;
   }
  }

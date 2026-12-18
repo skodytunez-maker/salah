@@ -2,6 +2,17 @@
 // A foreground return may recover an unexplained background pause in a standalone
 // app. UI/MediaSession pause, another in-page owner, stop and destroy always win.
 const owners=new WeakMap();
+// A microphone request may borrow the playback category, never reclaim it
+// after the player was stopped or replaced while permission was pending.
+export function allowMicrophoneInput(nav){
+ try{
+  const session=nav?.audioSession;
+  if(session?.type!=='playback')return;
+  const owner=owners.get(session);
+  session.type='auto';
+  return ()=>{try{if(owners.get(session)===owner&&session.type==='auto')session.type='playback';}catch{}};
+ }catch{}
+}
 export function createPlaybackAudioSession({nav=globalThis.navigator,doc=globalThis.document,win=globalThis.window,now=Date.now,canResume=()=>false,resume=()=>{}}={}){
  let session;try{session=nav?.audioSession;}catch{}
  let wanted=false,interrupted=false,pausedPending=false,disposed=false,prior='auto',revision=0,queued=null;

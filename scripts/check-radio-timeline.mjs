@@ -1,3 +1,4 @@
+import {mountStudio} from '../dist/js/radio-studio.js';
 import{RADIO_VOICES}from '../dist/js/radio-candidates.js';
 import{createListeningMeter}from '../dist/js/reciter-popularity-core.js';
 import{subscribeRadioListening,radioListeningState}from '../dist/js/radio-listening.js';
@@ -15,6 +16,7 @@ async function listen(local,seconds,run,show=programme){
  const win=new Window({url:'https://example.test/'}),doc=win.document;
  doc.body.innerHTML='<main><div class="radio-pages"></div></main>';
  const calls=[],commands=new Map();
+ Object.defineProperty(win.navigator,'audioSession',{value:{type:'auto'}});
  Object.defineProperty(win.navigator,'mediaSession',{value:{setActionHandler:(key,handler)=>commands.set(key,handler)}});
  let tick,online=true;
  Object.defineProperty(win.navigator,'onLine',{get:()=>online});
@@ -45,7 +47,7 @@ async function listen(local,seconds,run,show=programme){
  try{
   station.setBroadcast({...show,elapsed:seconds});
   assert.equal(calls.length,0);
-  return run({win,now:()=>local,click,commands,wait,tick,audio,station,calls,ready,expect,connect});
+  return await run({win,now:()=>local,click,commands,wait,tick,audio,station,calls,ready,expect,connect});
  }finally{station.dispose();await win.happyDOM.abort();}
 }
 
@@ -153,6 +155,57 @@ await listen(Date.UTC(2026,11,16),72.333,({wait,tick,click,ready,audio,station,e
  click();ready();expect('ya-mannan.mp3',5);
  assert.ok(!calls.includes('opening.mp3'));
 });
+
+// Exercise the real speech handoff and playback audio category together.
+// The only substitutes here are the device, desk API and WebRTC transport.
+for(const role of ['host','listener','muted','blocked']){
+ await listen(40000,10,async({win,wait,click,ready,station,expect,calls,audio})=>{
+  const doc=win.document,isHost=role==='host';
+  const session=win.navigator.audioSession;
+  click();ready();assert.equal(session.type,'playback');
+  let refresh,disconnected,closed=0,opened=0,mode;
+  win.setInterval=f=>{refresh=f;return 302;};
+  const mic={enabled:true,readyState:'live',stop(){this.readyState='ended';}};
+  Object.defineProperty(win.navigator,'mediaDevices',{value:{getUserMedia:async()=>{
+   mode=session.type;return {getAudioTracks:()=>[mic]};
+  }}});
+  const panel=doc.createElement('section');doc.querySelector('.radio-station').append(panel);
+  const state={room:isHost?null:'room',host:false,chat:true,media:true,queue:[],blocked:[],messages:[]};
+  const studio=mountStudio(panel,{station,id:'show',staff:isHost,allowed:()=>true,
+   request:async({action})=>{
+    if(action==='mic')Object.assign(state,{room:'room',host:true});
+    if(action==='leave')Object.assign(state,{room:null,host:false});
+    return {...state,...(action==='mic'||action==='listen'?{token:'mock'}:{})};
+   },
+   transport:async(s,track,container,blocked,end)=>{
+    opened++;disconnected=end;assert.ok(audio.paused);
+    if(isHost)assert.equal(track.enabled,false);else assert.ok(!track);
+    if(role==='blocked')blocked();
+    return {close(){closed++;},mute(){},update(){}};
+   }
+  });
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  try{
+   await flush();
+   if(isHost){
+    const button=panel.querySelector('.rb-voice .rb-primary');assert.ok(button);
+    button.click();await flush();
+    assert.equal(mode,'auto','The real radio player must relinquish playback-only mode before capture');
+    assert.equal(mic.enabled,true);
+   }
+   assert.equal(opened,1);
+   if(role==='muted')station.toggleListening();
+   wait(70000);
+   disconnected();await flush();
+   assert.equal(closed,1);
+   if(isHost)assert.equal(mic.readyState,'ended');
+   if(role==='muted'){assert.ok(audio.paused);assert.equal(calls.length,1);return;}
+   assert.equal(typeof audio.onloadedmetadata,'function',role+' returns to the live programme');
+   ready();expect('two',15.167);assert.equal(session.type,'playback');
+   assert.deepEqual(calls,['one','two'],'Resume only once at the live clock');
+  }finally{studio.dispose();}
+ });
+}
 
 // Resume always joins the current broadcast, even across track boundaries.
 await listen(8000,52.833,({click,commands,ready,wait,tick,audio,station,expect})=>{

@@ -1,5 +1,6 @@
 import {OWNER_PROJECT_URL,OWNER_PUBLIC_KEY,checkAccountSession} from './owner-auth.js';
 import {teamPreviewAccessToken} from './team-preview-access.js';
+import {allowMicrophoneInput} from './playback-audio-session.js';
 import {registerPlayback} from './media-playback-focus.js';
 import {foregroundAudioBusy,setForegroundAudio} from './audio-focus.js';
 import {teamText,teamMessage} from './team-ui.js';
@@ -118,7 +119,9 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
  root.append(voice,queue,chat,note);
  // Keep inbound media connected while the radio page moves in and out of the DOM.
  media.hidden=true;doc.body.append(media);
- if(staff)root.append(unavailable);
+ if(staff)voice.after(unavailable);
+ const voiceNote=el('small','','rb-voice-note');
+ voiceNote.setAttribute('role','status');voice.after(voiceNote);
  const controls=staff&&panel.querySelector('.rb-action,.rb-plan');
  if(controls)controls.before(root);else panel.append(root);
  const timing=staff&&panel.querySelector('.rb-timing');
@@ -142,8 +145,17 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
  let testTrack=null,testPending=false,testId=0,testTimer,clearLevel=null,pendingTrack=null,joining=null;
  const level=el('meter','','rb-mic-level');
  level.min=0;level.max=1;level.hidden=true;
- const capture=()=>win.navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
- function meter(stream,track){
+ async function capture(audio,active){
+  const open=()=>win.navigator.mediaDevices.getUserMedia({video:false,audio});
+  try{return await open();}
+  catch(error){
+   if(!['AbortError','NotReadableError'].includes(error?.name)||!active())throw error;
+   await new Promise(resolve=>win.setTimeout(resolve,250));
+   if(!active())throw error;
+   return open();
+  }
+ }
+ function meter(stream,track,prepared=null,observe=null){
   clearLevel?.();
   const Context=win.AudioContext||win.webkitAudioContext;
   if(!Context)return;
@@ -153,41 +165,75 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
    void context?.close().catch(()=>{});clearLevel=null;
   };
   try{
-   context=new Context();
+   context=prepared||new Context();
    const analyser=context.createAnalyser();
    analyser.fftSize=512;
    const samples=new Uint8Array(analyser.fftSize);
    // No destination or recorder. Only a local, short-lived input level.
    context.createMediaStreamSource(stream).connect(analyser);
-   void context.resume().catch(()=>{});
+   if(!prepared)void context.resume().catch(()=>{});
    level.setAttribute('aria-label',tr('Level'));level.hidden=false;
    const sample=()=>{
     analyser.getByteTimeDomainData(samples);
     let sum=0;
     for(const n of samples)sum+=(n-128)**2;
     level.value=track.enabled?Math.min(1,Math.sqrt(sum/samples.length)/24):0;
+    observe?.(level.value);
     timer=win.setTimeout(sample,100);
    };
-   sample();
-  }catch{clearLevel();}
+   sample();return true;
+  }catch{clearLevel();return false;}
  }
- function endTest(){
+ const testStatus=el('small');
+ testStatus.dataset.micStatus='';testStatus.setAttribute('role','status');
+ let restorePublisher=null,restoreInput=null,testContext=null,testResult='',heard=false;
+ function showTest(key){
+  testResult=key;
+  testStatus.textContent=key?tr(key):'';testStatus.hidden=!key;
+  testStatus.dataset.heard=String(key==='TestHeard');
+ }
+ function endTest(result=''){
   testId++;testPending=false;win.clearTimeout(testTimer);
   if(testTrack){testTrack.onended=null;testTrack.stop();testTrack=null;clearLevel?.();}
+  if(testContext){void testContext.close().catch(()=>{});testContext=null;}
+  restoreInput?.();restoreInput=null;
+  showTest(result);
  }
  async function checkInput(){
-  if(!staff||busy||current?.room||!valid())return;
-  if(testTrack||testPending){endTest();draw();return;}
+  if(!staff||current?.room||!valid())return;
+  if(testTrack||testPending){endTest(heard?'TestHeard':'');draw();return;}
+  if(busy)return;
   const ticket=++testId;
-  testPending=true;note.textContent='';draw();
-  const finish=()=>{if(ticket===testId){endTest();draw();}};
-  testTimer=win.setTimeout(finish,30000);
+  const active=()=>ticket===testId&&valid()&&!current?.room;
+  const finish=result=>{if(ticket===testId){endTest(result);draw();}};
+  voiceNote.textContent='';
+  heard=false;testPending=true;showTest('TestStart');draw();
+  testTimer=win.setTimeout(()=>finish('TestFailed'),30000);
   try{
-   const stream=await capture(),track=stream.getAudioTracks()[0];
-   if(!track)throw Error('mic');
-   if(ticket!==testId||!valid()||current?.room){track.stop();finish();return;}
-   testTrack=track;testPending=false;track.onended=finish;meter(stream,track);draw();
-  }catch{if(ticket===testId){finish();note.textContent=tr('MicError');}}
+   // Safari may still be in playback mode. Start the level meter within
+   // the tap, before any permission prompt consumes user activation.
+   restoreInput=allowMicrophoneInput(win.navigator);
+   const Context=win.AudioContext||win.webkitAudioContext;
+   testContext=new Context();
+   const started=testContext.resume();
+   void started.catch(()=>finish('TestFailed'));
+   const stream=await capture(true,active);
+   const track=stream.getAudioTracks()[0];
+   if(!track||track.readyState==='ended')throw Error('mic');
+   if(!active()){track.stop();finish('');return;}
+   testTrack=track;track.onended=()=>finish('TestFailed');
+   await started;
+   if(active()&&testContext.state==='suspended')await testContext.resume();
+   if(!active()){finish('');return;}
+   const context=testContext;testContext=null;
+   testPending=false;showTest('TestSpeak');
+   if(!meter(stream,track,context,value=>{
+    if(!heard&&value>0.04){heard=true;showTest('TestHeard');}
+   })){finish('TestFailed');return;}
+   win.clearTimeout(testTimer);
+   testTimer=win.setTimeout(()=>finish(heard?'TestHeard':'TestSilent'),30000);
+   draw();
+  }catch(error){finish(['NotAllowedError','SecurityError'].includes(error?.name)?'TestDenied':'TestFailed');}
  }
  function sample(){
   reported=!!(session?!mic&&!muted&&!locked&&session.audible?.():station.audible?.(id));
@@ -224,16 +270,18 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
   endTest();clearLevel?.();
   pendingTrack?.stop();pendingTrack=null;
   if(mic){mic.onended=null;mic.stop();mic=null;}
+  restorePublisher?.();restorePublisher=null;
   session?.close();session=null;
   unregister?.();unregister=null;setForegroundAudio(owner,false);
   const back=restore&&resume&&(valid()||canReceive());
-  receiving=false;
+  // Autoplay rejection belongs to the departing WebRTC output, not the
+  // listener's pause choice. Keep muted until the station reads it.
+  receiving=false;locked=false;
   if(attached){attached=false;station.releaseSpeech(back);}
   if(restore)resume=false;
-  locked=false;
  }
  function leave(restore=true){
-  if(joining){joining.abort();joining=null;busy=false;}
+  if(joining){joining.abort();joining=null;busy=false;voiceNote.textContent='';}
   const tell=!!mic||asked||current?.mine||current?.host;
   asked=false;silent=true;disconnect(restore);
   if(tell)void api('leave').then(()=>{if(valid())void sync();}).catch(()=>{if(!dead)note.textContent=tr('Error');});
@@ -338,6 +386,7 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
      check.dataset.micTest='';check.setAttribute('aria-pressed',String(!!testTrack||testPending));
      voice.append(check);
      if(testTrack||testPending)voice.append(el('small',tr('Private')),level);
+     showTest(testResult);voice.append(testStatus);
     }
     if(s.media&&!s.room&&!testTrack&&!testPending)voice.append(button('Mic',()=>act('mic'),"rb-primary"),el('small',tr('Public')));
     else if(s.media&&s.room)voice.append(button('Close',()=>{
@@ -368,6 +417,10 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
    if(joining&&!session&&!mic)voice.append(button('Cancel',()=>leave(true),'rb-danger'));
    for(const b of root.querySelectorAll('button'))b.disabled=busy&&!(b.classList.contains('rb-danger')&&!!joining);
   }
+  if(testTrack||testPending){
+   const check=voice.querySelector('[data-mic-test]');
+   if(check)check.disabled=false;
+  }
   drawIdent();
   renderMessages();
   syncPhrases();
@@ -396,18 +449,23 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
   busy=true;poll?.abort();note.textContent='';draw();
   const publish=action==='mic'||action==='confirm',join=publish||action==='listen';
   const task=join?(joining=new AbortController()):null;
-  let token=generation,local,stream,timer;
+  if(join)voiceNote.textContent=publish?tr('TestStart'):'';
+  let token=generation,local,stream,timer,restorePending;
+  const releasePending=()=>{restorePending?.();restorePending=null;};
   if(join){
    endTest();draw();
    timer=win.setTimeout(()=>{
-    if(joining===task){leave(true);note.textContent=tr(publish?'MicError':'Error');}
+    if(joining===task){leave(true);voiceNote.textContent=tr(publish?'MicError':'Error');}
    },20000);
   }
   try{
    if(publish){
-    stream=await capture();
+    restorePending=allowMicrophoneInput(win.navigator);
+    task.signal.addEventListener('abort',releasePending,{once:true});
+    stream=await capture({echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+     ()=>valid()&&token===generation&&!task.signal.aborted);
     local=stream.getAudioTracks()[0];
-    if(!local)throw Error('mic');
+    if(!local||local.readyState==='ended')throw Error('mic');
     if(!valid()||token!==generation)return;
     pendingTrack=local;
     local.enabled=false;asked=true;
@@ -418,10 +476,15 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
     if((publish||action==='call')&&(!joining||joining===task)&&!mic)void api('leave').catch(()=>{});
     return;
    }
-   if(state.reason||state.ended){if(action==='mic')asked=false;apply(state);return;}
+   if(state.reason||state.ended){
+    if(action==='mic')asked=false;
+    apply(state);
+    if(join&&!dead){voiceNote.textContent=note.textContent;note.textContent='';}
+    return;
+   }
    if(action==='post'||action==='announce')input.value='';
    apply(state);
-   if(join&&!state.token){if(publish)leave(true);return;}
+   if(join&&!state.token){if(publish)leave(true);voiceNote.textContent=tr('Error');return;}
    if(join&&state.token){
     pendingTrack=null;disconnect(false);token=generation;
     receiving=action==='listen';muted=false;
@@ -429,24 +492,27 @@ export function mountStudio(panel,{catalog,station,staff,id,allowed,listeners,re
     if(foregroundAudioBusy())throw Error('audio');
     unregister=registerPlayback(owner,()=>leave(false));setForegroundAudio(owner,true);
     mic=local;local=null;
+    restorePublisher=restorePending;restorePending=null;
     if(mic){mic.onended=()=>leave(true);draw();}
     const link=await transport(state,mic,media,()=>{if(token===generation){locked=true;draw();}},()=>{if(token===generation)leave(true);});
     if(!(valid()||canReceive())||token!==generation){link.close();if(token===generation)leave(false);return;}
-    session=link;if(muted)session.mute?.(true);
+    session=link;voiceNote.textContent='';if(muted)session.mute?.(true);
     if(mic){
      if(mic.readyState==='ended')throw Error('mic');
      mic.enabled=true;meter(stream,mic);
     }
    }
-  }catch{
+  }catch(error){
    if(!dead&&token===generation){
     if(join)leave(true);
-    note.textContent=tr(publish?'MicError':'Error');
+    const denied=publish&&!stream&&['NotAllowedError','SecurityError'].includes(error?.name);
+    (join?voiceNote:note).textContent=tr(denied?'TestDenied':publish?'MicError':'Error');
    }
   }finally{
    win.clearTimeout(timer);
    if(pendingTrack===local)pendingTrack=null;
    if(local&&local.readyState!=='ended')local.stop();
+   if(publish){task.signal.removeEventListener('abort',releasePending);releasePending();}
    if(!join||joining===task){
     if(join)joining=null;
     busy=false;draw();

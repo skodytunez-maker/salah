@@ -546,6 +546,10 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 .rs-studio .rb-shuffle:disabled{opacity:.6}
 .rs-studio .rb-shuffle[hidden]{display:none}
 
+.rb-studio .rb-voice-note:empty{display:none}
+.rb-studio .rb-voice-note{line-height:1.4;color:#ffcfb3}
+.rb-studio .rb-voice [data-mic-status]{font-weight:600;color:var(--gold,#efdaaf);line-height:1.4}
+.rb-studio .rb-voice [data-mic-status][data-heard=true]{color:#93e5c4}
 .rb-studio .rb-voice .rb-mic-level{width:100%;height:14px;accent-color:#83dfc1}
 .rb-studio .rb-voice [data-mic-test][aria-pressed=true],.rb-studio .rb-voice [data-mic-mute][aria-pressed=true]{color:#ffcbad;border-color:#ef9c7d80;background:#422b35}
 .rb-studio .rb-voice [data-mic-mute][aria-pressed=false]{color:#93e5c4;border-color:#85dfbd77;background:#14373c}
