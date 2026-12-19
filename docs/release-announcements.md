@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 640 — 19 December 2026
+
+Light theme spacing for the Quran toolbar, a matching background for About and clean outer edges on the mobile owner dashboard and user list. Preserve announcement 638, acknowledgement and expiry.
+
 ## Maintenance 639 — 19 December 2026
 
 The guide now supports swiping and returning to the same step. This release also corrects the light theme, radio visibility and storage retries. Preserve the announcement from 638 with its existing artwork, acknowledgement and expiry.

@@ -2008,7 +2008,7 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
  }
  html[data-home-mint] #app #owner-panel-home{box-shadow:none}
  html[data-home-mint] #app .owner-menu-tile svg{color:#00634e}
- html[data-home-mint] #app .ajr-menu-entry [data-referral-duration] strong{color:#005843}
+ html[data-home-mint] #app .ajr-menu-entry [data-referral-duration] strong{color:#006651}
  html[data-home-mint] #app .ajr-menu-entry [data-referral-copy-status]{color:#005843}
  html[data-home-mint] #app .reciter-top-tab small{color:#435f56}
  html[data-home-mint] body.home-page #home-radio-entry .home-radio-beacon{font-weight:650}
@@ -2055,3 +2055,40 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
   color:#f7fbff;text-shadow:0 1px 3px #040916
  }
 }
+
+/* Mobile light theme. The iPhone status-bar fade extends past the inset. */
+@media not (forced-colors:active){
+ html[data-home-mint] #app .reciter-top-tab:not([aria-current=page]){color:#345c89;border-color:#d6e5df;background:#fff}
+ html[data-home-mint] #app .mint-section{
+  padding-top:min(40px,var(--salah-safe-top,0px))
+ }
+ /* About uses display:contents for its workspace, exposing the inline sky gradient. */
+ html[data-home-mint] body.about-screen #atmosphere{visibility:hidden}
+ html[data-home-mint] body.about-screen .about-page .about-app{padding-bottom:20px}
+ html[data-home-mint] body.about-screen .about-page .about-social-links{margin-top:12px}
+ html[data-home-mint] body.about-screen .about-page .about-social-link{
+  border-radius:16px;padding-inline:clamp(10px,3.5vw,16px)
+ }
+ html[data-home-mint] body.about-screen .about-page :is(.about-back img,.about-social-external){
+  filter:brightness(0) saturate(100%) invert(30%) sepia(32%) saturate(1597%) hue-rotate(119deg) brightness(88%)
+ }
+}
+@media (max-width:759px) and (forced-colors:none){
+ html[data-home-mint] #app:is([data-owner-view="home"],[data-owner-view="users"])>.admin-intro.owner-workspace{
+  background:transparent;border:0;box-shadow:none
+ }
+}
+
+@media not (forced-colors:active){
+ /* Translated labels are wrapped in a span with a legacy 19px rule.
+    Inherit the row's zero size or the featured card's readable label. */
+ html[data-home-mint] #app .knowledge-card:not(.knowledge-card-coming) .knowledge-action>span{font-size:inherit;line-height:inherit}
+ html[data-home-mint] #app .knowledge-card:not(.knowledge-card-coming) :is(h2,p){min-width:0;overflow-wrap:anywhere}
+ html[data-home-mint] #app .knowledge-card:not(.knowledge-card-coming) .knowledge-action svg{flex:none}
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ html[data-home-mint] body:not(.reduce-motion):not(.no-transitions) #app .ajr-menu-entry [data-referral-duration] strong{
+  animation:ajr-light-reveal .55s ease-out both
+ }
+}
+@keyframes ajr-light-reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}

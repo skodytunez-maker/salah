@@ -49,6 +49,15 @@ vm.runInNewContext(code+';showFaithFoundations(container)',{container,uiLeaf:(k,
 assert.deepEqual(Array.from(container.querySelectorAll('.faith-group'),g=>g.querySelectorAll('li').length),[5,6]);
 for(const item of container.querySelectorAll('.faith-group li'))for(const tag of ['h3','p'])assert.ok(item.querySelector(tag)?.textContent.trim());
 assert.ok(container.querySelector('.faith-source[href="https://sunnah.com/muslim:8a"]'));
+assert.ok(theme.includes('.knowledge-card:not(.knowledge-card-coming) .knowledge-action>span{font-size:inherit;line-height:inherit}')&&base.includes('.knowledge-action{grid-area:arrow;font-size:0')&&base.includes('.knowledge-card:first-child .knowledge-action{font-size:13px'),'Translated action follows its parent in list rows and the hero');
+assert.ok(theme.includes('body:not(.reduce-motion):not(.no-transitions) #app .ajr-menu-entry [data-referral-duration] strong')&&theme.includes('animation:ajr-light-reveal')&&!theme.split('@keyframes ajr-light-reveal')[1].split('}}')[0].includes('color:'),'Reveal the actual duration without overriding the theme color');
+assert.ok(theme.includes('.ajr-menu-entry [data-referral-duration] strong{color:#006651}')&&base.includes('background:#006651;color:#fff;border-color:#006651'),'Keep the invitation button color during and after ajr-time-reveal');
+assert.ok(theme.includes('html[data-home-mint] #app .reciter-top-tab:not([aria-current=page]){color:#345c89;border-color:#d6e5df;background:#fff}'),'Same neutral treatment for both ranking buttons');
+assert.match(theme,/html\[data-home-mint\] #app \.mint-section\s*\{\s*padding-top:min\(40px,var\(--salah-safe-top,0px\)\)/,'Clear the installed status fade only when an inset exists');
+assert.ok(theme.includes('body.about-screen #atmosphere{visibility:hidden}'),'Keep inline atmosphere behind the light About page hidden');
+assert.ok(theme.includes('body.about-screen .about-page .about-app{padding-bottom:20px}')&&theme.includes('body.about-screen .about-page .about-social-links{margin-top:12px}'),'Leave space around About actions');
+assert.ok(theme.includes('body.about-screen .about-page .about-social-link{\n  border-radius:16px;'),'Round the light About action');
+assert.match(theme,/\[data-owner-view="home"\],\[data-owner-view="users"\]\)>\.admin-intro\.owner-workspace\{\s*background:transparent;border:0;box-shadow:none/,'Remove only the outer owner panel');
 await w.happyDOM.close();
 console.log('PASS: light sections in sync, reading choices isolated, five and six pillars with source.');
 

@@ -1,93 +1,45 @@
 {
   "schema": 1,
-  "version": 639,
-  "baseCommit": "f01ad7dd964fe7de3a23a60a8d1e4ec085b12f2c",
-  "note": "SALAH 639. Swipeable guide with return, light theme contrast and viewport edges, radio visibility and local storage quota recovery.",
-  "previousReleaseSource": "export const APP_VERSION=638;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 640,
+  "baseCommit": "28a210e9ce988328d9657352d83867cf1ffacc31",
+  "note": "SALAH 640. Knowledge row alignment, light Quran header safe spacing, About card, Ajr duration contrast, matching ranking buttons and owner panel edges.",
+  "previousReleaseSource": "export const APP_VERSION=639;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Maintenance release 639 retaining announcement 638"
+      "reason": "Prepare maintenance candidate 640 preserving announcement 638"
     },
     {
       "path": "dist/sw.js",
-      "reason": "Maintenance release 639 retaining announcement 638"
+      "reason": "Prepare maintenance candidate 640 preserving announcement 638"
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Maintenance release 639 retaining announcement 638"
+      "reason": "Prepare maintenance candidate 640 preserving announcement 638"
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Maintenance release 639 retaining announcement 638"
+      "reason": "Prepare maintenance candidate 640 preserving announcement 638"
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Maintenance release 639 retaining announcement 638"
-    },
-    {
-      "path": "dist/js/app.js",
-      "reason": "Swipeable onboarding with return to the active card"
-    },
-    {
-      "path": "scripts/check-app-start.mjs",
-      "reason": "Swipeable onboarding with return to the active card"
-    },
-    {
-      "path": "scripts/check-returning-welcome.mjs",
-      "reason": "Swipeable onboarding with return to the active card"
-    },
-    {
-      "path": "scripts/check-public-language.mjs",
-      "reason": "Swipeable onboarding with return to the active card"
-    },
-    {
-      "path": "dist/style.css",
-      "reason": "Home sky, conversation viewport, radio contrast, schedule and light controls"
+      "reason": "Prepare maintenance candidate 640 preserving announcement 638"
     },
     {
       "path": "dist/css/home-theme.css",
-      "reason": "Home sky, conversation viewport, radio contrast, schedule and light controls"
-    },
-    {
-      "path": "scripts/build-light-sections.mjs",
-      "reason": "Home sky, conversation viewport, radio contrast, schedule and light controls"
-    },
-    {
-      "path": "dist/js/radio-preview.js",
-      "reason": "Home sky, conversation viewport, radio contrast, schedule and light controls"
-    },
-    {
-      "path": "scripts/check-home-theme.mjs",
-      "reason": "Home sky, conversation viewport, radio contrast, schedule and light controls"
+      "reason": "Light Quran header safe spacing, About card, mobile owner outer panel, consistent top links, knowledge row layout and Ajr duration contrast."
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "reason": "Home sky, conversation viewport, radio contrast, schedule and light controls"
+      "reason": "Regression checks for light theme headers and containers."
     },
     {
-      "path": "dist/js/storage.js",
-      "reason": "Retry storage writes on quota pressure using disposable cache data"
+      "path": "dist/js/quran-reciter-library.js",
+      "reason": "Compact translated personal ranking subtitle in the light theme"
     },
     {
-      "path": "dist/js/storage-quota.js",
-      "reason": "Retry storage writes on quota pressure using disposable cache data"
-    },
-    {
-      "path": "dist/js/free-counter.js",
-      "reason": "Retry storage writes on quota pressure using disposable cache data"
-    },
-    {
-      "path": "dist/js/adhkar-progress.js",
-      "reason": "Retry storage writes on quota pressure using disposable cache data"
-    },
-    {
-      "path": "scripts/check-bootstrap-storage.mjs",
-      "reason": "Retry storage writes on quota pressure using disposable cache data"
-    },
-    {
-      "path": "scripts/check-menu-screens.mjs",
-      "reason": "Select the main route listener separately from welcome tour listeners when testing settings Back."
+      "path": "scripts/check-mint-hubs.mjs",
+      "reason": "Check personal and global top links and classic subtitle"
     }
   ],
   "generated": [
@@ -1891,7 +1843,7 @@
     },
     {
       "path": "dist/css/home-theme.css",
-      "sha": "bad3754f989274784448610c0baa8a7afb24dae8"
+      "sha": "b4e97e722a2ae02fa2a8b9b4de7c47e5fa5cfbe4"
     },
     {
       "path": "dist/css/homework-work.css",
@@ -3127,7 +3079,7 @@
     },
     {
       "path": "dist/js/adhkar-progress.js",
-      "sha": "0d4a13dc9546adeaded0d83f9435a6f0ce3f85f2"
+      "sha": "cbbedb602f6f4f4c237e8eb2c3598153d30a8b7e"
     },
     {
       "path": "dist/js/adhkar-recordings.js",
@@ -3179,7 +3131,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "f7c2f2cc6135c8eae83a3c19f73d33b0093c4bb3"
+      "sha": "e73d218afbf56bc2481563d99a1164e2de10775e"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3199,7 +3151,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "342335915ea80c227fe434d018e04d4b2a9c424f"
+      "sha": "f0057d028cf19ea3e304dd800703fb6727a10e66"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3411,7 +3363,7 @@
     },
     {
       "path": "dist/js/free-counter.js",
-      "sha": "fa79f7a023f9fc655df5aa34503fa93375d7fa70"
+      "sha": "bbed0bad07148e25eb1ba65b0c3eb6c5a8bba9d8"
     },
     {
       "path": "dist/js/geomagnetism.js",
@@ -5299,7 +5251,7 @@
     },
     {
       "path": "dist/js/radio-preview.js",
-      "sha": "bb5b3a8e23814af38a88ac5cf9c58704228dad28"
+      "sha": "9740892ad58632a54dff40e8939fdad4d57f52f3"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5494,8 +5446,12 @@
       "sha": "a94e98e496a7bdb44c56a99970cbad9142e262ad"
     },
     {
+      "path": "dist/js/storage-quota.js",
+      "sha": "2988be80f38b33bd1f46fb69ca2f426b4e49c9af"
+    },
+    {
       "path": "dist/js/storage.js",
-      "sha": "4758639459229e50ee236944e38035a5b21f76f4"
+      "sha": "a9f5f47865e7564142db2002cd63cb667e3f592c"
     },
     {
       "path": "dist/js/support-billing-test.js",
@@ -5835,11 +5791,11 @@
     },
     {
       "path": "dist/style.css",
-      "sha": "4a435f83bb8ac8987561a0301efabe6fa40d4042"
+      "sha": "053f6fee29975e35ad7dabf1531254dfbd4c04c4"
     },
     {
       "path": "dist/sw.js",
-      "sha": "605f62b12c7e82307f5dc4e9bde25fcbcbe0ae09"
+      "sha": "f8127591a66a6b84bbe720d6adf89283d2ac7f70"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6411,7 +6367,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "b309424401717f33d259c3e61f6650878442aa11"
+      "sha": "d0e8c497196c9c585cf63cfe9960ae9fe88bd0c9"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6851,7 +6807,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "d00d8e29f23fcf1186772a0eddfdef80c3ccb4aa"
+      "sha": "564ec0dbda15bcfd8f37bd5afc46fc87873a5463"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6979,7 +6935,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "66a7daa7bff2be922a8f8fb1f2128904fb78e2c0"
+      "sha": "fdf2a22ca01a5e88c5638314da745871f4d8c890"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7315,7 +7271,7 @@
     },
     {
       "path": "scripts/build-light-sections.mjs",
-      "sha": "0f89af7c463c7de585f3412b2b43c3e64cd58ba6"
+      "sha": "0906de05bd02da9265733992ede6ef07c508da95"
     },
     {
       "path": "scripts/build-owner-reminders.mjs",
@@ -7463,7 +7419,7 @@
     },
     {
       "path": "scripts/check-app-start.mjs",
-      "sha": "f5bcdb01c6c202924e07a065ba1ef90fe2fc346e"
+      "sha": "9e0526884f44aa927d3d75ae621bb75ff3f35acc"
     },
     {
       "path": "scripts/check-app-state-sql.mjs",
@@ -7527,7 +7483,7 @@
     },
     {
       "path": "scripts/check-bootstrap-storage.mjs",
-      "sha": "195e660bef8388f5bdf3c6a27e06415d0001a353"
+      "sha": "e8b6d938ca2394a7ad281ba1f8bc2d2bd685624e"
     },
     {
       "path": "scripts/check-broadcast-audio.mjs",
@@ -7759,7 +7715,7 @@
     },
     {
       "path": "scripts/check-home-theme.mjs",
-      "sha": "d6661fef0d7e2e7d1c84fb936c06037f738feb9e"
+      "sha": "04759c097004a570db177cd0e6c9a6788ed7731f"
     },
     {
       "path": "scripts/check-home-weather-continuity.mjs",
@@ -7867,7 +7823,7 @@
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "sha": "33c11248315cb4bc351e82855ad9edaa57a3980a"
+      "sha": "c699f19b052ad5e0c936d5361524635a25a42898"
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
@@ -7935,7 +7891,7 @@
     },
     {
       "path": "scripts/check-menu-screens.mjs",
-      "sha": "758c9a4f8caffb3f284a818f7fb3ac75103de593"
+      "sha": "5070deb8c777f8a333656ff60bedc152716eaa59"
     },
     {
       "path": "scripts/check-message-emojis.mjs",
@@ -8191,7 +8147,7 @@
     },
     {
       "path": "scripts/check-public-language.mjs",
-      "sha": "c271d53f2a7f38494cebbe9593ef49345cd1f6b6"
+      "sha": "1479292466e9a43a1035545253300c6acd156bd6"
     },
     {
       "path": "scripts/check-public-sky-policy.mjs",
@@ -8567,7 +8523,7 @@
     },
     {
       "path": "scripts/check-returning-welcome.mjs",
-      "sha": "3e7e62036b88934a5ac95e8eda128fd1e1c2181a"
+      "sha": "d0e1e94edd758788986780871d05c36ece06dfe3"
     },
     {
       "path": "scripts/check-rights-register.mjs",

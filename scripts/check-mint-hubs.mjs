@@ -38,6 +38,9 @@ for(const mint of [false,true])for(const saved of [[],demo.map(r=>r.id)]){
  assert.equal(!!app.querySelector('.mint-section'),mint);
  assert.equal(app.querySelectorAll('.mint-favorites a').length,mint?saved.length:0);
  assert.equal(app.querySelectorAll('.reciter-top-tab').length,2);
+ assert.equal(app.querySelector('.reciter-top-personal small').textContent.trim(),mint?'Чтецы':'Часы и любимые голоса');
+ assert.equal(app.querySelector('.reciter-top-global small').textContent.trim(),'Слушатели');
+ for(const [kind,key] of [['personal','my-top'],['global','salah-top']])assert.equal(app.querySelector('.reciter-top-'+kind).getAttribute('href'),'#quran?view=reciters&filter='+key);
  assert.equal(localStorage.getItem(favoriteKey),JSON.stringify(saved));
  assert.equal(app.querySelector('audio'),null);
  cleanup?.();
