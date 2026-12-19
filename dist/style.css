@@ -421,19 +421,19 @@ html[data-home-mint] #modal .feature-paths li:nth-child(4) svg{background:#fff1d
 html[data-home-mint] #modal .feature-paths li:nth-child(5) svg{background:#f2eafb;color:#77469b}
 
 /* Light hubs. Keep immersive readers, the rankings, player, sheets and staff tools independent. */
-html[data-home-mint] body:is(.menu-page,:has(#app>.knowledge-page,#app .adhkar-hub,#app .mint-section)){
+html[data-home-mint] body:not(.home-page){
  background:#fff;color-scheme:light;
 }
-html[data-home-mint] body:is(.menu-page,:has(#app>.knowledge-page,#app .adhkar-hub,#app .mint-section)) .workspace{
+html[data-home-mint] body:not(.home-page) .workspace{
  background:#fff;color:#112723;min-height:100dvh;--ivory:#112723;--muted:#516660;--gold:#066b55;--line:#e4ece9;--border:#dce7e4;--surface:#fff;
 }
-html[data-home-mint] body:is(.menu-page,:has(#app>.knowledge-page,#app .adhkar-hub,#app .mint-section)) #mobile-nav{
+html[data-home-mint] body:not(.home-page) #mobile-nav{
  background:#fffffff7!important;border:1px solid #e3ece9!important;box-shadow:0 6px 26px #0f332313!important;backdrop-filter:blur(16px)
 }
-html[data-home-mint] body:not(.home-page):is(.menu-page,:has(#app>.knowledge-page,#app .adhkar-hub,#app .mint-section)) #mobile-nav .nav-item{color:#526962!important;background:none!important;box-shadow:none!important;text-shadow:none}
-html[data-home-mint] body:not(.home-page):is(.menu-page,:has(#app>.knowledge-page,#app .adhkar-hub,#app .mint-section)) #mobile-nav .nav-item .nav-symbol img{filter:brightness(.38) saturate(.5)!important}
-html[data-home-mint] body:is(.menu-page,:has(#app>.knowledge-page,#app .adhkar-hub,#app .mint-section)) #mobile-nav .nav-item.active .nav-symbol{background:#dcf7ed;border-radius:999px;width:50px;max-width:100%;display:grid;place-items:center}
-html[data-home-mint] body:not(.home-page):is(.menu-page,:has(#app>.knowledge-page,#app .adhkar-hub,#app .mint-section)) #mobile-nav .nav-item.active{color:#00634c!important;font-weight:700}
+html[data-home-mint] body:not(.home-page) #mobile-nav .nav-item{color:#526962!important;background:none!important;box-shadow:none!important;text-shadow:none}
+html[data-home-mint] body:not(.home-page) #mobile-nav .nav-item .nav-symbol img{filter:brightness(.38) saturate(.5)!important}
+html[data-home-mint] body:not(.home-page) #mobile-nav .nav-item.active .nav-symbol{background:#dcf7ed;border-radius:999px;width:50px;max-width:100%;display:grid;place-items:center}
+html[data-home-mint] body:not(.home-page) #mobile-nav .nav-item.active{color:#00634c!important;font-weight:700}
 html[data-home-mint] #app :is(.knowledge-head,.hybrid-heading,.mint-bar) h1,html[data-home-mint] body.menu-page #app h1{font:750 clamp(26px,7vw,32px)/1.2 system-ui,sans-serif;letter-spacing:-.03em;color:#122421;text-shadow:none;margin:0}
 html[data-home-mint] #app :is(.knowledge-head .knowledge-eyebrow,.knowledge-intro,.adhkar-hub .hybrid-heading .eyebrow,.adhkar-hub .hybrid-heading p){display:none}
 html[data-home-mint] #app .knowledge-head{margin:0 0 18px}
@@ -541,11 +541,167 @@ html[data-home-mint] #app .mint-section~#quran-results .quran-surah-arabic{color
 html[data-home-mint] #app .mint-section~.reciter-top-tabs{--gold:#f3d9a1;--ivory:#fff;--muted:#c8d1e4}
 html[data-home-mint] #app .mint-section~.reciter-grid .reciter-card{background:#f4f8f6;box-shadow:none;color:#193e34;border:1px solid #e5eeea}
 html[data-home-mint] #app .mint-section~.reciter-grid .reciter-card :is(a,strong,small){color:#193e34}
-html[data-home-mint] #app .radio-listener .rs-live-player{background:#0b302a;border:0;border-radius:24px;color:#fff;--gold:#a9f3d4}
-html[data-home-mint] #app .radio-listener .rs-panorama{background-image:linear-gradient(#0b2031,transparent 32%,#0b302a00 62%,#0b302a),url('./wallpapers/madinah/night-v1.webp');height:clamp(174px,31dvh,310px)}
-html[data-home-mint] #app .radio-listener .rs-live-player .rs-song [data-title]{font:700 clamp(22px,6vw,27px)/1.3 system-ui;color:white}
-html[data-home-mint] #app .radio-listener .rs-meter i{background:#aaf3d2}
-html[data-home-mint] #app .radio-listener .rs-live-player [data-track=stream]{background:#adf3d4;border:0;color:#093e32;box-shadow:none}
-html[data-home-mint] #app .radio-listener .rs-live-player [data-together]{background:#205349;color:#d9ffed;border:0;border-radius:17px}
 }
+
+
+/* Follow the selected light theme into reading tools. Keep video, camera
+   and the khutbah cover in their original colours. */
+@media not (forced-colors:active){
+ html[data-home-mint] #app .adhkar-hub .hybrid-emblem img{
+  filter:brightness(0) saturate(100%) invert(27%) sepia(43%) saturate(1250%) hue-rotate(119deg)
+ }
+ html[data-home-mint] #app .adhkar-hub .morning .hybrid-emblem img{
+  filter:brightness(0) saturate(100%) invert(35%) sepia(71%) saturate(932%) hue-rotate(356deg)
+ }
+ html[data-home-mint] #app .adhkar-hub .evening .hybrid-emblem img{
+  filter:brightness(0) saturate(100%) invert(30%) sepia(50%) saturate(1010%) hue-rotate(202deg)
+ }
+ html[data-home-mint] body.menu-page #app .list-button.account-entry{
+  background:transparent;border:0;box-shadow:none;padding-inline:0;color:#14251e
+ }
+ html[data-home-mint] body.menu-page #app .video-story-menu-icon{
+  color:#006651;background:#e4f6ef;border:0;box-shadow:none
+ }
+ html[data-home-mint] :is(#quran-day-popover,#modal:has(#quran-listening-scanner),.quran-broadcast-overlay .quran-broadcast-dialog){
+  color-scheme:light;background:#fff;color:#132a24;border:1px solid #d5e5e0;box-shadow:0 12px 40px #0e39282b
+ }
+ html[data-home-mint] #quran-day-popover :is(h2,.ayah-day-arabic,.ayah-day-translation),
+ html[data-home-mint] #modal:has(#quran-listening-scanner) :is(h2,p),
+ html[data-home-mint] .quran-broadcast-dialog .quran-broadcast-title{color:#132a24}
+ html[data-home-mint] #quran-day-popover .muted,
+ html[data-home-mint] .quran-broadcast-dialog .quran-broadcast-note{color:#506861}
+ html[data-home-mint] #quran-day-popover .text-button,
+ html[data-home-mint] .quran-broadcast-dialog :is(.eyebrow,.quran-broadcast-external),
+ html[data-home-mint] .quran-broadcast-overlay:not(.is-khutbah) .quran-broadcast-place{color:#006651}
+ html[data-home-mint] #quran-day-popover .quran-small-close,
+ html[data-home-mint] #modal:has(#quran-listening-scanner) :is(.icon-button,.button.secondary),
+ html[data-home-mint] .quran-broadcast-dialog :is(.quran-broadcast-controls button,.kh-toggle,.quran-broadcast-audio-button){
+  color:#005943;background:#e7f6f0;border-color:#cfe7df;box-shadow:none
+ }
+ html[data-home-mint] .quran-broadcast-dialog .quran-broadcast-tabs{background:#edf4f1;border-color:#dbe9e4}
+ html[data-home-mint] .quran-broadcast-tabs button{color:#415e54}
+ html[data-home-mint] .quran-broadcast-tabs button[aria-pressed=true]{background:white;color:#005943;box-shadow:0 1px 5px #003d2f19}
+ html[data-home-mint] .quran-broadcast-dialog .quran-broadcast-audio-button[aria-pressed=true]{background:#006651;color:white}
+ html[data-home-mint] #app .quran-recognition{color:#132a24}
+ html[data-home-mint] #app .quran-recognition :is(h1,h2,.recognition-match h3){color:#102a22}
+ html[data-home-mint] #app .quran-recognition :is(.recognition-intro p,#recognition-status,.recognition-coverage,.recognition-coverage summary,.recognition-match p,.recognition-privacy,.recognition-record:disabled strong){color:#4d685e}
+ html[data-home-mint] #app .quran-recognition :is(.recognition-back,.recognition-cancel,.recognition-record,.eyebrow),
+ html[data-home-mint] #app .recognition-coverage>summary:after{color:#006651}
+ html[data-home-mint] #app .recognition-coverage{border-color:#dbe9e4}
+ html[data-home-mint] #app .quran-recognition :is(.recognition-file,.recognition-beta,.recognition-match){
+  background:#eef8f4;border-color:#d1eae0;color:#005943;box-shadow:none
+ }
+ html[data-home-mint] #app .recognition-match .button{color:white;background:#006651;box-shadow:none}
+ html[data-home-mint] #app .quran-recognition .recognition-record-symbol{
+  background:radial-gradient(circle at 38% 25%,#f4fffa,#cef5e5);border-color:#8ad8bf;
+  box-shadow:0 0 0 11px #e6f9f2,0 0 0 23px #f2fbf8
+ }
+ html[data-home-mint] #app .recognition-record-symbol svg{filter:none}
+ html[data-home-mint] #app .quran-recognition[data-state=working] .recognition-record-symbol:after{border-top-color:#006651}
+ html[data-home-mint] :is(#quran-day-popover,#modal:has(#quran-listening-scanner),.quran-broadcast-dialog,.quran-recognition) :focus-visible{outline-color:#006651}
+}
+
+/* Common surfaces and type across all in-app routes. */
+@media not (forced-colors:active){
+ html[data-home-mint]:not(:has(body.home-page)){background:#fff;color-scheme:light}
+ html[data-home-mint] body:not(.home-page),
+ html[data-home-mint] :is(dialog,.app-update,.quran-day-popover,.quran-broadcast-overlay,.toast,.modal,.lt-overlay){
+  color-scheme:light;--bg:#fff;--surface:#f4f9f7;--gold:#00664e;--ivory:#112923;--text:#112923;
+  --muted:#516660;--line:#dce9e4;--border:#d6e5df;--staff-gold:#006651;--qibla-ink:#13352a;--qibla-muted:#506a61;
+  --adhkar-navy:#fff;--adhkar-navy-raised:#f4faf7;--adhkar-edge:#d6e8df;--adhkar-copy:#102a23;--adhkar-secondary:#4a665a;--adhkar-accent:#006651;
+  color:var(--ivory)
+ }
+ html[data-home-mint] .qibla-page{--qibla-ink:#13352a;--qibla-muted:#506a61}
+ html[data-home-mint] .radio-station{--rs:#006651}
+ html[data-home-mint] .staff-cabinet{--staff-gold:#006651;--staff-line:#d8e6e1}
+ html[data-home-mint] .adhkar-signature{--adhkar-navy:#fff;--adhkar-navy-raised:#f4faf7;--adhkar-edge:#d6e8df;--adhkar-copy:#102a23;--adhkar-secondary:#4a665a;--adhkar-accent:#006651}
+ html[data-home-mint] .quran-reader.quran-light{--reader-bg:#fff;--reader-text:#132a24;--reader-muted:#47645c;--reader-line:#d6e5df;--gold:#006651}
+ html[data-home-mint] .quran-reader:not(.quran-light){--gold:#e5cc98;--ivory:#eff1f5;--muted:#b6bfce;--line:#b9c7e52e}
+ html[data-home-mint] body:not(.home-page) :is(.sidebar,#atmosphere){background:#fff}
+ html[data-home-mint] body:not(.home-page) :is(.sidebar,main,.workspace) :is(h1,h2,h3){text-shadow:none}
+ html[data-home-mint] body:not(.home-page) :is(input:not([type=range],[type=radio],[type=checkbox],[type=color]),textarea,select),
+ html[data-home-mint] #modal :is(input:not([type=range],[type=radio],[type=checkbox]),textarea,select){
+  background-color:#f6faf8;color:#142c24;border-color:#cddfd8;caret-color:#006651;color-scheme:light
+ }
+ html[data-home-mint] :is(input,textarea)::placeholder{color:#587267;opacity:1}
+ html[data-home-mint] :is(input,progress){accent-color:#006651}
+ html[data-home-mint] :is(#app,#modal,dialog,.workspace) .button:not(.secondary):not(.danger){
+  background:#006651;color:#fff;border-color:#006651;box-shadow:none
+ }
+ html[data-home-mint] :is(#app,#modal,dialog,.workspace) .button.secondary{color:#005843;background:#e6f4ee;border-color:#cde4da;box-shadow:none}
+ html[data-home-mint] :is(#app,#modal,dialog) :is(.button,.text-button,.icon-button):focus-visible{outline:2px solid #08795e;outline-offset:3px}
+ html[data-home-mint] #modal,html[data-home-mint] .app-update{background:#fff;color:#112923;border-color:#d6e5df;box-shadow:0 12px 40px #0e39282b}
+ html[data-home-mint] #modal :is(.modal-head,.release-dialog,.modal-heading) h2{color:#112923}
+ html[data-home-mint] #modal .release-dialog [data-theme-tour] figcaption{color:#405e54}
+ html[data-home-mint] #modal .release-dialog [data-home-choice] label{color:#33574c}
+ html[data-home-mint] #modal .release-dialog [data-home-choice] .home-theme-options{background:#edf5f2;border-color:#d7e9e1}
+ html[data-home-mint] #modal .release-dialog [data-home-choice] label:has(:checked){color:#005843}
+ html[data-home-mint] body:not(.home-page) #mobile-nav .nav-item.active .nav-symbol img{filter:brightness(0) saturate(100%) invert(26%) sepia(42%) saturate(1402%) hue-rotate(120deg)}
+ html[data-home-mint] #app :is(.names-back,.umrah-back,.alphabet-back,.faith-back){font:600 14px/1.35 system-ui;color:#006651;min-height:44px}
+ html[data-home-mint] #app :is(.names-back,.alphabet-back) img{filter:brightness(0) saturate(100%) invert(26%) sepia(42%) saturate(1402%) hue-rotate(120deg)}
+ html[data-home-mint] #app :is(.umrah-head h1,.names-page h1,.learning-cabinet>h1,.faith-heading h1){font:750 clamp(24px,6.6vw,32px)/1.2 system-ui;color:#112923;letter-spacing:-.025em}
+ html[data-home-mint] #app .umrah-head{display:block;height:auto;position:static;background:none;border:0;padding:0 0 16px}
+ html[data-home-mint] #app .umrah-curriculum>summary{display:flex;align-items:center;gap:12px}
+ html[data-home-mint] #app .umrah-curriculum>summary>span{float:none;color:#153a2c}
+ html[data-home-mint] #app .umrah-curriculum>summary>span:last-child{margin-inline-start:auto;border-radius:20px;padding:2px 10px;background:#d9f4e9;color:#006651}
+ html[data-home-mint] #app .umrah-illustration{border-radius:16px;background:#10253a}
+ html[data-home-mint] #app :is(.names-tile,.cabinet-empty,.cabinet-lesson-card,.cabinet-stats>*,.umrah-hero){background:#f4f9f7;border:1px solid #deebe5;box-shadow:none;color:#142c24}
+ html[data-home-mint] #app :is(.names-arabic,.names-question-name,.names-count,.names-resume,.umrah-arabic){color:#006651}
+ html[data-home-mint] #app .names-tile.is-reviewed{background:#def6eb;border-color:#9fdac0}
+ html[data-home-mint] #app :is(.cabinet-tabs,.cabinet-inline-tabs,.cabinet-role-switch) [aria-current=page]{background:#006651;color:white;border-color:#006651}
+ html[data-home-mint] #app .cabinet-tabs a{overflow-wrap:anywhere}
+ html[data-home-mint] #app .cabinet-tabs a:last-child:nth-child(odd){grid-column:1/-1}
+ html[data-home-mint] .quran-player-dialog,html[data-home-mint] #quran-global-player.is-expanded{
+  background:linear-gradient(180deg,#e7f7f1,#fff 58%);color:#112923;border-color:#dce9e4;text-shadow:none
+ }
+ html[data-home-mint] #quran-global-player.is-expanded :is(.quran-player-heading,.quran-playing-reader,.quran-playing-status,.quran-player-progress,.quran-now-playing strong,.quran-player-reciter>.quran-playing-reader){
+  color:#183e33;text-shadow:none
+ }
+ html[data-home-mint] #quran-global-player.is-expanded .quran-now-playing{align-self:stretch;align-content:stretch;min-height:0}
+ @media(max-width:600px){
+  html[data-home-mint] #quran-global-player.is-expanded:not(:has(.quran-player-extras fieldset:not([hidden]),.quran-playlist-queue[open]:not([hidden]))) .quran-now-playing{height:100%;max-height:300px;align-self:end}
+ }
+ html[data-home-mint] #quran-global-player.is-expanded .quran-playing-portrait{align-self:center;margin-bottom:0;border-color:#a1cabb;background:#f7fcfa;box-shadow:0 6px 18px #13453218}
+ html[data-home-mint] #quran-global-player.is-expanded .quran-now-playing strong{color:#102f26;text-decoration-color:#9ecabd}
+ html[data-home-mint] #quran-global-player.is-expanded :is(.quran-global-controls button,.quran-player-collapse,.quran-handoff-button,.quran-extras-actions button){color:#005943;background:#e7f6f0;border-color:#cee7de;box-shadow:none}
+ html[data-home-mint] #quran-global-player.is-expanded .quran-global-controls [data-toggle]{background:#006651;color:white}
+ html[data-home-mint] #quran-global-player.is-expanded:has(.quran-nature-motion[data-ready]:not([hidden])) :is(.quran-player-heading,.quran-playing-reader,.quran-playing-status,.quran-player-progress,.quran-now-playing strong){
+  color:white;text-shadow:0 1px 5px #071b28
+ }
+ html[data-home-mint] #app .radio-listener .rs-live-player{background:white;border:1px solid #d6e7df;color:#102e24;--gold:#006651}
+ html[data-home-mint] #app .radio-listener .rs-panorama{background-image:linear-gradient(#fff,transparent 27%,transparent 68%,#fff),url('./wallpapers/madinah/night-v1.webp')}
+ html[data-home-mint] #app .radio-listener .rs-live-player .rs-song :is([data-title],[data-artist]){color:#122e24}
+ html[data-home-mint] #app .radio-listener .rs-meter i{background:#00775b}
+ html[data-home-mint] #app .radio-listener .rs-live-player [data-track=stream]{background:#006651;color:white}
+ html[data-home-mint] #app .radio-listener .rs-live-player [data-together]{background:#e2f6ee;color:#005943;border-color:#b8dfd1}
+}
+
+/* Two ordered groups, with an independent count and accent for each. */
+.faith-page{gap:20px;padding-bottom:24px}
+.faith-page .faith-group{
+ --pillar-accent:#f5d89d;--pillar-fill:#f5d89d1a;--pillar-copy:#c3d0df;
+ background:none;border:0;border-radius:0;padding:0
+}
+.faith-page .faith-group:has(#faith-iman){--pillar-accent:#acd9fc;--pillar-fill:#8dc6ff1a}
+html[data-home-mint] .faith-page .faith-group{--pillar-accent:#005d48;--pillar-fill:#ddf6eb;--pillar-copy:#435e53}
+html[data-home-mint] .faith-page .faith-group:has(#faith-iman){--pillar-accent:#314f98;--pillar-fill:#e6eeff}
+.faith-page .faith-group h2{
+ display:flex;align-items:center;gap:12px;color:var(--pillar-accent);margin:0 0 12px;
+ font:700 clamp(18px,4.7vw,22px)/1.35 system-ui
+}
+.faith-page .faith-group h2::after{content:"";height:1px;flex:1;background:currentColor;opacity:.22}
+.faith-page .faith-group ol{margin:0;padding:0;display:grid;gap:10px;list-style:none;counter-reset:pillar}
+.faith-page .faith-group li{
+ counter-increment:pillar;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;row-gap:4px;
+ background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px 14px;align-items:start
+}
+.faith-page .faith-group li::before{
+ content:counter(pillar);grid-column:1;grid-row:1/3;display:grid;place-items:center;
+ width:34px;height:34px;border-radius:50%;background:var(--pillar-fill);color:var(--pillar-accent);
+ font:700 15px/1 system-ui;font-variant-numeric:tabular-nums
+}
+.faith-page .faith-group li h3{grid-column:2;font:700 17px/1.4 system-ui;color:var(--ivory);margin:3px 0 0}
+.faith-page .faith-group li p{grid-column:2;color:var(--pillar-copy);font:400 15px/1.53 system-ui;margin:0;overflow-wrap:anywhere}
+@media(min-width:730px){.faith-page .faith-group ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.faith-page .faith-group li{padding:12px 10px;column-gap:9px}}
 

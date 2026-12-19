@@ -1,10 +1,10 @@
 export default Object.freeze({
  "settingsExtra.themeOverview":"Светлая тема SALAH",
- "settingsExtra.themeOverviewText":"Теперь в светлой теме доступны «Знания», «Коран», «Азкары» и «Меню». В Коране выберите «Читать» или «Слушать». На главной сохранены погода и смена дня и ночи.",
+ "settingsExtra.themeOverviewText":"Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.",
  "settingsExtra.homeTheme":"Тема SALAH",
  "settingsExtra.standardTheme":"Стандартная",
  "settingsExtra.lightTheme":"Светлая",
- "settingsExtra.lightThemeHint":"Светлые разделы с мятными акцентами. Главная меняется вместе с освещением, в Радио остаётся ночной фон.",
+ "settingsExtra.lightThemeHint":"Светлые разделы с мятными акцентами. На главной сохраняются погода и смена дня и ночи.",
  "settingsExtra.liveSky":"Живое небо",
  "settingsExtra.liveSkyHint":"Солнце, Луна, облака и погода. Выключено — обычная смена дня и ночи.",
  'settingsExtra.method':'Метод расчёта',

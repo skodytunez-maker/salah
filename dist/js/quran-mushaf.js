@@ -1,3 +1,4 @@
+import{readingTheme,readingOptions}from './home-theme.js';
 import{mountPageCoverage}from './quran-reading-progress.js';
 import{t,getLocale,subscribeLanguage}from './i18n.js';
 import{uiLeaf,uiTextAttributes,uiAttribute,setUiLabel,setUiAttribute,clearUiLabel,translateQuranUi,translateReciterGroups,bindQuranUi,quranModal,downloadErrorKey}from './quran-ui.js';
@@ -17,7 +18,9 @@ export function mushafEntry(){
  return '<a class="quran-mushaf-entry" href="'+mushafUrl(page)+"\"><span><strong>"+(uiLeaf('quranUi.mushafTitle'))+"</strong><small>"+(uiLeaf('quranUi.mushafEntryNote'))+"</small></span><span class=\"mushaf-entry-page\">"+(uiLeaf('quranUi.mushafPageShort'))+""+page+'<span aria-hidden="true"> →</span></span></a>';
 }
 export function mountMushaf(host,index,requestedPage=null){
- let closed=false,readingMode=false,touch=null,printLines=null,generation=0,listening=null,offlineControls=null,modeNavigation=false,fallbackActive=false,renderedUnicode=false,offlineRequested=read(MUSHAF_OFFLINE_MODE_KEY,false)===true||new URLSearchParams(location.hash.split('?')[1]||'').get('offline')==='1'||globalThis.navigator?.onLine===false,prefs=mushafPreferences(read(MUSHAF_PREFERENCES_KEY,{}));
+ const savedOptions=read(MUSHAF_PREFERENCES_KEY,{});
+ const saveOptions=()=>write(MUSHAF_PREFERENCES_KEY,readingOptions(read(MUSHAF_PREFERENCES_KEY,{}),prefs));
+ let closed=false,readingMode=false,touch=null,printLines=null,generation=0,listening=null,offlineControls=null,modeNavigation=false,fallbackActive=false,renderedUnicode=false,offlineRequested=read(MUSHAF_OFFLINE_MODE_KEY,false)===true||new URLSearchParams(location.hash.split('?')[1]||'').get('offline')==='1'||globalThis.navigator?.onLine===false,prefs=mushafPreferences({...savedOptions,theme:readingTheme(savedOptions,'paper')});
  const unicodeMode=()=>offlineRequested||fallbackActive;
  const readingEdition=()=>unicodeMode()?'madani':prefs.edition;
  const pageForPosition=(surah,ayah=1)=>unicodeMode()?mushafPageForPosition(surah,ayah):printedPageForPosition(surah,ayah,prefs.edition);
@@ -59,7 +62,7 @@ export function mountMushaf(host,index,requestedPage=null){
  host.querySelector('#mushaf-page-input').oninput=e=>e.target.setCustomValidity('');
  host.querySelector('#mushaf-surah-select').onchange=e=>{const p=pageForPosition(Number(e.target.value),1);if(p)navigate(p);};
  host.querySelector('#mushaf-juz-select').onchange=e=>{const j=index.juz[Number(e.target.value)-1],p=j&&pageForPosition(j.start.surah,j.start.ayah);if(p)navigate(p);};
- for(const [id,key]of [['mushaf-size','size'],['mushaf-theme','theme']])host.querySelector('#'+id).onchange=e=>{prefs=mushafPreferences({...prefs,[key]:key==='size'?Number(e.target.value):e.target.value});apply();listening?.updateTheme();if(!write(MUSHAF_PREFERENCES_KEY,prefs))toast(t('quranUi.mushafSettingsFailed'));};
+ for(const [id,key]of [['mushaf-size','size'],['mushaf-theme','theme']])host.querySelector('#'+id).onchange=e=>{prefs=mushafPreferences({...prefs,[key]:key==='size'?Number(e.target.value):e.target.value});apply();listening?.updateTheme();if(!saveOptions())toast(t('quranUi.mushafSettingsFailed'));};
  const touchStart=e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;};
  const touchMove=e=>{if(e.touches.length!==1)touch=null;};
  const touchEnd=e=>{if(e.changedTouches.length!==1){touch=null;return;}const direction=mushafSwipe(touch,{x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY});touch=null;if(direction&&prefs.size<=30&&window.getSelection()?.isCollapsed!==false)navigate(requested+direction);};
@@ -113,8 +116,8 @@ export function mountMushaf(host,index,requestedPage=null){
    if(!printLines){paper.innerHTML="<div class=\"mushaf-error\"><h2>"+(uiLeaf('quranUi.mushafPageUnavailable'))+"</h2><p>"+(uiLeaf('quranUi.mushafLoadFailed'))+"</p><button type=\"button\" id=\"mushaf-retry\">"+(uiLeaf('common.retry'))+"</button></div>";host.querySelector('#mushaf-retry').onclick=retry;}
   }).finally(retainFonts);
  };
- host.querySelector('#mushaf-edition').onchange=e=>{const anchor=printLines&&printedVerseKeys(printLines)[0]?.split(':').map(Number);prefs=mushafPreferences({...prefs,edition:e.target.value,editionChosen:true});apply();if(!write(MUSHAF_PREFERENCES_KEY,prefs))toast(t('quranUi.mushafSettingsFailed'));const target=anchor&&pageForPosition(anchor[0],anchor[1])||page;drawBookmarks();if(target!==requested){navigate(target);return;}openPage(target);};
- listening=mountMushafListening(host,{page,index,getEdition:readingEdition,pageForPosition,getTheme:()=>prefs.theme,setTheme:theme=>{prefs=mushafPreferences({...prefs,theme});host.querySelector('#mushaf-theme').value=prefs.theme;apply();if(!write(MUSHAF_PREFERENCES_KEY,prefs))toast(t('quranUi.mushafBackgroundFailed'));},openColors:()=>{host.querySelector('.mushaf-options').open=false;colors.showModal();},getLines:()=>printLines,getFollow:()=>prefs.follow,setFollow:value=>{prefs=mushafPreferences({...prefs,follow:value});if(!write(MUSHAF_PREFERENCES_KEY,prefs))toast(t('quranUi.mushafSettingsFailed'));},navigate:p=>navigate(p,true)});
+ host.querySelector('#mushaf-edition').onchange=e=>{const anchor=printLines&&printedVerseKeys(printLines)[0]?.split(':').map(Number);prefs=mushafPreferences({...prefs,edition:e.target.value,editionChosen:true});apply();if(!saveOptions())toast(t('quranUi.mushafSettingsFailed'));const target=anchor&&pageForPosition(anchor[0],anchor[1])||page;drawBookmarks();if(target!==requested){navigate(target);return;}openPage(target);};
+ listening=mountMushafListening(host,{page,index,getEdition:readingEdition,pageForPosition,getTheme:()=>prefs.theme,setTheme:theme=>{prefs=mushafPreferences({...prefs,theme});host.querySelector('#mushaf-theme').value=prefs.theme;apply();if(!saveOptions())toast(t('quranUi.mushafBackgroundFailed'));},openColors:()=>{host.querySelector('.mushaf-options').open=false;colors.showModal();},getLines:()=>printLines,getFollow:()=>prefs.follow,setFollow:value=>{prefs=mushafPreferences({...prefs,follow:value});if(!saveOptions())toast(t('quranUi.mushafSettingsFailed'));},navigate:p=>navigate(p,true)});
  offlineControls=mountMushafOffline(host,index,{getOffline:unicodeMode,onModeChange:value=>{
   const anchor=printLines&&printedVerseKeys(printLines)[0]?.split(':').map(Number);offlineRequested=value;fallbackActive=false;
   if(!write(MUSHAF_OFFLINE_MODE_KEY,value))toast(t('quranUi.mushafSettingsFailed'));

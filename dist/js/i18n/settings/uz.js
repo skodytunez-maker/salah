@@ -1,10 +1,10 @@
 export default Object.freeze({
  "settingsExtra.themeOverview":"SALAH yorug‘ mavzusi",
- "settingsExtra.themeOverviewText":"Bilim, Qur’on, Azkor va Menyu bo‘limlarida endi yorug‘ mavzu mavjud. Qur’on bo‘limida o‘qish yoki tinglashni tanlang. Bosh ekranda ob-havo va kun-tun almashinuvi saqlanadi.",
+ "settingsExtra.themeOverviewText":"Yorug‘ mavzu endi ichki sahifalarda ham ishlaydi. Iymon asoslari bo‘limida har bir rukn alohida kartada ko‘rsatilgan. Pleyerni to‘liq ochish uchun surat yoki sura nomini bosing.",
  "settingsExtra.homeTheme":"SALAH mavzusi",
  "settingsExtra.standardTheme":"Standart",
  "settingsExtra.lightTheme":"Yorug‘",
- "settingsExtra.lightThemeHint":"Yalpiz rangli yorqin bo‘limlar. Bosh sahifa kunduzgi yorug‘likka moslashadi, radioda tungi fon saqlanadi.",
+ "settingsExtra.lightThemeHint":"Yalpiz rangli yorqin sahifalar. Bosh sahifada ob-havo va kun bilan tun almashinuvi saqlanadi.",
  "settingsExtra.liveSky":"Jonli osmon",
  "settingsExtra.liveSkyHint":"Quyosh, Oy, bulutlar va ob-havo. O‘chiq bo‘lsa, oddiy kun va tun fonlari.",
   "settingsExtra.method": "Hisoblash usuli",

@@ -250,8 +250,6 @@ body.home-page.has-quran-audio .app-home-shell:has(.central-prayer.timetable){
 body.home-page.has-quran-audio .app-home-shell .home-prayer-center:has(.central-prayer.timetable){min-height:auto;flex:none}
 @media(max-height:860px) and (orientation:portrait){
  body.home-page.has-quran-audio .app-home-shell:has(#home-owner-update:not([hidden])) .central-prayer.timetable .central-table{padding-block:8px}
- body.home-page.has-quran-audio .app-home-shell:has(#home-owner-update:not([hidden])) .central-prayer.timetable .central-row{min-height:42px;padding-block:5px}
- body.home-page.has-quran-audio .app-home-shell:has(#home-owner-update:not([hidden])) .central-prayer.timetable .central-row.next{min-height:60px;margin-block:3px}
 }
 @media(max-height:820px){
  body.home-page.has-quran-audio .central-prayer.timetable{touch-action:pan-x pan-y pinch-zoom}
@@ -291,3 +289,27 @@ body.home-page.has-quran-audio .app-home-shell .home-prayer-center:has(.central-
  justify-content:flex-start;gap:clamp(4px,calc(5svh - 25px),18px);padding-top:clamp(0px,calc(12svh - 82px),38px)
 }
 .home-page:has(#home-scene[data-raised-mosque="omsk"]) .central-prayer.focus{padding-block:4px}
+
+/* Let the page scroll the complete notice above the dock. The workspace
+   already reserves the measured navigation and audio height. */
+body.home-page.has-quran-audio .app-home-shell:has(.central-prayer.timetable):has(#home-owner-update:not([hidden])){
+ height:auto;min-height:0;overflow-x:visible;overflow-y:visible;padding-bottom:0
+}
+body.home-page.has-quran-audio .app-home-shell:has(.central-prayer.timetable):has(#home-owner-update:not([hidden]))::before{
+ flex:none;height:6px;min-height:6px
+}
+body.home-page.has-quran-audio .home-prayer-center:has(#home-owner-update:not([hidden])) .central-prayer.timetable{
+ touch-action:pan-x pan-y pinch-zoom
+}
+.home-page #home-owner-update{flex:none;scroll-margin-bottom:var(--quran-audio-reserve,120px)}
+.home-page #home-owner-update [data-release-open]{overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+@media(max-height:860px) and (orientation:portrait){
+ body.home-page.has-quran-audio .app-home-shell:has(#home-owner-update:not([hidden])) .central-prayer.timetable .central-row{
+  min-height:clamp(30px,4.2svh,36px);padding-block:3px
+ }
+ body.home-page.has-quran-audio .app-home-shell:has(#home-owner-update:not([hidden])) .central-prayer.timetable .central-row.next{
+  min-height:clamp(38px,5.2svh,45px);margin-block:0
+ }
+}
+
+body.home-page.has-quran-audio .workspace:has(#home-owner-update:not([hidden])){padding-bottom:var(--quran-audio-reserve,184px)!important}

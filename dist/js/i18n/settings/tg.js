@@ -1,10 +1,10 @@
 export default Object.freeze({
  "settingsExtra.themeOverview":"Мавзуи равшани SALAH",
- "settingsExtra.themeOverviewText":"Акнун дар бахшҳои «Дониш», «Қуръон», «Азкор» ва «Меню» мавзуи равшан дастрас аст. Дар Қуръон хондан ё шуниданро интихоб кунед. Дар саҳифаи асосӣ обу ҳаво ва ивазшавии шабу рӯз нигоҳ дошта мешаванд.",
+ "settingsExtra.themeOverviewText":"Мавзуи равшан акнун дар саҳифаҳои дохилӣ низ кор мекунад. Дар бахши асосҳои имон ҳар рукн корти алоҳида дорад. Барои пурра кушодани плеер акси қорӣ ё номи сураро пахш кунед.",
  "settingsExtra.homeTheme":"Мавзуи SALAH",
  "settingsExtra.standardTheme":"Стандартӣ",
  "settingsExtra.lightTheme":"Равшан",
- "settingsExtra.lightThemeHint":"Бахшҳои равшан бо ранги сабзи наъноӣ. Саҳифаи асосӣ бо рӯшноии рӯз тағйир меёбад, радио заминаи шабонаро нигоҳ медорад.",
+ "settingsExtra.lightThemeHint":"Саҳифаҳои равшан бо ҷузъиёти сабзи наъноӣ. Обу ҳаво ва ивазшавии шабу рӯз дар саҳифаи асосӣ нигоҳ дошта мешаванд.",
  "settingsExtra.liveSky":"Осмони зинда",
  "settingsExtra.liveSkyHint":"Офтоб, Моҳ, абрҳо ва обу ҳаво. Хомӯш бошад — заминаи одии шабу рӯз.",
   "settingsExtra.method": "Усули ҳисоб",

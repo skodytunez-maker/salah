@@ -1,10 +1,10 @@
 export default Object.freeze({
  "settingsExtra.themeOverview":"المظهر الفاتح في SALAH",
- "settingsExtra.themeOverviewText":"يتوفر المظهر الفاتح الآن في أقسام المعرفة والقرآن والأذكار والقائمة. في قسم القرآن اختر القراءة أو الاستماع. تبقى حالة الطقس وتعاقب الليل والنهار على الشاشة الرئيسية.",
+ "settingsExtra.themeOverviewText":"يشمل المظهر الفاتح الآن الصفحات الداخلية. لكل ركن في أساسيات الإيمان بطاقة مستقلة. اضغط على صورة القارئ أو اسم السورة لفتح المشغّل الكامل.",
  "settingsExtra.homeTheme":"مظهر SALAH",
  "settingsExtra.standardTheme":"الافتراضي",
  "settingsExtra.lightTheme":"الفاتح",
- "settingsExtra.lightThemeHint":"أقسام فاتحة بلمسات نعناعية. تتغير الرئيسية مع ضوء النهار وتبقى خلفية الإذاعة ليلية.",
+ "settingsExtra.lightThemeHint":"صفحات فاتحة بلمسات خضراء مع بقاء الطقس وتعاقب الليل والنهار في الصفحة الرئيسية.",
  "settingsExtra.liveSky":"سماء حية",
  "settingsExtra.liveSkyHint":"الشمس والقمر والسحب والطقس. عند الإيقاف: خلفيات عادية للنهار والليل.",
   "settingsExtra.method": "طريقة الحساب",

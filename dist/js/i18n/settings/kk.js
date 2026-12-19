@@ -1,10 +1,10 @@
 export default Object.freeze({
  "settingsExtra.themeOverview":"SALAH ашық тақырыбы",
- "settingsExtra.themeOverviewText":"Білім, Құран, Зікірлер және Мәзір бөлімдерінде ашық тақырып қолжетімді. Құран бөлімінде оқуды немесе тыңдауды таңдаңыз. Басты бетте ауа райы мен күн мен түннің ауысуы сақталады.",
+ "settingsExtra.themeOverviewText":"Ашық тақырып енді ішкі беттерде де қолданылады. Иман негіздері бөлімінде әр тірек жеке карточкада көрсетіледі. Ойнатқышты толық ашу үшін суретті немесе сүре атауын басыңыз.",
  "settingsExtra.homeTheme":"SALAH тақырыбы",
  "settingsExtra.standardTheme":"Стандартты",
  "settingsExtra.lightTheme":"Ашық",
- "settingsExtra.lightThemeHint":"Ашық бөлімдер мен жалбыз түсті белгілер. Басты бет күн жарығына бейімделеді, радиода түнгі көрініс сақталады.",
+ "settingsExtra.lightThemeHint":"Жалбыз түсті белгілері бар ашық беттер. Басты бетте ауа райы мен күн мен түннің ауысуы сақталады.",
  "settingsExtra.liveSky":"Жанды аспан",
  "settingsExtra.liveSkyHint":"Күн, Ай, бұлттар және ауа райы. Өшірілсе — күн мен түннің қалыпты тұсқағаздары.",
   "settingsExtra.method": "Есептеу әдісі",

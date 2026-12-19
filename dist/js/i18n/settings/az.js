@@ -1,10 +1,10 @@
 export default Object.freeze({
  "settingsExtra.themeOverview":"SALAH üçün açıq mövzu",
- "settingsExtra.themeOverviewText":"Bilik, Quran, Zikrlər və Menyu bölmələrində açıq mövzu artıq mövcuddur. Quranda oxumağı və ya dinləməyi seçin. Əsas ekranda hava və gecə-gündüz dəyişimi saxlanılır.",
+ "settingsExtra.themeOverviewText":"Açıq mövzu artıq daxili səhifələrdə də işləyir. İmanın əsasları bölməsində hər bir rükn ayrıca kartda göstərilir. Pleyeri tam açmaq üçün fotoya və ya surənin adına toxunun.",
  "settingsExtra.homeTheme":"SALAH mövzusu",
  "settingsExtra.standardTheme":"Standart",
  "settingsExtra.lightTheme":"Açıq",
- "settingsExtra.lightThemeHint":"Nanə rəngli vurğularla açıq bölmələr. Əsas ekran gün işığına uyğunlaşır, radioda gecə fonu qalır.",
+ "settingsExtra.lightThemeHint":"Nanə rəngli vurğularla açıq səhifələr. Əsas ekranda hava və gecə-gündüz dəyişikliyi saxlanılır.",
  "settingsExtra.liveSky":"Canlı səma",
  "settingsExtra.liveSkyHint":"Günəş, Ay, buludlar və hava effektləri. Söndürüldükdə adi gündüz və gecə fonları.",
   "settingsExtra.method": "Hesablama üsulu",

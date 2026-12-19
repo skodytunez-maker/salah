@@ -1,3 +1,1781 @@
+/* Generated light sections */
+@media not (forced-colors:active){
+/* css/support.css */
+:where(html[data-home-mint]) .support-panel input,:where(html[data-home-mint]) .support-panel textarea{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .support-thread{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .support-message{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .support-message.is-answer{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .support-panel [role=alert]{color:#a1283a}
+:where(html[data-home-mint]) .ambient-settings{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .account-verified-badge{color:#345c89}
+:where(html[data-home-mint]) #counter-profile .account-nickname-save{border-color:#d6e5df;background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) #counter-profile .account-nickname-save[data-dirty="true"]{color:#00634e;border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .support-diagnostics{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .support-diagnostic-preview{background:#f1f7f5}
+:where(html[data-home-mint]) .support-state-dot[data-state=waiting]{background:#08775d;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .support-state-dot[data-state=clear]{background:#08775d;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .support-new-badge.is-user-reply{color:#a1283a!important}
+:where(html[data-home-mint]) .support-message.is-answer{background:#ddf5eb}
+:where(html[data-home-mint]) .support-message-notice{background:#fff;color:#132a24;border-color:#d6e5df;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .support-chat-shell .staff-bubble{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .support-chat-shell .is-mine .staff-bubble{background:#d9f4e9;border-color:#d6e5df}
+:where(html[data-home-mint]) .support-chat-shell .staff-message-heading{color:#00634e}
+:where(html[data-home-mint]) .support-chat-shell .staff-bubble>time{color:#47645c}
+:where(html[data-home-mint]) .support-chat-shell .support-composer-reply{border-inline-start-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .support-inbox-list{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-row{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .support-inbox-row:hover{background:#f1f7f5}
+:where(html[data-home-mint]) .support-inbox-row .support-inbox-avatar{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .support-inbox-status[data-state=open]{color:#00634e}
+:where(html[data-home-mint]) .support-inbox-row.is-awaiting .support-inbox-avatar{border-color:#e9b9be}
+:where(html[data-home-mint]) .support-inbox-row.is-awaiting .support-inbox-status[data-state=waiting],:where(html[data-home-mint]) .support-inbox-row.is-awaiting .support-inbox-top time,:where(html[data-home-mint]) .support-chat-shell [data-support-thread-status][data-awaiting=true]{color:#a1283a}
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-row[data-support-thread]{border-color:#d6e5df;background:#f1f7f5;box-shadow:none}
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-row.is-unread[data-support-thread]{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-row.is-awaiting[data-support-thread]{border-color:#e9b9be;background:#f1f7f5}
+:where(html[data-home-mint]) .support-inbox-row[data-support-thread] .support-inbox-avatar{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .support-inbox-row.is-awaiting[data-support-thread] .support-inbox-avatar{background:#f1f7f5;color:#00634e;border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .support-inbox-row[data-support-thread] .support-inbox-preview{color:#47645c}
+:where(html[data-home-mint]) .support-inbox-row[data-support-thread] .support-inbox-subject{color:#345c89}
+:where(html[data-home-mint]) .support-inbox-row[data-support-thread] .support-inbox-status{background:#e7f2fe}
+:where(html[data-home-mint]) .support-inbox-row[data-support-thread] .support-inbox-status[data-state=answered]{background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .support-inbox-row[data-support-thread] .support-inbox-status[data-state=waiting]{color:#00634e;background:#ddf5eb}
+:where(html[data-home-mint]) .support-inbox-row[data-support-thread] .support-inbox-status[data-state=waiting]::before{background:#ddf5eb}
+@media(hover:hover){
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-row[data-support-thread]:hover{border-color:#9bd4c1}
+}
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-row[data-support-thread]:active{box-shadow:none}
+:where(html[data-home-mint]) .support-auto-reply{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] .support-chat-header{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .support-case-divider>span{background:#f1f7f5}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] :is([data-support-reply],[data-support-owner-compose]){border-top-color:#d6e5df}
+:where(html[data-home-mint]) .support-jump-latest{border-color:#d6e5df;background:#f1f7f5;color:#00634e;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .support-chat-header .support-person-avatar{border-color:#d6e5df;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] .support-chat-footer{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .support-user-profile .support-profile-header{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .support-user-profile .support-profile-header .text-button{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .support-user-profile .support-profile-header .text-button:active{background:#ddf5eb}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] :is([data-support-reply],[data-support-owner-compose]) .salah-message-input-row{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] :is([data-support-reply],[data-support-owner-compose]) textarea::placeholder{color:#47645c}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] :is([data-support-reply],[data-support-owner-compose])>.support-chat-send{border-color:#9bd4c1;background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] :is([data-support-reply],[data-support-owner-compose]) .salah-message-input-row:focus-within{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] [data-support-owner-compose]>.support-owner-topic{color:#47645c}
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-row[aria-busy=true]{background:#f1f7f5}
+:where(html[data-home-mint]) .support-chat-shell[data-support-grouped] .support-photo[data-support-photo-frame]{background:#f1f7f5}
+:where(html[data-home-mint]) .support-user-directory-heading{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-context-preview,:where(html[data-home-mint]) .support-inbox-context-actions{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .support-inbox-shell .support-inbox-context-preview{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .support-inbox-context-actions{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .support-inbox-context-actions [data-support-context-delete],:where(html[data-home-mint]) .support-inbox-context-actions [data-support-context-confirm]{color:#a1283a}
+:where(html[data-home-mint]) .support-inbox-context-actions button+button{border-block-start-color:#d6e5df}
+:where(html[data-home-mint]) .support-reply-photo-pick[data-support-voice-toggle][aria-pressed=true]{color:#a1283a}
+:where(html[data-home-mint]) .support-chat-shell [data-support-voice-toggle][data-voice-gesture=hold]{background:#cfe7df}
+:where(html[data-home-mint]) .support-chat-shell [data-support-voice-toggle][data-voice-gesture=lock]{background:#cfe7df;box-shadow:none}
+:where(html[data-home-mint]) .support-voice-strip .support-voice-speed{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .support-voice-wave i{background:#e7f2fe}
+:where(html[data-home-mint]) .support-voice-wave i.played{background:#ddf5eb}
+/* css/financial-support.css */
+:where(html[data-home-mint]) .financial-support-card{background:#f1f7f5;box-shadow:none}
+:where(html[data-home-mint]) .financial-support-amounts label>span{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .financial-support-amounts input:checked+span{background:#ddf5eb}
+:where(html[data-home-mint]) .financial-support-unavailable.button{border-color:#d6e5df;background:#f1f7f5;color:#47645c}
+:where(html[data-home-mint]) .financial-support-custom input{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .financial-support-custom input[aria-invalid=true]{border-color:#e9b9be}
+:where(html[data-home-mint]) .financial-support-custom p{color:#a1283a}
+:where(html[data-home-mint]) .support-subscription{background:#fff}
+:where(html[data-home-mint]) .support-subscription-badge{border-color:#9bd4c1}
+:where(html[data-home-mint]) .support-subscription-unlink.button{background:#ffecef;border-color:#e9b9be;color:#a1283a}
+:where(html[data-home-mint]) .support-unlink-dialog [role=alert]{color:#a1283a}
+:where(html[data-home-mint]) .account-support-link{background:#fff}
+:where(html[data-home-mint]) .support-preview-note{border-color:#9bd4c1;background:#ddf5eb}
+/* css/app-bootstrap.css */
+:where(html[data-home-mint]) #app>.app-bootstrap{background:#fff}
+:where(html[data-home-mint]) .app-bootstrap__retry{color:#132a24}
+/* style.css */
+:where(html[data-home-mint]) .sidebar{background:#ddf5eb}
+:where(html[data-home-mint]) .nav-item.active{background:#d9f4e9}
+:where(html[data-home-mint]) .hero{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .hero:before{border-color:#9bd4c1}
+:where(html[data-home-mint]) .panel{background:#ddf5eb}
+:where(html[data-home-mint]) .mark.done{background:#ddf5eb}
+:where(html[data-home-mint]) .progress{background:#cfe7df}
+:where(html[data-home-mint]) .quick-card{background:#ddf5eb}
+:where(html[data-home-mint]) .button{color:#132a24}
+:where(html[data-home-mint]) input,:where(html[data-home-mint]) select{background:#fff}
+:where(html[data-home-mint]) .compass{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .compass-inner{background:#fff}
+:where(html[data-home-mint]) dialog{background:#fff}
+:where(html[data-home-mint]) #toast{color:#132a24}
+:where(html[data-home-mint]) #connection{background:#ddf5eb}
+:where(html[data-home-mint]) .rain{background:#f1f7f5}
+:where(html[data-home-mint]) .snow{background:#f1f7f5}
+:where(html[data-home-mint]) .fog{background:#f1f7f5}
+@media(max-width:850px){
+:where(html[data-home-mint]) #mobile-nav{background:#fff}
+}
+:where(html[data-home-mint]) .schedule-time:hover{background:#ddf5eb}
+:where(html[data-home-mint]) .prayer-display.focus .hero:before{border-color:#9bd4c1}
+:where(html[data-home-mint]) .central-row.next time{background:#ddf5eb}
+:where(html[data-home-mint]) .central-next{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .prayer-choice-grid button{background:#ddf5eb}
+:where(html[data-home-mint]) .lesson-passage{color:#132a24}
+:where(html[data-home-mint]) .lesson-verse+.lesson-verse{border-top-color:#9bd4c1}
+:where(html[data-home-mint]) .transliteration{color:#132a24}
+:where(html[data-home-mint]) .lesson-author{color:#132a24}
+:where(html[data-home-mint]) .lesson-audio .button.secondary{color:#132a24;border-color:#9bd4c1}
+:where(html[data-home-mint]) .lesson-audio>span{color:#132a24}
+:where(html[data-home-mint]) .lesson-audio input{accent-color:#006651}
+:where(html[data-home-mint]) .lesson-controls{background:#fff}
+:where(html[data-home-mint]) .passage-toggle span{color:#132a24}
+:where(html[data-home-mint]) .lesson-passage .transliteration{color:#132a24}
+:where(html[data-home-mint]) .transliteration summary{color:#132a24}
+:where(html[data-home-mint]) .transliteration p{background:#f1f7f5}
+:where(html[data-home-mint]) .lesson-passage .lesson-translation{color:#132a24}
+:where(html[data-home-mint]) .translation-label{color:#132a24}
+:where(html[data-home-mint]) .dhikr-counter{background:#ddf5eb}
+:where(html[data-home-mint]) .dhikr-menu-tile{background:#f1f7f5}
+:where(html[data-home-mint]) .dhikr-menu-tile.morning{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .dhikr-menu-tile.evening{background:#ddf5eb;border-color:#9bd4c1}
+:where(html[data-home-mint]) .dhikr-list-card{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .dhikr-open p{color:#345c89}
+:where(html[data-home-mint]) .dhikr-favorite[aria-pressed=true]{background:#d9f4e9}
+:where(html[data-home-mint]) .dhikr-list-card.finished{border-color:#d6e5df}
+:where(html[data-home-mint]) .dhikr-circle{background:#f1f7f5}
+:where(html[data-home-mint]) .adhkar-shell .lesson-passage{background:#fff}
+:where(html[data-home-mint]) .adhkar-shell .transliteration{color:#132a24}
+:where(html[data-home-mint]) .adhkar-shell .dhikr-counter{background:#fff}
+:where(html[data-home-mint]) .adhkar-design-switch button[aria-pressed=true]{color:#132a24}
+:where(html[data-home-mint]) .salah-azkar-heading h1{color:#132a24}
+:where(html[data-home-mint]) .salah-azkar-heading p{color:#47645c}
+:where(html[data-home-mint]) .salah-azkar-library{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .salah-azkar-library button{color:#00634e}
+:where(html[data-home-mint]) .salah-azkar-library button>span{color:#345c89}
+:where(html[data-home-mint]) .salah-daily-row{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .salah-daily-emblem{border-color:#9bd4c1}
+:where(html[data-home-mint]) .salah-daily-emblem:after{border-color:#d6e5df}
+:where(html[data-home-mint]) .evening .salah-daily-emblem{border-color:#d6e5df}
+:where(html[data-home-mint]) .salah-daily-copy>small{color:#00634e}
+:where(html[data-home-mint]) .salah-daily-copy>strong{color:#132a24}
+:where(html[data-home-mint]) .salah-daily-copy>span{color:#47645c}
+:where(html[data-home-mint]) .salah-daily-progress{background:#cfe7df}
+:where(html[data-home-mint]) .salah-free-row{color:#132a24}
+:where(html[data-home-mint]) .salah-counter-symbol{color:#00634e}
+:where(html[data-home-mint]) .salah-free-row small{color:#345c89}
+:where(html[data-home-mint]) .salah-azkar-footnote{color:#345c89}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-list-heading{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-list-card{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-signature .salah-list-number{color:#00634e}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-open strong{color:#132a24}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-open p{color:#345c89}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-open>span:last-child{color:#345c89}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-list-footer{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-signature .lesson-top span:last-child{color:#345c89}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell>.eyebrow{color:#00634e}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-reading-title{color:#132a24}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .transliteration p{color:#47645c}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .translation-label{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .lesson-translation{color:#132a24}
+:where(html[data-home-mint]) .adhkar-signature .lesson-author a{text-decoration-color:#006651;color:#345c89}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .dhikr-counter{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .dhikr-counter:before{border-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-counter .count-number{color:#00634e}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-counter .count-number small{color:#345c89}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-counter .count-caption{color:#345c89}
+:where(html[data-home-mint]) .hybrid-heading h1{color:#132a24}
+:where(html[data-home-mint]) .hybrid-heading p{color:#47645c}
+:where(html[data-home-mint]) .hybrid-library button{border-color:#d6e5df;color:#132a24}
+:where(html[data-home-mint]) .hybrid-library button span{color:#00634e}
+:where(html[data-home-mint]) .hybrid-collection{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .hybrid-collection.evening{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .hybrid-collection-copy small{color:#00634e}
+:where(html[data-home-mint]) .hybrid-collection-copy strong{color:#132a24}
+:where(html[data-home-mint]) .hybrid-collection-copy>span{color:#47645c}
+:where(html[data-home-mint]) .hybrid-collection-progress{background:#cfe7df}
+:where(html[data-home-mint]) .hybrid-free{border-bottom-color:#d6e5df;color:#132a24}
+:where(html[data-home-mint]) .hybrid-free small{color:#345c89}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list-card{border-color:#d6e5df;border-left-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-open p{color:#47645c}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-open>span:last-child{color:#00634e}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-favorite{border-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-favorite[aria-pressed=true]{background:#d9f4e9}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list-card.finished{border-color:#9bd4c1}
+:where(html[data-home-mint]) .adhkar-hybrid .adhkar-shell .lesson-passage{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .timetable .central-next{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .timetable .central-next-label{color:#47645c}
+:where(html[data-home-mint]) .timetable .central-clock{color:#47645c}
+:where(html[data-home-mint]) .timetable .central-digits{color:#00634e}
+:where(html[data-home-mint]) .location{background:#ddf5eb;border-color:#d6e5df}
+:where(html[data-home-mint]) .icon-button{color:#00634e}
+:where(html[data-home-mint]) .panel{background:#fff;border-color:#d6e5df;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .central-day .panel{background:#f1f7f5}
+:where(html[data-home-mint]) .muted{color:#47645c}
+:where(html[data-home-mint]) .date{color:#47645c}
+:where(html[data-home-mint]) .chip{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .button.secondary{border-color:#d6e5df}
+:where(html[data-home-mint]) .day-dot{color:#132a24}
+:where(html[data-home-mint]) .day-mark{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .day-mark.done{background:#ddf5eb;color:#132a24;border-color:#9bd4c1}
+:where(html[data-home-mint]) .day .progress{background:#cfe7df}
+:where(html[data-home-mint]) .timetable .central-next-label{color:#47645c}
+:where(html[data-home-mint]) .timetable .central-clock{color:#47645c}
+:where(html[data-home-mint]) .timetable .central-digits{color:#00634e}
+:where(html[data-home-mint]) .prayer-stage .central-hint{color:#47645c}
+:where(html[data-home-mint]) .focus .central-next-label{color:#132a24}
+:where(html[data-home-mint]) .focus .central-note{color:#47645c}
+:where(html[data-home-mint]) .adhkar-design-switch{border-color:#d6e5df;background:#cfe7df}
+:where(html[data-home-mint]) .adhkar-design-switch button{color:#47645c}
+:where(html[data-home-mint]) .adhkar-hybrid .hybrid-heading p{color:#47645c}
+:where(html[data-home-mint]) .adhkar-hybrid .hybrid-library button{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .adhkar-hybrid .hybrid-collection{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-hybrid .hybrid-collection.evening{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-hybrid .hybrid-collection-copy>span{color:#47645c}
+:where(html[data-home-mint]) .adhkar-hybrid .hybrid-free small{color:#47645c}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list-card{background:#f1f7f5;border-color:#d6e5df;border-left-color:#9bd4c1}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-open p{color:#47645c}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-open>span:last-child{color:#00634e}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-favorite{border-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-hybrid .adhkar-shell .lesson-passage{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-hybrid .adhkar-shell .transliteration p{color:#132a24}
+:where(html[data-home-mint]) .adhkar-shell .lesson-author,:where(html[data-home-mint]) .adhkar-signature .lesson-author{color:#47645c}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .translation-label,:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .transliteration summary{color:#47645c}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .dhikr-counter{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-counter .count-caption,:where(html[data-home-mint]) .adhkar-signature .dhikr-counter .count-number small{color:#47645c}
+:where(html[data-home-mint]) .adhkar-signature .lesson-top span:last-child{color:#47645c}
+:where(html[data-home-mint]) .adhkar-shell .lesson-top{color:#47645c}
+:where(html[data-home-mint]) .adhkar-settings>summary{color:#47645c}
+:where(html[data-home-mint]) dialog{background:#f1f7f5;border-color:#d6e5df}
+@media(max-width:600px){
+:where(html[data-home-mint]) #mobile-nav{border-color:#d6e5df;background:#fff;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) #mobile-nav .nav-item{color:#47645c}
+:where(html[data-home-mint]) #mobile-nav .nav-item.active{background:#d9f4e9;color:#00634e}
+}
+:where(html[data-home-mint]) .sidebar{background:#fff}
+:where(html[data-home-mint]) .day-mark.done{color:#132a24}
+:where(html[data-home-mint]) .adhkar-design-switch button[aria-pressed=true]{color:#132a24}
+:where(html[data-home-mint]) .adhkar-shell .dhikr-counter .count-number{color:#00634e}
+@media(max-width:600px){
+:where(html[data-home-mint]) #mobile-nav{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) #mobile-nav .nav-item.active{background:#d9f4e9;color:#00634e}
+}
+:where(html[data-home-mint]) .location{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .panel,:where(html[data-home-mint]) .central-day .panel{background:#fff}
+:where(html[data-home-mint]) .adhkar-shell .lesson-passage,:where(html[data-home-mint]) .dhikr-list-card{background:#fff}
+:where(html[data-home-mint]) .adhkar-hybrid .adhkar-shell .lesson-passage{background:#f1f7f5}
+:where(html[data-home-mint]) .adhkar-shell .dhikr-counter{background:#fff}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .dhikr-counter{background:#f1f7f5}
+:where(html[data-home-mint]) .dhikr-menu-tile{background:#fff}
+:where(html[data-home-mint]) .hero,:where(html[data-home-mint]) .quick-card{background:#fff}
+:where(html[data-home-mint]) .dhikr-lifetime{color:#47645c}
+:where(html[data-home-mint]) .dhikr-lifetime strong{color:#00634e}
+:where(html[data-home-mint]) .dhikr-list-total{color:#47645c}
+@media(max-width:850px){
+:where(html[data-home-mint]) #mobile-nav{border-color:#d6e5df;background:#fff;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) #mobile-nav .nav-item{color:#47645c}
+:where(html[data-home-mint]) #mobile-nav .nav-item.active{background:#d9f4e9;color:#00634e}
+}
+:where(html[data-home-mint]) .admin-frame{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .owner-chart-track{background:#cfe7df}
+:where(html[data-home-mint]) .owner-periods{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .owner-periods button[aria-pressed=true]{background:#d9f4e9;box-shadow:none}
+:where(html[data-home-mint]) .owner-metrics>div{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .owner-chart-track{background:#cfe7df}
+:where(html[data-home-mint]) .owner-note{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .owner-fallback{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .owner-install{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .owner-mfa-qr{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-mfa-key code{background:#f1f7f5}
+:where(html[data-home-mint]) .list-button.account-entry{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) dialog:has(.friend-invite-dialog){border-color:#9bd4c1;background:#fff;color:#132a24;box-shadow:none}
+:where(html[data-home-mint]) .friend-invite-dialog{background:#ddf5eb}
+:where(html[data-home-mint]) .friend-invite-hero{background:#fff}
+:where(html[data-home-mint]) .friend-invite-hero:after{background:#f1f7f5}
+:where(html[data-home-mint]) .friend-invite-brand{color:#00634e;text-shadow:none}
+:where(html[data-home-mint]) .friend-invite-close{background:#fff;border-color:#9bd4c1;color:#132a24}
+:where(html[data-home-mint]) .friend-invite-close:hover{background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .friend-invite-kicker{color:#47645c}
+:where(html[data-home-mint]) .friend-invite-dialog h2{color:#00634e}
+:where(html[data-home-mint]) .friend-invite-body>p{color:#47645c}
+:where(html[data-home-mint]) .friend-invite-actions #share-app{background:#ddf5eb;color:#132a24;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .friend-invite-actions #copy-app-link{border-color:#9bd4c1;background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .friend-invite-later{color:#47645c}
+:where(html[data-home-mint]) .friend-invite-later:hover{color:#00634e}
+:where(html[data-home-mint]) .app-share-row{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .app-share-copy{border-left-color:#9bd4c1}
+:where(html[data-home-mint]) .app-share-main:hover,:where(html[data-home-mint]) .app-share-copy:hover{background:#ddf5eb}
+:where(html[data-home-mint]) .app-share-qr-image{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-users .owner-user-row{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .presence-status i{background:#f1f7f5}
+:where(html[data-home-mint]) .presence-status.is-online{color:#00634e}
+:where(html[data-home-mint]) .presence-status.is-online i{background:#ddf5eb;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .owner-sections{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .owner-sections [role=tab][aria-selected=true]{background:#d9f4e9;box-shadow:none}
+:where(html[data-home-mint]) .owner-summary>div,:where(html[data-home-mint]) .owner-summary>button{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .owner-summary>button:hover{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .admin-intro #owner-metrics>div{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .owner-notifications.is-enabled>span{color:#00634e}
+:where(html[data-home-mint]) .owner-user-avatar{background:#ddf5eb}
+:where(html[data-home-mint]) .owner-profile .owner-user-avatar{background:#f1f7f5;color:#345c89}
+:where(html[data-home-mint]) .owner-profile-total strong{color:#345c89}
+:where(html[data-home-mint]) .owner-profile-reciters strong{color:#345c89}
+:where(html[data-home-mint]) .account-delete-button{color:#a1283a!important;background:#ffecef!important;border-color:#e9b9be!important}
+:where(html[data-home-mint]) .owner-login #account-owner-panel>.owner-account>summary{border-color:#9bd4c1;background:#ddf5eb;box-shadow:none}
+:where(html[data-home-mint]) .owner-login #account-owner-panel>.owner-account>summary::after,:where(html[data-home-mint]) .owner-login .account-details>summary::after{background:#ddf5eb}
+:where(html[data-home-mint]) .owner-login #account-owner-panel>.owner-account>summary:hover{border-color:#9bd4c1;background:#ddf5eb;box-shadow:none}
+@media(hover:hover){
+:where(html[data-home-mint]) .about-social-link:hover{background:#ddf5eb}
+}
+:where(html[data-home-mint]) .owner-avatar-preview{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .owner-avatar-close{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .adhkar-shell .adhkar-settings>summary{border-color:#9bd4c1;background:#f1f7f5;color:#00634e;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .adhkar-shell .adhkar-settings>summary:before{color:#00634e}
+:where(html[data-home-mint]) .adhkar-shell .adhkar-settings>summary:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .travel-places button{background:#fff;color:#132a24}
+:where(html[data-home-mint]) .travel-places [aria-pressed=true]{border-color:#9bd4c1;color:#00634e;background:#d9f4e9}
+:where(html[data-home-mint]) .recognition-back{color:#47645c}
+:where(html[data-home-mint]) .recognition-beta{color:#00634e;border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .recognition-intro p{color:#47645c}
+:where(html[data-home-mint]) .recognition-record{color:#00634e}
+:where(html[data-home-mint]) .recognition-record-symbol{border-color:#9bd4c1;background:#ddf5eb;box-shadow:none}
+:where(html[data-home-mint]) .recognition-record:hover:not(:disabled) .recognition-record-symbol{box-shadow:none}
+:where(html[data-home-mint]) .recognition-record:disabled strong{color:#47645c}
+:where(html[data-home-mint]) .quran-recognition #recognition-status{color:#47645c}
+:where(html[data-home-mint]) .recognition-file{border-color:#d6e5df;background:#e7f2fe;color:#47645c}
+:where(html[data-home-mint]) .recognition-cancel{color:#47645c}
+:where(html[data-home-mint]) .recognition-coverage{border-top-color:#d6e5df;color:#47645c}
+:where(html[data-home-mint]) .recognition-coverage>summary{color:#47645c}
+:where(html[data-home-mint]) .recognition-coverage>summary:after{color:#00634e}
+:where(html[data-home-mint]) .recognition-about h2{color:#47645c}
+:where(html[data-home-mint]) .recognition-match{border-color:#9bd4c1;background:#ddf5eb;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .recognition-match img{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .recognition-match .eyebrow{color:#00634e}
+:where(html[data-home-mint]) .recognition-match p{color:#47645c}
+:where(html[data-home-mint]) .recognition-match p.muted{color:#47645c}
+:where(html[data-home-mint]) .quran-recognition[data-state=working] .recognition-record-symbol:after{border-top-color:#9bd4c1}
+:where(html[data-home-mint]) .recognition-back:focus-visible,:where(html[data-home-mint]) .recognition-record:focus-visible,:where(html[data-home-mint]) .recognition-file:focus-visible,:where(html[data-home-mint]) .recognition-coverage>summary:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .qibla-kaaba-ring{border-color:#9bd4c1;background:#ddf5eb;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .qibla-kaaba-label{border-color:#9bd4c1;background:#fff;color:#00634e}
+:where(html[data-home-mint]) .release-map-credit{background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .about-page .about-back{color:#00634e}
+:where(html[data-home-mint]) .about-page .about-title{color:#132a24}
+:where(html[data-home-mint]) .about-page .about-app{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .about-page .about-brand-heading h2{color:#00634e}
+:where(html[data-home-mint]) .about-page .about-brand-heading>p{color:#345c89}
+:where(html[data-home-mint]) .about-page .about-app>p{color:#132a24}
+:where(html[data-home-mint]) .about-page .about-app>.about-created{color:#345c89}
+:where(html[data-home-mint]) .about-page .about-founder{border-color:#d6e5df}
+:where(html[data-home-mint]) .about-page .about-founder>div{border-color:#d6e5df}
+:where(html[data-home-mint]) .about-page .about-founder strong{color:#132a24}
+:where(html[data-home-mint]) .about-page .about-founder span{color:#345c89}
+:where(html[data-home-mint]) .about-page .about-social-links .about-social-link{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .about-page .about-social-link>svg{color:#00634e}
+:where(html[data-home-mint]) .about-page .about-social-link strong{color:#132a24}
+:where(html[data-home-mint]) .about-page .about-social-link small{color:#345c89}
+@media(max-width:850px){
+:where(html[data-home-mint]) body.about-screen .author-footer{border-top-color:#d6e5df}
+:where(html[data-home-mint]) body.about-screen .author-footer .author-brand{color:#00634e}
+:where(html[data-home-mint]) body.about-screen .author-footer small{color:#132a24}
+}
+:where(html[data-home-mint]) body{background:#fff}
+:where(html[data-home-mint]) .onboarding-highlights li{background:#e7f2fe}
+/* home-selected.css */
+:where(html[data-home-mint]) .home-reading{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .home-reading h2{color:#00634e}
+:where(html[data-home-mint]) .home-reading-link{color:#132a24}
+:where(html[data-home-mint]) .home-reading-link+.home-reading-link{border-top-color:#9bd4c1}
+:where(html[data-home-mint]) .home-reading-link small{color:#47645c}
+:where(html[data-home-mint]) .home-reading-link:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .owner-live-member{border-color:#d6e5df;background:#fff}
+/* knowledge.css */
+:where(html[data-home-mint]) .knowledge-page .knowledge-card{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .knowledge-page .knowledge-icon{background:#ddf5eb;border-color:#9bd4c1}
+:where(html[data-home-mint]) .knowledge-page .knowledge-detail{color:#47645c}
+:where(html[data-home-mint]) .knowledge-page .knowledge-card p{color:#47645c}
+@media (hover: hover){
+:where(html[data-home-mint]) .knowledge-page .knowledge-card:hover{border-color:#9bd4c1;background:#fff}
+}
+:where(html[data-home-mint]) .knowledge-page .knowledge-card:active{background:#f1f7f5}
+:where(html[data-home-mint]) .knowledge-resume{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .knowledge-resume-track{background:#cfe7df}
+:where(html[data-home-mint]) .knowledge-page .knowledge-coming-title{color:#47645c}
+:where(html[data-home-mint]) .knowledge-page .knowledge-coming-button:disabled,:where(html[data-home-mint]) .release-coming-button:disabled{border-color:#d6e5df;background:#f1f7f5;color:#47645c}
+:where(html[data-home-mint]) .knowledge-page .knowledge-card-coming:hover,:where(html[data-home-mint]) .knowledge-page .knowledge-card-coming:active{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .owner-learning-frame{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .lesson-account-entry .native-resume{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .lesson-reminder-choice input{accent-color:#006651}
+/* umrah.css */
+:where(html[data-home-mint]) .umrah-hero{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .umrah-page p{color:#47645c}
+:where(html[data-home-mint]) .umrah-done{color:#00634e}
+:where(html[data-home-mint]) .umrah-link{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .umrah-curriculum{border-color:#d6e5df}
+:where(html[data-home-mint]) .umrah-curriculum>summary>span{color:#47645c}
+:where(html[data-home-mint]) .umrah-curriculum>a{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .umrah-page .umrah-footnote{color:#47645c}
+:where(html[data-home-mint]) .umrah-progress{color:#47645c}
+:where(html[data-home-mint]) .umrah-progress>div{background:#cfe7df}
+:where(html[data-home-mint]) .umrah-progress i{background:#08775d}
+:where(html[data-home-mint]) .umrah-lesson figcaption{color:#47645c}
+:where(html[data-home-mint]) .umrah-page .umrah-note{border-left-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .umrah-detail,:where(html[data-home-mint]) .umrah-tip{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .umrah-sources{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .umrah-sources>summary{color:#47645c}
+:where(html[data-home-mint]) .umrah-sources>summary:before{color:#00634e}
+:where(html[data-home-mint]) .umrah-sources>a{color:#00634e}
+:where(html[data-home-mint]) .umrah-formula{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .umrah-page .umrah-arabic{color:#00634e}
+:where(html[data-home-mint]) .umrah-page .umrah-meaning{color:#345c89}
+:where(html[data-home-mint]) .umrah-story{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .umrah-mosques{border-color:#d6e5df}
+:where(html[data-home-mint]) .umrah-mosques>a.active{background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .umrah-schedule-filters label{color:#47645c}
+:where(html[data-home-mint]) .umrah-schedule-filters select{color:#00634e;background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .umrah-page .umrah-schedule-note{color:#47645c}
+:where(html[data-home-mint]) .umrah-schedule-list{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .umrah-schedule-row{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .umrah-schedule-row span{color:#47645c}
+:where(html[data-home-mint]) .umrah-schedule-row time{color:#00634e}
+:where(html[data-home-mint]) .umrah-page .umrah-snapshot-date{color:#47645c}
+:where(html[data-home-mint]) .umrah-page .umrah-snapshot-date.stale{color:#00634e}
+:where(html[data-home-mint]) .umrah-page a:focus-visible,:where(html[data-home-mint]) .umrah-page button:focus-visible,:where(html[data-home-mint]) .umrah-page summary:focus-visible{outline-color:#006651}
+@media(max-width:600px){
+:where(html[data-home-mint]) .umrah-step-nav{background:#fff}
+}
+/* quran.css */
+:where(html[data-home-mint]) .mushaf-offline-download progress{accent-color:#006651}
+:where(html[data-home-mint]) .quran-continue{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) #quran-search{background:#fff}
+:where(html[data-home-mint]) .quran-tabs{background:#fff}
+:where(html[data-home-mint]) .quran-tabs button[aria-pressed=true]{background:#d9f4e9}
+:where(html[data-home-mint]) .quran-surah-arabic{color:#00634e}
+:where(html[data-home-mint]) .quran-juz-card{background:#fff}
+:where(html[data-home-mint]) .quran-offline{background:#fff}
+:where(html[data-home-mint]) .quran-options-body{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-verse.is-playing:where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *)){background:#ddf5eb}
+:where(html[data-home-mint]) .quran-ayah-number:where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *)){background:#ddf5eb}
+:where(html[data-home-mint]) .quran-verse-actions>button:where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *)),:where(html[data-home-mint]) .quran-verse-more>summary:where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *)){background:#e7f2fe}
+:where(html[data-home-mint]) .quran-verse-more>div:where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *)){box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-player{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-player-controls #quran-audio-toggle{background:#cfe7df}
+:where(html[data-home-mint]) .quran-verse.is-playing:where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *)){background:#ddf5eb;outline-color:#006651}
+:where(html[data-home-mint]) .quran-reciter-surahs a[aria-current=page]{background:#d9f4e9}
+:where(html[data-home-mint]) .quran-open-reciters{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .reciter-card{background:#fff}
+:where(html[data-home-mint]) .reciter-card .reciter-portrait{background:#f1f7f5}
+:where(html[data-home-mint]) .reciter-favorite{border-color:#9bd4c1;background:#fff;color:#00634e}
+:where(html[data-home-mint]) .reciter-favorite[aria-pressed=true]{background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .reciter-favorites-section .reciter-card{border-color:#9bd4c1}
+:where(html[data-home-mint]) .reciter-profile .reciter-portrait{box-shadow:0 3px 14px #0e392810;background:#f1f7f5}
+:where(html[data-home-mint]) .reciter-surahs button{background:#fff}
+:where(html[data-home-mint]) .reciter-play-label{color:#00634e}
+:where(html[data-home-mint]) .reciter-surahs button[aria-pressed=true]{border-color:#9bd4c1}
+:where(html[data-home-mint]) .reciter-card a:focus-visible,:where(html[data-home-mint]) .reciter-favorite:focus-visible,:where(html[data-home-mint]) .reciter-surahs button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .reciter-back-catalog{color:#00634e}
+:where(html[data-home-mint]) .reciter-topnav .reciter-favorite{background:#ddf5eb;border-color:#9bd4c1}
+:where(html[data-home-mint]) .reciter-topnav .reciter-favorite[aria-pressed=true]{background:#d9f4e9}
+:where(html[data-home-mint]) .reciter-mosque{color:#00634e}
+:where(html[data-home-mint]) .reciter-appointment{color:#00634e}
+:where(html[data-home-mint]) .reciter-filter-tabs a{background:#f1f7f5}
+:where(html[data-home-mint]) .reciter-filter-tabs a[aria-current=page]{background:#d9f4e9;border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .quran-section-switch{border-color:#d6e5df;background:#cfe7df}
+:where(html[data-home-mint]) .quran-section-switch a{color:#47645c}
+:where(html[data-home-mint]) .quran-section-switch a[aria-current=page]{background:#cfe7df;color:#00634e;box-shadow:none}
+:where(html[data-home-mint]) .quran-section-switch a:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .quran-section-heading a{color:#345c89}
+:where(html[data-home-mint]) .quran-section-heading a[aria-current=page]{color:#00634e;border-color:#9bd4c1;background:#d9f4e9;box-shadow:none}
+:where(html[data-home-mint]) .quran-section-heading a:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .reciter-surah-row{background:#fff}
+:where(html[data-home-mint]) .reciter-surahs .reciter-download{border-color:#9bd4c1;background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .reciter-surah-row:has([data-reciter-play][aria-pressed=true]){border-color:#9bd4c1}
+:where(html[data-home-mint]) .reciter-card .reciter-portrait[src$="/bandarbalilah.png"]{background:#f1f7f5}
+:where(html[data-home-mint]) .reciter-profile .reciter-portrait[src$="/bandarbalilah.png"]{background:#f1f7f5}
+:where(html[data-home-mint]) .reciter-ruqyah{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .popular-participation{background:#fff}
+:where(html[data-home-mint]) .reciter-personal-total{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .reciter-rank{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .reciter-top-tab{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .reciter-top-global{color:#345c89;border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .reciter-top-tab[aria-current=page]{background:#d9f4e9;box-shadow:none}
+:where(html[data-home-mint]) .reciter-period-tabs{background:#fff}
+:where(html[data-home-mint]) .reciter-period-tabs button[aria-pressed=true]{background:#d9f4e9}
+:where(html[data-home-mint]) .rank-podium-card .reciter-portrait{border-color:#d6e5df}
+:where(html[data-home-mint]) .rank-podium-card.rank-slot-1 .reciter-portrait{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rank-result{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .rank-result b{color:#345c89}
+:where(html[data-home-mint]) .rank-slot-1 .rank-result{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .rank-slot-3 .rank-result{color:#00634e}
+:where(html[data-home-mint]) .rank-listener{border-color:#d6e5df;background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .rank-privacy-bar{background:#cfe7df}
+:where(html[data-home-mint]) .rank-privacy-bar input[role=switch]{border-color:#d6e5df;background:#cfe7df}
+:where(html[data-home-mint]) .rank-privacy-bar input[role=switch]::before{background:#cfe7df;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rank-privacy-bar input[role=switch]:checked{background:#08775d;border-color:#9bd4c1}
+:where(html[data-home-mint]) #modal:has(.rank-full-list) .modal-head{background:#fff}
+:where(html[data-home-mint]) .rank-slot-1 .rank-result{background:#f1f7f5}
+:where(html[data-home-mint]) .rank-listener-collision{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-quick-actions .quran-day-short,:where(html[data-home-mint]) .quran-quick-actions>.quran-continue{background:#fff}
+:where(html[data-home-mint]) .quran-search-open{background:#fff}
+:where(html[data-home-mint]) .quran-search-open[aria-expanded=true]{background:#f1f7f5}
+:where(html[data-home-mint]) .quran-top-actions>.quran-broadcast-button,:where(html[data-home-mint]) .quran-top-actions>.quran-continue,:where(html[data-home-mint]) .quran-top-actions .quran-day-short{background:#fff}
+:where(html[data-home-mint]) .quran-day-popover{border-color:#d6e5df;background:#fff;color:#132a24;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-small-close{background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .quran-top-actions .quran-day-short[aria-expanded=true]{background:#f1f7f5}
+:where(html[data-home-mint]) .quran-day-popover-head{background:#fff}
+:where(html[data-home-mint]) .rank-podium-card.rank-medal-gold .reciter-portrait{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rank-podium-card.rank-medal-silver .reciter-portrait{border-color:#d6e5df;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rank-podium-card.rank-medal-bronze .reciter-portrait{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .competition-heading .rank-intention{border-left-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .competition-card{background:#f1f7f5}
+:where(html[data-home-mint]) .competition-card .reciter-portrait{border-color:#d6e5df}
+:where(html[data-home-mint]) .competition-card.rank-medal-gold .reciter-portrait{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .competition-card.rank-medal-silver .reciter-portrait{border-color:#d6e5df;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .competition-card.rank-medal-bronze .reciter-portrait{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .competition-user-face{background:#fff}
+:where(html[data-home-mint]) .competition-list-row{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .rank-page .listening-summary strong{color:#345c89}
+:where(html[data-home-mint]) .reciter-new-badge{border-color:#9bd4c1;background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .quran-mushaf-entry{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .mushaf-shell{color:#132a24}
+:where(html[data-home-mint]) .mushaf-top{background:#fff;border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .mushaf-top>a{color:#00634e}
+:where(html[data-home-mint]) .mushaf-options>summary{border-color:#d6e5df}
+:where(html[data-home-mint]) .mushaf-options-panel{border-color:#d6e5df;background:#fff;box-shadow:0 3px 14px #0e392810;color:#132a24}
+:where(html[data-home-mint]) .mushaf-options-panel select{background:#fff;color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) #mushaf-page-input{background:#fff;color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .mushaf-options-panel button,:where(html[data-home-mint]) .mushaf-error button{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) #mushaf-bookmarks a{border-color:#d6e5df}
+:where(html[data-home-mint]) #mushaf-bookmarks a[aria-current=page]{color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .mushaf-source{color:#47645c}
+:where(html[data-home-mint]) .mushaf-tools{color:#47645c}
+:where(html[data-home-mint]) .mushaf-tools button{border-color:#d6e5df;color:#00634e;background:#fff}
+:where(html[data-home-mint]) .mushaf-tools button[aria-pressed=true]{background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .mushaf-pagination button{border-color:#d6e5df;background:#fff;color:#00634e}
+:where(html[data-home-mint]) .mushaf-pagination>span{color:#47645c}
+:where(html[data-home-mint]) .mushaf-swipe-note{color:#47645c}
+:where(html[data-home-mint]) .mushaf-top{border-bottom-color:#9bd4c1}
+:where(html[data-home-mint]) .mushaf-top>strong{color:#00634e}
+:where(html[data-home-mint]) .mushaf-options>summary{color:#00634e;border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .mushaf-pagination button{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .mushaf-tools button{border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .mushaf-edition{color:#47645c}
+:where(html[data-home-mint]) .mushaf-top{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .mushaf-listening>button{border-color:#9bd4c1;color:#00634e;background:#f1f7f5}
+:where(html[data-home-mint]) .mushaf-listening-copy>button{color:#00634e}
+:where(html[data-home-mint]) .mushaf-listening-copy small{color:#47645c}
+:where(html[data-home-mint]) .mushaf-follow-setting input{accent-color:#006651}
+:where(html[data-home-mint]) .mushaf-listening-help{color:#47645c}
+:where(html[data-home-mint]) .mushaf-actions>button,:where(html[data-home-mint]) .mushaf-listening-detail>button{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .mushaf-actions>button:focus-visible,:where(html[data-home-mint]) .mushaf-listening-detail>button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .mushaf-shell>.mushaf-actions{background:#fff;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-reading-resume{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .quran-tafsir .modal-heading{background:#f1f7f5}
+:where(html[data-home-mint]) .competition-user-face .competition-listening{background:#fff;border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .mushaf-fullscreen{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .week-suggestions a{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .reciter-audience summary{color:#00634e}
+:where(html[data-home-mint]) .reciter-audience-list{border-color:#d6e5df}
+:where(html[data-home-mint]) .competition-radio-link .reciter-portrait{color:#a1283a;background:#f1f7f5}
+:where(html[data-home-mint]) .competition-user-face .competition-listening[data-on-radio]{color:#a1283a;background:#fff;border-color:#e9b9be}
+/* css/radio-preview.css */
+:where(html[data-home-mint]) #radio-home-player .radio-dock-wave{color:#00634e;background:#ddf5eb}
+:where(html[data-home-mint]) #radio-home-player .radio-dock-brand{color:#00634e}
+:where(html[data-home-mint]) #radio-home-player .radio-dock-brand svg{color:#47645c}
+:where(html[data-home-mint]) #radio-home-player.is-playing .radio-dock-brand svg{color:#a1283a}
+:where(html[data-home-mint]) #radio-home-player .radio-dock-title svg{color:#00634e}
+:where(html[data-home-mint]) #radio-home-player small{color:#47645c}
+:where(html[data-home-mint]) #radio-home-player .radio-dock-actions>*{border-color:#d6e5df;background:#fff;color:#00634e}
+:where(html[data-home-mint]) #radio-home-player [data-toggle-radio]{background:#cfe7df;color:#132a24}
+:where(html[data-home-mint]) .radio-tabs{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .radio-tabs [aria-pressed="true"]{background:#d9f4e9}
+:where(html[data-home-mint]) .radio-air-card{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .radio-air-label svg{color:#a1283a}
+:where(html[data-home-mint]) .radio-running-order{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .radio-running-order>header{color:#132a24}
+:where(html[data-home-mint]) .radio-running-order>header>span{color:#00634e}
+:where(html[data-home-mint]) .radio-running-order .radio-slot{color:#47645c}
+:where(html[data-home-mint]) .radio-running-order li[aria-current]{background:#f1f7f5;box-shadow:none;color:#132a24}
+:where(html[data-home-mint]) .radio-running-order li[aria-current] .radio-slot small{color:#00634e}
+:where(html[data-home-mint]) .radio-running-order li[aria-current] .radio-track-number{color:#00634e}
+:where(html[data-home-mint]) .radio-program fieldset{border-color:#d6e5df}
+:where(html[data-home-mint]) .radio-program-summary{border-top-color:#d6e5df;border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .radio-tracks li{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .radio-track-play{background:#cfe7df;border-color:#d6e5df}
+:where(html[data-home-mint]) .radio-quiz-score span{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .radio-quiz-card{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .radio-brand-mark{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .radio-brand-mark svg{color:#a1283a}
+:where(html[data-home-mint]) .radio-tabs button[aria-selected="true"]{background:#d9f4e9}
+:where(html[data-home-mint]) .radio-program fieldset .radio-voice{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .radio-voice:has(input:checked){border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .radio-voice img{border-color:#9bd4c1}
+:where(html[data-home-mint]) .radio-button-spinner{border-color:#9bd4c1}
+:where(html[data-home-mint]) .radio-voice-tools>input{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .radio-voice-tools button{border-color:#d6e5df;color:#00634e;background:#f1f7f5}
+:where(html[data-home-mint]) .radio-voice-tools button:focus-visible,:where(html[data-home-mint]) .radio-voice-tools input:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .radio-host{border-color:#9bd4c1;background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .radio-host button{color:#132a24}
+:where(html[data-home-mint]) .radio-host button[data-host-play]{color:#00634e}
+:where(html[data-home-mint]) .radio-host-options{background:#f1f7f5}
+:where(html[data-home-mint]) .radio-host-options button[aria-pressed=true]{color:#00634e;background:#d9f4e9;box-shadow:none}
+:where(html[data-home-mint]) .radio-host button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .radio-host small{color:#47645c}
+:where(html[data-home-mint]) .radio-station{color:#132a24}
+:where(html[data-home-mint]) .rs-dial,:where(html[data-home-mint]) .rs-controls,:where(html[data-home-mint]) .rs-file{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .rs-dial{border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-dial>.rs-sky{background:#f1f7f5}
+:where(html[data-home-mint]) .rs-mosque{color:#00634e}
+:where(html[data-home-mint]) .rs-dial>.rs-sky:after{border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-dial[open]>.rs-sky{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .rs-caption{color:#47645c}
+:where(html[data-home-mint]) .rs-caption bdi{color:#47645c}
+:where(html[data-home-mint]) .rs-hero strong{color:#132a24}
+:where(html[data-home-mint]) .rs-list time{color:#47645c}
+:where(html[data-home-mint]) .radio-station small{color:#345c89}
+:where(html[data-home-mint]) .rs-list button.is-next{background:#ddf5eb;box-shadow:none}
+:where(html[data-home-mint]) .rs-play{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .rs-list .is-next .rs-play,:where(html[data-home-mint]) .radio-station [aria-pressed=true] .rs-play{color:#132a24}
+:where(html[data-home-mint]) .rs-controls [data-auto] i{background:#f1f7f5}
+:where(html[data-home-mint]) .rs-controls [data-auto] i:before{background:#f1f7f5;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rs-controls [aria-checked=true] i{background:#ddf5eb}
+:where(html[data-home-mint]) .rs-controls [aria-checked=true] i:before{background:#fff}
+:where(html[data-home-mint]) .rs-reminders button,:where(html[data-home-mint]) .rs-file :is(label,button){background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .rs-file label:focus-within{outline-color:#006651}
+:where(html[data-home-mint]) .rs-status:not(:empty){background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .rs-stream{background:#f1f7f5;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-station-brand [role=timer]{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .rs-song .rs-play{color:#132a24}
+:where(html[data-home-mint]) .rs-song [data-skip] svg{border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-stream progress{background:#cfe7df}
+:where(html[data-home-mint]) .rq-live{color:#132a24}
+:where(html[data-home-mint]) .rq-brand span,:where(html[data-home-mint]) .rq-bar{color:#00634e}
+:where(html[data-home-mint]) .rq-card{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .rq-card progress{accent-color:#006651}
+:where(html[data-home-mint]) .rq-card p,:where(html[data-home-mint]) .rq-error{color:#47645c}
+:where(html[data-home-mint]) .rq-live [data-options] button{background:#f1f7f5;color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .rq-live [data-options] button[aria-pressed=true]{color:#00634e;border-color:#9bd4c1;background:#d9f4e9}
+:where(html[data-home-mint]) .rq-live [data-options] button.rq-correct{border-color:#9bd4c1;color:#00634e;background:#ddf5eb}
+:where(html[data-home-mint]) .rq-entry{color:#00634e;background:#f1f7f5;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-list select[data-muezzin]{border-color:#9bd4c1;background:#fff;color:#00634e}
+:where(html[data-home-mint]) .radio-station .rs-vocal{background:#ddf5eb}
+:where(html[data-home-mint]) .radio-station .rs-credit{color:#47645c}
+:where(html[data-home-mint]) .radio-listener .rq-entry{color:#00634e}
+:where(html[data-home-mint]) .rs-personal{border-color:#9bd4c1;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .rs-personal header{color:#00634e}
+:where(html[data-home-mint]) .rs-personal>div{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .rs-personal small,:where(html[data-home-mint]) .rs-personal time{color:#345c89}
+:where(html[data-home-mint]) .rs-personal .rs-note{color:#00634e}
+:where(html[data-home-mint]) .rs-personal button i{background:#f1f7f5}
+:where(html[data-home-mint]) .rs-personal button i::before{border-inline-start-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-personal button[aria-pressed=true] i{background:#d9f4e9}
+:where(html[data-home-mint]) .rs-personal button[aria-pressed=true] i::before{background:#d9f4e9}
+:where(html[data-home-mint]) .rs-personal input[type=checkbox]{accent-color:#006651}
+:where(html[data-home-mint]) .rs-broadcast{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .rs-broadcast [data-end]{color:#00634e}
+:where(html[data-home-mint]) .rs-broadcast.on-air .rb-head strong:before{background:#ddf5eb;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rs-studio .rb-hours{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .rs-studio .rb-hours button{color:#47645c}
+:where(html[data-home-mint]) .rs-studio .rb-hours button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .rs-studio .rb-hours button[aria-pressed=true]{background:#d9f4e9;box-shadow:none;color:#132a24}
+:where(html[data-home-mint]) .rs-broadcast .rb-action{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .rs-broadcast.on-air .rb-action{color:#a1283a;background:#f1f7f5}
+:where(html[data-home-mint]) .rs-broadcast .rb-alerts{color:#47645c}
+:where(html[data-home-mint]) .rs-broadcast small[role=status]{color:#00634e}
+:where(html[data-home-mint]) .rs-announcement{background:#fff;color:#132a24;border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rs-announcement strong{color:#00634e}
+:where(html[data-home-mint]) .rs-broadcast .rb-timing{color:#345c89}
+:where(html[data-home-mint]) .rb-studio{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .rb-studio .rb-ident{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .rb-studio .rb-ident small{color:#47645c}
+:where(html[data-home-mint]) .rb-studio .rb-ident button{background:#ddf5eb;color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rb-studio .rb-ident button:disabled{color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rb-studio .rb-voice strong{color:#00634e}
+:where(html[data-home-mint]) .rb-studio button,:where(html[data-home-mint]) .rb-studio summary,:where(html[data-home-mint]) .rb-studio input{background:#f1f7f5;color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .rb-studio .rb-primary{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .rb-studio .rb-danger{color:#a1283a;background:#ffecef}
+:where(html[data-home-mint]) .rb-studio summary{background:#fff}
+:where(html[data-home-mint]) .rb-studio input{background:#fff}
+:where(html[data-home-mint]) .rb-studio article{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .rb-studio article strong{color:#00634e}
+:where(html[data-home-mint]) .rb-studio .rb-queue>div{background:#fff}
+:where(html[data-home-mint]) .rb-studio .rb-queue strong{color:#132a24}
+:where(html[data-home-mint]) .rb-studio .rb-queue button:first-of-type:not(:only-of-type){background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .rb-studio .rb-moderation button:last-child{color:#a1283a;background:#f1f7f5}
+:where(html[data-home-mint]) .radio-listener .rs-live-player{background:#fff}
+:where(html[data-home-mint]) .rs-live-player .rs-song [data-title]{text-shadow:none}
+:where(html[data-home-mint]) .rs-live-player .rs-song [data-artist]{color:#132a24;text-shadow:none}
+:where(html[data-home-mint]) .rs-live-player .rs-song button{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .rs-live-player .rs-song button[aria-pressed=true]{background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rb-studio .rb-chat>summary{color:#132a24}
+:where(html[data-home-mint]) .rb-chat-count{color:#00634e;background:#ddf5eb}
+:where(html[data-home-mint]) .rb-chat>summary:after{border-color:#9bd4c1}
+:where(html[data-home-mint]) .rb-chat .rb-initial{background:#f1f7f5;color:#345c89}
+:where(html[data-home-mint]) .rb-chat .rb-feed article strong{color:#345c89}
+:where(html[data-home-mint]) .rb-chat .rb-feed article p{color:#132a24}
+:where(html[data-home-mint]) .rb-chat .rb-announcement .rb-initial{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .rb-studio .rb-chat form{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .rb-studio .rb-chat input{color:#132a24}
+:where(html[data-home-mint]) .rb-studio .rb-chat input::placeholder{color:#345c89}
+:where(html[data-home-mint]) .radio-station .rb-chat .rb-chat-send{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .rb-listener-alerts{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .rb-listener-alerts .rb-alerts{color:#47645c}
+:where(html[data-home-mint]) .rb-listener-alerts .rb-alerts input{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .rb-listener-alerts .rb-alerts input:before{background:#f1f7f5}
+:where(html[data-home-mint]) .rb-listener-alerts .rb-alerts input:checked{background:#ddf5eb}
+:where(html[data-home-mint]) .rb-listener-alerts .rb-alerts input:checked:before{background:#fff}
+:where(html[data-home-mint]) .rb-listener-alerts small{color:#00634e}
+:where(html[data-home-mint]) .radio-station .rb-chat .rb-phrases button{border-color:#9bd4c1;background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .rb-chat .rb-phrases button:active{background:#ddf5eb}
+:where(html[data-home-mint]) .rb-audience:not([hidden]){color:#47645c}
+:where(html[data-home-mint]) .rb-audience bdi{color:#00634e}
+:where(html[data-home-mint]) .rs-studio .rb-deck,:where(html[data-home-mint]) .rs-studio .rb-chat{border-color:#d6e5df;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rs-studio .rb-deck{background:#f1f7f5;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-studio .on-air .rb-deck,:where(html[data-home-mint]) .rs-studio .rs-broadcast:not(.on-air)>.rs-stream{background:#fff}
+:where(html[data-home-mint]) .rs-studio .rs-stream .rs-meter{color:#00634e}
+:where(html[data-home-mint]) .rs-studio .rs-stream .rs-meter i{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rs-studio .rs-song [data-artist]{color:#345c89}
+:where(html[data-home-mint]) .rs-studio .rs-song [data-skip] svg{background:#f1f7f5;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-studio .rs-song .rs-play{background:#ddf5eb;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rs-studio .rs-stream [data-upcoming]{color:#47645c}
+:where(html[data-home-mint]) .rs-studio .rs-list button.is-next{background:#ddf5eb}
+:where(html[data-home-mint]) .rs-studio .rs-list select[data-muezzin]{color:#345c89;background:#fff}
+:where(html[data-home-mint]) .rs-studio .rs-list .is-next+select[data-muezzin]{background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .rs-studio .rs-list select[data-muezzin] option{color:#132a24;background:#fff}
+:where(html[data-home-mint]) .rs-studio .rs-list select[data-muezzin]+button:not(.is-next){box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .rs-studio .rb-chat{background:#fff}
+:where(html[data-home-mint]) .rs-studio .rb-chat[open]>summary{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .rs-studio .rb-voice .rb-ident{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .rs-studio .rb-plan,:where(html[data-home-mint]) .rs-studio .rs-voice-setting{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .rs-studio :is(.rb-plan,.rs-voice-setting)>summary{color:#00634e}
+:where(html[data-home-mint]) .rs-studio :is(.rb-plan,.rs-voice-setting)>summary:after{border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-studio .rs-broadcast.on-air .rb-action{border-color:#e9b9be}
+:where(html[data-home-mint]) .radio-running-order time.radio-track-number{color:#00634e}
+:where(html[data-home-mint]) .radio-paging{color:#47645c}
+:where(html[data-home-mint]) .radio-paging button{background:#f1f7f5;border-color:#d6e5df;color:#00634e}
+:where(html[data-home-mint]) .radio-draw{border-bottom-color:#d6e5df;color:#47645c}
+:where(html[data-home-mint]) .radio-draw strong{color:#00634e}
+:where(html[data-home-mint]) .rs-studio .rb-deck .rb-head [data-draft-length]:not([hidden]),:where(html[data-home-mint]) .rs-studio .rb-head [data-continuous]:not([hidden]){background:#ddf5eb;color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rs-studio .rb-deck .rb-head [data-continuous]:not([hidden]){background:#ddf5eb;border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .rs-studio .rb-deck:has([data-draft-length]:not([hidden])){background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .rs-studio .rb-plan{background:#fff;box-shadow:none}
+:where(html[data-home-mint]) .rs-studio .rb-song small{color:#47645c}
+:where(html[data-home-mint]) .rs-studio .rb-options .rs-credit{border-block-start-color:#d6e5df;color:#345c89}
+:where(html[data-home-mint]) .rs-studio .rs-broadcast:not(.on-air) .rb-action{box-shadow:none}
+:where(html[data-home-mint]) .rs-studio .rb-shuffle{background:#f1f7f5;color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .rb-studio .rb-voice-note{color:#00634e}
+:where(html[data-home-mint]) .rb-studio .rb-voice [data-mic-status][data-heard=true]{color:#00634e}
+:where(html[data-home-mint]) .rb-studio .rb-voice .rb-mic-level{accent-color:#006651}
+:where(html[data-home-mint]) .rb-studio .rb-voice [data-mic-test][aria-pressed=true],:where(html[data-home-mint]) .rb-studio .rb-voice [data-mic-mute][aria-pressed=true]{color:#00634e;border-color:#9bd4c1;background:#d9f4e9}
+:where(html[data-home-mint]) .rb-studio .rb-voice [data-mic-mute][aria-pressed=false]{color:#00634e;border-color:#9bd4c1;background:#d9f4e9}
+:where(html[data-home-mint]) .rs-studio .on-air .rb-deck .rs-song [data-artist]{color:#345c89}
+:where(html[data-home-mint]) .rs-studio .on-air .rb-deck button[data-track="stream"]{color:#132a24;background:#cfe7df}
+:where(html[data-home-mint]) .rs-studio .on-air .rb-deck button[data-together="radio"]{border-color:#9bd4c1;background:#fff;color:#00634e}
+/* css/video-stories.css */
+:where(html[data-home-mint]) .story-week{border-color:#9bd4c1;background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .story-week img{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .story-week small{color:#00634e}
+:where(html[data-home-mint]) .story-week[open] img{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .story-week p{color:#47645c}
+:where(html[data-home-mint]) .video-story-circle>span,:where(html[data-home-mint]) .video-story-menu-icon{border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .guide-story-icon::after{border-color:#d6e5df}
+:where(html[data-home-mint]) .video-story-archive-row [data-story-highlight][aria-pressed=true]{border-color:#9bd4c1}
+:where(html[data-home-mint]) .video-story-archive-row [data-story-remove]{color:#a1283a}
+:where(html[data-home-mint]) .video-story-file:focus-within{outline-color:#006651}
+:where(html[data-home-mint]) .video-story-progress progress{color:#00634e}
+:where(html[data-home-mint]) .video-story-byline time{color:#132a24}
+:where(html[data-home-mint]) .video-story-rate{color:#132a24}
+:where(html[data-home-mint]) .video-story-stage [data-story-toggle] svg{color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .video-story-stage [data-story-step]:focus-visible{color:#132a24}
+@media (hover:hover){
+:where(html[data-home-mint]) .video-story-stage [data-story-step]:hover{color:#132a24;text-shadow:none}
+}
+:where(html[data-home-mint]) .video-story-engagement{color:#132a24}
+:where(html[data-home-mint]) .video-story-actions [data-story-action="comment"]{border-color:#d6e5df}
+:where(html[data-home-mint]) .video-story-actions [data-story-action="like"][aria-pressed=true]{color:#a1283a}
+:where(html[data-home-mint]) .video-story-engagement button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .video-story-engagement button[aria-pressed="true"],:where(html[data-home-mint]) .video-story-engagement button[aria-expanded="true"]{border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .video-story-responses{border-color:#9bd4c1}
+:where(html[data-home-mint]) .video-story-responses textarea{border-color:#9bd4c1}
+:where(html[data-home-mint]) .video-stories .series-tools [data-series-remove]{color:#a1283a}
+:where(html[data-home-mint]) .story-share-body small,:where(html[data-home-mint]) .video-story-responses>small{color:#47645c}
+:where(html[data-home-mint]) .story-share-body a,:where(html[data-home-mint]) .video-story-engagement [data-share-send]{border-color:#9bd4c1}
+:where(html[data-home-mint]) .video-story-engagement [data-share-send]{color:#132a24}
+:where(html[data-home-mint]) [data-reactors] li{border-block-start-color:#d6e5df}
+:where(html[data-home-mint]) [data-reactors] .story-liked{color:#a1283a}
+:where(html[data-home-mint]) .story-reaction-burst span{color:#00634e}
+:where(html[data-home-mint]) .video-story-actions [data-story-action].story-confirmed{outline-color:#006651}
+:where(html[data-home-mint]) .video-story-stage .story-scrub{accent-color:#006651}
+:where(html[data-home-mint]) .story-view-choice{color:#132a24}
+:where(html[data-home-mint]) .story-clip-tabs bdi,:where(html[data-home-mint]) [data-reactors] i{color:#00634e;background:#f1f7f5}
+:where(html[data-home-mint]) .story-reply-open .video-story-responses{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .story-reply-grip::before{background:#f1f7f5}
+:where(html[data-home-mint]) .story-reply-open .video-story-responses h3{color:#00634e}
+:where(html[data-home-mint]) .story-reply-open .video-story-responses-close{color:#47645c}
+:where(html[data-home-mint]) .story-reply-open form button{color:#132a24}
+:where(html[data-home-mint]) .story-quick .story-expand-emoji{color:#00634e;background:#f1f7f5}
+:where(html[data-home-mint]) .story-extra-emoji:not([hidden]){border-top-color:#d6e5df}
+:where(html[data-home-mint]) .story-extra-emoji small{color:#47645c}
+:where(html[data-home-mint]) .story-quick button[aria-pressed=true]{background:#d9f4e9;box-shadow:none}
+:where(html[data-home-mint]) .story-quick button:active,:where(html[data-home-mint]) .story-extra-emoji button:active{background:#f1f7f5}
+/* css/team-preview.css */
+:where(html[data-home-mint]) .team-demo-tabs [aria-selected=true]{background:#d9f4e9;color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .team-demo-student{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .team-demo-student small{color:#47645c}
+:where(html[data-home-mint]) .team-demo-avatar{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .team-demo-progress{color:#00634e}
+:where(html[data-home-mint]) .team-demo-feedback{border-color:#d6e5df}
+:where(html[data-home-mint]) .team-demo-classroom{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .team-demo-video{border-color:#d6e5df}
+:where(html[data-home-mint]) .team-demo-video small{color:#47645c}
+:where(html[data-home-mint]) .team-demo-material p{color:#00634e}
+:where(html[data-home-mint]) .team-demo-material>span:last-child{color:#47645c}
+:where(html[data-home-mint]) .team-demo-lesson-tools{color:#00634e}
+:where(html[data-home-mint]) .team-demo-lesson-tools span{border-color:#d6e5df}
+:where(html[data-home-mint]) .release-team-equalizer{background:#fff}
+:where(html[data-home-mint]) .release-team-eq-bar{background:#cfe7df}
+:where(html[data-home-mint]) .release-team-muallim-progress{background:#cfe7df}
+:where(html[data-home-mint]) .release-team-muallim-progress>span{background:#cfe7df}
+:where(html[data-home-mint]) .release-team-lesson-focus{border-color:#9bd4c1}
+:where(html[data-home-mint]) .release-team-lesson-cursor{background:#ddf5eb}
+/* ayah-card.css */
+:where(html[data-home-mint]) .ayah-day{border-color:#9bd4c1;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .ayah-day-heading a{color:#00634e}
+:where(html[data-home-mint]) .ayah-day-translation{color:#47645c}
+:where(html[data-home-mint]) .ayah-day-actions .text-button{color:#00634e}
+:where(html[data-home-mint]) .ayah-card-heading{background:#f1f7f5;border-bottom-color:#9bd4c1}
+:where(html[data-home-mint]) .ayah-card-heading [data-close]{color:#00634e}
+:where(html[data-home-mint]) .ayah-card-actions .ayah-card-done{color:#00634e}
+:where(html[data-home-mint]) .ayah-card-editor #ayah-card-preview{background:#f1f7f5}
+@media(max-height:540px){
+:where(html[data-home-mint]) .ayah-card-editor .ayah-card-actions{background:#f1f7f5}
+}
+:where(html[data-home-mint]) .ayah-day-disclosure summary:after{border-right-color:#9bd4c1;border-bottom-color:#9bd4c1}
+:where(html[data-home-mint]) .ayah-day-reference{color:#00634e}
+:where(html[data-home-mint]) .ayah-day-excerpt{color:#47645c}
+:where(html[data-home-mint]) .ayah-day-disclosure summary:focus-visible{outline-color:#006651}
+/* daily-dua.css */
+:where(html[data-home-mint]) .daily-dua-shell{color:#132a24}
+:where(html[data-home-mint]) .dua-top{color:#47645c}
+:where(html[data-home-mint]) .dua-top .text-button{color:#00634e}
+:where(html[data-home-mint]) .dua-heading h1{color:#132a24}
+:where(html[data-home-mint]) .dua-heading p{color:#47645c}
+:where(html[data-home-mint]) .dua-search-label{color:#47645c}
+:where(html[data-home-mint]) #dua-search{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .dua-filters>label{color:#47645c}
+:where(html[data-home-mint]) .dua-filters select{background:#f1f7f5}
+:where(html[data-home-mint]) .dua-saved-filter{border-color:#d6e5df;color:#132a24;background:#f1f7f5}
+:where(html[data-home-mint]) .dua-saved-filter[aria-pressed=true]{background:#d9f4e9;border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .dua-result-count{color:#47645c}
+:where(html[data-home-mint]) .dua-list-card{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .dua-open small{color:#00634e}
+:where(html[data-home-mint]) .dua-open strong{color:#132a24}
+:where(html[data-home-mint]) .dua-open>span{color:#47645c}
+:where(html[data-home-mint]) .dua-favorite{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .dua-favorite[aria-pressed=true]{background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .dua-empty{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .dua-empty .text-button{color:#00634e}
+:where(html[data-home-mint]) .dua-editorial,:where(html[data-home-mint]) .dua-source{color:#47645c}
+:where(html[data-home-mint]) .dua-editorial summary,:where(html[data-home-mint]) .dua-source summary,:where(html[data-home-mint]) .dua-reading-settings summary{color:#132a24}
+:where(html[data-home-mint]) .dua-source a{color:#00634e}
+:where(html[data-home-mint]) .dua-reading-settings{border-top-color:#d6e5df;border-bottom-color:#d6e5df;color:#47645c}
+:where(html[data-home-mint]) .dua-preferences select{background:#f1f7f5}
+:where(html[data-home-mint]) .dua-passage{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .dua-arabic{color:#00634e}
+:where(html[data-home-mint]) .dua-transcription{color:#132a24}
+:where(html[data-home-mint]) .dua-meaning{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .dua-meaning small{color:#47645c}
+:where(html[data-home-mint]) .dua-meaning p{color:#132a24}
+:where(html[data-home-mint]) .daily-dua-shell :is(button,input,select,summary,a):focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .dua-variants button{border-color:#d6e5df;background:#fff;color:#47645c}
+:where(html[data-home-mint]) .dua-variants button[aria-pressed=true]{border-color:#9bd4c1;background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .dua-audio-button{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .dua-theme-card{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .dua-theme-card img{background:#f1f7f5}
+/* css/adhkar-audio.css */
+:where(html[data-home-mint]) .dhikr-audio-message{color:#47645c}
+:where(html[data-home-mint]) .dhikr-audio-toggle{border-color:#9bd4c1;background:#cfe7df;color:#00634e}
+:where(html[data-home-mint]) .dhikr-audio-toggle:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .dhikr-audio-toggle[aria-pressed=true]{background:#cfe7df;border-color:#9bd4c1}
+/* qibla.css */
+:where(html[data-home-mint]) .qibla-page .qibla-eyebrow{color:#00634e}
+:where(html[data-home-mint]) .qibla-page .qibla-card{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .qibla-page .qibla-stage::before{background:#f1f7f5}
+:where(html[data-home-mint]) .qibla-page .qibla-stage::after{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .qibla-page .qibla-stage.is-aligned::after{box-shadow:none;border-color:#9bd4c1}
+:where(html[data-home-mint]) .qibla-page .qibla-compass{border-color:#d6e5df}
+:where(html[data-home-mint]) .qibla-page .qibla-compass::after{border-color:#d6e5df}
+:where(html[data-home-mint]) .qibla-page .qibla-ticks{background:#ddf5eb}
+:where(html[data-home-mint]) .qibla-page .qibla-compass span{color:#345c89;background:#fff}
+:where(html[data-home-mint]) .qibla-page .qibla-north{color:#00634e!important}
+:where(html[data-home-mint]) .qibla-page .qibla-phone-axis{background:#ddf5eb}
+:where(html[data-home-mint]) .qibla-page .is-aligned + .qibla-guidance{color:#132a24;text-shadow:none}
+:where(html[data-home-mint]) .qibla-page .qibla-light-hint{color:#345c89}
+:where(html[data-home-mint]) .qibla-page .qibla-check{color:#00634e}
+:where(html[data-home-mint]) .qibla-page .qibla-readouts{border-top-color:#d6e5df;border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .qibla-page .qibla-readouts > div + div{border-left-color:#d6e5df}
+:where(html[data-home-mint]) .qibla-page .qibla-readout-label{color:#47645c}
+:where(html[data-home-mint]) .qibla-page .qibla-readout-note{color:#345c89}
+:where(html[data-home-mint]) .qibla-page .qibla-enable{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .qibla-page .qibla-help{color:#345c89}
+:where(html[data-home-mint]) .qibla-signature{color:#00634e}
+:where(html[data-home-mint]) .qibla-signature>small{color:#47645c}
+:where(html[data-home-mint]) .qibla-page .qibla-stage.needs-access:focus-visible{outline-color:#006651}
+/* reminders.css */
+:where(html[data-home-mint]) .reminder-switch span{border-color:#d6e5df;background:#cfe7df}
+:where(html[data-home-mint]) .reminder-switch span:after{background:#cfe7df}
+:where(html[data-home-mint]) .reminder-switch input:checked+span{background:#08775d;border-color:#9bd4c1}
+:where(html[data-home-mint]) .reminder-switch input:checked+span:after{background:#08775d}
+:where(html[data-home-mint]) .reminder-prayer-row select,:where(html[data-home-mint]) .reminder-voice select,:where(html[data-home-mint]) .reminder-adhkar input[type=time]{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .reminder-check input{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .reminder-check input:checked:after{border-color:#d6e5df}
+:where(html[data-home-mint]) .reminder-preview button,:where(html[data-home-mint]) .reminder-notification button{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .reminder-preview button:first-child{border-color:#9bd4c1}
+:where(html[data-home-mint]) .reminder-player{background:#fff;border-color:#d6e5df;box-shadow:0 3px 14px #0e392810;color:#132a24}
+:where(html[data-home-mint]) .reminder-background{border-top-color:#9bd4c1}
+:where(html[data-home-mint]) .notification-invite{background:#fff}
+/* iphone.css */
+:where(html[data-home-mint]) .calendar-hijri strong{color:#00634e}
+:where(html[data-home-mint]) .calendar-friday{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .backup-preview{background:#e7f2fe}
+:where(html[data-home-mint]) .app-update{border-color:#d6e5df;background:#fff;color:#132a24;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .app-update button{background:#ddf5eb;color:#132a24}
+@media(max-width:850px){
+:where(html[data-home-mint]) .dhikr-counter-dock{border-color:#d6e5df;background:#fff;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count{border-color:#d6e5df;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count .count-number small{color:#47645c}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count .count-caption{color:#132a24}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count:disabled{border-color:#9bd4c1}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count:active:not(:disabled){background:#f1f7f5}
+:where(html[data-home-mint]) .dhikr-counter-dock .dhikr-lifetime{color:#47645c}
+}
+:where(html[data-home-mint]) .adhkar-period-badge{color:#00634e}
+:where(html[data-home-mint]) .adhkar-hybrid .hybrid-collection.is-current{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .home-adhkar-prompt{border-color:#d6e5df;background:#fff;color:#00634e}
+:where(html[data-home-mint]) .calendar-panel .calendar-table .calendar-today{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .calendar-panel .calendar-table .calendar-today td{background:#ddf5eb;border-bottom-color:#9bd4c1;box-shadow:none;color:#00634e}
+:where(html[data-home-mint]) .calendar-panel .calendar-table .calendar-today td:first-child{box-shadow:none}
+:where(html[data-home-mint]) .prayer-offset-row{border-bottom-color:#9bd4c1}
+:where(html[data-home-mint]) .prayer-offset-stepper{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .prayer-offset-stepper button:active{background:#ddf5eb}
+:where(html[data-home-mint]) .app-update{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .app-update .app-update-details{color:#00634e}
+:where(html[data-home-mint]) .app-update .app-update-dismiss{color:#47645c}
+:where(html[data-home-mint]) .app-update button:focus-visible{outline-color:#006651}
+@media(min-width:851px){
+:where(html[data-home-mint]) .dhikr-counter-dock{border-color:#d6e5df;background:#fff;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count{border-color:#d6e5df;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count .count-number small{color:#47645c}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count .count-caption{color:#132a24}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count:disabled{border-color:#9bd4c1}
+:where(html[data-home-mint]) .dhikr-counter-dock #adhkar-count:active:not(:disabled){background:#f1f7f5}
+:where(html[data-home-mint]) .dhikr-counter-dock .dhikr-lifetime{color:#47645c}
+}
+:where(html[data-home-mint]) .owner-login:has(#counter-account-out){background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .owner-login:has(#counter-account-out) .account-details,:where(html[data-home-mint]) .owner-login:has(#counter-account-out) .account-devices{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .owner-login:has(#counter-account-out) #account-owner-panel>.owner-account>summary{background:#ddf5eb;border-color:#9bd4c1;box-shadow:none}
+:where(html[data-home-mint]) .owner-login:has(#counter-account-out) #account-owner-panel>.owner-account>summary::after,:where(html[data-home-mint]) .owner-login:has(#counter-account-out) .account-details>summary::after,:where(html[data-home-mint]) .owner-login:has(#counter-account-out) .account-devices>summary::after{border-right-color:#9bd4c1;border-bottom-color:#9bd4c1}
+:where(html[data-home-mint]) .owner-login:has(#counter-account-out) #counter-account-out{color:#47645c}
+:where(html[data-home-mint]) .owner-login:has(#counter-account-out) .qr-login-entry{border-color:#9bd4c1;background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .owner-login:has(#counter-account-out) .qr-login-entry:active{background:#ddf5eb}
+:where(html[data-home-mint]) .account-avatar-image{background:#f1f7f5;border-color:#9bd4c1}
+:where(html[data-home-mint]) .account-avatar-camera{border-color:#d6e5df;color:#132a24}
+:where(html[data-home-mint]) #account-avatar-editor{background:#f1f7f5}
+:where(html[data-home-mint]) .avatar-crop-view{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .account-avatar-image{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .account-avatar-remove{border-color:#d6e5df;background:#fff;color:#00634e}
+:where(html[data-home-mint]) :is(#settings-form,#app .diagnostic-setting) .settings-section-icon{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) :is(#settings-form .settings-subsection,#app .diagnostic-setting){border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) :is(#settings-form details.settings-subsection,#app details.diagnostic-setting)>summary::after{border-color:#d6e5df}
+:where(html[data-home-mint]) #settings-form .settings-city-select{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) #settings-form .settings-city-select>svg{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) #settings-form .settings-city-field{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .app-download-progress{border-color:#9bd4c1;background:#cfe7df;color:#132a24;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .app-download-copy span{color:#47645c}
+:where(html[data-home-mint]) .app-download-copy progress{accent-color:#006651;background:#cfe7df}
+:where(html[data-home-mint]) .app-download-copy progress::-webkit-progress-bar{background:#cfe7df}
+:where(html[data-home-mint]) .app-download-copy progress::-webkit-progress-value{background:#cfe7df}
+:where(html[data-home-mint]) .app-download-copy progress::-moz-progress-bar{background:#cfe7df}
+:where(html[data-home-mint]) .app-download-progress button{color:#47645c}
+:where(html[data-home-mint]) .app-download-progress button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) #toast.update-status{border-color:#9bd4c1;background:#fff;color:#132a24;box-shadow:0 3px 14px #0e392810}
+/* quran-player.css */
+:where(html[data-home-mint]) .quran-global-player{border-color:#d6e5df;background:#fff;color:#132a24;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-now-playing small{color:#47645c}
+:where(html[data-home-mint]) .quran-global-controls button{color:#00634e}
+:where(html[data-home-mint]) .quran-global-controls [data-toggle]{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .quran-global-controls [data-close]{color:#47645c}
+:where(html[data-home-mint]) .quran-player-reciter select{color:#00634e}
+:where(html[data-home-mint]) .quran-player-reciter option{background:#fff;color:#132a24}
+:where(html[data-home-mint]) .quran-broadcast-button{border-color:#9bd4c1;background:#f1f7f5;color:#00634e;box-shadow:none}
+:where(html[data-home-mint]) .quran-broadcast-button small{color:#47645c}
+:where(html[data-home-mint]) .quran-live-badge i{background:#d9f4e9;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-broadcast-button:hover{border-color:#9bd4c1}
+:where(html[data-home-mint]) .quran-broadcast-button:focus-visible,:where(html[data-home-mint]) .quran-broadcast-tabs button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .quran-broadcast-tabs{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .quran-broadcast-tabs button{color:#47645c}
+:where(html[data-home-mint]) .quran-broadcast-tabs button[aria-pressed=true]{background:#d9f4e9;color:#132a24}
+:where(html[data-home-mint]) .quran-broadcast-place{color:#00634e}
+:where(html[data-home-mint]) .quran-broadcast-note{color:#47645c}
+:where(html[data-home-mint]) .quran-verse.is-playing:where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *)){border-color:#9bd4c1;box-shadow:none}
+:where(html[data-home-mint]) .quran-verse-playing:where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *)){color:#00634e}
+:where(html[data-home-mint]) .quran-broadcast-dialog [data-close]{border-color:#d6e5df;color:#00634e}
+:where(html[data-home-mint]) .quran-broadcast-overlay{color:#132a24}
+:where(html[data-home-mint]) .quran-broadcast-overlay .quran-broadcast-dialog{border-color:#d6e5df;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-broadcast-controls button{border-color:#d6e5df;color:#00634e;background:#f1f7f5}
+:where(html[data-home-mint]) .quran-broadcast-controls button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .quran-broadcast-overlay.is-mini .quran-broadcast-dialog{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .quran-handoff-button{border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .quran-listen-qr{background:#f1f7f5}
+:where(html[data-home-mint]) .quran-section-heading .quran-scan-entry{border-color:#9bd4c1;background:#f1f7f5;color:#00634e;box-shadow:none}
+:where(html[data-home-mint]) .quran-section-heading .quran-scan-entry:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .quran-section-heading .quran-scan-entry:active{background:#f1f7f5}
+:where(html[data-home-mint]) .quran-player-progress{color:#47645c}
+:where(html[data-home-mint]) .quran-player-progress input{accent-color:#006651}
+:where(html[data-home-mint]) #radio-home-player,:where(html[data-home-mint]) #quran-global-player:not(.is-expanded){background:#fff}
+:where(html[data-home-mint]) .quran-mini-progress{background:#cfe7df}
+:where(html[data-home-mint]) .quran-mini-progress i{background:#08775d}
+:where(html[data-home-mint]) .quran-player-dialog{border-color:#d6e5df;background:#fff;color:#132a24;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) #quran-global-player.is-expanded{background:#fff}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-collapse{background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-reciter select{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .quran-playlist-queue{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .quran-playlist-queue summary{color:#00634e}
+:where(html[data-home-mint]) .quran-playlist-tracks button{color:#132a24}
+:where(html[data-home-mint]) .quran-playlist-tracks small{color:#47645c}
+:where(html[data-home-mint]) .quran-playlist-tracks [aria-current=true]{border-color:#9bd4c1;background:#cfe7df;color:#00634e}
+:where(html[data-home-mint]) .quran-playlist-tracks button:focus-visible,:where(html[data-home-mint]) [data-quran-shuffle]:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .quran-section-title .quran-section-heading a.quran-recognition-entry{border-color:#9bd4c1;background:#f1f7f5;color:#00634e;box-shadow:none}
+:where(html[data-home-mint]) .quran-section-heading .quran-recognition-entry:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .quran-section-heading .quran-recognition-entry:active{background:#f1f7f5}
+:where(html[data-home-mint]) .quran-extras-actions>button{border-color:#9bd4c1;color:#00634e;background:#fff}
+:where(html[data-home-mint]) .quran-extras-actions [aria-expanded=true]{background:#f1f7f5;border-color:#9bd4c1}
+:where(html[data-home-mint]) .quran-player-extras fieldset{border-color:#d6e5df}
+:where(html[data-home-mint]) .quran-player-extras legend{color:#00634e}
+:where(html[data-home-mint]) .quran-extra-choices button{border-color:#d6e5df;background:#fff;color:#47645c}
+:where(html[data-home-mint]) .quran-extra-choices [aria-pressed=true]{background:#d9f4e9;color:#132a24;border-color:#9bd4c1}
+:where(html[data-home-mint]) .quran-extra-note{color:#47645c}
+:where(html[data-home-mint]) .quran-player-extras button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .quran-now-playing:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .quran-player-dialog{background:#fff}
+:where(html[data-home-mint]) #quran-global-player.is-expanded{background:#f1f7f5}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-heading>span{color:#00634e}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-collapse{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) #quran-global-player.is-expanded:not(.is-ruqyah) .quran-now-playing strong{text-decoration-color:#006651}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-now-playing strong{color:#132a24}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-playing-reader{color:#00634e}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-now-playing small{color:#47645c}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-progress{color:#47645c}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-global-controls [data-toggle]{background:#ddf5eb;color:#132a24;box-shadow:none}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-reciter select{border-color:#d6e5df;background:#f1f7f5;color:#47645c}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-output-actions{border-top-color:#d6e5df}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-handoff-button{border-color:#9bd4c1}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-extras-actions>button{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) #quran-global-player.is-expanded button:focus-visible,:where(html[data-home-mint]) #quran-global-player.is-expanded a:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-output-actions [data-close]{color:#47645c;border-color:#d6e5df}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-heading::before{background:#ddf5eb}
+:where(html[data-home-mint]) #quran-global-player>.quran-playing-status{color:#47645c}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-reciter>.quran-playing-reader{color:#00634e;text-shadow:none}
+:where(html[data-home-mint]) #quran-global-player.is-expanded .quran-player-reciter:focus-within{outline-color:#006651}
+:where(html[data-home-mint]) #quran-global-player.is-expanded [data-nature-label]{border-color:#9bd4c1;background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) #quran-global-player.is-expanded[data-nature] .quran-player-heading>span,:where(html[data-home-mint]) #quran-global-player.is-expanded[data-nature] .quran-playing-reader,:where(html[data-home-mint]) #quran-global-player.is-expanded[data-nature]>.quran-playing-status,:where(html[data-home-mint]) #quran-global-player.is-expanded[data-nature] .quran-player-progress{text-shadow:none}
+html:where([data-home-mint])[data-glass-mode="on"] #quran-global-player:not(.is-expanded){border-color:#d6e5df;text-shadow:none;box-shadow:none}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+html:where([data-home-mint])[data-glass-mode="on"] #quran-global-player:not(.is-expanded){background:#fff}
+}
+:where(html[data-home-mint]) .kh-toggle,:where(html[data-home-mint]) #home-khutbah{background:#cfe7df;border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) #home-khutbah{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .is-khutbah .kh-toggle{color:#47645c}
+:where(html[data-home-mint]) [data-kh-panel]{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .kh-date{color:#00634e;border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .kh-date bdi{color:#47645c}
+:where(html[data-home-mint]) .kh-select{color:#132a24}
+:where(html[data-home-mint]) .kh-select select{background:#fff;color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .kh-start{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .kh-links a,:where(html[data-home-mint]) .kh-links button{color:#00634e}
+:where(html[data-home-mint]) .kh-links button{color:#345c89}
+:where(html[data-home-mint]) .kh-message{color:#132a24}
+:where(html[data-home-mint]) .is-khutbah .quran-broadcast-dialog .quran-broadcast-place{border-color:#9bd4c1;color:#00634e;text-shadow:none;background:#f1f7f5}
+/* css/listening-credit.css */
+:where(html[data-home-mint]) .listening-credit-notice{border-color:#9bd4c1;background:#fff;color:#132a24;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .listening-credit-notice strong{color:#00634e}
+:where(html[data-home-mint]) .listening-credit-notice p{color:#47645c}
+:where(html[data-home-mint]) .listening-credit-notice button:focus-visible{outline-color:#006651}
+/* css/owner-current-activity.css */
+:where(html[data-home-mint]) .owner-current-activity{color:#132a24}
+:where(html[data-home-mint]) .owner-current-heading p,:where(html[data-home-mint]) .owner-current-note{color:#47645c}
+:where(html[data-home-mint]) .owner-current-summary{color:#00634e}
+:where(html[data-home-mint]) .owner-current-status{color:#47645c}
+:where(html[data-home-mint]) .owner-current-person{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .owner-current-person-heading span{color:#47645c}
+:where(html[data-home-mint]) .owner-current-freshness{color:#00634e}
+:where(html[data-home-mint]) .owner-current-person.is-stale .owner-current-freshness{color:#47645c}
+:where(html[data-home-mint]) .owner-current-person dt{color:#47645c}
+:where(html[data-home-mint]) .owner-current-person dd{color:#132a24}
+:where(html[data-home-mint]) .owner-current-player[data-player=playing]{color:#00634e}
+:where(html[data-home-mint]) .owner-current-player[data-player=paused]{color:#00634e}
+:where(html[data-home-mint]) .owner-current-player[data-player=unknown]{color:#47645c}
+:where(html[data-home-mint]) .owner-current-empty{color:#47645c}
+:where(html[data-home-mint]) .owner-current-activity button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .owner-current-heading .owner-current-refresh{border-color:#9bd4c1;background:#f1f7f5;color:#00634e;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .owner-current-heading .owner-current-refresh:active{background:#f1f7f5}
+/* css/qr-login.css */
+:where(html[data-home-mint]) .qr-login-code{background:#f1f7f5;color:#132a24}
+/* css/account-devices.css */
+:where(html[data-home-mint]) .account-device{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .account-device-current{color:#00634e}
+/* css/daily-listening.css */
+:where(html[data-home-mint]) .salah-feature{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .salah-feature summary{color:#00634e}
+:where(html[data-home-mint]) .salah-feature>div{color:#132a24}
+:where(html[data-home-mint]) .salah-feature summary small,:where(html[data-home-mint]) .salah-feature>div small,:where(html[data-home-mint]) .salah-week-story small{color:#47645c}
+:where(html[data-home-mint]) .salah-feature button,:where(html[data-home-mint]) .salah-week-story button,:where(html[data-home-mint]) .salah-feature select{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .salah-feature progress{accent-color:#006651}
+:where(html[data-home-mint]) .salah-feature time{color:#00634e}
+:where(html[data-home-mint]) .salah-feature li[aria-current]{background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .salah-week-story{background:#fff;color:#132a24;border-color:#d6e5df}
+/* css/listen-together.css */
+:where(html[data-home-mint]) .radio-station button[data-together="radio"],:where(html[data-home-mint]) .lt-chip{color:#00634e;background:#fff;border-color:#9bd4c1}
+:where(html[data-home-mint]) .radio-station button[data-together="radio"] svg,:where(html[data-home-mint]) .lt-chip svg,:where(html[data-home-mint]) .lt-dialog header svg{color:#00634e}
+:where(html[data-home-mint]) dialog.lt-dialog{color:#132a24;border-color:#d6e5df;background:#f1f7f5;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .lt-dialog h2{color:#00634e}
+:where(html[data-home-mint]) .lt-dialog h3{color:#00634e}
+:where(html[data-home-mint]) .lt-dialog .lt-banner{border-color:#d6e5df;background:#e7f2fe}
+:where(html[data-home-mint]) .lt-banner strong{color:#00634e}
+:where(html[data-home-mint]) .lt-dialog p{color:#47645c}
+:where(html[data-home-mint]) .lt-dialog button,:where(html[data-home-mint]) .lt-dialog a.lt-main{color:#00634e;border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .lt-dialog .lt-main,:where(html[data-home-mint]) .lt-dialog a.lt-main{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .lt-dialog .lt-danger,:where(html[data-home-mint]) .lt-dialog .lt-dim{color:#47645c}
+:where(html[data-home-mint]) .lt-dialog .lt-danger{color:#a1283a}
+:where(html[data-home-mint]) .lt-dialog .lt-save{color:#132a24}
+:where(html[data-home-mint]) .lt-dialog .lt-save input{accent-color:#006651}
+:where(html[data-home-mint]) .lt-qr{background:#f1f7f5}
+:where(html[data-home-mint]) .lt-dialog>div[role=status]:not(:empty){color:#00634e}
+:where(html[data-home-mint]) .lt-dialog>div.lt-error[role=status]:not(:empty){color:#00634e}
+:where(html[data-home-mint]) .lt-participants{color:#132a24}
+:where(html[data-home-mint]) .lt-participants strong{color:#00634e}
+:where(html[data-home-mint]) .lt-summary:not([hidden]){color:#00634e}
+:where(html[data-home-mint]) .lt-chip.lt-new::after{background:#ddf5eb;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .lt-tabs{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .lt-dialog .lt-tabs button{color:#345c89}
+:where(html[data-home-mint]) .lt-dialog .lt-tabs button[aria-pressed=true]{color:#00634e;background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .lt-badge{background:#d9f4e9;color:#132a24}
+:where(html[data-home-mint]) .lt-dialog h3{color:#47645c}
+:where(html[data-home-mint]) .lt-dialog .lt-row{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .lt-dialog .lt-initials{color:#00634e;border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .lt-person small{color:#47645c}
+:where(html[data-home-mint]) .lt-person .lt-here{color:#00634e}
+:where(html[data-home-mint]) .lt-dialog .lt-request{background:#f1f7f5;border-color:#9bd4c1}
+:where(html[data-home-mint]) .lt-empty svg{color:#00634e}
+:where(html[data-home-mint]) .lt-dialog .lt-finish{color:#a1283a;background:#ffecef;border-color:#e9b9be}
+:where(html[data-home-mint]) .lt-dialog .lt-finish:active{background:#ffecef}
+:where(html[data-home-mint]) .lt-dialog .lt-row [data-lt=invite][aria-busy=true]{color:#345c89;background:#f1f7f5}
+:where(html[data-home-mint]) .lt-dialog .lt-sent,:where(html[data-home-mint]) .lt-dialog .lt-check{color:#00634e}
+:where(html[data-home-mint]) .lt-dialog .lt-failed{color:#00634e}
+:where(html[data-home-mint]) .lt-dialog .lt-check{background:#ddf5eb;border-color:#9bd4c1}
+/* css/error-summary.css */
+:where(html[data-home-mint]) .owner-error-row{border-bottom-color:#d6e5df}
+/* css/staff-cabinet.css */
+:where(html[data-home-mint]) .staff-cabinet{color:#132a24}
+:where(html[data-home-mint]) .staff-icon-button{background:#fff}
+:where(html[data-home-mint]) .staff-tabs button{background:#fff;color:#47645c}
+:where(html[data-home-mint]) .staff-tabs button[aria-current=page]{color:#00634e;background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .staff-status{color:#00634e}
+:where(html[data-home-mint]) .staff-content{background:#fff}
+:where(html[data-home-mint]) .staff-demo{color:#00634e;border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .staff-subtle{color:#47645c}
+:where(html[data-home-mint]) .staff-action{border-color:#9bd4c1;background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .staff-action.secondary{color:#00634e}
+:where(html[data-home-mint]) .staff-cabinet input,:where(html[data-home-mint]) .staff-cabinet textarea,:where(html[data-home-mint]) .staff-cabinet select{color:#132a24;background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .staff-cabinet input:focus-visible,:where(html[data-home-mint]) .staff-cabinet button:focus-visible,:where(html[data-home-mint]) .staff-cabinet a:focus-visible,:where(html[data-home-mint]) .staff-cabinet select:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .staff-avatar{background:#f1f7f5;border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .staff-member-name small,:where(html[data-home-mint]) .staff-list-row small{color:#47645c}
+:where(html[data-home-mint]) .staff-chip{background:#f1f7f5;color:#47645c}
+:where(html[data-home-mint]) .staff-chip.is-submitted{color:#00634e;background:#f1f7f5}
+:where(html[data-home-mint]) .staff-chip.is-published{background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .staff-grid label{color:#47645c}
+:where(html[data-home-mint]) .staff-image-upload{border-color:#d6e5df}
+:where(html[data-home-mint]) .staff-upload-label{color:#47645c}
+:where(html[data-home-mint]) .staff-chat-room{color:#132a24}
+:where(html[data-home-mint]) .staff-chat-room[aria-current=true]{background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .staff-chat-room small{color:#345c89}
+:where(html[data-home-mint]) .staff-bubble{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .is-mine .staff-bubble{background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .staff-bubble>strong{color:#00634e}
+:where(html[data-home-mint]) .staff-bubble time{color:#47645c}
+:where(html[data-home-mint]) .staff-file{color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .staff-file small{color:#47645c}
+:where(html[data-home-mint]) .staff-composer .staff-send{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .staff-pending-files button{color:#132a24;background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .staff-review-images figcaption{color:#47645c}
+:where(html[data-home-mint]) .staff-review-data dt{color:#47645c}
+:where(html[data-home-mint]) .staff-account-entry{border-color:#d6e5df;color:#00634e;background:#f1f7f5}
+:where(html[data-home-mint]) .staff-mfa-qr{background:#f1f7f5}
+:where(html[data-home-mint]) .staff-empty{color:#47645c}
+:where(html[data-home-mint]) .staff-audit-item small{color:#345c89}
+:where(html[data-home-mint]) .staff-publication-tabs button{background:#fff;color:#47645c}
+:where(html[data-home-mint]) .staff-publication-tabs button[aria-pressed=true]{color:#00634e;border-color:#9bd4c1;background:#d9f4e9}
+:where(html[data-home-mint]) .staff-message-count{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .staff-message-notice{border-color:#9bd4c1}
+:where(html[data-home-mint]) .staff-push-switch input{border-color:#d6e5df;background:#cfe7df}
+:where(html[data-home-mint]) .staff-push-switch input:checked{background:#08775d;border-color:#9bd4c1}
+:where(html[data-home-mint]) .staff-push-switch input:focus-visible{outline-color:#006651}
+/* css/quran-awards.css */
+:where(html[data-home-mint]) .account-awards{background:#fff}
+:where(html[data-home-mint]) .award-section-head button{color:#00634e}
+:where(html[data-home-mint]) .award-streak-head strong{color:#00634e}
+:where(html[data-home-mint]) .award-streak-head span,:where(html[data-home-mint]) .award-best{color:#47645c}
+:where(html[data-home-mint]) .award-day{border-color:#d6e5df;color:#345c89}
+:where(html[data-home-mint]) .award-day b{color:#47645c}
+:where(html[data-home-mint]) .award-day.is-heard{background:#ddf5eb;border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .award-day.is-today{border-color:#9bd4c1}
+:where(html[data-home-mint]) .award-emblem{background:#f1f7f5;box-shadow:none}
+:where(html[data-home-mint]) .award-note{color:#47645c}
+:where(html[data-home-mint]) .award-filter{border-color:#d6e5df}
+:where(html[data-home-mint]) .award-filter button{color:#47645c}
+:where(html[data-home-mint]) .award-filter [aria-pressed=true]{background:#d9f4e9;color:#132a24}
+:where(html[data-home-mint]) .award-tile{background:#fff;border-color:#d6e5df;color:#132a24}
+:where(html[data-home-mint]) .award-tile small{color:#47645c}
+:where(html[data-home-mint]) .award-collection-note{color:#47645c}
+:where(html[data-home-mint]) .award-winner-entry{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .award-winner-entry small{color:#47645c}
+:where(html[data-home-mint]) .competition-awards-link{border-color:#9bd4c1;color:#00634e;background:#ddf5eb}
+:where(html[data-home-mint]) .award-reserves{color:#47645c}
+:where(html[data-home-mint]) .award-reserves small{color:#345c89}
+:where(html[data-home-mint]) .award-day.is-protected{color:#345c89;border-color:#d6e5df;background:#e7f2fe}
+:where(html[data-home-mint]) .award-collection .modal-head{background:#f1f7f5}
+:where(html[data-home-mint]) .series-celebration{background:#f1f7f5}
+:where(html[data-home-mint]) .series-celebration-heading{color:#47645c}
+:where(html[data-home-mint]) .series-celebration-caption{color:#132a24}
+:where(html[data-home-mint]) .award-total{color:#47645c}
+:where(html[data-home-mint]) .award-mini-status{color:#47645c}
+:where(html[data-home-mint]) .award-heading-switch:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) #account-awards .award-streak-head strong{color:#00634e}
+:where(html[data-home-mint]) #account-awards .award-streak-head span{color:#47645c}
+:where(html[data-home-mint]) #account-awards .award-streak-head:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .award-reserve-chip{border-color:#d6e5df;color:#47645c}
+:where(html[data-home-mint]) .award-reserve-chip strong{color:#132a24}
+:where(html[data-home-mint]) .award-refill-chip progress{background:#08775d}
+:where(html[data-home-mint]) .award-refill-chip progress::-webkit-progress-bar{background:#08775d}
+:where(html[data-home-mint]) .award-refill-chip progress::-webkit-progress-value{background:#08775d}
+:where(html[data-home-mint]) .award-refill-chip progress::-moz-progress-bar{background:#08775d}
+:where(html[data-home-mint]) .award-fixed-header .modal-head{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .owner-login #account-profile-edit{color:#132a24}
+:where(html[data-home-mint]) .owner-login #account-form-area #counter-account-out.account-signout{border-color:#e9b9be!important;background:#ffecef!important;color:#a1283a!important}
+:where(html[data-home-mint]) .founder-welcome{background:#f1f7f5}
+:where(html[data-home-mint]) .founder-medal-light::before{background:#ddf5eb}
+:where(html[data-home-mint]) .founder-welcome-content h2{color:#132a24}
+:where(html[data-home-mint]) .founder-welcome-content p{color:#00634e}
+:where(html[data-home-mint]) .founder-welcome-content small{color:#47645c}
+:where(html[data-home-mint]) .founder-welcome-close{color:#00634e}
+:where(html[data-home-mint]) .founder-welcome-close:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .release-feature{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .release-feature h3{color:#132a24}
+:where(html[data-home-mint]) .release-feature p{color:#47645c}
+:where(html[data-home-mint]) .release-gallery-controls button{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .release-gallery-controls span{color:#47645c}
+:where(html[data-home-mint]) .release-personal-top img{border-color:#9bd4c1}
+:where(html[data-home-mint]) .release-place small{background:#fff}
+:where(html[data-home-mint]) .release-place-gold{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .release-shuffle-preview>strong{border-color:#d6e5df;color:#132a24}
+:where(html[data-home-mint]) .release-shuffle-preview small,:where(html[data-home-mint]) .release-play-preview small,:where(html[data-home-mint]) .release-support-preview small{color:#47645c}
+:where(html[data-home-mint]) .release-total-preview span{color:#345c89}
+:where(html[data-home-mint]) .release-total-preview strong{color:#345c89}
+:where(html[data-home-mint]) .release-city-pair figure{border-color:#d6e5df}
+:where(html[data-home-mint]) .release-city-pair figcaption{background:#fff;color:#132a24}
+:where(html[data-home-mint]) .release-play-preview>span{color:#132a24}
+:where(html[data-home-mint]) .release-support-preview>span{color:#47645c}
+:where(html[data-home-mint]) .release-support-preview>strong{color:#00634e}
+:where(html[data-home-mint]) .release-feature .release-feature-note{color:#345c89}
+:where(html[data-home-mint]) .release-new-readers figcaption{color:#132a24}
+:where(html[data-home-mint]) .release-filter-preview span{border-color:#d6e5df;color:#47645c}
+:where(html[data-home-mint]) .release-filter-preview .selected{border-color:#9bd4c1;background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .release-discovery-preview figcaption{color:#47645c}
+:where(html[data-home-mint]) .release-tafsir-preview>span{border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .release-tafsir-preview>strong{color:#00634e}
+:where(html[data-home-mint]) .release-highlight{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .release-highlight small{color:#47645c}
+:where(html[data-home-mint]) .release-highlight-action{color:#00634e}
+:where(html[data-home-mint]) .release-highlight-images img{border-color:#9bd4c1}
+:where(html[data-home-mint]) .release-highlight:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .award-history-entry{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .award-history-identity small{color:#47645c}
+:where(html[data-home-mint]) .award-history-chevron{border-right-color:#9bd4c1;border-bottom-color:#9bd4c1}
+:where(html[data-home-mint]) .award-history-entry summary:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .award-history-detail{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .award-history-detail>span{color:#47645c}
+:where(html[data-home-mint]) .award-history-detail strong{color:#00634e}
+:where(html[data-home-mint]) .award-history-period>span{color:#132a24}
+:where(html[data-home-mint]) .award-history-received>span{color:#47645c}
+:where(html[data-home-mint]) .award-presentation{background:#fff}
+:where(html[data-home-mint]) .award-presentation .award-presentation-period{color:#47645c}
+:where(html[data-home-mint]) .award-presentation .founder-welcome-close{background:#f1f7f5}
+:where(html[data-home-mint]) .release-award-history-preview strong{color:#132a24}
+:where(html[data-home-mint]) .release-award-history-preview small{color:#00634e}
+:where(html[data-home-mint]) .release-award-history-preview span{color:#47645c;border-top-color:#d6e5df}
+:where(html[data-home-mint]) .release-award-ceremony-preview{background:#ddf5eb}
+:where(html[data-home-mint]) .release-award-ceremony-preview strong{color:#00634e}
+:where(html[data-home-mint]) .release-top-demo-card{background:#f1f7f5}
+:where(html[data-home-mint]) .release-top-demo-track figcaption strong{color:#132a24}
+:where(html[data-home-mint]) .release-top-demo-actions{color:#345c89}
+:where(html[data-home-mint]) .release-sleep-hand{background:#ddf5eb}
+:where(html[data-home-mint]) .release-nature-level{background:#ddf5eb}
+:where(html[data-home-mint]) .release-full-player-demo{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .release-full-player-mini{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .release-full-player-mini small{color:#47645c}
+:where(html[data-home-mint]) .release-full-player-mini b{color:#00634e}
+:where(html[data-home-mint]) .release-full-player-card{border-color:#d6e5df;background:#f1f7f5;color:#132a24;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .release-full-player-heading{color:#00634e}
+:where(html[data-home-mint]) .release-full-player-card>img{border-color:#9bd4c1}
+:where(html[data-home-mint]) .release-full-player-card>small{color:#00634e}
+:where(html[data-home-mint]) .release-full-player-line{background:#ddf5eb}
+:where(html[data-home-mint]) .release-full-player-times{color:#47645c}
+:where(html[data-home-mint]) .release-full-player-buttons{color:#00634e}
+:where(html[data-home-mint]) .release-full-player-buttons b{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .release-full-player-tools span{border-color:#9bd4c1;color:#00634e;background:#fff}
+:where(html[data-home-mint]) .release-nature-scenes{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .release-nature-scene-shade{background:#f1f7f5}
+:where(html[data-home-mint]) .release-nature-scene-mode{color:#132a24}
+:where(html[data-home-mint]) .release-nature-scene-mode>span{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .release-nature-scene-mode>span+span{background:#f1f7f5}
+:where(html[data-home-mint]) .release-nature-player{color:#132a24;text-shadow:none}
+:where(html[data-home-mint]) .release-nature-player>small{color:#00634e}
+:where(html[data-home-mint]) .release-nature-player>img{border-color:#9bd4c1}
+:where(html[data-home-mint]) .release-nature-player>span{color:#00634e}
+:where(html[data-home-mint]) .release-nature-player-line{background:#ddf5eb}
+:where(html[data-home-mint]) .release-nature-player>b{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .release-nature-player>em{color:#00634e}
+:where(html[data-home-mint]) .release-daily-reminder-card{border-color:#d6e5df;background:#f1f7f5;box-shadow:0 3px 14px #0e392810;color:#132a24}
+:where(html[data-home-mint]) .release-daily-reminder-card b{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .release-daily-reminder-card small{color:#47645c}
+:where(html[data-home-mint]) .release-daily-reminder-card>span{color:#00634e}
+:where(html[data-home-mint]) .release-interface-preview>[data-release-motion-part]{border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .founder-welcome-content .award-presentation-blessing{color:#132a24}
+:where(html[data-home-mint]) .guide-brand{color:#132a24;text-shadow:none}
+:where(html[data-home-mint]) .guide-story-icon img{background:#fff;border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .guide-story-icon i{border-color:#9bd4c1}
+:where(html[data-home-mint]) .guide-qr{background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .guide-qr i{background:#ddf5eb;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .guide-qr img{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .release-guide .release-feature-note{color:#00634e}
+:where(html[data-home-mint]) .award-history-recognition{border-color:#9bd4c1}
+:where(html[data-home-mint]) .award-history-recognition-score{color:#00634e}
+:where(html[data-home-mint]) .account-referral-total{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .account-referral-total h3{color:#00634e}
+:where(html[data-home-mint]) .account-referral-total p{color:#132a24}
+:where(html[data-home-mint]) .account-referral-recommendations{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .ajr-menu-button{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .ajr-menu-button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .ajr-menu-icon{border-color:#9bd4c1;background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .ajr-menu-arrow{border-color:#9bd4c1}
+:where(html[data-home-mint]) .ajr-invitation-code label{color:#00634e}
+:where(html[data-home-mint]) .ajr-invitation-code input{border-color:#9bd4c1;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .ajr-personal-qr{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .ajr-personal-qr summary{color:#00634e}
+:where(html[data-home-mint]) .ajr-personal-qr svg{background:#f1f7f5}
+:where(html[data-home-mint]) .ajr-menu-entry>.account-device-body{background:#f1f7f5}
+:where(html[data-home-mint]) .ajr-menu-entry .ajr-invitation-code [data-referral-copy-status]:not(:empty){color:#00634e}
+:where(html[data-home-mint]) .ajr-menu-entry .ajr-invitation-code input{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .ajr-menu-entry button:is([data-referral-copy],[data-referral-refresh]){color:#00634e}
+:where(html[data-home-mint]) .ajr-menu-entry button[data-referral-share],:where(html[data-home-mint]) .ajr-menu-entry .ajr-personal-qr{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .ajr-menu-entry button[data-referral-share],:where(html[data-home-mint]) .ajr-menu-entry .ajr-personal-qr summary{color:#132a24}
+:where(html[data-home-mint]) .ajr-menu-entry button[data-referral-share] svg{color:#00634e}
+:where(html[data-home-mint]) .ajr-menu-entry button[data-referral-share]:active,:where(html[data-home-mint]) .ajr-menu-entry .ajr-personal-qr summary:active{background:#ddf5eb}
+:where(html[data-home-mint]) .ajr-menu-entry .account-referral-total{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .ajr-menu-entry button[data-referral-refresh]{background:#ddf5eb}
+:where(html[data-home-mint]) .ajr-menu-entry [data-referral-duration]>span{color:#47645c}
+:where(html[data-home-mint]) .ajr-menu-entry [data-referral-duration] strong{color:#00634e}
+:where(html[data-home-mint]) .ajr-menu-entry .account-referral-total .account-referral-intention{border-inline-start-color:#9bd4c1;color:#47645c}
+:where(html[data-home-mint]) .ajr-menu-entry button:focus-visible,:where(html[data-home-mint]) .ajr-menu-entry summary:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .story-news-preview{background:#fff}
+:where(html[data-home-mint]) .ajr-menu-entry .ajr-invitation-code button[data-referral-share]{background:#f1f7f5;border-color:#9bd4c1}
+:where(html[data-home-mint]) .ajr-menu-entry .ajr-invitation-code button[data-referral-link]{border-color:#d6e5df;background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .ajr-menu-entry button[data-referral-link] svg{color:#00634e}
+:where(html[data-home-mint]) [data-news-topic="khutbah"] .news-art img+img{border-inline-start-color:#9bd4c1}
+:where(html[data-home-mint]) .news-wave{background:#fff}
+:where(html[data-home-mint]) .news-wave i{background:#ddf5eb;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .news-pair{background:#f1f7f5}
+:where(html[data-home-mint]) .news-pair svg{color:#00634e;background:#fff;border-color:#9bd4c1;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .release-feature[data-news-topic] h3{color:#00634e}
+:where(html[data-home-mint]) .release-feature[data-news-topic] p{color:#132a24}
+:where(html[data-home-mint]) .news-reactions{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .news-reactions button{border-color:#d6e5df;background:#e7f2fe;color:#132a24}
+:where(html[data-home-mint]) .news-reactions button[aria-pressed=true]{border-color:#9bd4c1;background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .news-reactions button:active{background:#ddf5eb}
+:where(html[data-home-mint]) .news-feedback [role=status]:not(:empty){color:#00634e}
+:where(html[data-home-mint]) [data-news-topic="ajr"] .news-art{background:#fff}
+:where(html[data-home-mint]) [data-news-topic="ajr"] .news-art::before{background:#f1f7f5}
+/* css/arabic-alphabet.css */
+:where(html[data-home-mint]) .alphabet-page p{color:#47645c}
+:where(html[data-home-mint]) .alphabet-count{color:#47645c}
+:where(html[data-home-mint]) .alphabet-tile{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .alphabet-tile.is-reviewed{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .alphabet-tile.is-reviewed small::after{color:#00634e}
+:where(html[data-home-mint]) .alphabet-study,:where(html[data-home-mint]) .alphabet-rule,:where(html[data-home-mint]) .alphabet-quiz{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .alphabet-letter-head small{color:#47645c}
+:where(html[data-home-mint]) .alphabet-form{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .alphabet-form small{color:#47645c}
+:where(html[data-home-mint]) .alphabet-rule summary{color:#132a24}
+:where(html[data-home-mint]) .alphabet-navigation button{color:#00634e}
+:where(html[data-home-mint]) .alphabet-navigation span{color:#47645c}
+:where(html[data-home-mint]) .alphabet-review[aria-pressed=true]{background:#d9f4e9;color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .alphabet-source{color:#345c89}
+:where(html[data-home-mint]) .alphabet-quiz-choices button{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .alphabet-quiz-choices small{color:#47645c}
+:where(html[data-home-mint]) .alphabet-quiz-choices button.is-correct{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .alphabet-quiz-choices button.is-wrong{border-color:#e9b9be}
+:where(html[data-home-mint]) .alphabet-feedback{color:#00634e}
+:where(html[data-home-mint]) .release-alphabet-preview>div{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .release-alphabet-preview span{color:#00634e}
+:where(html[data-home-mint]) .release-alphabet-preview small{color:#47645c}
+:where(html[data-home-mint]) .alphabet-download-options small{color:#47645c}
+:where(html[data-home-mint]) .alphabet-name-glyph[aria-pressed=true]{background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .alphabet-name-glyph:focus-visible{outline-color:#006651}
+/* css/allah-names.css */
+:where(html[data-home-mint]) .names-progress{background:#cfe7df;accent-color:#006651}
+:where(html[data-home-mint]) .names-progress::-webkit-progress-bar{background:#cfe7df}
+:where(html[data-home-mint]) .names-progress::-webkit-progress-value{background:#cfe7df}
+:where(html[data-home-mint]) .names-progress::-moz-progress-bar{background:#cfe7df}
+:where(html[data-home-mint]) .names-resume{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .names-search input{border-color:#d6e5df}
+:where(html[data-home-mint]) .names-tile{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .names-tile-number{color:#47645c}
+:where(html[data-home-mint]) .names-reviewed-label{color:#00634e}
+:where(html[data-home-mint]) .names-tile.is-reviewed{border-color:#9bd4c1}
+:where(html[data-home-mint]) .names-tile small{color:#47645c}
+:where(html[data-home-mint]) .names-study,:where(html[data-home-mint]) .names-quiz,:where(html[data-home-mint]) .names-result{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .names-meaning{color:#132a24}
+:where(html[data-home-mint]) .names-pair{color:#47645c}
+:where(html[data-home-mint]) .names-navigation button{border-color:#d6e5df}
+:where(html[data-home-mint]) .names-navigation>span{color:#47645c}
+:where(html[data-home-mint]) .names-notes{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .names-choices button{border-color:#d6e5df;background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .names-choices .is-correct{border-color:#9bd4c1;background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .names-choices .is-wrong{border-color:#9bd4c1;background:#ffecef;color:#132a24}
+:where(html[data-home-mint]) .names-result li{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .names-result li span{color:#47645c}
+:where(html[data-home-mint]) .names-page :focus-visible{outline-color:#006651}
+/* css/muallim-native.css */
+:where(html[data-home-mint]) .native-resume{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .native-homework{background:#fff}
+:where(html[data-home-mint]) .native-homework>span:nth-child(2)>span{color:#47645c}
+:where(html[data-home-mint]) .native-progress>div{color:#47645c}
+:where(html[data-home-mint]) .native-progress progress::-webkit-progress-bar{background:#cfe7df}
+:where(html[data-home-mint]) .native-block{background:#fff}
+:where(html[data-home-mint]) .native-block summary small{color:#47645c}
+:where(html[data-home-mint]) .native-block-count{color:#47645c}
+:where(html[data-home-mint]) .native-unit-list a{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .native-unit-list small{color:#47645c}
+:where(html[data-home-mint]) .native-about summary{color:#47645c}
+:where(html[data-home-mint]) .native-note{color:#47645c!important}
+:where(html[data-home-mint]) .native-tabs{background:#fff}
+:where(html[data-home-mint]) .native-tabs button{color:#47645c}
+:where(html[data-home-mint]) .native-tabs [aria-selected=true]{background:#d9f4e9;color:#132a24}
+:where(html[data-home-mint]) .native-panel{background:#fff}
+:where(html[data-home-mint]) .native-explanation p{color:#132a24}
+:where(html[data-home-mint]) .native-forms .native-ar{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .native-reading-row{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .native-reading-cells .native-ar{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .native-practice{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .native-practice li{color:#47645c}
+:where(html[data-home-mint]) .native-choices button{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .native-choices .is-correct{background:#ddf5eb}
+:where(html[data-home-mint]) .native-choices .is-wrong{border-color:#e9b9be}
+:where(html[data-home-mint]) .native-error{border-top-color:#d6e5df}
+/* css/owner-workspace.css */
+:where(html[data-home-mint]) .owner-workspace .owner-sections button{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-workspace .owner-sections button[aria-selected=true]{background:#d9f4e9;border-color:#9bd4c1;box-shadow:none}
+:where(html[data-home-mint]) .owner-quick-actions button{background:#ddf5eb}
+:where(html[data-home-mint]) .owner-quick-support{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-tool-grid>a{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-team-embed .staff-member-add{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-team-embed .is-owner-member{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-team-embed .staff-role-caption{color:#47645c}
+:where(html[data-home-mint]) .owner-team-embed .is-owner-member [data-member-save]{color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .owner-team-embed .is-owner-member [data-member-revoke]{color:#47645c}
+:where(html[data-home-mint]) .owner-team-embed .staff-former-members summary{color:#47645c}
+:where(html[data-home-mint]) .owner-team-embed .staff-tabs[data-count] button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .owner-cabinet-launch{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .owner-menu-tile{border-color:#d6e5df;background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .owner-menu-tile small{color:#47645c}
+:where(html[data-home-mint]) .owner-screenbar button{border-color:#d6e5df;color:#00634e;background:#cfe7df}
+:where(html[data-home-mint]) .owner-menu-tile svg{color:#132a24}
+:where(html[data-home-mint]) .owner-users .owner-user-row{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .owner-users .owner-user-row>.owner-user-avatar{background:#f1f7f5;color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .owner-users .owner-user-copy small{color:#47645c}
+:where(html[data-home-mint]) .owner-users .owner-user-copy .is-online{color:#00634e}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-panel{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-panel h2{color:#132a24}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-total>span{color:#345c89}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-total>strong{color:#00634e}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-periods{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-periods dt{color:#345c89}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-periods dd{color:#132a24}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-reciters li{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-reciters img{border-color:#d6e5df}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-reciters strong{color:#345c89}
+:where(html[data-home-mint]) .owner-profile-screen .owner-award-grid .owner-award-button{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .owner-profile-screen .owner-award-grid .owner-award-button strong{color:#132a24}
+:where(html[data-home-mint]) .owner-profile-screen .owner-award-button:focus-visible,:where(html[data-home-mint]) .owner-award-dialog button:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .owner-award-dialog{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .owner-award-wins p{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .owner-award-wins b{color:#00634e}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-account dt{color:#345c89}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-account dd{color:#132a24}
+:where(html[data-home-mint]) .owner-profile-screen .owner-card-notifications{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .owner-profile-screen .owner-notification-flag{border-color:#d6e5df}
+:where(html[data-home-mint]) .owner-profile-screen .owner-notification-info{color:#47645c}
+:where(html[data-home-mint]) .owner-menu-tile:disabled{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .owner-menu-tile:disabled strong,:where(html[data-home-mint]) .owner-menu-tile:disabled small{color:#47645c}
+:where(html[data-home-mint]) body.menu-page .list-button:not(.account-entry){border-color:#d6e5df;background:#fff;box-shadow:none}
+:where(html[data-home-mint]) body.menu-page .list-button:not(.account-entry):active{background:#f1f7f5;border-color:#9bd4c1}
+@media(max-width:759px){
+:where(html[data-home-mint]) body.owner-page .owner-users .owner-user-row{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) body.owner-page .owner-users .owner-user-row:hover{border-color:#9bd4c1;background:#f1f7f5}
+}
+:where(html[data-home-mint]) .owner-profile-navigation{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .owner-profile-screen .owner-profile-adjr>.owner-profile-adjr-intention{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .teacher-admin .cabinet-muted,:where(html[data-home-mint]) .teacher-admin .cabinet-empty{color:#47645c}
+:where(html[data-home-mint]) .teacher-admin input{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .teacher-profile{border-color:#d6e5df;background:#f1f7f5}
+:where(html[data-home-mint]) .teacher-email{color:#47645c}
+:where(html[data-home-mint]) .cabinet-pupil-avatar{background:#f1f7f5}
+:where(html[data-home-mint]) .teacher-state{color:#47645c}
+:where(html[data-home-mint]) .teacher-state.is-active{color:#00634e}
+@media(max-width:759px){
+:where(html[data-home-mint]) body.menu-page #app>.panel.section>.account-entry{border-color:#9bd4c1;background:#ddf5eb;box-shadow:none}
+}
+:where(html[data-home-mint]) .owner-profile-activity span{color:#345c89}
+:where(html[data-home-mint]) .owner-profile-activity>strong{color:#47645c}
+:where(html[data-home-mint]) .owner-profile-activity>strong.is-active{color:#00634e}
+:where(html[data-home-mint]) .owner-login #account-form-area>.account-learning-links{background:#fff}
+:where(html[data-home-mint]) .account-learning-row:hover{background:#ddf5eb}
+:where(html[data-home-mint]) .learning-cabinet-card{border-color:#9bd4c1;background:#f1f7f5;box-shadow:none}
+:where(html[data-home-mint]) .owner-profile-preview .owner-profile-panel span{background:#e7f2fe}
+/* css/owner-activity.css */
+:where(html[data-home-mint]) .owner-activity-plot{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-activity-bar.is-selected{box-shadow:none}
+:where(html[data-home-mint]) .owner-geo-tabs{background:#f1f7f5}
+:where(html[data-home-mint]) .owner-geo-track{background:#cfe7df}
+/* css/staff-messenger.css */
+:where(html[data-home-mint]) .staff-cabinet .staff-chat.staff-messenger{background:#fff}
+:where(html[data-home-mint]) .staff-inbox-count{color:#00634e}
+:where(html[data-home-mint]) .staff-chat-search{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .staff-chat-search svg{color:#47645c}
+:where(html[data-home-mint]) .staff-inbox-filters{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .staff-inbox-filters button{color:#47645c}
+:where(html[data-home-mint]) .staff-inbox-filters button[aria-pressed=true]{color:#00634e;border-bottom-color:#9bd4c1}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-inbox-label{color:#47645c}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-chat-room{border-bottom-color:#d6e5df;color:#132a24}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-chat-room[aria-current=true]{background:#d9f4e9;box-shadow:none}
+:where(html[data-home-mint]) .staff-room-avatar,:where(html[data-home-mint]) .staff-conversation-avatar{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-room-copy small{color:#345c89}
+:where(html[data-home-mint]) .staff-room-unread{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-conversation{background:#fff}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-chat-heading{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .staff-chat-heading small{color:#345c89}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-bubble{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-message.is-mine .staff-bubble{background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-composer{border-top-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-composer .staff-icon-button{color:#47645c}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-composer .staff-send{background:#ddf5eb;color:#132a24}
+@container(min-width:600px){
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-chat-side{border-right-color:#d6e5df}
+}
+:where(html[data-home-mint]) .staff-messenger .staff-conversation-window{background:#fff}
+:where(html[data-home-mint]) .staff-inbox-heading [data-new-message]{color:#00634e}
+:where(html[data-home-mint]) .staff-conversation-status{color:#00634e}
+:where(html[data-home-mint]) .staff-room-item{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .staff-room-pin{color:#47645c}
+:where(html[data-home-mint]) .staff-room-pin:hover{background:#ddf5eb}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-message-actions{color:#47645c}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-bubble>time{color:#47645c}
+:where(html[data-home-mint]) .staff-messenger .staff-message-reply{border-inline-start-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-composer-reply{border-inline-start-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .staff-messenger .staff-composer-reply span{color:#47645c}
+:where(html[data-home-mint]) .staff-messenger .staff-message-menu{border-color:#d6e5df;color:#132a24;background:#fff;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .staff-messenger .support-swipe-reply{background:#fff;box-shadow:none;color:#00634e}
+:where(html[data-home-mint]) .staff-messenger .support-swipe-reply.is-ready{background:#ddf5eb;color:#132a24}
+:where(html[data-home-mint]) .staff-messenger .staff-message-menu:has(.chat-reaction-picker){background:#f1f7f5;border-color:#d6e5df;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .staff-messenger .chat-reaction-picker{background:#f1f7f5}
+:where(html[data-home-mint]) .staff-messenger .chat-reaction-picker [data-reaction-more] span{background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .staff-messenger .chat-reaction-picker+.staff-message-selection{background:#f1f7f5;border-inline-start-color:#9bd4c1}
+:where(html[data-home-mint]) .staff-messenger .staff-message-menu-buttons button[data-message-menu=reply]{color:#00634e}
+:where(html[data-home-mint]) .staff-messenger .staff-message-menu-buttons button:is([data-message-menu=self],[data-message-menu=everyone]){color:#a1283a}
+:where(html[data-home-mint]) .staff-messenger .staff-message-menu-buttons button+button{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-message .chat-reaction-chip{background:#f1f7f5;border-color:#d6e5df;color:#132a24}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger :is(.staff-message .chat-reaction-chip,.chat-reaction-picker button)[aria-pressed=true]{border-color:#9bd4c1;background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .staff-messenger [data-chat-reaction]:focus-visible{outline-color:#006651}
+:where(html[data-home-mint]) .staff-messenger .staff-message-selection{background:#f1f7f5;border-color:#d6e5df}
+:where(html[data-home-mint]) .staff-messenger .staff-message-selection strong{color:#00634e}
+:where(html[data-home-mint]) .staff-messenger .staff-message-menu-buttons button:hover,:where(html[data-home-mint]) .staff-messenger .staff-message-menu-buttons button:focus-visible{background:#f1f7f5;outline-color:#006651}
+:where(html[data-home-mint]) .staff-cabinet .staff-messenger .staff-chat-actions{color:#00634e}
+:where(html[data-home-mint]) .staff-messenger button.staff-message-reply{border-inline-start-color:#9bd4c1}
+:where(html[data-home-mint]) .staff-messenger .staff-message-avatar{background:#f1f7f5;color:#132a24}
+:where(html[data-home-mint]) .staff-messenger .is-team-message[data-author-color="0"] .staff-message-heading>strong{color:#47645c}
+:where(html[data-home-mint]) .staff-messenger .is-team-message[data-author-color="1"] .staff-message-heading>strong{color:#345c89}
+:where(html[data-home-mint]) .staff-messenger .is-team-message[data-author-color="2"] .staff-message-heading>strong{color:#132a24}
+:where(html[data-home-mint]) .staff-messenger .is-team-message[data-author-color="3"] .staff-message-heading>strong{color:#00634e}
+:where(html[data-home-mint]) .staff-room-top>time{color:#345c89}
+:where(html[data-home-mint]) .staff-messenger .staff-room-copy>small{color:#47645c}
+:where(html[data-home-mint]) .staff-room-item.is-unread .staff-room-top>time{color:#00634e}
+:where(html[data-home-mint]) .staff-room-item.is-unread .staff-room-top>strong{color:#132a24}
+:where(html[data-home-mint]) .staff-messenger .staff-chat-heading{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .staff-messenger .staff-chat-heading [data-chat-subtitle]{color:#47645c}
+:where(html[data-home-mint]) .staff-messenger .staff-bubble{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .staff-messenger .is-mine .staff-bubble{background:#d9f4e9;border-color:#9bd4c1}
+/* css/message-emojis.css */
+:where(html[data-home-mint]) .salah-emoji-toggle[aria-expanded=true]{background:#cfe7df}
+:where(html[data-home-mint]) .salah-emoji-panel,:where(html[data-home-mint]) .staff-cabinet .staff-emoji.salah-emoji-panel{box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .salah-emoji-choice:active{background:#ddf5eb}
+@media(hover:hover){
+:where(html[data-home-mint]) .salah-emoji-choice:hover{background:#ddf5eb}
+}
+/* css/adhkar-hub.css */
+:where(html[data-home-mint]) .adhkar-hub .hybrid-library button{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .adhkar-hub .hybrid-library button>.hybrid-library-count{background:#ddf5eb;color:#00634e}
+:where(html[data-home-mint]) .adhkar-hybrid .adhkar-hub .hybrid-collection{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .adhkar-hub .hybrid-emblem{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .adhkar-hub .hybrid-collection-copy>span{color:#47645c}
+:where(html[data-home-mint]) .adhkar-hub .adhkar-period-badge{border-color:#9bd4c1;background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .adhkar-hybrid .adhkar-hub .hybrid-collection.is-current{border-color:#9bd4c1;background:#d9f4e9;box-shadow:none}
+:where(html[data-home-mint]) .adhkar-hub .hybrid-collection-progress>span{background:#cfe7df}
+:where(html[data-home-mint]) .adhkar-hybrid .adhkar-hub .own-counter-entry{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .adhkar-hub button:focus-visible,:where(html[data-home-mint]) .short-counter-page button:focus-visible,:where(html[data-home-mint]) .short-dhikr-option:focus-visible{outline-color:#006651}
+@media(hover:hover){
+:where(html[data-home-mint]) .adhkar-hybrid .adhkar-hub .hybrid-collection:hover{background:#f1f7f5;border-color:#9bd4c1}
+}
+:where(html[data-home-mint]) .adhkar-hub .hybrid-collection:active{background:#f1f7f5}
+:where(html[data-home-mint]) .short-counter-choice{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .short-counter-choice small{color:#00634e}
+:where(html[data-home-mint]) .short-counter-choice>span:last-child{color:#00634e}
+:where(html[data-home-mint]) .short-counter-meaning{color:#47645c}
+:where(html[data-home-mint]) .short-counter-goal{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .short-counter-goal label{color:#47645c}
+:where(html[data-home-mint]) .short-counter-goal select{color:#132a24}
+:where(html[data-home-mint]) .adhkar-signature .short-counter-page #free-tap{border-color:#9bd4c1;background:#f1f7f5;box-shadow:0 3px 14px #0e392810}
+:where(html[data-home-mint]) .short-counter-page #free-tap .count-number{color:#132a24}
+:where(html[data-home-mint]) .short-counter-page #free-tap .count-caption{color:#00634e}
+:where(html[data-home-mint]) .short-counter-tools button{border-color:#d6e5df;background:#fff;color:#00634e}
+:where(html[data-home-mint]) .short-counter-page .dhikr-lifetime{color:#47645c}
+:where(html[data-home-mint]) .short-counter-page .dhikr-lifetime strong{color:#132a24}
+:where(html[data-home-mint]) .short-counter-note{color:#345c89}
+:where(html[data-home-mint]) #modal:has(#short-dhikr-picker){background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) #short-dhikr-picker .modal-head button{color:#00634e}
+:where(html[data-home-mint]) .short-picker-note{color:#47645c}
+:where(html[data-home-mint]) .short-dhikr-option{background:#fff;border-color:#d6e5df}
+:where(html[data-home-mint]) .short-dhikr-option[aria-pressed=true]{border-color:#9bd4c1;background:#d9f4e9}
+:where(html[data-home-mint]) .short-dhikr-copy strong{color:#132a24}
+:where(html[data-home-mint]) .short-dhikr-copy>span{color:#47645c}
+:where(html[data-home-mint]) .short-dhikr-copy .short-dhikr-ar{color:#00634e}
+:where(html[data-home-mint]) .short-dhikr-count{color:#00634e}
+:where(html[data-home-mint]) .short-dhikr-remove{border-color:#d6e5df;background:#fff;color:#47645c}
+:where(html[data-home-mint]) #short-custom-form label{color:#47645c}
+:where(html[data-home-mint]) #short-custom-form input,:where(html[data-home-mint]) #short-custom-form textarea{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) #short-custom-form [role=alert]{color:#a1283a}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-list-card.finished{border-color:#9bd4c1}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .dhikr-counter,:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .dhikr-counter-dock #adhkar-count{border-color:#9bd4c1}
+:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .dhikr-counter-dock #adhkar-count:active:not(:disabled){background:#f1f7f5}
+:where(html[data-home-mint]) .adhkar-signature .dhikr-favorite,:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .dhikr-audio-toggle,:where(html[data-home-mint]) .adhkar-signature .adhkar-shell .adhkar-settings>summary{border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list-heading>span:first-child{color:#00634e}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list-heading:is([data-period="evening"],[data-period="morning"])>span:first-child:before{background:#ddf5eb}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list-shell .dhikr-list-heading>span:last-child{color:#47645c;border-color:#d6e5df;background:#e7f2fe}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list .dhikr-list-card{background:#f1f7f5;border-color:#d6e5df;box-shadow:none}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list .dhikr-list-card.finished{border-color:#9bd4c1;background:#ddf5eb}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list .dhikr-open strong{color:#132a24}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list .dhikr-open p{color:#345c89}
+:where(html[data-home-mint]) .dhikr-metrics .dhikr-today{color:#00634e}
+:where(html[data-home-mint]) .dhikr-metrics .dhikr-meter{background:#cfe7df}
+:where(html[data-home-mint]) .dhikr-meter:before{background:#cfe7df}
+:where(html[data-home-mint]) .finished .dhikr-meter:before{background:#cfe7df}
+:where(html[data-home-mint]) .dhikr-metrics .dhikr-done,:where(html[data-home-mint]) .finished .dhikr-today{color:#00634e}
+:where(html[data-home-mint]) .dhikr-metrics .dhikr-list-total{color:#345c89}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list-shell .dhikr-list-footer{background:#fff;border-top-color:#d6e5df}
+:where(html[data-home-mint]) .adhkar-hybrid .dhikr-list-footer .dhikr-circle{background:#f1f7f5;border-color:#d6e5df}
+/* css/learning-cabinets.css */
+:where(html[data-home-mint]) .cabinet-kicker{color:#00634e}
+:where(html[data-home-mint]) .cabinet-welcome{color:#47645c}
+:where(html[data-home-mint]) .cabinet-role-switch{border-color:#d6e5df;background:#cfe7df}
+:where(html[data-home-mint]) .cabinet-role-switch a{color:#47645c}
+:where(html[data-home-mint]) .cabinet-role-switch [aria-current=page]{background:#cfe7df;color:#00634e}
+:where(html[data-home-mint]) .cabinet-tabs a{border-color:#d6e5df;color:#47645c;background:#fff}
+:where(html[data-home-mint]) .cabinet-tabs [aria-current=page]{background:#d9f4e9;border-color:#9bd4c1;color:#132a24}
+:where(html[data-home-mint]) .cabinet-role-label,:where(html[data-home-mint]) .cabinet-small-label{color:#00634e}
+:where(html[data-home-mint]) .cabinet-stats a{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .cabinet-stats strong{color:#132a24}
+:where(html[data-home-mint]) .cabinet-stats span{color:#47645c}
+:where(html[data-home-mint]) .cabinet-hero{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .cabinet-date{color:#00634e}
+:where(html[data-home-mint]) .cabinet-hero>p:not(.cabinet-date){color:#47645c}
+:where(html[data-home-mint]) .cabinet-muted{color:#47645c}
+:where(html[data-home-mint]) .cabinet-empty,:where(html[data-home-mint]) .cabinet-lesson-card,:where(html[data-home-mint]) .cabinet-roster{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .cabinet-empty p{color:#47645c}
+:where(html[data-home-mint]) .cabinet-shortcuts a{border-color:#d6e5df;background:#fff;color:#00634e}
+:where(html[data-home-mint]) .cabinet-feedback{border-left-color:#9bd4c1;background:#ddf5eb;color:#47645c}
+:where(html[data-home-mint]) .cabinet-class-picker{color:#47645c}
+:where(html[data-home-mint]) .learning-cabinet select,:where(html[data-home-mint]) .learning-cabinet input:not([type=checkbox]),:where(html[data-home-mint]) .learning-cabinet textarea{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .learning-cabinet select:focus,:where(html[data-home-mint]) .learning-cabinet input:focus,:where(html[data-home-mint]) .learning-cabinet textarea:focus{outline-color:#006651}
+:where(html[data-home-mint]) .cabinet-pupil{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .cabinet-pupil-avatar{border-color:#9bd4c1;background:#f1f7f5;color:#00634e}
+:where(html[data-home-mint]) .cabinet-pupil p{color:#47645c}
+:where(html[data-home-mint]) .cabinet-inline-tabs button{border-color:#d6e5df;background:#fff;color:#47645c}
+:where(html[data-home-mint]) .cabinet-inline-tabs [aria-pressed=true]{border-color:#9bd4c1;background:#d9f4e9;color:#00634e}
+:where(html[data-home-mint]) .cabinet-notice{color:#00634e}
+:where(html[data-home-mint]) .learning-cabinet .lesson-overline{color:#00634e}
+:where(html[data-home-mint]) .learning-cabinet .lesson-note{color:#47645c}
+:where(html[data-home-mint]) .learning-cabinet .lesson-form{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .learning-cabinet .lesson-form label{color:#47645c}
+:where(html[data-home-mint]) .learning-cabinet .lesson-form small{color:#345c89}
+:where(html[data-home-mint]) .learning-cabinet .lesson-plan-card{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .learning-cabinet .lesson-plan-card p,:where(html[data-home-mint]) .learning-cabinet .lesson-plan-card small{color:#47645c}
+:where(html[data-home-mint]) .learning-cabinet .lesson-live-label{color:#00634e}
+:where(html[data-home-mint]) .learning-cabinet .lesson-error{color:#a1283a}
+:where(html[data-home-mint]) .learning-cabinet .lesson-invite-box{border-color:#9bd4c1;background:#f1f7f5}
+:where(html[data-home-mint]) .learning-cabinet .lesson-invite-close{border-color:#d6e5df;background:#fff;color:#00634e}
+:where(html[data-home-mint]) .learning-cabinet .lesson-invite-box p{color:#47645c}
+:where(html[data-home-mint]) .teacher-state.is-active{background:#d9f4e9;border-color:#9bd4c1}
+:where(html[data-home-mint]) .cabinet-student-search label{color:#47645c}
+:where(html[data-home-mint]) .cabinet-student-match{border-color:#d6e5df}
+:where(html[data-home-mint]) .cabinet-loading-panel{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .cabinet-loading-panel span{background:#f1f7f5}
+/* css/homework-work.css */
+:where(html[data-home-mint]) .homework-work{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .homework-kicker{color:#00634e}
+:where(html[data-home-mint]) .homework-work label{color:#47645c}
+:where(html[data-home-mint]) .homework-work textarea{background:#fff;color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .homework-work textarea:focus{outline-color:#006651}
+:where(html[data-home-mint]) .homework-hint{color:#47645c}
+:where(html[data-home-mint]) .homework-work [role=alert]{color:#a1283a}
+:where(html[data-home-mint]) .homework-file{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .homework-feedback{background:#ddf5eb;border-color:#9bd4c1}
+:where(html[data-home-mint]) .homework-submitted{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .homework-state{color:#00634e;border-color:#9bd4c1}
+:where(html[data-home-mint]) .homework-work [data-work-state]{color:#00634e}
+:where(html[data-home-mint]) .homework-dialog-tabs button{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .homework-dialog-tabs button[aria-pressed=true]{border-color:#9bd4c1;background:#d9f4e9;color:#132a24}
+:where(html[data-home-mint]) .homework-demo>.knowledge-eyebrow{color:#00634e}
+/* css/lesson-homework.css */
+:where(html[data-home-mint]) .lesson-homework-card{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .lesson-homework-card h3{color:#00634e}
+:where(html[data-home-mint]) .lesson-homework-text{color:#132a24!important}
+:where(html[data-home-mint]) .lesson-homework-due{color:#47645c!important}
+:where(html[data-home-mint]) .lesson-homework-editor{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .lesson-homework-editor textarea,:where(html[data-home-mint]) .lesson-homework-editor input{border-color:#d6e5df;background:#fff;color:#132a24}
+:where(html[data-home-mint]) .lesson-homework-editor small{color:#47645c}
+:where(html[data-home-mint]) .lesson-homework-error{color:#a1283a!important}
+:where(html[data-home-mint]) .lesson-account-list article{border-color:#d6e5df;background:#fff}
+/* css/reading-check.css */
+:where(html[data-home-mint]) .reading-check,:where(html[data-home-mint]) .reading-check-editor,:where(html[data-home-mint]) .reading-review{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .reading-check-label{color:#00634e}
+:where(html[data-home-mint]) .reading-check p,:where(html[data-home-mint]) .reading-check-note,:where(html[data-home-mint]) .reading-review p{color:#47645c}
+:where(html[data-home-mint]) .reading-check-prompts li{border-color:#d6e5df;background:#fff}
+:where(html[data-home-mint]) .reading-check-number{color:#345c89}
+:where(html[data-home-mint]) .reading-check-editor label{color:#47645c}
+:where(html[data-home-mint]) .reading-check-toggle{color:#00634e!important}
+:where(html[data-home-mint]) .reading-check-toggle input{accent-color:#006651}
+:where(html[data-home-mint]) .reading-check-editor select,:where(html[data-home-mint]) .reading-check-editor input[type=text],:where(html[data-home-mint]) .reading-review select{background:#fff;color:#132a24;border-color:#d6e5df}
+:where(html[data-home-mint]) .reading-review-items>li{border-bottom-color:#d6e5df}
+:where(html[data-home-mint]) .reading-check-score{border-color:#9bd4c1;color:#00634e}
+:where(html[data-home-mint]) .reading-check-score li{border-top-color:#d6e5df}
+:where(html[data-home-mint]) .reading-check-voice{border-color:#9bd4c1;background:#fff}
+:where(html[data-home-mint]) .reading-check-voice [data-record-status]{color:#00634e}
+}
+/* End generated light sections */
 /* Appearance picker. No images or live weather are fetched for the samples. */
 #home-theme-setting fieldset{margin:0 0 18px;padding:0;min-width:0;border:0}
 #home-theme-setting legend{font-weight:600;padding:0;margin-bottom:10px}
@@ -114,17 +1892,17 @@ html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .qura
 html[data-home-mint] body.home-page #radio-home-player .radio-dock-brand{color:var(--hm-ink)}
 html[data-home-mint] body.home-page #radio-home-player.is-playing .radio-dock-brand svg{color:var(--hm-radio)}
 html[data-home-mint] body.home-page #radio-home-player small,
-html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-now-playing small{color:var(--hm-sub)}
+html[data-home-mint] body #quran-global-player:not(.is-expanded) >.quran-playing-status{color:var(--hm-sub);text-shadow:none}
 html[data-home-mint] body.home-page #radio-home-player .radio-dock-actions>*,
-html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-global-controls :is([data-expand],[data-close]){
+html[data-home-mint] body #app-bottom-dock #quran-global-player:not(.is-expanded) .quran-global-controls [data-dismiss-player]{
  background:transparent;border-color:transparent;box-shadow:none;color:var(--hm-ink)
 }
 html[data-home-mint] body.home-page #radio-home-player .radio-dock-actions [data-toggle-radio],
-html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-global-controls [data-toggle]{
+html[data-home-mint] body #app-bottom-dock #quran-global-player:not(.is-expanded) .quran-global-controls [data-toggle]{
  border-radius:50%;background:var(--hm-fill);color:#fff;box-shadow:none
 }
-html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-mini-progress{background:var(--hm-band)}
-html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-mini-progress i{background:var(--hm-accent)}
+html[data-home-mint] body #quran-global-player:not(.is-expanded) .quran-mini-progress{background:var(--hm-band)}
+html[data-home-mint] body #quran-global-player:not(.is-expanded) .quran-mini-progress i{background:var(--hm-accent)}
 @media(prefers-reduced-motion:no-preference){
  html[data-home-mint] body.home-page:not(.reduce-motion):not(.no-transitions) :is(.central-prayer.timetable,.central-row,.home-adhkar-prompt,#mobile-nav,#radio-home-player){
   transition:background-color .45s ease,border-color .45s ease,color .35s ease
@@ -185,4 +1963,22 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
 [data-home-choice] #home-theme-hint{margin:10px 0 0;font-size:13px;line-height:1.45}
 @media(forced-colors:active){
  [data-home-choice] .home-theme-choice input{position:static;width:18px;height:18px;opacity:1}
+}
+
+@media not (forced-colors:active){
+ html[data-home-mint] body.home-page #home-owner-update .owner-home-update{
+  background:rgba(var(--hm-sheet),.94);color:var(--hm-ink);border-color:var(--hm-edge);
+  text-shadow:none;box-shadow:0 4px 16px #09283a14
+ }
+ html[data-home-mint] body.home-page #home-owner-update :is(strong,.owner-home-update-close){color:var(--hm-ink)}
+ html[data-home-mint] body.home-page #home-owner-update span{color:var(--hm-sub)}
+ html[data-home-mint] body.home-page #home-owner-update [data-release-open]{color:var(--hm-accent);font-weight:600}
+ /* Reuse the light sections' scope. The home dock keeps its day/night palette. */
+ html[data-home-mint] body:not(.home-page) #quran-global-player:not(.is-expanded){
+  --hm-ink:#091f25;--hm-sub:#344954;--hm-accent:#005542;--hm-band:#b8e4d8;--hm-fill:#006b53;
+  color:var(--hm-ink);border-color:#c8ded8;background:#f2faf7;box-shadow:0 4px 16px #09283a14;
+  text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
+ }
+ html[data-home-mint] body #quran-global-player:not(.is-expanded) .quran-now-playing strong::after{color:var(--hm-accent)}
+
 }

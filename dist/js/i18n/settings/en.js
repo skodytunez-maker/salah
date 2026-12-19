@@ -1,10 +1,10 @@
 export default Object.freeze({
  "settingsExtra.themeOverview":"SALAH light theme",
- "settingsExtra.themeOverviewText":"Knowledge, Quran, Adhkar and Menu now support the light theme. In Quran, choose Read or Listen. Home keeps live weather and changes with day and night.",
+ "settingsExtra.themeOverviewText":"The light theme now extends to deeper screens. Each pillar has its own card in the foundations of faith. Tap the portrait or surah title to open the full player.",
  "settingsExtra.homeTheme":"SALAH theme",
  "settingsExtra.standardTheme":"Standard",
  "settingsExtra.lightTheme":"Light",
- "settingsExtra.lightThemeHint":"Light screens with mint accents. Home follows daylight. Radio keeps its night background.",
+ "settingsExtra.lightThemeHint":"Light screens with mint accents. Home keeps the weather and the day and night cycle.",
  "settingsExtra.liveSky":"Living sky",
  "settingsExtra.liveSkyHint":"Sun, Moon, clouds and weather. Off: simple day and night photos.",
  'settingsExtra.method':'Calculation method',

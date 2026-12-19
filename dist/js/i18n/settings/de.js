@@ -1,10 +1,10 @@
 export default Object.freeze({
  "settingsExtra.themeOverview":"Helles Design für SALAH",
- "settingsExtra.themeOverviewText":"Wissen, Koran, Adhkar und Menü gibt es jetzt im hellen Design. Im Koran kannst du Lesen oder Hören wählen. Wetter und Tag-Nacht-Wechsel bleiben auf der Startseite erhalten.",
+ "settingsExtra.themeOverviewText":"Das helle Design gilt jetzt auch für Unterseiten. Jede Säule hat in den Glaubensgrundlagen eine eigene Karte. Tippe auf das Porträt oder den Surennamen, um den Player zu öffnen.",
  "settingsExtra.homeTheme":"SALAH-Design",
  "settingsExtra.standardTheme":"Standard",
  "settingsExtra.lightTheme":"Hell",
- "settingsExtra.lightThemeHint":"Helle Bereiche mit mintgrünen Akzenten. Die Startseite folgt dem Tageslicht. Das Radio behält den Nachthintergrund.",
+ "settingsExtra.lightThemeHint":"Helle Seiten mit mintgrünen Akzenten. Wetter und Tageszeiten bleiben auf der Startseite sichtbar.",
  "settingsExtra.liveSky":"Lebendiger Himmel",
  "settingsExtra.liveSkyHint":"Sonne, Mond, Wolken und Wetter. Aus: einfache Tag- und Nachtbilder.",
   "settingsExtra.method": "Berechnungsmethode",

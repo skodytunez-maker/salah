@@ -18,7 +18,7 @@ const{showAppRelease,hasSeenAnnouncement}=await import('../dist/js/pwa-updates.j
 const{setInterfaceLanguage,t}=await import('../dist/js/i18n.js');
 localStorage.setItem('salah:update-announcement-seen-v2',String(APP_ANNOUNCEMENT.version));localStorage.setItem('salah:update-last-seen-v1','515');localStorage.setItem('salah:settings','{"school":0}');const before=[...Array(localStorage.length)].map((_,i)=>[localStorage.key(i),localStorage.getItem(localStorage.key(i))]).sort();
 function assertLastAnnouncement(){
- if([636,637].includes(APP_ANNOUNCEMENT.version)){
+ if([636,637,638].includes(APP_ANNOUNCEMENT.version)){
   assert.equal(dialog.querySelectorAll('[data-theme-tour] .theme-shot img').length,2);
   assert.equal(dialog.querySelectorAll('[data-home-choice] input').length,2);
   return;
@@ -38,7 +38,7 @@ const first=dialog.querySelector('.release-feature'),picture=first.querySelector
 dialog.querySelector('[data-close]').click();assert.equal(localStorage.getItem('salah:update-announcement-seen-v2'),String(APP_ANNOUNCEMENT.version),'Closing current notes preserves the old receipt instead of advancing it to a maintenance version');assert.equal(localStorage.getItem('salah:update-last-seen-v1'),'515');assert.equal(localStorage.getItem('salah:settings'),'{"school":0}');
 showAppRelease(APP_ANNOUNCEMENT);assertLastAnnouncement();assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));dialog.querySelector('[data-close]').click();
 localStorage.removeItem('salah:update-announcement-seen-v2');localStorage.removeItem('salah:update-last-seen-v1');showAppRelease(APP_ANNOUNCEMENT,{available:true});dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),false,'An available,not installed,release cannot be acknowledged');showAppRelease(APP_ANNOUNCEMENT);dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),true);
-if([636,637].includes(APP_ANNOUNCEMENT.version)){
+if([636,637,638].includes(APP_ANNOUNCEMENT.version)){
  showAppRelease(APP_ANNOUNCEMENT,{available:true});
  assert.equal(dialog.querySelector('[name=announcementTheme]'),null);
  dialog.querySelector('[data-close]').click();
@@ -109,6 +109,15 @@ for(const[width,height]of [[390,844],[393,852],[375,812],[375,667],[390,780],[84
  const hw=new Window({width,height}),hd=hw.document;hd.body.className='home-page';hd.body.innerHTML='<div class="app-home-shell"><span class="home-listening-now" hidden></span><div class="home-prayer-center"><div class="app-home-top">SALAH · city</div><div class="prayer-stage"><button class="central-prayer '+mode+'"></button></div><div id="home-adhkar-suggestion">Adhkar</div></div></div><div id="quran-mini-player"></div>';
  const style=hd.createElement('style');style.textContent=css.replaceAll('@media(','@media (');hd.head.append(style);style.textContent=activeCSS(hw,style.sheet.cssRules);
  const stage=hd.querySelector('.prayer-stage'),adhkar=hd.querySelector('#home-adhkar-suggestion'),header=hd.querySelector('.app-home-top'),badge=hd.querySelector('.home-listening-now');const snapshot=()=>[stage,adhkar,header,hd.querySelector('#quran-mini-player')].map(x=>{const s=hw.getComputedStyle(x);return[s.position,s.top||'auto',s.transform||'none']});
- const actual=snapshot();assert.equal(actual[0][1],'auto');assert.equal(actual[1][1],'auto');assert.equal(actual[2][1],'auto','Brand/city remain at their approved height');assert.equal(actual[3][1],'auto','Fixed player is not displaced');badge.hidden=false;assert.deepEqual(snapshot(),actual,'Badge visibility cannot move the table or timer');badge.hidden=true;assert.deepEqual(snapshot(),actual);assert.equal(hw.getComputedStyle(badge).position,'absolute');assert.ok(actual.slice(0,2).every(x=>x[2]==='none'),'No transformed text layer');await hw.happyDOM.close();
+ const actual=snapshot();assert.equal(actual[0][1],'auto');assert.equal(actual[1][1],'auto');assert.equal(actual[2][1],'auto','Brand/city remain at their approved height');assert.equal(actual[3][1],'auto','Fixed player is not displaced');badge.hidden=false;assert.deepEqual(snapshot(),actual,'Badge visibility cannot move the table or timer');badge.hidden=true;assert.deepEqual(snapshot(),actual);assert.equal(hw.getComputedStyle(badge).position,'absolute');assert.ok(actual.slice(0,2).every(x=>x[2]==='none'),'No transformed text layer'); if(mode==='timetable'){
+  hd.body.classList.add('has-quran-audio');
+  const copy=hd.querySelector('.app-home-shell').cloneNode(true),notice=hd.createElement('div');notice.id='home-owner-update';copy.querySelector('.home-prayer-center').append(notice);
+  const shell=hd.body.appendChild(copy);
+  assert.equal(hw.getComputedStyle(shell).height,'auto','Release card is outside the clipped timetable viewport');
+  assert.equal(hw.getComputedStyle(shell).overflowY,'visible');
+  const dismissed=copy.cloneNode(true);dismissed.querySelector('#home-owner-update').hidden=true;hd.body.append(dismissed);
+  assert.equal(hw.getComputedStyle(dismissed).overflowY,'auto','Timetable resumes its own scroll after dismissal');
+ }
+ await hw.happyDOM.close();
 }
 console.log('PASS: actual base notes cannot be reused;manual current notes versus explicit historical announcement,version labels,eight languages,receipts and available-release semantics;timetable and adhkar in flow above the player,brand/player/short/focus/landscape/tablet and badge-independent geometry retained. No phone rendering claimed.');

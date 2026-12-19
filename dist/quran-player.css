@@ -382,3 +382,20 @@ html[data-glass-mode="on"] body.home-page #quran-global-player:not(.is-expanded)
 .is-khutbah .quran-broadcast-dialog:has([data-channel="makkah"][aria-pressed=true]) .quran-broadcast-place{background-position:50% 67%}
 .is-khutbah .kh-playing .kh-message{font-size:12px;margin:10px 0 0}
 .is-khutbah .kh-playing .kh-links{margin-top:0}
+
+/* The portrait and surah title already open the full player. */
+#quran-global-player:not(.is-expanded) .quran-global-controls [data-expand]{display:none}
+#quran-global-player:not(.is-expanded) .quran-now-playing{
+ min-height:40px;grid-template-rows:auto 1fr;align-self:stretch
+}
+#quran-global-player:not(.is-expanded) .quran-now-playing strong{
+ position:relative;justify-self:start;max-width:100%;min-width:0;box-sizing:border-box;
+ padding-inline-end:16px;text-align:start
+}
+#quran-global-player:not(.is-expanded) .quran-now-playing strong::after{
+ content:"";position:absolute;inset-inline-end:3px;top:44%;width:6px;height:6px;
+ border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(-45deg)
+}
+#quran-global-player:not(.is-expanded)>.quran-playing-status{
+ margin:0 0 2px;margin-inline-start:42px;text-align:start
+}

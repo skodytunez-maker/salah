@@ -103,3 +103,17 @@ export function mountHomeThemeNews(host,available=false){
  track.onlostpointercapture=e=>{if(e.target===track)clear();};
  track.onpointerleave=e=>{if(drag&&!drag.started&&drag.id===e.pointerId)clear();};
 }
+
+
+// The two reader backgrounds are independent of the app's classic preferences.
+// Preserve the other appearance when saving a reciter, size, edition or theme.
+export function readingTheme(saved, lightDefault){
+ return settings.homeTheme==='mint' ? saved?.mintTheme ?? lightDefault : saved?.theme;
+}
+export function readingOptions(saved,next){
+ if(settings.homeTheme==='mint'){
+  const {theme,...other}=next;
+  return {...other,theme:saved?.theme,mintTheme:theme};
+ }
+ return saved?.mintTheme==null ? next : {...next,mintTheme:saved.mintTheme};
+}

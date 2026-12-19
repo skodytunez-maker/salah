@@ -1,129 +1,153 @@
 {
   "schema": 1,
-  "version": 637,
-  "baseCommit": "d557e9be43e9c365ac7c9bfd947b57c45c988b81",
-  "note": "SALAH 637. Optional light theme across sections, welcome shortcuts and release overview. Classic remains the default.",
-  "previousReleaseSource": "export const APP_VERSION=636;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[\"Светлая тема главной. Выберите оформление прямо в обзоре обновления. Днём таблица светлая, ночью тёмная. Погода и обои сохранятся.\"];\nexport const APP_ANNOUNCEMENT={\"version\":636,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема главной. Выберите оформление прямо в обзоре обновления. Днём таблица светлая, ночью тёмная. Погода и обои сохранятся.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 638,
+  "baseCommit": "b8533c3bcde5b3c0f9ab722039658371b049b2d9",
+  "note": "SALAH 638. Opt-in light theme for nested screens and reading tools, pillars, two compact player controls and release card layout.",
+  "previousReleaseSource": "export const APP_VERSION=637;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[\"Светлая тема SALAH. Включите её для главной, «Знаний», Корана, «Азкаров» и меню. В «Возможностях SALAH» теперь можно сразу открыть нужный раздел.\"];\nexport const APP_ANNOUNCEMENT={\"version\":637,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Включите её для главной, «Знаний», Корана, «Азкаров» и меню. В «Возможностях SALAH» теперь можно сразу открыть нужный раздел.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "637 version, announcement, scope and resource sizes"
-    },
-    {
-      "path": "dist/js/app.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n/settings/ar.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n/settings/az.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n/settings/de.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n/settings/en.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n/settings/kk.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n/settings/ru.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n/settings/tg.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/i18n/settings/uz.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/quran-reciter-library.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
-    },
-    {
-      "path": "dist/js/quran.js",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
+      "reason": "638 release, theme overview and shell cache"
     },
     {
       "path": "dist/js/release-illustrations.js",
-      "reason": "637 version, announcement, scope and resource sizes"
-    },
-    {
-      "path": "dist/style.css",
-      "reason": "Optional light sections, localized theme settings and guide navigation"
+      "reason": "638 release, theme overview and shell cache"
     },
     {
       "path": "dist/sw.js",
-      "reason": "637 version, announcement, scope and resource sizes"
+      "reason": "638 release, theme overview and shell cache"
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "637 version, announcement, scope and resource sizes"
+      "reason": "638 release, theme overview and shell cache"
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "637 version, announcement, scope and resource sizes"
+      "reason": "638 release, theme overview and shell cache"
     },
     {
-      "path": "scripts/check-mint-hubs.mjs",
-      "reason": "Guide, theme and announcement regression checks"
+      "path": "dist/js/i18n/settings/ru.js",
+      "reason": "Localized 638 theme overview and appearance settings"
     },
     {
-      "path": "scripts/check-release-illustrations.mjs",
-      "reason": "Guide, theme and announcement regression checks"
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n/settings/en.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n/settings/de.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n/settings/ar.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n/settings/az.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n/settings/kk.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n/settings/tg.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n/settings/uz.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "Localized 638 theme overview and appearance settings"
+    },
+    {
+      "path": "dist/style.css",
+      "reason": "Light section styles, faith pillars, compact player and release card"
+    },
+    {
+      "path": "dist/css/home-theme.css",
+      "reason": "Light section styles, faith pillars, compact player and release card"
+    },
+    {
+      "path": "dist/quran-player.css",
+      "reason": "Light section styles, faith pillars, compact player and release card"
+    },
+    {
+      "path": "dist/home-selected.css",
+      "reason": "Light section styles, faith pillars, compact player and release card"
+    },
+    {
+      "path": "scripts/build-light-sections.mjs",
+      "reason": "Light section styles, faith pillars, compact player and release card"
+    },
+    {
+      "path": "dist/js/quran.js",
+      "reason": "Separate reading backgrounds for classic and mint"
+    },
+    {
+      "path": "dist/js/quran-mushaf.js",
+      "reason": "Separate reading backgrounds for classic and mint"
+    },
+    {
+      "path": "dist/js/home-theme.js",
+      "reason": "Separate reading backgrounds for classic and mint"
+    },
+    {
+      "path": "scripts/check-light-sections.mjs",
+      "reason": "Exercise the theme, player, update notice and reader settings"
+    },
+    {
+      "path": "scripts/check-quran-player-cascade.mjs",
+      "reason": "Exercise the theme, player, update notice and reader settings"
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "reason": "Guide, theme and announcement regression checks"
+      "reason": "Exercise the theme, player, update notice and reader settings"
     },
     {
-      "path": "scripts/check-returning-welcome.mjs",
-      "reason": "Guide, theme and announcement regression checks"
+      "path": "scripts/check-release-illustrations.mjs",
+      "reason": "Exercise the theme, player, update notice and reader settings"
     },
     {
-      "path": "scripts/check-tyumen-sources.mjs",
-      "reason": "Exercise the replay shortcut alongside the existing Tyumen settings checks"
+      "path": "scripts/check-quran-mushaf.mjs",
+      "reason": "Exercise the theme, player, update notice and reader settings"
+    },
+    {
+      "path": "scripts/check-quran-mushaf-offline.mjs",
+      "reason": "Exercise the theme, player, update notice and reader settings"
+    },
+    {
+      "path": "scripts/check-quran-reading-progress.mjs",
+      "reason": "Exercise the theme, player, update notice and reader settings"
     }
   ],
   "generated": [
@@ -3215,7 +3239,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "fad6ec2ef0aa21d094dd1eaf718581f23860fd42"
+      "sha": "27aadeb3dcf2284d95ca0d160e7719f18d0deb94"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3235,7 +3259,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "dc635ec36797db7b00c88cdd0a220866822ffbca"
+      "sha": "342335915ea80c227fe434d018e04d4b2a9c424f"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3539,35 +3563,35 @@
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "00682b8141ec72196b317607f314419847093bea"
+      "sha": "47be8b2fb844732d44d6dddd772e773ab1819b06"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "6d64ef5a46defd38b93c96ba42f97a6d5b2826e2"
+      "sha": "c2bcf1dc71b66b588e1895a90cc59a0718f9736e"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "c57b8ed25c032951e9552ee377b1de1a62112ce6"
+      "sha": "0544b367c4a441bb0e7b4a22bfef90abaca49878"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "0525082bd46b23fec7871ecfeb61733560d2dc94"
+      "sha": "38ba30b9c29eabdf9208a554b1bed1370defec8b"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "ddd107cac448919b15dde3cf3b9f1e1e6cb8f064"
+      "sha": "933f72ebbf88a96c104865ddc0d2d7e594fc2ef4"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "183e8ad85bc211f406be0023baadbce3e769b26b"
+      "sha": "1dfebdb084ee4f94f36a2242e5de848b2f130bdf"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "4ac02eca11298eac50505bb788f0700056c9d38c"
+      "sha": "6f6cc8549b78372167a0f3ebaf95742be09e8b8e"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "de554157056de5c201cbe0c676f8a41a20ea3617"
+      "sha": "3836c5b1b67ff8bcdd5f18733520857bf615c0d5"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -4367,19 +4391,19 @@
     },
     {
       "path": "dist/js/i18n/settings/ar.js",
-      "sha": "d19ea6c50c3b2faa924ca3be32644a6a3f9fdcd3"
+      "sha": "063c84e471c55384585ea3e6774f57c1e5556a97"
     },
     {
       "path": "dist/js/i18n/settings/az.js",
-      "sha": "5391fc335d357440baf1ddb184f9296ff43496db"
+      "sha": "57e38ebf05a02890abf908bdeb376a6d75ef08ea"
     },
     {
       "path": "dist/js/i18n/settings/de.js",
-      "sha": "1b622d745c0c7abe87488337a44eb60a18d8db98"
+      "sha": "1049c4dbfeb37aa357dd95276edb134895bcfacc"
     },
     {
       "path": "dist/js/i18n/settings/en.js",
-      "sha": "ef16c2313430ea94ce10b4aa89c23c40f11677e9"
+      "sha": "b9c603b4f2a45b39bc3ef94cc525aa4fffadc895"
     },
     {
       "path": "dist/js/i18n/settings/index.js",
@@ -4387,19 +4411,19 @@
     },
     {
       "path": "dist/js/i18n/settings/kk.js",
-      "sha": "4a62362eb19d1081b5f41366ccf68c97d5aea4b1"
+      "sha": "3b6ca4a1c842d4f720d3220bc9b8df9d28d0d048"
     },
     {
       "path": "dist/js/i18n/settings/ru.js",
-      "sha": "7e2fe5c4900f98d4ae997a7c86cfdb35a39a1fdf"
+      "sha": "04b290f3be986255566ba222367a05c41de48766"
     },
     {
       "path": "dist/js/i18n/settings/tg.js",
-      "sha": "60c2dcb229d55948b2ac1186193d4b84b2132d6b"
+      "sha": "5c577ae2293f4c826a5ccdf8babbc4a86da90cca"
     },
     {
       "path": "dist/js/i18n/settings/uz.js",
-      "sha": "cb211accbe2faea50d2240289d3e52ba1b18af17"
+      "sha": "f86ea3325a03d3320901495610be837f13816607"
     },
     {
       "path": "dist/js/i18n/skyRelease/ar.js",
@@ -5231,7 +5255,7 @@
     },
     {
       "path": "dist/js/quran-reciter-library.js",
-      "sha": "0083970461c9f769acfbb0e6ac8479fde6647c03"
+      "sha": "b6df8e232b2033a53920cb2707d0cbf6ae9840b0"
     },
     {
       "path": "dist/js/quran-reciter-profiles.js",
@@ -5303,7 +5327,7 @@
     },
     {
       "path": "dist/js/quran.js",
-      "sha": "baa559da116a7fd41dc6707800d185a3d65f5870"
+      "sha": "c8398c49ae78cd072cb431babee2b955e1f2a9fd"
     },
     {
       "path": "dist/js/radio-broadcast.js",
@@ -5399,7 +5423,7 @@
     },
     {
       "path": "dist/js/release-illustrations.js",
-      "sha": "737b91c74592dea16045d325f580cbc093de41b4"
+      "sha": "385c50c405d916142e4a0c32e210185ff5617e9a"
     },
     {
       "path": "dist/js/release-reactions.js",
@@ -5871,11 +5895,11 @@
     },
     {
       "path": "dist/style.css",
-      "sha": "2a5e68867336e65f45f146fa3eae6d9e5969d292"
+      "sha": "801dd6e1571be6147e32c98ebe72fd6a90a2f0de"
     },
     {
       "path": "dist/sw.js",
-      "sha": "f06bd5eb132d864b7dd133f1df3f861d08042ba5"
+      "sha": "e3a22bf085a15b4eb1d6461fa34126034f8f0856"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6447,7 +6471,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "11af359e71a65ea4c74d8a10ef222170c036272d"
+      "sha": "a27bb606960facb10e0900fe6fd9d08d61719533"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -7015,7 +7039,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "8dd7bb247962ec58f578e2df44640e4c10bd4532"
+      "sha": "5ebb0f1cc651c13290bf4aac910ed3e50914f303"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7974,6 +7998,10 @@
       "sha": "bdc1bff17755b6e094a5ae95f88ca7fca8e40bc9"
     },
     {
+      "path": "scripts/check-mint-hubs.mjs",
+      "sha": "883ca66dea775d18f487c29a95c7b2596c6b7956"
+    },
+    {
       "path": "scripts/check-mobile-foundation.mjs",
       "sha": "715a072a01b283f91451dec29218aa80809aae85"
     },
@@ -8579,7 +8607,7 @@
     },
     {
       "path": "scripts/check-release-illustrations.mjs",
-      "sha": "30905bc309478a946295ad6d8c1a36b670445658"
+      "sha": "47f07dcfb1a54dee7a22bf7cdc82f309b38e6f41"
     },
     {
       "path": "scripts/check-release-reactions.mjs",
@@ -8587,11 +8615,11 @@
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "sha": "c6b61f0a93b2e6644538aa43a2d82bccca34ee9a"
+      "sha": "c4ffaa6c01da346ec3560716898512a9329bf119"
     },
     {
       "path": "scripts/check-returning-welcome.mjs",
-      "sha": "4f9adede2a89dbe9dbd2c3b684c81e6e241c4b51"
+      "sha": "3e7e62036b88934a5ac95e8eda128fd1e1c2181a"
     },
     {
       "path": "scripts/check-rights-register.mjs",
@@ -8935,7 +8963,7 @@
     },
     {
       "path": "scripts/check-tyumen-sources.mjs",
-      "sha": "c9b594b49d1aa7d8758318c72bb4158e173678b2"
+      "sha": "6845e5c773b3cf5119bb635e204873b2950acd4c"
     },
     {
       "path": "scripts/check-umrah.mjs",

@@ -1,3 +1,4 @@
+import{readingTheme,readingOptions}from './home-theme.js';
 import{t,getLocale,subscribeLanguage}from './i18n.js';
 import{uiLeaf,uiTextAttributes,uiAttribute,setUiLabel,setUiAttribute,clearUiLabel,translateQuranUi,translateReciterGroups,quranModal,downloadErrorKey}from './quran-ui.js';
 import{readingPositions,readReadingPosition,saveReadingPosition,mountReadingProgress,mountPageCoverage}from './quran-reading-progress.js';
@@ -31,13 +32,17 @@ let unmountRecognition=null,unmountDownloads=null,unmountReciters=null,unmountLi
 const reciterFavorites=()=>normalizeReciterFavorites(read(RECITER_FAVORITES_KEY,[]),RECITERS);
 let activeSurah=null,host=null,index=null,generation=0,libraryTab='surahs',query='',searchTimer=null,searchGeneration=0,searchController=null,readingProgress=null,saveTimer=null,lastPosition=null,unsubscribePlayback=null,readerDownload=null,unmountUi=null,repaintReaderLabels=null;
 const defaults={transcriptionEdition:'salah-preview',translationEdition:'ru.kuliev',arabicEdition:'quran-uthmani',hints:true,arabic:true,translation:true,transliteration:false,numbers:true,arabicSize:34,textSize:20,theme:'dark',reciter:'ar.alafasy'};
+function saveReader(next){
+ return write('quran-preferences',readingOptions(read('quran-preferences',{}),next));
+}
 function preferences(){
  const saved=read('quran-preferences',{}),p={...defaults};
  for(const key of ['arabic','translation','transliteration','numbers','hints'])if(typeof saved?.[key]==='boolean')p[key]=saved[key];
  if(!p.arabic&&!p.translation&&!p.transliteration)p.translation=true;
  if([28,34,40,48].includes(saved?.arabicSize))p.arabicSize=saved.arabicSize;
  if([18,20,24,28].includes(saved?.textSize))p.textSize=saved.textSize;
- if(['light','dark','system'].includes(saved?.theme))p.theme=saved.theme;
+ const theme=readingTheme(saved,'light');
+ if(['light','dark','system'].includes(theme))p.theme=theme;
  if(RECITERS.some(r=>r.id===saved?.reciter)&&reciterIsAvailable(saved.reciter))p.reciter=saved.reciter;
  if(QURAN_TRANSLATION_IDS.includes(saved?.translationEdition))p.translationEdition=saved.translationEdition;if(saved?.arabicEdition==='quran-uthmani')p.arabicEdition=saved.arabicEdition;
  if(['source','salah-preview'].includes(saved?.transcriptionEdition))p.transcriptionEdition=saved.transcriptionEdition;
@@ -63,7 +68,7 @@ export async function showQuran(container){
   if(params.get('view')==='mushaf'){unmountMushaf=mountMushaf(host,index,params.get('page'));return;}
   if(params.has('surah')){
    if(!validPosition(index,{surah,ayah})){host.innerHTML="<section class=\"panel section\"><h2>"+(uiLeaf('quranUi.invalidAyah'))+"</h2><a class=\"button\" href=\"#quran\">"+(uiLeaf('quranUi.backSurahs'))+"</a></section>";return}
-   const data=await loadSurah(surah);if(token!==generation||location.hash!==requestedHash)return;const chosen=params.get('reciter');if(RECITERS.some(r=>r.id===chosen)&&reciterHasSurah(chosen,surah))write('quran-preferences',{...preferences(),reciter:chosen});const edition=preferences().translationEdition;
+   const data=await loadSurah(surah);if(token!==generation||location.hash!==requestedHash)return;const chosen=params.get('reciter');if(RECITERS.some(r=>r.id===chosen)&&reciterHasSurah(chosen,surah))saveReader({...preferences(),reciter:chosen});const edition=preferences().translationEdition;
    if(edition===BUNDLED_TRANSLATION_ID)reader(data,ayah,token,params.get('offline')==='1');
    else{
     const controller=new AbortController();readerMeaningController=controller;
@@ -214,7 +219,7 @@ function reader(surah,ayah,token,offlineOnly=false,initialMeaning=null){
   if(!QURAN_TRANSLATION_IDS.includes(id))return false;
   const nextMeaning=id===BUNDLED_TRANSLATION_ID?null:await quranTranslations.loadSurah(id,surah.number,{signal});
   if(signal.aborted||token!==generation||!host?.isConnected)return false;
-  if(!write('quran-preferences',{...preferences(),translationEdition:id}))return false;
+  if(!saveReader({...preferences(),translationEdition:id}))return false;
   readerMeaningController?.abort();readerMeaningController=null;cancelTranslationSearch();p.translationEdition=id;setMeaning(nextMeaning);return true;
  });
  applyPreferences(p);readerScript=mountReaderScript(host.querySelector('.quran-reader'),surah,p);bindQuranBroadcast(host);
@@ -234,7 +239,7 @@ function reader(surah,ayah,token,offlineOnly=false,initialMeaning=null){
  const updatePlayback=state=>{
   if(token!==generation)return;
   const following=followPlayback(state);if(following){location.hash=following;return;}
-  if(state.reciter&&state.reciter!==p.reciter&&(preferences().reciter===state.reciter||reciterInfo(p.reciter).continuousReciter===state.reciter)){write('quran-preferences',{...preferences(),reciter:state.reciter});Object.assign(p,preferences());host.querySelector('[data-quran-option=reciter]').value=p.reciter;applyPreferences(p)}
+  if(state.reciter&&state.reciter!==p.reciter&&(preferences().reciter===state.reciter||reciterInfo(p.reciter).continuousReciter===state.reciter)){saveReader({...preferences(),reciter:state.reciter});Object.assign(p,preferences());host.querySelector('[data-quran-option=reciter]').value=p.reciter;applyPreferences(p)}
   const matches=state.surah?.number===surah.number,active=matches&&['loading','playing','paused'].includes(state.status),n=active&&Number.isInteger(state.ayah)?state.ayah:null;
   paintPlaybackLabels(state);
   if(n===highlightedAyah&&state.status===highlightedStatus)return;
@@ -249,7 +254,7 @@ function reader(surah,ayah,token,offlineOnly=false,initialMeaning=null){
  host.querySelector('#quran-play-surah').onclick=()=>{const resume=readResumeAfterDismiss(surah,p.reciter,offlineOnly);return resume?quranPlayback.start(surah,resume.reciter,resume.index,true,offlineOnly,resume.seconds,false):quranPlayback.start(surah,p.reciter,0,true,offlineOnly);};
  host.querySelectorAll('[data-play-ayah]').forEach(b=>b.onclick=()=>quranPlayback.start(surah,p.reciter,Number(b.dataset.playAyah)-1,true,offlineOnly));
  host.querySelectorAll('[data-bookmark-ayah]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.bookmarkAyah),saved=bookmarks(),marked=saved.some(v=>v.surah===surah.number&&v.ayah===n);const next=marked?saved.filter(v=>v.surah!==surah.number||v.ayah!==n):[{surah:surah.number,ayah:n},...saved];if(!write('quran-bookmarks',next)){toast(t('quranUi.bookmarkFailed'));return}b.setAttribute('aria-pressed',String(!marked));b.textContent=marked?'☆':'★'});
- host.querySelectorAll('[data-quran-option]').forEach(control=>control.onchange=()=>{const key=control.dataset.quranOption,value=control.type==='checkbox'?control.checked:['arabicSize','textSize'].includes(key)?Number(control.value):control.value,next={...p,[key]:value};if(!next.arabic&&!next.translation&&!next.transliteration){control.checked=true;toast(t('quranUi.keepTextVisible'));return}if(!write('quran-preferences',next)){if(control.type==='checkbox')control.checked=p[key];else control.value=p[key];toast(t('quranUi.settingsFailed'));return}Object.assign(p,next);applyPreferences(p);if(key==='reciter'){drawFavorite();readerDownload?.reset();if(quranPlayback.state.surah?.number===surah.number)quranPlayback.stop()}});
+ host.querySelectorAll('[data-quran-option]').forEach(control=>control.onchange=()=>{const key=control.dataset.quranOption,value=control.type==='checkbox'?control.checked:['arabicSize','textSize'].includes(key)?Number(control.value):control.value,next={...p,[key]:value};if(!next.arabic&&!next.translation&&!next.transliteration){control.checked=true;toast(t('quranUi.keepTextVisible'));return}if(!saveReader(next)){if(control.type==='checkbox')control.checked=p[key];else control.value=p[key];toast(t('quranUi.settingsFailed'));return}Object.assign(p,next);applyPreferences(p);if(key==='reciter'){drawFavorite();readerDownload?.reset();if(quranPlayback.state.surah?.number===surah.number)quranPlayback.stop()}});
  host.querySelector('#quran-verse-jump').onsubmit=e=>{e.preventDefault();const n=Number(host.querySelector('#quran-verse-number').value);if(validPosition(index,{surah:surah.number,ayah:n})){location.hash=readerPositionUrl(surah.number,n);host.querySelector('#quran-ayah-'+n)?.scrollIntoView({block:'start'});lastPosition={surah:surah.number,ayah:n}}};
  function copyText(n){if(meaning?.unavailable)throw Error('selected_meaning_unavailable');const v=surah.verses[n-1],translated=meaning?.verses[n-1];return v.arabic+'\n\n'+(translated?.translation??v.translation)+(translated?.footnotes?'\n\n'+translated.footnotes:'')+'\n\n'+t(meaning?'quranTranslations.copyAttribution':'quranUi.copyAttribution',{name:meta.name,surah:surah.number,ayah:n})+(meaning?'\n'+t('quranTranslations.credit',{author:meaning.author,publisher:meaning.publisher,version:meaning.version})+'\n'+meaning.source:'')}
  host.querySelectorAll('[data-copy-ayah]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(copyText(Number(b.dataset.copyAyah)));toast(t('quranUi.copied'))}catch{toast(t('quranUi.copyFailed'))}});
