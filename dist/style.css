@@ -567,6 +567,8 @@ html[data-home-mint] #app .mint-section~.reciter-grid .reciter-card :is(a,strong
 }
 
 
+.menu-video-stories .settings-icon{display:none}
+
 /* Follow the selected light theme into reading tools. Keep video, camera
    and the khutbah cover in their original colours. */
 @media not (forced-colors:active){
@@ -582,9 +584,8 @@ html[data-home-mint] #app .mint-section~.reciter-grid .reciter-card :is(a,strong
  html[data-home-mint] body.menu-page #app .list-button.account-entry{
   background:transparent;border:0;box-shadow:none;padding-inline:0;color:#14251e
  }
- html[data-home-mint] body.menu-page #app .video-story-menu-icon{
-  color:#006651;background:#e4f6ef;border:0;box-shadow:none
- }
+ html[data-home-mint] body.menu-page #app .video-story-menu-icon{display:none}
+ html[data-home-mint] body.menu-page #app .menu-video-stories .settings-icon{display:block}
  html[data-home-mint] :is(#quran-day-popover,#modal:has(#quran-listening-scanner),.quran-broadcast-overlay .quran-broadcast-dialog){
   color-scheme:light;background:#fff;color:#132a24;border:1px solid #d5e5e0;box-shadow:0 12px 40px #0e39282b
  }

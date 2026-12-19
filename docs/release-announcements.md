@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 641 — 19 December 2026
+
+Align the light hub titles below the status area, match the Video news menu row and distinguish My top. Preserve announcement 638, acknowledgement and expiry.
+
 ## Maintenance 640 — 19 December 2026
 
 Light theme spacing for the Quran toolbar, a matching background for About and clean outer edges on the mobile owner dashboard and user list. Preserve announcement 638, acknowledgement and expiry.

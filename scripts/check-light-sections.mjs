@@ -52,8 +52,12 @@ assert.ok(container.querySelector('.faith-source[href="https://sunnah.com/muslim
 assert.ok(theme.includes('.knowledge-card:not(.knowledge-card-coming) .knowledge-action>span{font-size:inherit;line-height:inherit}')&&base.includes('.knowledge-action{grid-area:arrow;font-size:0')&&base.includes('.knowledge-card:first-child .knowledge-action{font-size:13px'),'Translated action follows its parent in list rows and the hero');
 assert.ok(theme.includes('body:not(.reduce-motion):not(.no-transitions) #app .ajr-menu-entry [data-referral-duration] strong')&&theme.includes('animation:ajr-light-reveal')&&!theme.split('@keyframes ajr-light-reveal')[1].split('}}')[0].includes('color:'),'Reveal the actual duration without overriding the theme color');
 assert.ok(theme.includes('.ajr-menu-entry [data-referral-duration] strong{color:#006651}')&&base.includes('background:#006651;color:#fff;border-color:#006651'),'Keep the invitation button color during and after ajr-time-reveal');
-assert.ok(theme.includes('html[data-home-mint] #app .reciter-top-tab:not([aria-current=page]){color:#345c89;border-color:#d6e5df;background:#fff}'),'Same neutral treatment for both ranking buttons');
-assert.match(theme,/html\[data-home-mint\] #app \.mint-section\s*\{\s*padding-top:min\(40px,var\(--salah-safe-top,0px\)\)/,'Clear the installed status fade only when an inset exists');
+assert.ok(theme.includes('.reciter-top-tab:not([aria-current=page]){border-color:#d6e5df;background:#fff}'),'Keep both ranking cards equally framed');
+assert.ok(theme.includes('.reciter-top-personal{color:#885016}')&&theme.includes('.reciter-top-global{color:#345c89;'),'Distinguish personal and global rankings');
+assert.ok(theme.includes('body:is(.menu-page,.adhkar-hub-open) .workspace{padding-top:calc(var(--salah-safe-top,0px) + 24px)}'));
+assert.ok(theme.includes('.knowledge-page > .knowledge-head,\n html[data-home-mint] #app .mint-section{padding-top:24px}'));
+assert.ok(theme.includes('.mint-bar .quran-heading-tools{margin-block:-7px}')&&base.includes('width:44px;height:44px;min-height:44px'),'Keep Quran controls centred on the heading');
+assert.ok(read('js/app.js').includes("settingsIcon('stories')")&&base.includes('.menu-video-stories .settings-icon{display:block}')&&base.includes('.video-story-menu-icon{display:none}'),'Light Video news uses a regular menu icon');
 assert.ok(theme.includes('body.about-screen #atmosphere{visibility:hidden}'),'Keep inline atmosphere behind the light About page hidden');
 assert.ok(theme.includes('body.about-screen .about-page .about-app{padding-bottom:20px}')&&theme.includes('body.about-screen .about-page .about-social-links{margin-top:12px}'),'Leave space around About actions');
 assert.ok(theme.includes('body.about-screen .about-page .about-social-link{\n  border-radius:16px;'),'Round the light About action');

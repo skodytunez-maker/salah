@@ -2058,10 +2058,16 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
 
 /* Mobile light theme. The iPhone status-bar fade extends past the inset. */
 @media not (forced-colors:active){
- html[data-home-mint] #app .reciter-top-tab:not([aria-current=page]){color:#345c89;border-color:#d6e5df;background:#fff}
- html[data-home-mint] #app .mint-section{
-  padding-top:min(40px,var(--salah-safe-top,0px))
- }
+ html[data-home-mint] #app .reciter-top-tab:not([aria-current=page]){border-color:#d6e5df;background:#fff}
+ html[data-home-mint] #app .reciter-top-personal{color:#885016}
+ /* Menu and Adhkar already reserve the system inset on the workspace. */
+ html[data-home-mint] body:is(.menu-page,.adhkar-hub-open) .workspace{padding-top:calc(var(--salah-safe-top,0px) + 24px)}
+ html[data-home-mint] body.menu-page #app > .page-head{margin-top:0}
+ html[data-home-mint] #app .knowledge-page > .knowledge-head,
+ html[data-home-mint] #app .mint-section{padding-top:24px}
+ /* Keep the 44px touch targets centred without making the title row taller. */
+ html[data-home-mint] #app .mint-bar{margin-bottom:23px}
+ html[data-home-mint] #app .mint-bar .quran-heading-tools{margin-block:-7px}
  /* About uses display:contents for its workspace, exposing the inline sky gradient. */
  html[data-home-mint] body.about-screen #atmosphere{visibility:hidden}
  html[data-home-mint] body.about-screen .about-page .about-app{padding-bottom:20px}
