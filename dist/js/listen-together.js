@@ -112,9 +112,9 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
  }
  const playing=()=>radioListeningState()?.status==='playing'?'radio':ruqyah?.state?.status==='playing'?'ruqyah':playback.state.status==='playing'?'quran':'';
  // A private signal can only request a refresh, never open or accept a room.
- let watch=null,refreshPending=false;
+ let watch=null,refreshPending=false,retryAt=0,retryDelay=4000;
  function stopWatching(){
-  const old=watch;watch=null;refreshPending=false;
+  const old=watch;watch=null;refreshPending=false;retryAt=0;retryDelay=4000;
   if(old?.channel)try{Promise.resolve(old.client.removeChannel(old.channel)).catch(()=>{});}catch{}
  }
  function refreshTogether(){
@@ -124,12 +124,20 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   refreshPending=false;rosterAt=0;
   void send(room?.control?'pulse':'status');
  }
+ // Only the current failed subscription may schedule its replacement.
+ // Use the existing tick, keeping normal status polling and user actions independent.
+ function retryWatch(current){
+  if(current!==watch)return;
+  watch=null;retryAt=Date.now()+retryDelay;retryDelay=Math.min(60000,retryDelay*2);
+  if(current.channel)try{Promise.resolve(current.client.removeChannel(current.channel)).catch(()=>{});}catch{}
+  if(contacts.length)due=Math.min(due,Date.now()+4000);
+ }
  async function watchInvitations(){
-  if(!user||watch||document.hidden||navigator.onLine===false)return;
+  if(!user||watch||document.hidden||navigator.onLine===false||Date.now()<retryAt)return;
   const current=watch={online:false},account=user;
   try{
    const client=current.client=getClient();
-   if(!client?.channel||!client.realtime?.setAuth)return;
+   if(!client?.channel||!client.realtime?.setAuth)return retryWatch(current);
    await client.realtime.setAuth();
    if(current!==watch||getAccount().userId!==account)return;
    const channel=current.channel=client.channel('salah-together:'+account,{config:{private:true}});
@@ -137,13 +145,14 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
     if(current===watch)refreshTogether();
    }).subscribe(state=>{
     if(current!==watch)return;
+    if(state==='CLOSED')return retryWatch(current);
     const wasOnline=current.online;
     current.online=state==='SUBSCRIBED';
     // Close the gap between the last read and subscription or reconnect.
-    if(current.online&&!wasOnline)refreshTogether();
+    if(current.online&&!wasOnline){retryAt=0;retryDelay=4000;refreshTogether();}
     else if(!current.online&&contacts.length)due=Math.min(due,Date.now()+4000);
    });
-  }catch{if(current===watch)current.online=false;}
+  }catch{retryWatch(current);}
  }
  function checkUser(){
   const auth=getAccount(),id=personalDataAllowed()&&auth.signedIn&&auth.userId||'';
@@ -260,6 +269,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
  }
  function tick(){
   checkUser();
+  if(retryAt&&!watch&&Date.now()>=retryAt)void watchInvitations();
   if(!user||busy||Date.now()<due||navigator.onLine===false)return;
   if(depart){void send('leave');return;}
   if(room?.control){

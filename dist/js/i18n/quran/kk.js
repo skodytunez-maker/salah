@@ -3,6 +3,7 @@ export default Object.freeze({
   "reciterUi.queuedNamed": "Кезекте: {name} · {reciter}",
   "reciterUi.downloadQueued": "Кезекте",
   "reciterUi.queuedNamed": "Кезекте: {name} · {reciter}",
+  "quranUi.resumeAudio": "Жалғастыру",
   "quranUi.listen": "Тыңдау",
   "quranUi.surahsCount": {
     "one": "{count} сүре",
@@ -243,7 +244,7 @@ export default Object.freeze({
   "reciterUi.new": "Жаңа",
   "reciterUi.reciters": "Қарилар",
   "reciterUi.quranReciter": "ҚҰРАН ҚАРИЫ",
-  "reciterUi.onlineNote": "Бұл қариды онлайн тыңдауға болады. Жүктеу әзірге қолжетімсіз.",
+  "reciterUi.onlineNote": "Тек онлайн",
   "reciterUi.pauseDownload": "Жүктеуді кідірту",
   "reciterUi.search": "Қариды табу",
   "reciterUi.myTop": "Менің үздіктерім",

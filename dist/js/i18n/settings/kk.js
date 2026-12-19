@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "settingsExtra.homeTheme":"Басты бет тақырыбы",
+ "settingsExtra.standardTheme":"Стандартты",
+ "settingsExtra.lightTheme":"Ашық",
+ "settingsExtra.lightThemeHint":"Түстер фонның жарығына қарай өзгереді.",
  "settingsExtra.liveSky":"Жанды аспан",
  "settingsExtra.liveSkyHint":"Күн, Ай, бұлттар және ауа райы. Өшірілсе — күн мен түннің қалыпты тұсқағаздары.",
   "settingsExtra.method": "Есептеу әдісі",

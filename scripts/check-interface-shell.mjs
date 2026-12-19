@@ -9,6 +9,7 @@ const win=new Window({url:'https://fixture.invalid/#settings?section=appearance'
 Object.assign(globalThis,{window:win,document:doc,localStorage:win.localStorage,Event:win.Event,CustomEvent:win.CustomEvent});
 globalThis.fetch=async()=>{throw Error('No network in interface-shell checks');};
 doc.body.innerHTML='<nav id="desktop-nav"></nav><nav id="mobile-nav"></nav><button id="location-button"></button><main id="app"></main><div id="toast" hidden></div><p id="private-text" lang="ar" dir="rtl">الحمد لله · Меню</p>';
+const {mountHomeTheme}=await import('../dist/js/home-theme.js');
 const[{t,setInterfaceLanguage,translateUi,getLocale,getLanguage,subscribeLanguage},{initializeInterfaceLanguage,languageSettingsMarkup,mountLanguageSettings},{settings,updateSettings},{mountSettingsScreens},{PrayerDisplay},{esc,title},{prayers},{initGlassInterface,mountGlassSettings}]=await Promise.all([
  import('../dist/js/i18n.js'),import('../dist/js/language-settings.js'),import('../dist/js/storage.js'),import('../dist/js/settings-screens.js'),import('../dist/js/prayer-display.js'),import('../dist/js/ui.js'),import('../dist/js/prayers.js'),import('../dist/js/glass-settings.js')
 ]);
@@ -29,7 +30,7 @@ const{mountOfflineAutoSetting}=await import('../dist/js/offline-auto-ui.js');
 import {fridayWindow,nearbyMosque} from '../dist/js/khutbah-time.js';
 import {words as khutbahWords} from '../dist/js/khutbah-labels.js';
 const ctx=vm.createContext({fridayWindow,nearbyMosque,getLanguage,khutbahWords,mountOfflineAutoSetting,settingsSectionLabel,ADVANCED_SKY_AVAILABLE,app,document:doc,window:win,location:win.location,settings,t,translateUi,getLocale,esc,title,languageSettingsMarkup,mountLanguageSettings,
- stopSettingsScreens:null,stopLanguageSettings:null,stopGlassSettings:null,mountGlassSettings:node=>mountGlassSettings(node,{doc,win}),mountSettingsScreens:node=>mountSettingsScreens(node,{win}),currentRoute:'settings',counterSyncStatus:()=>account,ownerVerified:()=>owner,verifyOwner:()=>{ownerChecks++;return new Promise(resolve=>{resolveOwnerCheck=resolve;});},
+ mountHomeTheme,stopSettingsScreens:null,stopLanguageSettings:null,stopGlassSettings:null,mountGlassSettings:node=>mountGlassSettings(node,{doc,win}),mountSettingsScreens:node=>mountSettingsScreens(node,{win}),currentRoute:'settings',counterSyncStatus:()=>account,ownerVerified:()=>owner,verifyOwner:()=>{ownerChecks++;return new Promise(resolve=>{resolveOwnerCheck=resolve;});},
  teamPreviewVerified:()=>false,bindAppSharing(){},appSharingMarkup:()=>'<div class="app-share-row">Пригласить друзей</div>',mountMenuAvatar(){},
  reminders:{mountSettings(){},mountTahajjud(){},mountJumuah(){},reset(){},tick(){}},usesAlHakk:()=>false,tyumenSourceSettings:()=>'',prayers,methods:{3:'Muslim World League',5:'Egyptian General Authority'},
  prayerOffsetValues:()=>settings.offsets,timingsFor:()=>times,dateKey:()=>day,formatTime:time=>Number.isFinite(time)?'08:00':'—',nativeUpdateRuntime:()=>false,APP_VERSION:500,APP_UPDATED_AT:'2026-11-15',APP_UPDATE_DATE:'15 ноября 2026',
@@ -48,11 +49,13 @@ vm.runInContext(source.slice(source.indexOf('function updateFridayShortcut('),so
 const clockStart=source.indexOf('function setClockText('),clockEnd=source.indexOf('const onboardingHighlights=',clockStart);
 assert.ok(clockStart>=0&&clockEnd>clockStart,'clock definitions are present');
 vm.runInContext(source.slice(clockStart,clockEnd),ctx);
-for(const name of ['nav','settingsPage','updateSettingsTranslations'])vm.runInContext(source.split(/\r?\n/).find(line=>line.startsWith('function '+name+'(')),ctx);
+vm.runInContext(source.slice(source.indexOf('function nav(){'),source.indexOf('const hijriMonthKeys=')),ctx);
+for(const name of ['settingsPage','updateSettingsTranslations'])vm.runInContext(source.split(/\r?\n/).find(line=>line.startsWith('function '+name+'(')),ctx);
 const stopSettingsCopy=subscribeLanguage(ctx.updateSettingsTranslations);
 vm.runInContext(source.slice(source.indexOf('function more(){'),source.indexOf("window.addEventListener('salah:counter-status'")),ctx);
 
 ctx.nav();ctx.settingsPage();
+assert.ok(doc.querySelector('#home-theme-setting input[value=classic]').checked);
 assert.deepEqual([...doc.querySelectorAll('#mobile-nav [data-i18n]')].map(node=>node.textContent),['Главная','Знания','Коран','Азкары','Меню']);
 assert.equal(doc.getElementById('location-button').textContent,'Настройки');assert.equal(doc.getElementById('location-button').hasAttribute('data-i18n'),false,'A selected city is user data, never a placeholder to translate');
 assert.equal(app.querySelector('.page-head h1').textContent,'Оформление и атмосфера');

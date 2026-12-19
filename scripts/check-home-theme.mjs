@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
+const win=new Window({url:'https://fixture.invalid/#settings?section=appearance'}),doc=win.document;
+let failed=false;
+const storage=win.localStorage;
+globalThis.localStorage=new Proxy(storage,{get(target,key){
+ if(key==='setItem'&&failed)return ()=>{throw Error('Storage disabled')};
+ const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;
+}});
+Object.assign(globalThis,{window:win,document:doc});
+const prior={backgroundMode:'auto',weather:true,weatherAnimation:true,liveSky:true,showTahajjud:true,
+ glassEnabled:true,glassTransparency:74,wallpaper:'mosque',landmarkCity:'madinah',school:0,offsets:{Asr:3},colorTheme:'forest'};
+storage.setItem('salah:settings',JSON.stringify(prior));
+const {settings,normalizeSettings,updateSettings}=await import('../dist/js/storage.js');
+const {initHomeTheme,mountHomeTheme}=await import('../dist/js/home-theme.js');
+const {setInterfaceLanguage,t}=await import('../dist/js/i18n.js');
+const {sceneForMode}=await import('../dist/js/day-night.js');
+const {PrayerDisplay}=await import('../dist/js/prayer-display.js');
+const {createBackup,validateBackup}=await import('../dist/js/backup.js');
+const read=f=>readFileSync(new URL('../dist/'+f,import.meta.url),'utf8');
+assert.equal(normalizeSettings({}).homeTheme,'classic');
+assert.equal(settings.homeTheme,'classic');
+assert.equal(normalizeSettings({homeTheme:'invalid'}).homeTheme,'classic');
+assert.throws(()=>normalizeSettings({homeTheme:'invalid'},{strict:true}));
+doc.body.innerHTML='<form><div id="home-theme-setting"></div></form><section id="home-scene"></section>';
+const host=doc.getElementById('home-theme-setting'),root=doc.documentElement;
+const stop=initHomeTheme(),messages=[],active=()=>root.hasAttribute('data-home-mint');
+const radio=key=>host.querySelector('input[value="'+key+'"]');
+assert.equal(active(),false);
+for(const lang of ['ru','en','de','ar','az','kk','tg','uz']){
+ setInterfaceLanguage(lang);mountHomeTheme(host,m=>messages.push(m));
+ assert.equal(host.querySelectorAll('input').length,2);
+ assert.equal(host.querySelector('legend').textContent,t('settingsExtra.homeTheme'));
+ assert.ok(radio('classic').checked&&!radio('mint').checked);
+}
+assert.deepEqual(JSON.parse(storage.getItem('salah:settings')),prior,'Mount must never change existing preferences');
+setInterfaceLanguage('ru');mountHomeTheme(host,m=>messages.push(m));
+const before=structuredClone(settings);
+radio('mint').click();
+assert.ok(active()&&radio('mint').checked&&!radio('classic').checked);
+assert.deepEqual(settings,{...before,homeTheme:'mint'});
+const second=await import('../dist/js/storage.js?home-theme-reload');
+assert.equal(second.settings.homeTheme,'mint');
+const archive=createBackup({storage,settings,history:{}});
+assert.equal(validateBackup(archive).backup.settings.homeTheme,'mint');
+assert.equal(updateSettings({haptic:false}),true);
+assert.equal(JSON.parse(storage.getItem('salah:settings')).homeTheme,'mint');
+failed=true;radio('classic').click();failed=false;
+assert.ok(active()&&radio('mint').checked);
+assert.deepEqual(messages,[t('settingsExtra.saveChoiceFailed')]);
+radio('classic').click();assert.ok(!active()&&radio('classic').checked);
+storage.setItem('salah:settings',JSON.stringify({...prior,homeTheme:'mint'}));
+win.dispatchEvent(new win.StorageEvent('storage',{key:'salah:settings'}));
+assert.ok(active()&&radio('mint').checked);
+storage.removeItem('salah:settings');win.dispatchEvent(new win.Event('pageshow'));
+assert.ok(!active()&&radio('classic').checked);
+stop();
+const scene=doc.getElementById('home-scene'),weather=read('js/weather.js');
+const fn=vm.runInNewContext('('+weather.slice(weather.indexOf('function paintSceneLight('),weather.indexOf('function paintSky('))+')',{liveSkyActive:()=>false});
+for(const [mode,expected]of [['light','day'],['dark','night']]){
+ fn(scene,sceneForMode(0,null,mode));assert.equal(scene.dataset.homeLight,expected);
+}
+for(const [v,expected]of [[.55,'night'],[.7,'day'],[.55,'day'],[.42,'night']]){
+ fn(scene,{day:v});assert.equal(scene.dataset.homeLight,expected);
+}
+const now=Date.now(),next={key:'Dhuhr',time:now+3600000};
+for(const mode of ['focus','timetable'])for(const shown of [false,true]){
+ host.innerHTML=PrayerDisplay({next,mode,times:{Dhuhr:next.time},tahajjud:{shown,text:'01:58'}});
+ assert.equal(host.querySelectorAll('[data-time-toggle].'+mode).length,1);
+ assert.equal(host.querySelectorAll('.central-row').length,shown?7:6);
+ assert.equal(host.querySelector('.central-row.next').dataset.prayer,'Dhuhr');
+ assert.equal(host.querySelectorAll('#countdown').length,1);
+}
+for(const entry of ['index.html','owner.html','share.html'])assert.ok(read(entry).includes('./css/home-theme.css'));
+for(const file of ['css/home-theme.css','js/home-theme.js'])assert.ok(read('sw.js').split('const UPDATE_RESOURCE_BYTES')[0].includes('./'+file));
+const css=read('css/home-theme.css');
+assert.ok(css.includes('#home-scene[data-home-light=day]'));
+assert.ok(css.includes('var(--glass-table-alpha')&&css.includes('var(--glass-player-alpha'));
+assert.ok(!/url\(|display:\s*none|pointer-events|position:\s*fixed/.test(css));
+assert.equal(css.split('{').length,css.split('}').length);
+await win.happyDOM.close();
+console.log('PASS Home theme: original default, 8 languages, opt-in and rollback, reload, backup, storage failure, second tab, day/night, twilight, prayer view and shell assets.');

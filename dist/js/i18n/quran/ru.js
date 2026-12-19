@@ -3,6 +3,7 @@ export default Object.freeze({
   "reciterUi.queuedNamed": "В очереди: {name} · {reciter}",
   "reciterUi.downloadQueued": "В очереди",
   "reciterUi.queuedNamed": "В очереди: {name} · {reciter}",
+  "quranUi.resumeAudio": "Дослушать",
   "quranUi.listen": "Слушать",
   "quranUi.surahsCount": {
     "one": "{count} сура",
@@ -157,7 +158,7 @@ export default Object.freeze({
   "reciterUi.new": "Новый",
   "reciterUi.reciters": "Чтецы",
   "reciterUi.quranReciter": "ЧТЕЦ КОРАНА",
-  "reciterUi.onlineNote": "Этот чтец доступен для прослушивания онлайн. Скачивание пока недоступно.",
+  "reciterUi.onlineNote": "Только онлайн",
   "reciterUi.pauseDownload": "Пауза скачивания",
   "reciterUi.search": "Найти чтеца",
   "reciterUi.myTop": "Мой топ",

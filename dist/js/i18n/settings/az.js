@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "settingsExtra.homeTheme":"Əsas ekranın mövzusu",
+ "settingsExtra.standardTheme":"Standart",
+ "settingsExtra.lightTheme":"Açıq",
+ "settingsExtra.lightThemeHint":"Rənglər fonun işıqlanmasına uyğun dəyişir.",
  "settingsExtra.liveSky":"Canlı səma",
  "settingsExtra.liveSkyHint":"Günəş, Ay, buludlar və hava effektləri. Söndürüldükdə adi gündüz və gecə fonları.",
   "settingsExtra.method": "Hesablama üsulu",

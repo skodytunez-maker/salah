@@ -100,7 +100,15 @@ body.quran-focus .sidebar,body.quran-focus header,body.quran-focus footer,body.q
  .reciter-profile h1{margin:5px 0 6px}
  .reciter-appointment{justify-content:center;text-align:center}
 }
-.reciter-profile p{margin:0}.reciter-filter-tabs{display:flex;gap:8px;margin:18px 0 24px}.reciter-filter-tabs a{display:flex;align-items:center;justify-content:center;flex:1;min-height:46px;border:1px solid var(--line);border-radius:14px;background:rgba(18,29,47,.6);color:var(--muted);font-size:15px;font-weight:600}.reciter-filter-tabs a[aria-current=page]{background:rgba(234,208,155,.1);border-color:rgba(234,208,155,.5);color:#ead09b}.reciter-empty{padding:26px 20px;border:1px solid var(--line);border-radius:18px;color:var(--muted);line-height:1.7}
+.reciter-profile p{margin:0}
+.reciter-profile .reciter-online-only{color:var(--gold,#ead09b)}
+.reciter-catalog-tools{display:flex;align-items:center;gap:7px;margin:0 0 24px}
+.quran-reciters-library .reciter-catalog-tools .reciter-filter-tabs.reciter-catalog-filter-tabs{display:flex;flex:1;min-width:0;flex-wrap:wrap;gap:4px;margin:0}
+.quran-reciters-library .reciter-catalog-tools .reciter-filter-tabs.reciter-catalog-filter-tabs a{flex:1 0 auto;max-width:100%;padding-inline:4px;white-space:normal;overflow-wrap:anywhere}
+.reciter-catalog-tools .quran-search-open{height:44px}
+#reciter-search-panel[hidden]{display:none}
+#reciter-search-panel:not([hidden]){margin:-12px 0 26px}
+.reciter-filter-tabs{display:flex;gap:8px;margin:18px 0 24px}.reciter-filter-tabs a{display:flex;align-items:center;justify-content:center;flex:1;min-height:46px;border:1px solid var(--line);border-radius:14px;background:rgba(18,29,47,.6);color:var(--muted);font-size:15px;font-weight:600}.reciter-filter-tabs a[aria-current=page]{background:rgba(234,208,155,.1);border-color:rgba(234,208,155,.5);color:#ead09b}.reciter-empty{padding:26px 20px;border:1px solid var(--line);border-radius:18px;color:var(--muted);line-height:1.7}
 
 .quran-section-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;margin:0 0 24px;border:1px solid rgba(189,203,227,.22);border-radius:18px;background:#101c2e}.quran-section-switch a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 8px;border-radius:12px;font-size:16px;font-weight:600;color:#b8c4d9;text-align:center}.quran-section-switch a[aria-current=page]{background:#29334a;color:#ead09b;box-shadow:inset 0 0 0 1px rgba(234,208,155,.35)}.quran-section-switch a:focus-visible{outline:2px solid #ead09b;outline-offset:2px}
 

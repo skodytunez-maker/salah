@@ -1,0 +1,143 @@
+/* Appearance picker. No images or live weather are fetched for the samples. */
+#home-theme-setting fieldset{margin:0 0 18px;padding:0;min-width:0;border:0}
+#home-theme-setting legend{font-weight:600;padding:0;margin-bottom:10px}
+#home-theme-setting .home-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#home-theme-setting .home-theme-choice{
+ position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;
+ margin:0;padding:5px 5px 10px;cursor:pointer;border:1px solid #ffffff30;
+ border-radius:17px;font-size:13px;font-weight:600;text-align:center;overflow-wrap:anywhere
+}
+#home-theme-setting .home-theme-choice:has(:checked){border-color:var(--gold);color:var(--gold);background:#ebd69d0d}
+#home-theme-setting .home-theme-choice:has(:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
+#home-theme-setting .home-theme-choice input{
+ position:absolute;inset-block-start:10px;inset-inline-end:10px;margin:0;
+ width:18px;height:18px;min-height:0;padding:0;-webkit-appearance:radio;appearance:auto;accent-color:#08705b;color-scheme:light
+}
+#home-theme-setting .home-theme-sample{
+ display:grid;place-content:center;justify-items:center;gap:5px;
+ border-radius:12px;background:linear-gradient(155deg,#233351,#080f1c);height:94px;color:#fae3ae
+}
+#home-theme-setting [value=mint]+.home-theme-sample{background:linear-gradient(155deg,#85bef6,#eaf5ff 75%);color:#044f45}
+#home-theme-setting .home-theme-sample b{font:13px/1.5 Georgia,serif;letter-spacing:2px}
+#home-theme-setting .home-theme-sample i{width:72px;height:6px;border-radius:4px;background:currentColor;opacity:.35}
+#home-theme-setting .home-theme-sample i:nth-child(3){opacity:.9;height:12px}
+#home-theme-setting [value=mint]+.home-theme-sample i:nth-child(3){background:#5ad5b2}
+#home-theme-setting #home-theme-hint{margin:8px 0 0;font-size:13px;line-height:1.45}
+
+/* Existing full-bleed scene under both prayer views. Keep city masks, weather,
+   draw order, player reserve, safe areas and all interactions owned by Home. */
+@media not (forced-colors:active){
+html[data-home-mint] body.home-page{
+ --hm-ink:#f7fbff;--hm-sub:#d3dfee;--hm-accent:#98f7dc;--hm-band:#29ad9445;
+ --hm-sun:#d0e9ff;--hm-sun-bg:#7aa4e044;--hm-radio:#ff938e;
+ --hm-sheet:16,35,57;--hm-edge:#d6e8ff61;--hm-fill:#0d795e;
+ --hm-shadow:0 1px 5px #031225cf;--hm-filter:brightness(0) invert(95%);
+ --hm-selected:brightness(0) saturate(100%) invert(91%) sepia(29%) saturate(586%) hue-rotate(95deg);
+ --hm-table-alpha:var(--glass-table-alpha,.72);--hm-dock-alpha:var(--glass-player-alpha,.82);
+ --hm-blur:var(--glass-blur,15px)
+}
+html[data-home-mint] body.home-page:has(#home-scene[data-home-light=day]){
+ --hm-ink:#091f25;--hm-sub:#344954;--hm-accent:#005542;--hm-band:#36cfab49;
+ --hm-sun:#154474;--hm-sun-bg:#63bdef40;--hm-radio:#a51b26;--hm-fill:#006b53;
+ --hm-sheet:249,253,255;--hm-edge:#ffffffce;--hm-shadow:0 1px 4px #ffffff90;
+ --hm-filter:brightness(0) saturate(100%) invert(24%) sepia(6%) saturate(1250%) hue-rotate(153deg);
+ --hm-selected:brightness(0) saturate(100%) invert(26%) sepia(42%) saturate(1402%) hue-rotate(120deg)
+}
+html[data-home-mint] body.home-page #home-scene:not([data-needs-landscape=true]) .scene-shade{
+ background:linear-gradient(180deg,rgba(235,247,255,calc(.48 * var(--scene-day))),rgba(234,247,255,calc(.16 * var(--scene-day))) 43%,transparent 72%),linear-gradient(180deg,rgba(5,10,20,calc(.14 * (1 - var(--scene-day)))),transparent 74%)
+}
+html[data-home-mint] body.home-page #home-scene .scene-day{
+ filter:brightness(calc((.82 + .18 * var(--scene-day)) * var(--scene-photo-exposure,1))) saturate(.98)
+}
+html[data-home-mint] body.home-page .app-home-top :is(.app-home-brand,.location),
+html[data-home-mint] body.home-page .central-prayer.focus :is(.central-next-label,.central-digits,.central-note,.central-source){
+ color:var(--hm-ink);text-shadow:var(--hm-shadow)
+}
+html[data-home-mint] body.home-page #home-radio-entry .home-radio-beacon{
+ color:var(--hm-radio);text-shadow:var(--hm-shadow)
+}
+html[data-home-mint] body.home-page #home-listening-now,
+html[data-home-mint] body.home-page #home-radio-entry .radio-audience-count{
+ color:var(--hm-ink);text-shadow:var(--hm-shadow);--activity-detail:var(--hm-accent)
+}
+html[data-home-mint] body.home-page #home-listening-now svg{color:var(--hm-accent);filter:none}
+html[data-home-mint] body.home-page #home-radio-entry .home-radio-beacon svg{filter:none}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable,
+html[data-home-mint] body.home-page #home-adhkar-suggestion .home-adhkar-prompt,
+html[data-home-mint] body.home-page #mobile-nav,
+html[data-home-mint] body.home-page #radio-home-player,
+html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded){
+ color:var(--hm-ink);border-color:var(--hm-edge);text-shadow:none;
+ background:rgba(var(--hm-sheet),var(--hm-dock-alpha));
+ -webkit-backdrop-filter:blur(var(--hm-blur));backdrop-filter:blur(var(--hm-blur));
+ box-shadow:0 4px 16px #09283a14,inset 0 1px #ffffff15
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable{
+ background:rgba(var(--hm-sheet),var(--hm-table-alpha));max-width:min(282px,69vw)
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-table{
+ padding:clamp(7px,1.3svh,13px) 9px
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-row{
+ border:0;border-radius:12px;margin:0;box-shadow:none;padding:3px clamp(8px,2.4vw,14px);
+ color:var(--hm-ink);font:500 clamp(15px,4.2vw,17px)/1.24 system-ui,sans-serif;
+ min-height:clamp(31px,4.65svh,44px);gap:7px;letter-spacing:normal
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-row>span{
+ min-width:0;overflow-wrap:anywhere;color:inherit
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-row time{
+ color:inherit;font:500 clamp(19px,5.25vw,23px)/1.25 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:0;text-shadow:none
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable :is(.tahajjud-row,[data-prayer=Sunrise],.asr-calculated){
+ color:var(--hm-sub)
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-row.next{
+ color:var(--hm-accent);background:var(--hm-band);font-weight:700;min-height:clamp(36px,5.5svh,50px)
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-row.next[data-prayer=Sunrise]{
+ color:var(--hm-sun);background:var(--hm-sun-bg)
+}
+html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-row.next time{
+ font-weight:700;font-size:clamp(21px,5.8vw,25px)
+}
+html[data-home-mint] body.home-page #mobile-nav .nav-item{background:none;color:var(--hm-sub)}
+html[data-home-mint] body.home-page #mobile-nav .nav-item.active{color:var(--hm-accent);font-weight:700}
+html[data-home-mint] body.home-page #mobile-nav .nav-item .nav-symbol img{filter:var(--hm-filter)}
+html[data-home-mint] body.home-page #mobile-nav .nav-item.active .nav-symbol{
+ width:min(52px,90%);border-radius:16px;background:var(--hm-band)
+}
+html[data-home-mint] body.home-page #mobile-nav .nav-item.active .nav-symbol img{filter:var(--hm-selected)}
+html[data-home-mint] body.home-page #radio-home-player :is(.radio-dock-wave,.radio-dock-title svg),
+html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-now-playing svg{color:var(--hm-accent);background:none}
+html[data-home-mint] body.home-page #radio-home-player .radio-dock-brand{color:var(--hm-ink)}
+html[data-home-mint] body.home-page #radio-home-player.is-playing .radio-dock-brand svg{color:var(--hm-radio)}
+html[data-home-mint] body.home-page #radio-home-player small,
+html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-now-playing small{color:var(--hm-sub)}
+html[data-home-mint] body.home-page #radio-home-player .radio-dock-actions>*,
+html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-global-controls :is([data-expand],[data-close]){
+ background:transparent;border-color:transparent;box-shadow:none;color:var(--hm-ink)
+}
+html[data-home-mint] body.home-page #radio-home-player .radio-dock-actions [data-toggle-radio],
+html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-global-controls [data-toggle]{
+ border-radius:50%;background:var(--hm-fill);color:#fff;box-shadow:none
+}
+html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-mini-progress{background:var(--hm-band)}
+html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded) .quran-mini-progress i{background:var(--hm-accent)}
+@media(prefers-reduced-motion:no-preference){
+ html[data-home-mint] body.home-page:not(.reduce-motion):not(.no-transitions) :is(.central-prayer.timetable,.central-row,.home-adhkar-prompt,#mobile-nav,#radio-home-player){
+  transition:background-color .45s ease,border-color .45s ease,color .35s ease
+ }
+}
+@media(max-width:355px),(orientation:landscape){
+ html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable{max-width:282px}
+}
+@media(max-height:600px){
+ html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-row{min-height:28px;padding-block:2px;font-size:14px}
+ html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable .central-row time{font-size:18px}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html[data-home-mint] body.home-page{--hm-table-alpha:1;--hm-dock-alpha:1;--hm-blur:0px}
+}
+}

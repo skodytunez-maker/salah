@@ -11,13 +11,21 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 // Recognition v1 remains a repository/build input and a Pages asset for old clients.
 // Current clients load catalog-v2 and its pinned fingerprints; they never request v1.
 const legacyRecognitionInputs=new Set(['data/recognition/catalog-v1.json','data/recognition/fingerprints-v1.bin.gz']);
+// Retired award artwork remains on Pages for clients using older catalogues.
+// Keep this allowlist exact: v4 leader artwork and the founder badge ship offline.
+const retiredAwards=new Set([
+ 'assets/awards/leader-month-v1.png','assets/awards/leader-week-v1.png',
+ 'assets/awards/leader-month-v2.png','assets/awards/leader-week-v2.png',
+ 'assets/awards/leader-month-v3.png','assets/awards/leader-week-v3.png',
+ 'assets/awards/founder-gift-open-v1.png','assets/awards/founder-gift-closed-v1.png'
+]);
 const lazyThemeImages=new Set(CONVERSATION_THEMES.filter(theme=>theme.wallpaper?.startsWith('./themes/')).map(theme=>theme.wallpaper.slice(2)));
 // Editorial modules are build inputs. The app reads the generated
 // i18n-runtime bundles. The service worker also caches the base locales
 // and the owner's separate Russian dictionary.
 const translationInput=name=>name==='js/i18n-source-catalogues.js'||
  (/^js\/i18n\/.+\.js$/.test(name)&&!/^js\/i18n\/(?:[a-z]{2}\.js|owner\/)/.test(name));
-export const excludeFromWebBundle=name=>translationInput(name)||name==='assets/radio-host'||name.startsWith('assets/radio-host/')||name==='mobile-updates'||name.startsWith('mobile-updates/')||/^assets\/player-nature-video-\d+(?:\/|$)/.test(name)||legacyRecognitionInputs.has(name)||lazyThemeImages.has(name)||Object.hasOwn(MAKKAH_CLOCK_IMAGES,name);
+export const excludeFromWebBundle=name=>retiredAwards.has(name)||translationInput(name)||name==='assets/radio-host'||name.startsWith('assets/radio-host/')||name==='mobile-updates'||name.startsWith('mobile-updates/')||/^assets\/player-nature-video-\d+(?:\/|$)/.test(name)||legacyRecognitionInputs.has(name)||lazyThemeImages.has(name)||Object.hasOwn(MAKKAH_CLOCK_IMAGES,name);
 export function crc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
 export function packZip(files){
  const chunks=[],central=[];let offset=0;

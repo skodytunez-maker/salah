@@ -80,9 +80,11 @@ assert.ok(welcomeSource.includes('function onboarding()'));
 const welcomeStrings=await import('../dist/js/i18n.js');
 for(const code of ['ru','en','ar','az','de','kk','tg','uz']){
  welcomeStrings.setInterfaceLanguage(code);
+ for(const allowed of [true,false]){
  const persisted=new Map(),begin={};
  let shown='',cityOpened=0;
  const settingsOnboarding=()=>runInNewContext(welcomeSource+'\nonboarding();onboarding', {
+  personalDataAllowed:()=>allowed,
   read:(key,fallback)=>persisted.get(key)??fallback,
   write:(key,value)=>persisted.set(key,value),
   modal:html=>{shown=html;},
@@ -93,13 +95,20 @@ for(const code of ['ru','en','ar','az','de','kk','tg','uz']){
  });
  const reopen=settingsOnboarding();
  assert.equal((shown.match(/<li>/g)||[]).length,5);
- for(const key of ['onboardingUi.liveWallpapers','onboardingUi.reciterCount','reciterUi.salahTop','nav.adhkar','quranUi.mushafMadani']){
+ const common=['onboardingUi.chooseReciter','onboardingUi.resumeVerse','onboardingUi.dailyAdhkar'];
+ const social=['onboardingUi.radioHome','onboardingUi.togetherInvite'];
+ const expected=allowed?[...social,...common]:[...common,'quranUi.mushafMadani','onboardingUi.liveWallpapers'];
+ assert.deepEqual([...shown.matchAll(/<li>(.*?)<\/li>/g)].map(match=>match[1]),expected.map(key=>welcomeStrings.t(key)));
+ if(!allowed)for(const key of social)assert.ok(!shown.includes(welcomeStrings.t(key)));
+ for(const key of expected){
   assert.notEqual(welcomeStrings.t(key),key);
   assert.ok(shown.includes(welcomeStrings.t(key)));
  }
- assert.equal(persisted.get('onboarding-highlights-seen'),true);
+ assert.deepEqual([...persisted],[['onboarding-feature-tour-v2',true]]);
+ assert.equal(cityOpened,0);assert.equal((shown.match(/<button/g)||[]).length,2);
  begin.onclick();assert.equal(cityOpened,1);
  reopen();assert.doesNotMatch(shown,/onboarding-highlights/);
  settingsOnboarding();assert.doesNotMatch(shown,/onboarding-highlights/);
 }
-console.log('PASS: five localized feature highlights on first onboarding, retained city selection and no repeat after reload.');
+}
+console.log('PASS: audience-aware welcome, five localized feature highlights on first onboarding, retained city selection and no repeat after reload.');

@@ -470,3 +470,38 @@ await listen(40000,10,({win,wait,click,ready,tick,audio,calls,station,commands})
  },show);
 }
 
+
+// A foreground correction can replace the active source before the first
+// progress sample. Never mistake a clock-driven seek for decoded audio.
+for(const mode of ['stalled','recovered','healthy','slow','user','cached','missed-end']){
+ await listen(40000,10,({win,wait,click,ready,tick,audio,calls,station,commands,expect})=>{
+  click();ready();
+  if(mode==='cached')win.dispatchEvent(new win.Event('pagehide'));
+  else visible(win,false);
+  wait(71000);
+  if(mode==='missed-end'){
+   audio.ended=true;audio.paused=true;audio.currentTime=audio.duration;
+   const play=audio.play;audio.play=function(){this.ended=false;return play.call(this);};
+  }
+  if(mode==='user')commands.get('pause')();
+  if(mode==='cached')win.dispatchEvent(new win.Event('pageshow'));
+  else visible(win,true);
+  if(mode==='user'){
+   wait(30000);tick();assert.deepEqual(calls,['one']);assert.ok(station.dockState().paused);return;
+  }
+  assert.deepEqual(calls,['one','two']);
+  if(mode!=='slow')ready();
+  for(let i=0;i<15;i++){
+   if(mode==='slow'&&i===4)ready();
+   if(mode==='healthy'||mode==='slow'&&i>=4||mode==='recovered'&&calls.length===3)audio.currentTime+=2;
+   const before=calls.length;wait(2000);tick();if(calls.length>before)ready();
+  }
+  if(mode==='healthy'||mode==='slow'){
+   assert.deepEqual(calls,['one','two']);assert.ok(station.audible('show'));return;
+  }
+  assert.deepEqual(calls,['one','two','two'],mode+' should retry exactly once');
+  if(mode==='recovered'){expect('two',46.167);assert.ok(station.audible('show'));}
+  else assert.equal(station.listening(),false,mode+' must exit the silent playing state');
+ });
+}
+console.log('PASS foreground source replacement, silent clock, bounded retry, cached return, slow start and user pause');

@@ -97,9 +97,8 @@ function mountRadioDock(doc,session){
  const wave='<svg class="radio-dock-wave" aria-hidden="true" viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-linecap="round"><g>'+
   '<path opacity=".62" stroke-width="1.35" d="M1 20'+softWave.repeat(2)+'"/><path stroke-width="1.85" d="M1 20'+brightWave.repeat(2)+'"/></g></svg>';
  card.innerHTML='<a class="radio-dock-open" href="'+href+'">'+wave+
-  '<span class="radio-dock-copy"><span class="radio-dock-brand">'+radioBeacon()+teamLeaf('radioTitle')+'</span><strong dir="auto"></strong><small dir="auto"></small></span></a>'+
+  '<span class="radio-dock-copy"><span class="radio-dock-brand">'+radioBeacon()+teamLeaf('radioTitle')+'</span><span class="radio-dock-title"><strong dir="auto"></strong>'+icon('m6 15 6-6 6 6')+'</span><small dir="auto"></small></span></a>'+
   '<div class="radio-dock-actions"><button type="button" data-toggle-radio></button>'+
-  '<a href="'+href+'" '+teamAttr('radioTitle',{},'aria-label')+'>'+icon('m6 15 6-6 6 6')+'</a>'+
   '<button type="button" data-stop-radio>'+icon('M6 6l12 12M6 18 18 6')+'<span>'+uiLeaf('player.close')+'</span></button></div>';
  const title=card.querySelector('strong'),artist=card.querySelector('small'),toggle=card.querySelector('[data-toggle-radio]');
  const render=()=>{

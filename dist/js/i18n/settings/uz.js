@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "settingsExtra.homeTheme":"Bosh ekran mavzusi",
+ "settingsExtra.standardTheme":"Standart",
+ "settingsExtra.lightTheme":"Yorug‘",
+ "settingsExtra.lightThemeHint":"Ranglar fon yorug‘ligiga qarab o‘zgaradi.",
  "settingsExtra.liveSky":"Jonli osmon",
  "settingsExtra.liveSkyHint":"Quyosh, Oy, bulutlar va ob-havo. O‘chiq bo‘lsa, oddiy kun va tun fonlari.",
   "settingsExtra.method": "Hisoblash usuli",

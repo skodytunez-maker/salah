@@ -3,6 +3,7 @@ export default Object.freeze({
   "reciterUi.queuedNamed": "Queued: {name} · {reciter}",
   "reciterUi.downloadQueued": "Queued",
   "reciterUi.queuedNamed": "Queued: {name} · {reciter}",
+  "quranUi.resumeAudio": "Resume",
   "quranUi.listen": "Listen",
   "quranUi.surahsCount": {
     "one": "{count} surah",
@@ -151,7 +152,7 @@ export default Object.freeze({
   "reciterUi.new": "New",
   "reciterUi.reciters": "Reciters",
   "reciterUi.quranReciter": "QURAN RECITER",
-  "reciterUi.onlineNote": "This reciter is available online. Downloads are not available yet.",
+  "reciterUi.onlineNote": "Online only",
   "reciterUi.pauseDownload": "Pause download",
   "reciterUi.search": "Find a reciter",
   "reciterUi.myTop": "My top",

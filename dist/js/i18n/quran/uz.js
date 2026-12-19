@@ -1,6 +1,7 @@
 export default Object.freeze({
   "reciterUi.downloadQueued": "Navbatda",
   "reciterUi.queuedNamed": "Navbatda: {name} · {reciter}",
+  "quranUi.resumeAudio": "Davom etish",
   "quranUi.listen": "Tinglash",
   "quranUi.surahsCount": {
     "one": "{count} sura",
@@ -267,7 +268,7 @@ export default Object.freeze({
   "reciterUi.new": "Yangi",
   "reciterUi.reciters": "Qorilar",
   "reciterUi.quranReciter": "QUR’ON QORISI",
-  "reciterUi.onlineNote": "Bu qorini onlayn tinglash mumkin. Yuklash hozircha mavjud emas.",
+  "reciterUi.onlineNote": "Faqat onlayn",
   "reciterUi.pauseDownload": "Yuklashni pauzaga qo‘yish",
   "reciterUi.search": "Qorini topish",
   "reciterUi.myTop": "Mening topim",

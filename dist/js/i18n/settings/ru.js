@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "settingsExtra.homeTheme":"Тема главной",
+ "settingsExtra.standardTheme":"Стандартная",
+ "settingsExtra.lightTheme":"Светлая",
+ "settingsExtra.lightThemeHint":"Цвета меняются вместе с освещением фона.",
  "settingsExtra.liveSky":"Живое небо",
  "settingsExtra.liveSkyHint":"Солнце, Луна, облака и погода. Выключено — обычная смена дня и ночи.",
  'settingsExtra.method':'Метод расчёта',

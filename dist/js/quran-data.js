@@ -7,7 +7,17 @@ import{reciterInfo,reciterHasSurah}from './quran-reciters.js';
 export const TEXT_CACHE='salah-quran-text-v1';
 export const AUDIO_CACHE='salah-quran-audio-v1';
 let indexPromise=null,searchPromise=null;
-const surahPromises=new Map();
+const surahPromises=new Map(),recentSurahs=new Set();
+const RECENT_SURAH_LIMIT=8;
+// Only evict finished loads backed by local files. Pending loads stay shared,
+// and a storage failure cannot discard the only copy available offline.
+function touchSurah(number){
+ recentSurahs.delete(number);recentSurahs.add(number);
+ if(recentSurahs.size>RECENT_SURAH_LIMIT){
+  const oldest=recentSurahs.values().next().value;
+  recentSurahs.delete(oldest);surahPromises.delete(oldest);
+ }
+}
 export function validPosition(index,value){return !!value&&Number.isInteger(value.surah)&&Number.isInteger(value.ayah)&&value.surah>=1&&value.surah<=114&&value.ayah>=1&&value.ayah<=index.surahs[value.surah-1].ayahs}
 export function normalizeQuery(text){return String(text).toLocaleLowerCase('ru').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ё/g,'е').replace(/[‘’ʻʼ'«»]/g,'').trim()}
 export async function loadIndex(){
@@ -23,22 +33,23 @@ async function verifiedResponse(response,hash,validate){
  return {bytes,result}
 }
 function checkTextDownload(signal){if(signal?.aborted)throw new DOMException('Загрузка приостановлена','AbortError');}
-async function verifiedFile(path,hash,{validate,cachedFirst=false,requireStored=false,timeoutMs=0,signal}={}){
+async function verifiedFile(path,hash,{validate,cachedFirst=false,requireStored=false,timeoutMs=0,signal,onStored}={}){
  checkTextDownload(signal);
  const url=new URL(path,location.href).href;let cache=null,cached=null;
  if('caches'in window)try{cache=await caches.open(TEXT_CACHE)}catch{}
  if(requireStored&&!cache)throw Error('Офлайн-хранилище недоступно');
  if(cache)try{const response=await cache.match(url);if(response)cached=await verifiedResponse(response,hash,validate)}catch{/* An old or damaged file cannot be used as Quran text. */}
- checkTextDownload(signal);if(cachedFirst&&cached)return cached.result;
+ checkTextDownload(signal);if(cachedFirst&&cached){onStored?.();return cached.result;}
  let file;
  const controller=timeoutMs?new AbortController():null,timer=controller?setTimeout(()=>controller.abort(),timeoutMs):null;
  const abort=()=>controller?.abort();if(controller)signal?.addEventListener('abort',abort,{once:true});
- try{file=await verifiedResponse(await fetch(url,{cache:'no-cache',...((controller?.signal||signal)?{signal:controller?.signal||signal}:{})}),hash,validate)}catch(error){checkTextDownload(signal);if(cached)return cached.result;throw error}finally{if(timer)clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+ try{file=await verifiedResponse(await fetch(url,{cache:'no-cache',...((controller?.signal||signal)?{signal:controller?.signal||signal}:{})}),hash,validate)}catch(error){checkTextDownload(signal);if(cached){onStored?.();return cached.result;}throw error}finally{if(timer)clearTimeout(timer);signal?.removeEventListener('abort',abort)}
  checkTextDownload(signal);
  if(cache)try{
   // Keep the original verified bytes: serializing JSON again can change its hash.
   await cache.put(url,new Response(file.bytes,{headers:{'Content-Type':'application/json'}}));
   if(requireStored)await verifiedResponse(await cache.match(url),hash,validate);
+  onStored?.();
  }catch(error){if(requireStored)throw Error('Не удалось сохранить тексты. Проверьте свободное место.',{cause:error})}
  checkTextDownload(signal);
  return file.result
@@ -46,10 +57,22 @@ async function verifiedFile(path,hash,{validate,cachedFirst=false,requireStored=
 function verifySurah(data,meta){if(data.number!==meta.number||data.verses?.length!==meta.ayahs||data.verses.some((v,i)=>v.ayah!==i+1||!Number.isInteger(v.number)||!Number.isInteger(v.juz)||v.juz<1||v.juz>30||!v.arabic||!v.translation||!v.transliteration))throw Error('Неполный текст суры')}
 function verifySearch(rows,index){if(!Array.isArray(rows)||rows.length!==6236||rows.some(v=>!validPosition(index,v)||typeof v.text!=='string'))throw Error('Поиск недоступен')}
 function verifyReading(data,meta,surah){if(data?.edition!=='salah-reading-v2'||data.number!==meta.number||data.sourceSha256!==meta.sha256||data.verses?.length!==surah.verses.length||data.verses.some((v,i)=>v.ayah!==surah.verses[i].ayah||v.arabicKey!==arabicReadingKey(surah.verses[i].arabic)||typeof v.text!=='string'||!v.text.trim()))throw Error('Транскрипция не соответствует арабскому тексту')}
-async function loadReading(surah,meta,{requireStored=false,signal}={}){if(!meta.readingSha256)return surah;const data=await verifiedFile('./data/quran-reading/'+meta.number+'.json',meta.readingSha256,{validate:data=>verifyReading(data,meta,surah),cachedFirst:true,requireStored,timeoutMs:3000,signal});return {...surah,salahReading:data}}
+async function loadReading(surah,meta,{requireStored=false,signal,onStored}={}){if(!meta.readingSha256)return surah;const data=await verifiedFile('./data/quran-reading/'+meta.number+'.json',meta.readingSha256,{validate:data=>verifyReading(data,meta,surah),cachedFirst:true,requireStored,timeoutMs:3000,signal,onStored});return {...surah,salahReading:data}}
 export async function loadSurah(number){
  const index=await loadIndex();const meta=index.surahs[number-1];if(!meta||meta.number!==number)throw Error('Неизвестная сура');
- if(!surahPromises.has(number))surahPromises.set(number,verifiedFile('./data/quran/'+number+'.json',meta.sha256,{validate:data=>verifySurah(data,meta),cachedFirst:true}).then(async data=>{try{return await loadReading(data,meta)}catch{return data}}).catch(e=>{surahPromises.delete(number);throw e}));
+ if(recentSurahs.has(number))touchSurah(number);
+ if(!surahPromises.has(number)){
+  let textStored=false,readingStored=false;
+  const task=verifiedFile('./data/quran/'+number+'.json',meta.sha256,{
+   validate:data=>verifySurah(data,meta),cachedFirst:true,onStored:()=>{textStored=true;}
+  }).then(async data=>{
+   let result=data;
+   try{result=await loadReading(data,meta,{onStored:()=>{readingStored=true;}});}catch{/* Optional transcription. */}
+   if(textStored&&(result===data||readingStored))touchSurah(number);
+   return result;
+  }).catch(error=>{surahPromises.delete(number);throw error;});
+  surahPromises.set(number,task);
+ }
  return surahPromises.get(number)
 }
 export async function loadSearch(){

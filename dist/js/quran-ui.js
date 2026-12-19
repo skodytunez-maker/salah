@@ -13,8 +13,16 @@ export function clearUiLabel(node,text=''){if(!node)return;node.removeAttribute(
 export function translateQuranUi(root){
  const selector='[data-quran-ui-key],[data-quran-ui-aria-label],[data-quran-ui-title],[data-quran-ui-placeholder]';
  for(const node of [...(root?.matches?.(selector)?[root]:[]),...(root?.querySelectorAll?.(selector)||[])]){
-  const params=parameters(node),key=node.getAttribute('data-quran-ui-key');if(key)node.textContent=t(key,params);
-  for(const attribute of ['aria-label','title','placeholder']){const key=node.getAttribute('data-quran-ui-'+attribute);if(key)node.setAttribute(attribute,t(key,parameters(node,'-'+attribute)));}
+  // Most rows already contain the current language. Preserve matching text nodes.
+  const key=node.getAttribute('data-quran-ui-key');
+  if(key){
+   const text=t(key,parameters(node));
+   if(node.textContent!==text||node.childElementCount)node.textContent=text;
+  }
+  for(const attribute of ['aria-label','title','placeholder']){const key=node.getAttribute('data-quran-ui-'+attribute);if(key){
+   const text=t(key,parameters(node,'-'+attribute));
+   if(node.getAttribute(attribute)!==text)node.setAttribute(attribute,text);
+  }}
  }
 }
 export function bindQuranUi(root,paint=()=>{}){const draw=()=>{translateQuranUi(root);paint();};draw();return subscribeLanguage(draw);}

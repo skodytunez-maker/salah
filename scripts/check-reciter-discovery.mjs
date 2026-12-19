@@ -35,6 +35,16 @@ setInterval:fn=>{const id=++timerId;timers.set(id,fn);return id;},clearInterval:
 const source=await fs.readFile(new URL('../dist/js/quran-reciter-library.js',import.meta.url),'utf8');const api=vm.runInContext(source.replace(/^import.*\n/gm,'').replace(/export /g,'')+';({mountReciterLibrary});',ctx);
 const cards=()=>[...host.querySelectorAll('.reciter-card')],cardId=c=>new URL(c.querySelector('a').href).hash.split('reciter=')[1];
 let cleanup=api.mountReciterLibrary(host,{surahs:[]},null,null);
+const trigger=host.querySelector('#reciter-search-toggle'),panel=host.querySelector('#reciter-search-panel'),entry=host.querySelector('#reciter-search');
+assert.ok(panel.hidden);assert.equal(trigger.getAttribute('aria-expanded'),'false');
+assert.ok(panel.contains(host.querySelector('.reciter-audience')));
+assert.ok(!host.querySelector('.quran-section-title .muted'));
+trigger.click();assert.equal(doc.activeElement,entry);assert.ok(!panel.hidden);
+entry.value='no matches 731';entry.oninput();assert.ok(cards().every(c=>c.hidden));
+entry.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+assert.ok(panel.hidden);assert.equal(doc.activeElement,trigger);assert.equal(entry.value,'');
+assert.ok(cards().every(c=>!c.hidden));
+trigger.click();
 const badgeFor=id=>cards().find(c=>cardId(c)===id)?.querySelector('[data-imam]');
 assert.match(badgeFor('ar.mahermuaiqly').getAttribute('aria-label'),/Мекка/);
 assert.equal(badgeFor('ar.saudalshuraim'),null);

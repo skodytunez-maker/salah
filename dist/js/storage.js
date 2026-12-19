@@ -76,7 +76,7 @@ export function write(key,value){
   refreshStorageNotice();return false;
  }
 }
-export const defaults={uiLanguage:'auto',tyumenTimeSource:'auto',madhhab:'general',city:null,travelEnabled:false,travelHomeCity:null,travelCity:null,travelActive:'home',method:3,school:1,highLatitude:3,offsets:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},tableOffsets:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},weather:false,weatherAnimation:true,liveSky:false,glassEnabled:false,glassTransparency:80,glassTableTransparency:80,glassPlayerTransparency:65,dynamic:true,backgroundMode:'auto',wallpaper:'mosque',landmarkCity:'auto',ambientEnabled:false,ambientSound:'rain',ambientVolume:18,transitions:true,motion:false,haptic:true,mosque:false,mosqueTimes:{},juma:'',showTahajjud:false,tahajjudTime:'',onboarded:false,hijriOffset:0};
+export const defaults={homeTheme:'classic',uiLanguage:'auto',tyumenTimeSource:'auto',madhhab:'general',city:null,travelEnabled:false,travelHomeCity:null,travelCity:null,travelActive:'home',method:3,school:1,highLatitude:3,offsets:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},tableOffsets:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},weather:false,weatherAnimation:true,liveSky:false,glassEnabled:false,glassTransparency:80,glassTableTransparency:80,glassPlayerTransparency:65,dynamic:true,backgroundMode:'auto',wallpaper:'mosque',landmarkCity:'auto',ambientEnabled:false,ambientSound:'rain',ambientVolume:18,transitions:true,motion:false,haptic:true,mosque:false,mosqueTimes:{},juma:'',showTahajjud:false,tahajjudTime:'',onboarded:false,hijriOffset:0};
 const PRAYERS=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
 const BOOLEAN_FIELDS=['travelEnabled','weather','weatherAnimation','liveSky','glassEnabled','ambientEnabled','dynamic','transitions','motion','haptic','mosque','showTahajjud','onboarded'];
 const SETTINGS_KEYS=new Set([...Object.keys(defaults),'reminders','colorTheme']);
@@ -102,6 +102,7 @@ export function normalizeSettings(value,{strict=false,warnings=[]}={}){
  }
  // Accept backups/settings from the short-lived optional theme without warnings, then discard that retired preference.
  if(Object.hasOwn(value,'colorTheme')&&!['classic','forest'].includes(value.colorTheme))bad('Некорректная цветовая тема.');
+ if(Object.hasOwn(value,'homeTheme')){if(['classic','mint'].includes(value.homeTheme))result.homeTheme=value.homeTheme;else bad('Некорректная тема главной страницы.')}
  if(Object.hasOwn(value,'backgroundMode')&&!['dark','light','auto'].includes(value.backgroundMode))bad('Некорректный режим фона.');
  if(Object.hasOwn(value,'wallpaper')&&wallpaperChoice(value.wallpaper)!==value.wallpaper)bad('Некорректные обои.');
  if(Object.hasOwn(value,'landmarkCity')){

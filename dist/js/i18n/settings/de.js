@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "settingsExtra.homeTheme":"Startseiten-Design",
+ "settingsExtra.standardTheme":"Standard",
+ "settingsExtra.lightTheme":"Hell",
+ "settingsExtra.lightThemeHint":"Die Farben passen sich der Helligkeit des Hintergrunds an.",
  "settingsExtra.liveSky":"Lebendiger Himmel",
  "settingsExtra.liveSkyHint":"Sonne, Mond, Wolken und Wetter. Aus: einfache Tag- und Nachtbilder.",
   "settingsExtra.method": "Berechnungsmethode",

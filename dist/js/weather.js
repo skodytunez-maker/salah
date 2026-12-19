@@ -611,6 +611,9 @@ function paintMoon(scene,instant){
  scene.dataset.skyFacing=Number.isFinite(settings.city?.latitude)?settings.city.latitude<0?'north':'south':'unknown';
 }
 function paintSceneLight(scene,frame){
+ // The optional Home palette follows actual illumination, including the scene preview.
+ const daylight=frame.day >= (scene.dataset.homeLight==='day' ? .52 : .60) ? 'day' : 'night';
+ if(scene.dataset.homeLight!==daylight)scene.dataset.homeLight=daylight;
  skyFrame=frame;if(!liveSkyActive()){scene.style.setProperty('--scene-photo-exposure','1');return;}
  const mix=(a,b,t)=>a.map((value,i)=>Math.round(value+(b[i]-value)*t)),sum=frame.dawn+frame.dusk,warm=Math.max(0,Math.min(1,sum)),morning=sum>0?frame.dawn/sum:.5;
  const colors={zenith:mix([3,10,25],[47,105,156],frame.day),middle:mix([9,23,43],[105,154,186],frame.day),horizon:mix([20,34,53],[193,206,214],frame.day)};

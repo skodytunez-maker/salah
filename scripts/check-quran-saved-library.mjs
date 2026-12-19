@@ -104,6 +104,18 @@ await reopened.removeRecording((await reopened.listRecordings(r1)).find(record=>
 Object.assign(context,{reciterIsAvailable,visibleReciters,reciterImageUrl:path=>path,recentReciters:()=>[],
  normalizeReciterFavorites:()=>[],ruqyahMarkup:()=>'',bindRuqyah:()=>()=>{},bindPopularConsent(){},
  listeningDayKey:()=> '2026-11-26'});
+const onlineOnly=visibleReciters().find(r=>r.offline===false&&!r.availableSurahs);
+assert.ok(onlineOnly);
+dispose=library.mountReciterLibrary(host,index,onlineOnly.id,null);await turns();
+assert.equal(host.querySelectorAll('[data-reciter-play]').length,114);
+assert.equal(host.querySelectorAll('[data-reciter-download]').length,0);
+for(const code of ['ar','en','de','az','uz','kk','tg','ru']){
+ language.setInterfaceLanguage(code);
+ assert.equal(host.querySelectorAll('.reciter-online-only').length,1);
+ assert.ok(host.querySelector('.reciter-profile').textContent.includes(language.t('reciterUi.onlineNote')));
+}
+assert.match(host.querySelector('.reciter-profile').textContent,/Только онлайн/);
+dispose();
 dispose=library.mountReciterLibrary(host,index,r1,null);
 await turns();
 await playback.start(reciterRecording(index,112),r1,0,true,false);

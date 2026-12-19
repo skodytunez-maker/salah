@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "settingsExtra.homeTheme":"Мавзуи саҳифаи асосӣ",
+ "settingsExtra.standardTheme":"Стандартӣ",
+ "settingsExtra.lightTheme":"Равшан",
+ "settingsExtra.lightThemeHint":"Рангҳо бо равшании замина тағйир меёбанд.",
  "settingsExtra.liveSky":"Осмони зинда",
  "settingsExtra.liveSkyHint":"Офтоб, Моҳ, абрҳо ва обу ҳаво. Хомӯш бошад — заминаи одии шабу рӯз.",
   "settingsExtra.method": "Усули ҳисоб",

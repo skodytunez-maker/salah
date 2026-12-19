@@ -1,4 +1,8 @@
 export default Object.freeze({
+ "settingsExtra.homeTheme":"مظهر الشاشة الرئيسية",
+ "settingsExtra.standardTheme":"الافتراضي",
+ "settingsExtra.lightTheme":"الفاتح",
+ "settingsExtra.lightThemeHint":"تتغير الألوان مع إضاءة الخلفية.",
  "settingsExtra.liveSky":"سماء حية",
  "settingsExtra.liveSkyHint":"الشمس والقمر والسحب والطقس. عند الإيقاف: خلفيات عادية للنهار والليل.",
   "settingsExtra.method": "طريقة الحساب",

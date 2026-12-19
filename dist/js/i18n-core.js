@@ -11,13 +11,14 @@ function copyMessage(value){
 export function createTranslator(catalogues,{language='ru',fallback='ru'}={}){
  if(!record(catalogues)||!has(catalogues,fallback))throw Error('missing_fallback_catalogue');
  const messages=new Map(),rules=new Map(),listeners=new Set();
- for(const[code,catalogue]of Object.entries(catalogues)){
+ function addCatalogue(code,catalogue){
   if(!UI_LANGUAGE_CODES.includes(code)||!record(catalogue))throw Error('invalid_catalogue');
   const entries=new Map();for(const[key,value]of Object.entries(catalogue)){
    if(!/^[a-z][a-zA-Z0-9]*(?:[.][a-zA-Z][a-zA-Z0-9]*)+$/.test(key))throw Error('invalid_message_key');
    entries.set(key,copyMessage(value));
   }messages.set(code,entries);
  }
+ for(const[code,catalogue]of Object.entries(catalogues))addCatalogue(code,catalogue);
  let active=messages.has(language)?language:fallback;
  function resolve(key){for(const code of [active,fallback]){const catalogue=messages.get(code);if(catalogue?.has(key))return{code,value:catalogue.get(key)};}return null;}
  function t(key,parameters={}){
@@ -31,6 +32,7 @@ export function createTranslator(catalogues,{language='ru',fallback='ru'}={}){
   return template.replace(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g,(match,key)=>record(parameters)&&has(parameters,key)?String(parameters[key]):match);
  }
  return{
+  addCatalogue,hasLanguage:code=>messages.has(code),
   t,has:key=>resolve(key)!==null,getLanguage:()=>active,getLocale:()=>languageInfo(active).locale,getDirection:()=>languageInfo(active).direction,
   setLanguage(code){const next=messages.has(code)?code:fallback;if(next===active)return false;active=next;for(const listener of [...listeners])listener(active);return true;},
   subscribe(listener){if(typeof listener!=='function')throw Error('invalid_language_listener');listeners.add(listener);return()=>listeners.delete(listener);}

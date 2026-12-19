@@ -12,7 +12,9 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 #radio-home-player .radio-dock-brand svg{width:16px;height:16px;flex:none;color:#a7b2c4}
 #radio-home-player .radio-dock-brand span{overflow:hidden;text-overflow:ellipsis}
 #radio-home-player.is-playing .radio-dock-brand svg{color:#ff6763}
-#radio-home-player strong{font-size:13px;font-weight:600;line-height:17px}
+#radio-home-player .radio-dock-title{display:flex;align-items:center;gap:4px;min-width:0}
+#radio-home-player .radio-dock-title svg{flex:none;width:16px;height:16px;color:#efd6a4}
+#radio-home-player strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;line-height:17px}
 #radio-home-player small{font-size:10px;line-height:13px;color:#c5cfdf}
 #radio-home-player .radio-dock-actions{display:flex;gap:4px}
 #radio-home-player .radio-dock-actions>*{display:grid;place-items:center;min-height:40px;width:38px;padding:0;border:1px solid #9faec238;border-radius:11px;background:#09101bdb;color:#ebd5a5}
@@ -553,3 +555,27 @@ body.home-page #radio-home-player{background:linear-gradient(108deg,#17263af7,#0
 .rb-studio .rb-voice .rb-mic-level{width:100%;height:14px;accent-color:#83dfc1}
 .rb-studio .rb-voice [data-mic-test][aria-pressed=true],.rb-studio .rb-voice [data-mic-mute][aria-pressed=true]{color:#ffcbad;border-color:#ef9c7d80;background:#422b35}
 .rb-studio .rb-voice [data-mic-mute][aria-pressed=false]{color:#93e5c4;border-color:#85dfbd77;background:#14373c}
+
+/* Live studio only. The local queue keeps its independent skip control. */
+.rs-studio:not(.rs-speaking) .on-air .rb-deck .rs-stream:not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);column-gap:8px;
+ grid-template-areas:"photo photo" "wave wave" "song song" "progress progress" "next next" "control together" "credit credit"
+}
+.rs-studio .on-air .rb-deck .rs-panorama{grid-area:photo}
+.rs-studio .on-air .rb-deck .rs-meter{grid-area:wave}
+.rs-studio .on-air .rb-deck .rs-song{display:contents}
+.rs-studio .on-air .rb-deck .rs-song>div{grid-area:song;margin:8px 0 0;text-align:center}
+.rs-studio .on-air .rb-deck .rs-song [data-title]{font:500 clamp(20px,5.75vw,24px)/1.22 Georgia,serif;text-wrap:balance}
+.rs-studio .on-air .rb-deck .rs-song [data-artist]{display:block;margin:4px 0 0;font:400 14px/1.35 system-ui;color:#c5d5ec}
+.rs-studio .on-air .rb-deck .rs-song [data-skip]{display:none}
+.rs-studio .on-air .rb-deck .rs-stream progress{grid-area:progress;margin:calc(10px + 0.3mm) 0 0}
+.rs-studio .on-air .rb-deck .rs-stream [data-upcoming]{grid-area:next;margin:8px 0 0;font:400 13px/1.4 system-ui;overflow-wrap:anywhere}
+.rs-studio .on-air .rb-deck button:is([data-track="stream"],[data-together="radio"]){
+ display:flex;align-items:center;justify-content:center;align-self:stretch;gap:6px;min-width:0;width:100%;max-width:none;min-height:44px;
+ margin:12px 0 2px;padding:8px 6px;border-radius:26px;font:600 14px/1.25 system-ui;white-space:normal;overflow-wrap:anywhere
+}
+.rs-studio .on-air .rb-deck button[data-track="stream"]{grid-area:control;color:#101c32;background:linear-gradient(145deg,#ffe6b4,#e8c081)}
+.rs-studio .on-air .rb-deck button[data-track="stream"] .rs-play{width:18px;height:18px;background:none;border:0;box-shadow:none;color:inherit}
+.rs-studio .on-air .rb-deck button[data-together="radio"]{grid-area:together;border:1px solid #e8c98faa;background:#14243e;color:#f3d9a5}
+.rs-studio .on-air .rb-deck .rs-credit{grid-area:credit}
+@media(max-width:360px){.rs-studio .on-air .rb-deck button:is([data-track="stream"],[data-together="radio"]){gap:4px;font-size:13px}}

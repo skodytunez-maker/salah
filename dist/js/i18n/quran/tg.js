@@ -1,6 +1,7 @@
 export default Object.freeze({
   "reciterUi.downloadQueued": "Дар навбат",
   "reciterUi.queuedNamed": "Дар навбат: {name} · {reciter}",
+  "quranUi.resumeAudio": "Идома",
   "quranUi.listen": "Гӯш кардан",
   "quranUi.surahsCount": {
     "one": "{count} сура",
@@ -267,7 +268,7 @@ export default Object.freeze({
   "reciterUi.new": "Нав",
   "reciterUi.reciters": "Қориён",
   "reciterUi.quranReciter": "ҚОРИИ ҚУРЪОН",
-  "reciterUi.onlineNote": "Ин қориро онлайн шунидан мумкин аст. Боргирӣ ҳоло дастрас нест.",
+  "reciterUi.onlineNote": "Танҳо онлайн",
   "reciterUi.pauseDownload": "Таваққуфи боргирӣ",
   "reciterUi.search": "Ёфтани қорӣ",
   "reciterUi.myTop": "Рейтинги ман",

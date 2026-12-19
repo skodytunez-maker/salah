@@ -34,7 +34,7 @@ import {mountMinute} from '../dist/js/quran-minute.js';
 import {mountWeek} from '../dist/js/listening-week.js';
 const ctx=vm.createContext({mountMinute,mountWeek,mountPageCoverage:()=>()=>{},mushafSwipe,readerOpening,readerLine,reciterIsAvailable,visibleReciters,...language,...labels,document:doc,window:w,location:w.location,history:w.history,URLSearchParams,Intl,AbortController,read:(key,fallback)=>storage.has(key)?storage.get(key):fallback,write:(key,value)=>{actions.writes++;storage.set(key,value);return true;},
  RECITERS,reciterInfo,reciterHasSurah,reciterOptions,normalizeReciterFavorites:()=>[],RECITER_FAVORITES_KEY:'favorites',esc,toast(){},actionIcon:()=>'<svg aria-hidden="true"></svg>',actionLabel:(_name,text)=>'<svg aria-hidden="true"></svg><span>'+esc(text)+'</span>',
- loadIndex:async()=>{actions.loads++;return sourceIndex;},loadSurah:async()=>{actions.loads++;return surah;},validPosition,applyApprovedReciters:async()=>{},quranPlayback:playback,readReadingPosition:()=>null,saveReadingPosition:()=>true,readListeningPosition:()=>null,readResumeAfterDismiss:()=>null,
+ loadIndex:async()=>{actions.loads++;return sourceIndex;},loadSurah:async()=>{actions.loads++;return surah;},validPosition,applyApprovedReciters:async()=>{},quranPlayback:playback,readingPositions:()=>({}),readReadingPosition:()=>null,saveReadingPosition:()=>true,readListeningPosition:()=>null,readResumeAfterDismiss:()=>null,
  QURAN_TRANSLATION_IDS:['ru.kuliev',foreignId,arabicMeaningId],BUNDLED_TRANSLATION_ID:'ru.kuliev',quranTranslations:{list:async()=>[foreignMeaning],loadSurah(id,number,{signal}={}){assert.ok(id===foreignId||id===arabicMeaningId);assert.equal(number,1);assert.equal(signal?.aborted||false,false);actions.loads++;return Promise.resolve(id===arabicMeaningId?arabicMeaning:foreignMeaning);}},mountQuranTranslationPicker(_button,{onSelect}){actions.pickerMounts++;chooseMeaning=onSelect;return()=>{};},
  navigator:{clipboard:{writeText:async text=>clipboard.push(text)}},showAyahCard:(view,verse,meta)=>sharedCards.push({view,verse,meta}),
  quranSectionTabs:()=>'<button id="quran-open-listening-scanner"></button>',mushafEntry:()=>'',mushafUrl:page=>'#quran?view=mushaf&page='+page,printedPageForPosition:()=>1,broadcastButton:()=>'',bindQuranBroadcast(){},minimizeQuranBroadcast(){},closeDailyAyah(){},mountDailyAyah(){},showListeningScanner(){},quranDownloadsMarkup:()=>'',mountQuranDownloads:()=>()=>{},
@@ -147,6 +147,23 @@ const readyTurns539=async()=>{for(let n=0;n<5;n++)await new Promise(resolve=>set
 w.location.hash='#quran';let libraryDone539=false;const openLibrary539=ctx.showQuran(host).then(()=>libraryDone539=true);await readyTurns539();
 assert.ok(host.querySelector('.quran-library'),'An available surah index must render while the unrelated reader-catalogue request is unresolved');
 assert.equal(libraryDone539,true);assert.equal(host.querySelectorAll('.quran-surah-row').length,114);assert.equal(pendingCatalogue539.length,0,'Text-only list navigation does not initiate a reader-catalogue request');await openLibrary539;
+{
+ const initial=language.getLanguage(),translate=ctx.translateQuranUi;
+ let scans=0;
+ ctx.translateQuranUi=root=>{scans++;return translate(root);};
+ language.setInterfaceLanguage('en');scans=0;
+ host.querySelector('[data-quran-tab=surahs]').click();
+ assert.equal(scans,0,'Newly generated library labels already have the requested language');
+ const row=host.querySelector('.quran-surah-row');
+ for(const code of ['en','ar','ru',initial]){
+  language.setInterfaceLanguage(code);
+  assert.equal(host.querySelector('.quran-surah-row'),row);
+  assert.equal(row.querySelector('strong').textContent,language.t('quranUi.surahName1'));
+  assert.equal(host.querySelector('[data-quran-tab=juz]').textContent,language.t('quranUi.juz'));
+  assert.equal(host.querySelector('#quran-search').placeholder,language.t('quranUi.searchPlaceholder'));
+ }
+ ctx.translateQuranUi=translate;
+}
 host.querySelector('[data-quran-tab=juz]').click();assert.equal(host.querySelectorAll('.quran-juz-card').length,30);host.querySelector('[data-quran-tab=bookmarks]').click();assert.ok(host.querySelector('#quran-results'));host.querySelector('[data-quran-tab=surahs]').click();assert.equal(host.querySelectorAll('.quran-surah-row').length,114);
 for(const code of ['en','ar','ru']){language.setInterfaceLanguage(code);assert.equal(host.querySelector('.quran-surah-copy>strong').textContent,language.t('quranUi.surahName1'));}assert.equal(pendingCatalogue539.length,0);
 for(const hash of ['#quran?view=unknown','#quran?reciter=ar.alafasy']){w.location.hash=hash;await ctx.showQuran(host);assert.equal(host.querySelectorAll('.quran-surah-row').length,114);assert.equal(pendingCatalogue539.length,0);}

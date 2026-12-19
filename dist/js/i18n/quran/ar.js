@@ -3,6 +3,7 @@ export default Object.freeze({
   "reciterUi.queuedNamed": "في قائمة الانتظار: {name} · {reciter}",
   "reciterUi.downloadQueued": "في قائمة الانتظار",
   "reciterUi.queuedNamed": "في قائمة الانتظار: {name} · {reciter}",
+  "quranUi.resumeAudio": "متابعة الاستماع",
   "quranUi.listen": "استماع",
   "quranUi.surahsCount": {
     "zero": "{count} سورة",
@@ -255,7 +256,7 @@ export default Object.freeze({
   "reciterUi.new": "جديد",
   "reciterUi.reciters": "القرّاء",
   "reciterUi.quranReciter": "قارئ القرآن",
-  "reciterUi.onlineNote": "يمكن الاستماع إلى هذا القارئ عبر الإنترنت. التنزيل غير متاح حاليًا.",
+  "reciterUi.onlineNote": "عبر الإنترنت فقط",
   "reciterUi.pauseDownload": "إيقاف التنزيل مؤقتًا",
   "reciterUi.search": "البحث عن قارئ",
   "reciterUi.myTop": "قائمتي",

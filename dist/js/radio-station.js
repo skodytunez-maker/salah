@@ -1098,15 +1098,22 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  const visibility=()=>{if(!playing)previous=null;refresh();};
  let away=doc.hidden;
  const lifecycle=()=>{
+  const returning=!doc.hidden&&away&&playing&&broadcast&&active?.slot&&active.key==='stream'&&!active.held?active:null;
   if(doc.hidden){away=true;if(active)active.returnProbe=null;}
   else if(away){
    away=false;
-   if(playing&&broadcast&&active?.slot&&active.key==='stream'&&!active.held){
+   if(returning){
     active.returnProbe={position:active.audio.currentTime,deadline:now()+3000,restarted:false};
     if(active.began&&!active.audio.paused&&!active.audio.ended)align(active,1.5);
    }
   }
   visibility();
+  // align() or a missed end can replace the source on the foreground edge.
+  // Keep the new load under observation, allowing the same startup grace as a retry.
+  if(returning&&active&&active!==returning&&playing&&broadcast&&active.slot&&
+     active.key==='stream'&&!active.held&&!active.returnProbe){
+   active.returnProbe={position:active.position,deadline:now()+12000,restarted:false};
+  }
  };
  libraryPanel.addEventListener('change',updateSelection);
  panel.addEventListener('click',click);file?.addEventListener('change',choose);

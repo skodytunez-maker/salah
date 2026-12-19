@@ -1,97 +1,317 @@
 {
   "schema": 1,
-  "version": 635,
-  "baseCommit": "8c58ab129b1f93d12b1984c3dfa63e8de68174ff",
-  "note": "SALAH 635. About and Sources mobile dock alignment. A Minute with the Quran closes each continuous programme day, with replay only in Radio. Quiet release.",
-  "previousReleaseSource": "export const APP_VERSION=634;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
+  "version": 636,
+  "baseCommit": "776361864dc78d8f2147f49259f15cd21467b128",
+  "note": "SALAH 636 local candidate. Welcome, Quran library, radio and shared listening, mobile resource delivery. Optional adaptive Home theme. Classic remains the default.",
+  "previousReleaseSource": "export const APP_VERSION=635;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/js/app-release.js",
-      "reason": "Release 635"
+      "path": "dist/css/radio-preview.css",
+      "reason": "Radio presentation, reconnect and shared listening timing"
     },
     {
-      "path": "dist/style.css",
-      "reason": "Center the shared mobile dock on About and Sources"
+      "path": "dist/index.html",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Opt-in Home palette, appearance preference, day-night and offline shell"
     },
     {
-      "path": "dist/quran-player.css",
-      "reason": "Center the shared mobile dock on About and Sources"
+      "path": "dist/js/app.js",
+      "reason": "Home welcome and navigation reuse / Opt-in Home palette, appearance preference, day-night and offline shell"
     },
     {
-      "path": "scripts/check-glass-style.mjs",
-      "reason": "Center the shared mobile dock on About and Sources"
+      "path": "dist/js/i18n/public/ar.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
     },
     {
-      "path": "dist/assets/radio-host/clear-minute.mp3",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+      "path": "dist/js/i18n/public/az.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
     },
     {
-      "path": "dist/assets/radio-host/warm-minute.mp3",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+      "path": "dist/js/i18n/public/de.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
     },
     {
-      "path": "dist/js/quran-minute.js",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+      "path": "dist/js/i18n/public/en.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/public/kk.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/public/ru.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/public/tg.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/public/uz.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/quran/ar.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/quran/az.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/quran/de.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/quran/en.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/quran/kk.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/quran/ru.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/quran/tg.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n/quran/uz.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n-core.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/i18n-runtime/ar.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n-runtime/az.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n-runtime/de.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n-runtime/en.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n-runtime/kk.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n-runtime/ru.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n-runtime/tg.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n-runtime/uz.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/language-settings.js",
+      "reason": "Locale selection and translated welcome, resume and availability labels"
+    },
+    {
+      "path": "dist/js/listen-together.js",
+      "reason": "Radio presentation, reconnect and shared listening timing"
+    },
+    {
+      "path": "dist/js/quran-data.js",
+      "reason": "Reciter search and online status, reading and weekly listening navigation"
+    },
+    {
+      "path": "dist/js/quran-reciter-library.js",
+      "reason": "Reciter search and online status, reading and weekly listening navigation"
+    },
+    {
+      "path": "dist/js/quran-ui.js",
+      "reason": "Reciter search and online status, reading and weekly listening navigation"
     },
     {
       "path": "dist/js/quran.js",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+      "reason": "Reciter search and online status, reading and weekly listening navigation"
     },
     {
-      "path": "dist/js/radio-broadcast.js",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
-    },
-    {
-      "path": "dist/js/radio-candidates.js",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
-    },
-    {
-      "path": "dist/js/radio-rotation.js",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+      "path": "dist/js/radio-preview.js",
+      "reason": "Radio presentation, reconnect and shared listening timing"
     },
     {
       "path": "dist/js/radio-station.js",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+      "reason": "Radio presentation, reconnect and shared listening timing"
     },
     {
-      "path": "docs/media-rights-register.json",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+      "path": "dist/js/reciter-ranking-page.js",
+      "reason": "Reciter search and online status, reading and weekly listening navigation"
     },
     {
-      "path": "docs/work-queue.md",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
-    },
-    {
-      "path": "scripts/build-radio-continuous.mjs",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
-    },
-    {
-      "path": "scripts/check-daily-listening.mjs",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
-    },
-    {
-      "path": "scripts/check-radio-continuous.mjs",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
-    },
-    {
-      "path": "supabase/functions/radio-program/day.mjs",
-      "reason": "Daily Quran programme, voice introduction and replay only in Radio"
+      "path": "dist/quran.css",
+      "reason": "Reciter search and online status, reading and weekly listening navigation"
     },
     {
       "path": "dist/sw.js",
-      "reason": "Updated resource sizes and review scope"
+      "reason": "636 version, reviewed scope and resource sizes / Opt-in Home palette, appearance preference, day-night and offline shell"
+    },
+    {
+      "path": "mobile/scripts/build-web-update.mjs",
+      "reason": "Exclude obsolete awards from Android package"
+    },
+    {
+      "path": "scripts/check-android-award-assets.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-app-start.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-interface-on-demand.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-interface-shell.mjs",
+      "reason": "Regression checks for the reviewed changes / Home theme regression and Settings fixtures"
+    },
+    {
+      "path": "scripts/check-navigation-reuse.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-public-language.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-quran-library-language.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-quran-library-performance.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-quran-reading-progress.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-quran-saved-library.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-radio-preview.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-radio-timeline.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-ranking-language.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-reciter-discovery.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-returning-welcome.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-together-groups.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "scripts/check-together-recovery.mjs",
+      "reason": "Regression checks for the reviewed changes"
+    },
+    {
+      "path": "dist/js/app-release.js",
+      "reason": "636 version, reviewed scope and resource sizes"
+    },
+    {
+      "path": "docs/work-queue.md",
+      "reason": "636 version, reviewed scope and resource sizes"
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Updated resource sizes and review scope"
+      "reason": "636 version, reviewed scope and resource sizes"
+    },
+    {
+      "path": "dist/css/home-theme.css",
+      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
+    },
+    {
+      "path": "dist/js/home-theme.js",
+      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
+    },
+    {
+      "path": "dist/js/storage.js",
+      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
+    },
+    {
+      "path": "dist/js/weather.js",
+      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
+    },
+    {
+      "path": "dist/share.html",
+      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
+    },
+    {
+      "path": "dist/owner.html",
+      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
+    },
+    {
+      "path": "scripts/check-home-theme.mjs",
+      "reason": "Home theme regression and Settings fixtures"
+    },
+    {
+      "path": "scripts/check-tyumen-sources.mjs",
+      "reason": "Home theme regression and Settings fixtures"
+    },
+    {
+      "path": "dist/js/i18n/settings/ru.js",
+      "reason": "Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n/settings/de.js",
+      "reason": "Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n/settings/ar.js",
+      "reason": "Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n/settings/az.js",
+      "reason": "Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n/settings/kk.js",
+      "reason": "Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n/settings/tg.js",
+      "reason": "Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n/settings/en.js",
+      "reason": "Localized Home theme options"
+    },
+    {
+      "path": "dist/js/i18n/settings/uz.js",
+      "reason": "Localized Home theme options"
     }
   ],
   "generated": [
@@ -2779,7 +2999,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "a6eac69e692b41404237b5e3a4ff4ca8f6dd8f73"
+      "sha": "aaccc3372026e2de811780ec959136f2f4db0c7a"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4827,11 +5047,11 @@
     },
     {
       "path": "dist/js/quran.js",
-      "sha": "622fd49cd5031979771597e1ff6319a48e90ff1b"
+      "sha": "0440009a9ecdbb26c2538ca2ae0156210d3400c2"
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "e67fe7b12129e8b9acaef5fa4f725b41b8400ad2"
+      "sha": "2005189956be7148e4c5f9137cd5711b784f6d03"
     },
     {
       "path": "dist/js/radio-preview.js",
@@ -5315,7 +5535,7 @@
     },
     {
       "path": "dist/quran-player.css",
-      "sha": "ae1a3f15cfd20cd942afde6ba80165d19f618731"
+      "sha": "d79b2703101a1ba28370e40d07afeba3eab9413d"
     },
     {
       "path": "dist/quran.css",
@@ -5343,11 +5563,11 @@
     },
     {
       "path": "dist/style.css",
-      "sha": "f5ffcd503375bccbb75c789c8cb799203b7232e3"
+      "sha": "2a5e68867336e65f45f146fa3eae6d9e5969d292"
     },
     {
       "path": "dist/sw.js",
-      "sha": "ea0065895d71ee683a36cf2ae2e7758666f749b5"
+      "sha": "76f33bfec0c30bec620fe11bee53a8726c5374ff"
     },
     {
       "path": "dist/theme-boot.js",
@@ -5919,7 +6139,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "9ce5d076efbfcb0b0c1d819f3406c79b46d1b8ab"
+      "sha": "96df24734549f5e020699997a0bc0b26eabc2315"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6103,7 +6323,7 @@
     },
     {
       "path": "docs/media-rights-register.json",
-      "sha": "d660c43a7a71d517a813dd680e35bfb89a329478"
+      "sha": "72f3336cc3841faae9137b4633b83d58ef59e3ed"
     },
     {
       "path": "docs/message-actions-515.md",
@@ -6463,7 +6683,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "fed8fa78c814712204c9066c2a357e92ff5b86af"
+      "sha": "f89e28322b975584ca7d964d92811c420553738b"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7175,7 +7395,7 @@
     },
     {
       "path": "scripts/check-glass-style.mjs",
-      "sha": "79870458efe1124e5dd9cf4a5c879909092b6882"
+      "sha": "2512c3f107883c0573fb7e0523a3cbf41449260a"
     },
     {
       "path": "scripts/check-google-play.mjs",
@@ -9091,7 +9311,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "7c55db99c154aa3f2d4b271987089ade5d2555ab"
+      "sha": "4a7d1f802de604db9a53636bdab05011c8459998"
     },
     {
       "path": "scripts/check-radio-station.mjs",
@@ -9271,7 +9491,7 @@
     },
     {
       "path": "dist/js/radio-rotation.js",
-      "sha": "52142b29b55f60025ac49eb056d0961efef76aa3"
+      "sha": "c28e0b4fa5440f3de06370110e4c0bfcc09850cc"
     },
     {
       "path": "docs/radio-nasheed-credits.md",
@@ -9303,7 +9523,7 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "a6d95f357a71b7f8a3a25cb3177c7aef0c1d73ac"
+      "sha": "28d4a39640a89f319fb011989b5e60870d1bc67b"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -9331,7 +9551,7 @@
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "10b84e46961485c6c156fe6948573dd9a7fec356"
+      "sha": "70b86d54bee7e3c452ef8c10df5994825ad63e36"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",
@@ -9371,7 +9591,7 @@
     },
     {
       "path": "scripts/check-radio-timeline.mjs",
-      "sha": "12dc5292940245a53561d516962811d693d197c9"
+      "sha": "840f27d34ea978c81dfaa0cda24b5953e4b6a589"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9399,15 +9619,15 @@
     },
     {
       "path": "scripts/build-radio-continuous.mjs",
-      "sha": "6faa71f31ad73ff30ca4dfcbcb450978cb3fc2a8"
+      "sha": "af72c4c4d7307661ee299134c072e4af4b39e145"
     },
     {
       "path": "scripts/check-radio-continuous.mjs",
-      "sha": "b4705e26ae3628428074165d7bce080dd70f3da6"
+      "sha": "b4bcbf8eb9fbe98202a42d361ed905aae944ee6d"
     },
     {
       "path": "supabase/functions/radio-program/day.mjs",
-      "sha": "b15ed5cf158836c306b404647052947fcf214efe"
+      "sha": "93cb3bcbb3699c97983faf2a8d1c19d3e08835de"
     },
     {
       "path": "supabase/migrations/20261216200000_radio_continuous.sql",
@@ -9587,7 +9807,7 @@
     },
     {
       "path": "dist/js/quran-minute.js",
-      "sha": "0ce7fd3d2ac9f50785cbb248a110ac0ec9ff2837"
+      "sha": "01d75d267fe038a1fd17c79024a14baf743df3c0"
     },
     {
       "path": "dist/js/radio-features.js",
@@ -9603,7 +9823,7 @@
     },
     {
       "path": "scripts/check-daily-listening.mjs",
-      "sha": "8c99044b2616b9a528c9cd0ec48ca06a4ebddfd8"
+      "sha": "fce20e60892d869420c6cbbb0c1811285548db6d"
     },
     {
       "path": "scripts/check-listen-together.mjs",
@@ -9808,6 +10028,14 @@
     {
       "path": "scripts/check-together-cadence.mjs",
       "sha": "fd5498fa4b75b1a5178b33a601d4f604ef0e9eb0"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-minute.mp3",
+      "sha": "696b420d28c3852ae96542315ffe3d58fe5fb436"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-minute.mp3",
+      "sha": "fbdfa4ce6e1bbb2faf2f9d48e2a5afc86c75c37e"
     }
   ]
 }

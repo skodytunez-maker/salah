@@ -51,10 +51,19 @@ host.innerHTML=personal.rankingMarkup(['ar.alafasy','ar.yasseraldossaricontinuou
 let snapshotsRead=0,personalWrites=0;
 const personalPageContext=vm.createContext(rankingUiContext({reciterIsAvailable,visibleReciters,...ui,...language,...labels,...summaries,...personal,RECITERS,RECITER_FAVORITES_KEY:'fixture',normalizeReciterFavorites:()=>[],read:(_key,fallback)=>fallback,write:()=>{personalWrites++;return true;},recentReciters:()=>[],reciterFilterTabs:()=>'<button id="quran-open-listening-scanner">Scanner</button>',RANK_INTENTION_PHRASES:['Намерение'],rankListening,personalListening:()=>{snapshotsRead++;return{totals:{'ar.alafasy':65,'ar.yasseraldossaricontinuous':63}};},sharedPersonalTotals:value=>value,refreshCompetitionOwn:async()=>null,globalRankingPeriod:()=> 'day',setGlobalRankingPeriod(){},loadPopularReciters:async()=>[],rankingSeconds:()=>0,popularConsentMarkup:()=>'',listenerPrivacyMarkup:()=>'',bindPopularConsent(){},showListeningScanner(){},mountCompetition:()=>{throw Error('Unexpected global page');},window:w,document:doc,Date,setInterval:(fn,ms)=>{const id=++nextTimer;timers.set(id,{fn,ms});return id;},clearInterval:id=>timers.delete(id)}));
 const personalPage=await load('reciter-ranking-page.js',personalPageContext,['mountReciterRanking']);
-const closePersonal=personalPage.mountReciterRanking(host,'my-top',()=>'<h1>Quran</h1>');
+const {mountWeek}=await import('../dist/js/listening-week.js');
+personalPageContext.mountWeek=mountWeek;
+const closePersonal=personalPage.mountReciterRanking(host,'my-top',()=>'<h1>Quran</h1>',{surahs:[]});
+const personalWeek=host.querySelector('.weekly');
+assert.ok(personalWeek);assert.equal(host.querySelectorAll('.weekly').length,1);
+personalWeek.open=true;
+host.querySelector('[data-rank-period="week"]').click();
+assert.equal(host.querySelector('.weekly'),personalWeek);assert.ok(personalWeek.open);
+host.querySelector('[data-rank-period="day"]').click();
+personalWeek.open=false;
 const search=host.querySelector('#reciter-search'),personalCard=host.querySelector('.rank-podium-card'),personalSummary=host.querySelector('[data-listening-total]');search.value='Unsent search';search.focus();search.setSelectionRange(1,5);host.scrollTop=33;const readBaseline=snapshotsRead,writeBaseline=personalWrites;
 for(const code of codes){language.setInterfaceLanguage(code);assert.equal(host.querySelector('#reciter-search'),search);assert.equal(search.value,'Unsent search');assert.equal(doc.activeElement,search);assert.equal(search.selectionStart,1);assert.equal(search.selectionEnd,5);assert.equal(host.querySelector('.rank-podium-card'),personalCard);assert.equal(host.querySelector('[data-listening-total]'),personalSummary);assert.equal(personalSummary.textContent,labels.listeningTime(128));assert.equal(search.placeholder,language.t('rankingUi.findReciter'));assert.equal(host.scrollTop,33);assert.equal(snapshotsRead,readBaseline,'Locale must not re-sample ranking/credit totals');assert.equal(personalWrites,writeBaseline);}
-closePersonal();const closedPersonal=host.innerHTML;language.setInterfaceLanguage('ru');assert.equal(host.innerHTML,closedPersonal);assert.equal(timers.size,0);
+closePersonal();assert.equal(host.querySelector(".weekly"),null);const closedPersonal=host.innerHTML;language.setInterfaceLanguage('ru');assert.equal(host.innerHTML,closedPersonal);assert.equal(timers.size,0);
 // Privacy disclosure uses real UI markup; language never changes consent.
 const popularityContext=vm.createContext(rankingUiContext({reciterIsAvailable,visibleReciters,...ui,...language,...labels,listeningDayKey,read:(_key,fallback)=>fallback,write:()=>{throw Error('No consent write on locale');},RECITERS,OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'public',personalDataAllowed:()=>true,document:doc,window:w}));
 const privacyApi=await load('reciter-popularity.js',popularityContext,['popularConsentMarkup','listenerPrivacyMarkup','bindPopularConsent']);vm.runInContext('account=()=>({signedIn:true,userId:"fixture"});client=()=>({auth:{getSession:async()=>({error:true})}})',popularityContext);
