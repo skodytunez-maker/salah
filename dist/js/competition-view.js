@@ -87,7 +87,27 @@ export function competitionMarkup(rows,access={},mode='total',showModeSwitch=tru
  }).join('');
  return "<section class=\"competition-showcase\" "+uiAttribute("rankingUi.firstFiveListeners",{},"aria-label")+"><div class=\"competition-podium competition-podium-"+top.length+'">'+podium+'</div><div class="competition-next">'+entries.slice(3,5).map(p=>row(p,access,mode)).join('')+'</div>'+(top.some((p,i)=>i&&p.rank===top[i-1].rank)?'<p class="rank-tie-note">'+uiLeaf(mode==='total'&&hasTotals?'rankingUi.tiesTotalTime':'rankingUi.tiesTime')+'</p>':'')+"<div class=\"competition-rating-actions\"><button type=\"button\" class=\"button secondary rank-open-all\" id=\"competition-all\">"+uiLeaf("rankingUi.allRanking")+"<span>"+entries.length+'</span></button>'+(showModeSwitch&&showModes?competitionScoreModeButton(mode):'')+'</div></section>';
 }
+// Match only the viewer's public ranking ID. Showing a guest marker never
+// grants the profile access reserved for a signed-in account.
+function markViewer(root,id){
+ const previous=root.querySelector('[data-competition-entry][aria-current="true"]');
+ if(previous&&previous.dataset.competitionEntry===id)return;
+ if(previous){
+  previous.removeAttribute('aria-current');
+  previous.querySelector('.competition-self-label')?.remove();
+ }
+ if(!id)return;
+ const card=Array.from(root.querySelectorAll('[data-competition-entry]')).find(el=>el.dataset.competitionEntry===id);
+ if(!card)return;
+ card.setAttribute('aria-current','true');
+ card.querySelector('.competition-person-identity').insertAdjacentHTML('beforeend','<small class="competition-self-label">'+uiLeaf('supportUi.you')+'</small>');
+}
 export function bindCompetitionView(host,access={},mode='total',selected=new Map(),toggleMode=()=>{}){
+ const viewer=access.viewerId&&entries.find(p=>p.id===access.viewerId&&!!p.guest===!!access.viewerGuest);
+ markViewer(host,viewer?.id);
+ // A list may already be open when the viewer identity arrives or changes.
+ const list=host.ownerDocument?.querySelector('#modal[open] .competition-full-list');
+ if(list&&!host.contains(list))markViewer(list,viewer?.id);
  watchDecodedImages(host);
  if(mode==='total')bindPodiumReciters(host,selected);
  const toggle=host.querySelector('[data-competition-score-mode]');if(toggle)toggle.onclick=toggleMode;

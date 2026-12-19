@@ -2108,3 +2108,26 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
  html[data-home-mint] #modal .welcome-theme .home-theme-options{background:#e8f4ef}
  html[data-home-mint] #modal .welcome-theme .home-theme-choice{color:#264c40}
 }
+
+/* Top SALAH: a local self marker, independent of medal and avatar rings. */
+[data-competition-entry][aria-current="true"] .competition-person-identity{
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 6px;text-align:start
+}
+[data-competition-entry][aria-current="true"] .competition-user-face{grid-row:1 / span 2}
+.competition-self-label{font-size:11px;line-height:1.25;font-weight:600;grid-column:2}
+[data-competition-entry][aria-current="true"] .competition-place{
+ border-radius:999px;padding:2px 6px;max-width:100%;text-align:center;line-height:1.4;font-weight:700
+}
+.competition-list-row[aria-current="true"] .competition-place{justify-self:center;min-width:28px;max-width:none;width:max-content}
+@media not (forced-colors:active){
+ [data-competition-entry][aria-current="true"]{
+  --self-mint:#23584e;--self-ink:#a5f4db;
+  background:#11332f;border-color:#449d87
+ }
+ html[data-home-mint] [data-competition-entry][aria-current="true"]{
+  --self-mint:#b4edda;--self-ink:#005b47;
+  background:#ddf8ef;border-color:#89d8bf
+ }
+ [data-competition-entry][aria-current="true"] .competition-place{background:var(--self-mint);color:var(--self-ink)}
+ [data-competition-entry][aria-current="true"] .competition-self-label{color:var(--self-ink)}
+}

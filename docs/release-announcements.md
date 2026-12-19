@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 643 — 19 December 2026
+
+Highlight the current listener in the ranking. Preserve announcement 638 and its acknowledgement.
+
 ## Maintenance 642 — 19 December 2026
 
 Align community listening totals, improve podium contrast and reduce reciter control updates. Offer light by default on fresh installs and include Umrah supplications. Preserve announcement 638, acknowledgement and expiry.

@@ -1,117 +1,49 @@
 {
   "schema": 1,
-  "version": 642,
-  "baseCommit": "a8f750888336b9d187f65f012059d7a42bbdb1cc",
-  "note": "SALAH 642. Match community Ajr to the shared lifetime board, distinguish podium rings and avoid redundant Quran catalogue work. Discard only a newly created incomplete shell after failed installation. Skip the catalogue network wait on explicitly offline startup. Extend the bottom of the timetable on large portrait iPhones. Add the Umrah invocation at the miqat and hill dhikr with an optional Quranic supplication.",
-  "previousReleaseSource": "export const APP_VERSION=641;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 643,
+  "baseCommit": "13dc6e9814724c645b31b29fb0521e5932fb52b4",
+  "note": "SALAH 643. Identify the current listener on the podium, in places four and five and in the full SALAH ranking. Local mint highlight only.",
+  "previousReleaseSource": "export const APP_VERSION=642;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Prepare maintenance candidate 642 and retain announcement 638"
+      "reason": "Prepare 643 ranking UI candidate, preserving announcement 638."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Version 642 and safe cleanup of failed shell installs."
+      "reason": "Prepare 643 ranking UI candidate, preserving announcement 638."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Prepare maintenance candidate 642 and retain announcement 638"
+      "reason": "Prepare 643 ranking UI candidate, preserving announcement 638."
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Prepare maintenance candidate 642 and retain announcement 638"
+      "reason": "Prepare 643 ranking UI candidate, preserving announcement 638."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Prepare maintenance candidate 642 and retain announcement 638"
+      "reason": "Prepare 643 ranking UI candidate, preserving announcement 638."
+    },
+    {
+      "path": "dist/js/competition-view.js",
+      "reason": "Identify own public ranking entry locally, with mint styling and coverage for live updates and guests."
+    },
+    {
+      "path": "dist/js/competition-page.js",
+      "reason": "Identify own public ranking entry locally, with mint styling and coverage for live updates and guests."
     },
     {
       "path": "dist/css/home-theme.css",
-      "reason": "Contrast for light podium portrait borders only. Include first-run theme selector and regression checks."
+      "reason": "Identify own public ranking entry locally, with mint styling and coverage for live updates and guests."
     },
     {
-      "path": "scripts/check-light-sections.mjs",
-      "reason": "Check light podium colors."
+      "path": "scripts/check-reciter-competition.mjs",
+      "reason": "Identify own public ranking entry locally, with mint styling and coverage for live updates and guests."
     },
     {
-      "path": "supabase/functions/account-referrals/ajr-summary.mjs",
-      "reason": "Include shared seconds in the community scope only."
-    },
-    {
-      "path": "supabase/functions/reciter-competition/listening-totals.mjs",
-      "reason": "Match lifetime shared score sources, eligibility and rounding."
-    },
-    {
-      "path": "scripts/check-account-referrals.mjs",
-      "reason": "Compare Ajr with the shared board using radio and group fixtures."
-    },
-    {
-      "path": "dist/js/quran-reciter-library.js",
-      "reason": "Skip unchanged control lists on position and byte ticks, reuse search terms."
-    },
-    {
-      "path": "scripts/check-mint-hubs.mjs",
-      "reason": "Check fast progress, language, chapter and remount transitions."
-    },
-    {
-      "path": "scripts/check-update-download-progress.mjs",
-      "reason": "Verify failed new-shell cleanup, pre-existing shells, denied cache operations and original error."
-    },
-    {
-      "path": "dist/js/approved-catalog.js",
-      "reason": "Use validated saved catalogue directly while offline, revalidate on reconnect."
-    },
-    {
-      "path": "scripts/check-approved-catalog-lifecycle.mjs",
-      "reason": "Offline cold start, bounded fallback, corrupted cache and reconnect."
-    },
-    {
-      "path": "dist/home-selected.css",
-      "reason": "Extend timetable bottom by 2.5 CSS px within the gap on large portrait iPhones."
-    },
-    {
-      "path": "scripts/check-home-theme.mjs",
-      "reason": "Check timetable sizing gates, focus exclusion and spacing balance. Include first-run theme selector and regression checks."
-    },
-    {
-      "path": "dist/js/umrah-content.js",
-      "reason": "Sourced wording at miqat, Safa and Marwa."
-    },
-    {
-      "path": "dist/js/umrah.js",
-      "reason": "Render the Arabic, transcription and meaning inline in Umrah lessons."
-    },
-    {
-      "path": "scripts/check-umrah.mjs",
-      "reason": "Validate the offline cards, step progress, wording and Arabic direction."
-    },
-    {
-      "path": "dist/js/storage.js",
-      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
-    },
-    {
-      "path": "dist/js/home-theme.js",
-      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
-    },
-    {
-      "path": "dist/js/app.js",
-      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
-    },
-    {
-      "path": "scripts/check-public-language.mjs",
-      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
-    },
-    {
-      "path": "scripts/check-returning-welcome.mjs",
-      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
-    },
-    {
-      "path": "scripts/check-release-version-notes.mjs",
-      "reason": "Cover mint on a fresh install and classic on an existing legacy settings record before import."
-    },
-    {
-      "path": "scripts/check-interface-shell.mjs",
-      "reason": "Cover mint on a fresh install and classic on an existing legacy settings record before import."
+      "path": "scripts/check-competition-live.mjs",
+      "reason": "Identify own public ranking entry locally, with mint styling and coverage for live updates and guests."
     }
   ],
   "generated": [
@@ -1915,7 +1847,7 @@
     },
     {
       "path": "dist/css/home-theme.css",
-      "sha": "6118cecf65aacc9ea883cbaf92d9470b024bb4d9"
+      "sha": "42f54d738e2daa8c7c9d72e302b956895d8e412c"
     },
     {
       "path": "dist/css/homework-work.css",
@@ -3055,7 +2987,7 @@
     },
     {
       "path": "dist/home-selected.css",
-      "sha": "b698df3b4458390ad872bc8496e91912e6df5c9d"
+      "sha": "01ca17580548f82636811dd65cb1039a0fb8834d"
     },
     {
       "path": "dist/icon-180.png",
@@ -3203,7 +3135,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "ce86d87ce4e34fa2d377146de26e1d12b301058d"
+      "sha": "0f665efc4fa67a3791e7f95433b9a1c4e3ac8036"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3223,11 +3155,11 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "1182f1c37f6a376cbaa864b6a63a1bdf654754d5"
+      "sha": "2987e1974cb5f656f8cf76f6d0520cce93d0d96a"
     },
     {
       "path": "dist/js/approved-catalog.js",
-      "sha": "76d6a52f82581c56e8d4d56b11b6c17386c9e0d9"
+      "sha": "13b78b8b768c1c705b3dddeb042884bc81de98d8"
     },
     {
       "path": "dist/js/arabic-alphabet-core.js",
@@ -3511,7 +3443,7 @@
     },
     {
       "path": "dist/js/home-theme.js",
-      "sha": "725bde5bced446fae257f98e4f492a39f90fbc46"
+      "sha": "8ab9644517a11a904f7ace09f8d3c8118a416c2d"
     },
     {
       "path": "dist/js/homework-work.js",
@@ -5219,7 +5151,7 @@
     },
     {
       "path": "dist/js/quran-reciter-library.js",
-      "sha": "5c5b93e40193c18f5550effa5bb283169f5ebbf3"
+      "sha": "63391754fdeea76d13164266493cc3cccb716286"
     },
     {
       "path": "dist/js/quran-reciter-profiles.js",
@@ -5523,7 +5455,7 @@
     },
     {
       "path": "dist/js/storage.js",
-      "sha": "a9f5f47865e7564142db2002cd63cb667e3f592c"
+      "sha": "495147577996679e074a84fd1b7ecbc048fe2064"
     },
     {
       "path": "dist/js/support-billing-test.js",
@@ -5635,7 +5567,7 @@
     },
     {
       "path": "dist/js/umrah-content.js",
-      "sha": "722cd8c4d4e7228b60b66ba7344a6a5cd183cd7c"
+      "sha": "a5da09cca62da6d4437e2cba1a7df3fab90766e6"
     },
     {
       "path": "dist/js/umrah-illustrations.js",
@@ -5643,7 +5575,7 @@
     },
     {
       "path": "dist/js/umrah.js",
-      "sha": "44d6d595069d57d06ea67122b39ef908c6d2e3eb"
+      "sha": "16bc8438535934e224544b0ca474c31540c8f729"
     },
     {
       "path": "dist/js/update-download-progress.js",
@@ -5867,7 +5799,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "04e869c570d11646539e642519e2a63ddd73ed51"
+      "sha": "9c88335d71cc42b868199deafc7b07253780fdfa"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6439,7 +6371,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "aa126dfb3c447849ad4b1ad928b5e288d3a18b5b"
+      "sha": "df2556abf00460cd835a0bcee9634ec5f5d2ca3c"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6879,7 +6811,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "dbcf02adcc1d37a493914c89293531778dcb4e8b"
+      "sha": "72d00b275a0be9d7964a4a700a445e4ba8085d03"
     },
     {
       "path": "docs/release-artwork.md",
@@ -7007,7 +6939,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "2ac473cf54efdb78db05dbe239305380669824ce"
+      "sha": "614841eec6b7cc99d69ee03b472db86ad067de7f"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7403,7 +7335,7 @@
     },
     {
       "path": "scripts/check-account-referrals.mjs",
-      "sha": "ff60de89c927e9483f207b4c87a7887798f57ace"
+      "sha": "eeebe5664d5d0c3a2fe9f8f6d7999ca87ce3f5d9"
     },
     {
       "path": "scripts/check-activity-presence.mjs",
@@ -7507,7 +7439,7 @@
     },
     {
       "path": "scripts/check-approved-catalog-lifecycle.mjs",
-      "sha": "69996cffca424deb463175ad6d9ef00fd21d9bf9"
+      "sha": "9c91490774cda5752e31f7a228cff3c20b3feed9"
     },
     {
       "path": "scripts/check-arabic-alphabet.mjs",
@@ -7787,7 +7719,7 @@
     },
     {
       "path": "scripts/check-home-theme.mjs",
-      "sha": "04759c097004a570db177cd0e6c9a6788ed7731f"
+      "sha": "1a8c47181ac3ec5877341b3f7939c6af833f7c78"
     },
     {
       "path": "scripts/check-home-weather-continuity.mjs",
@@ -7835,7 +7767,7 @@
     },
     {
       "path": "scripts/check-interface-shell.mjs",
-      "sha": "e152369e9513746b9b852241b6a9aea7948a0f8f"
+      "sha": "3678e47b2451988ef6cf7da7ab7805777b25d041"
     },
     {
       "path": "scripts/check-ios-widget.mjs",
@@ -7895,7 +7827,7 @@
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "sha": "d264cb9b1111aa9ad8f0da46917c5820a0d32477"
+      "sha": "15b5dadb7d1d18f31e7a15f79399159048a4b802"
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
@@ -7975,7 +7907,7 @@
     },
     {
       "path": "scripts/check-mint-hubs.mjs",
-      "sha": "bb586796209fb08a34ebc217b78028d989bcf672"
+      "sha": "61e9c5675dd19ce9dcf6cb468241f44f0fa45433"
     },
     {
       "path": "scripts/check-mobile-foundation.mjs",
@@ -8219,7 +8151,7 @@
     },
     {
       "path": "scripts/check-public-language.mjs",
-      "sha": "1479292466e9a43a1035545253300c6acd156bd6"
+      "sha": "a18937e4de5b6e15b1471d864f2e64fb862216b7"
     },
     {
       "path": "scripts/check-public-sky-policy.mjs",
@@ -8591,11 +8523,11 @@
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "sha": "5cea58bb37d0070dcc2d7420016d5945e6dca965"
+      "sha": "766c6aebc16f887369bb589cdb25fd723ab53cd0"
     },
     {
       "path": "scripts/check-returning-welcome.mjs",
-      "sha": "d0e1e94edd758788986780871d05c36ece06dfe3"
+      "sha": "902349e4d0067a78ff426ac8acb5e503b162c618"
     },
     {
       "path": "scripts/check-rights-register.mjs",
@@ -8943,7 +8875,7 @@
     },
     {
       "path": "scripts/check-umrah.mjs",
-      "sha": "6942c75c613f745264974bc47e579e12f4e9ed6e"
+      "sha": "56097dd000dcb112205efbdbdec4b4f43b07abc8"
     },
     {
       "path": "scripts/check-update-501.mjs",
@@ -8955,7 +8887,7 @@
     },
     {
       "path": "scripts/check-update-download-progress.mjs",
-      "sha": "11e1592fd9ca87881060769644ebf536208e0ea1"
+      "sha": "2caaa7fd798a933c4f66ece8430bca16f3e88c81"
     },
     {
       "path": "scripts/check-updates.mjs",
@@ -9055,7 +8987,7 @@
     },
     {
       "path": "supabase/functions/account-referrals/ajr-summary.mjs",
-      "sha": "685eca3a41ff471e04f3b3adc16baf8451ed8c64"
+      "sha": "e2bfa24edaccf2155beaa6c98dbb5e70f029053d"
     },
     {
       "path": "supabase/functions/account-referrals/core.mjs",
@@ -9347,7 +9279,7 @@
     },
     {
       "path": "supabase/functions/reciter-competition/listening-totals.mjs",
-      "sha": "6344fbe6c10ce19beee64d0787af659f765a2500"
+      "sha": "9133af009d6bca9bdc93c3102a451838967e0e4e"
     },
     {
       "path": "supabase/functions/reciter-competition/live-board.mjs",

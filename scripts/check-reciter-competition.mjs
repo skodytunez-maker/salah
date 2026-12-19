@@ -100,6 +100,29 @@ rankLocation.hash=rankOrigin;clockHost.querySelector('#competition-all').onclick
 const last=rankList.querySelector('[data-competition-person="'+people[5].id+'"]');
 assert.ok(last);await last.onclick();assert.equal(rankPushes.at(-1).url,'#admin?view=profile&listener='+people[5].id);
 owner=false;mfa=true;rankLocation.hash=rankOrigin;await rankButtons[1].onclick();assert.equal(rankPushes.length,8,'An owner needing MFA can verify from an anonymous participant’s protected card route');
+// Same initials never identify the viewer. Keep the public nickname hidden.
+for(const guest of [false,true])for(const mode of ['total','favorite']){
+ const same=people.map((p,i)=>({...p,guest:i===5&&guest,rank:i===5?27:p.rank}));
+ const own={viewerId:same[5].id,viewerGuest:guest,ownId:guest?null:same[5].id};
+ clockHost.innerHTML=api.competitionMarkup(same,own,mode);
+ api.bindCompetitionView(clockHost,own,mode);
+ assert.equal(clockHost.querySelector('[aria-current=true]'),null);
+ clockHost.querySelector('#competition-all').onclick();
+ const current=rankList.querySelector('[aria-current=true]');
+ assert.equal(current.dataset.competitionEntry,same[5].id);
+ assert.equal(current.querySelector('.competition-place').textContent,'27');
+ assert.equal(current.querySelector('.competition-self-label').textContent,'Вы');
+ assert.equal(rankList.querySelectorAll('.competition-self-label').length,1);
+ assert.equal(!!current.querySelector('[data-competition-person]'),!guest);
+ assert.ok(!rankList.innerHTML.includes('Hidden nickname'));
+ api.bindCompetitionView(clockHost,{viewerId:same[3].id,viewerGuest:false},mode);
+ assert.equal(clockHost.querySelector('.competition-list-row[aria-current=true]').dataset.competitionEntry,same[3].id);
+ assert.equal(rankList.querySelector('[aria-current=true]').dataset.competitionEntry,same[3].id);
+ api.bindCompetitionView(clockHost,{},mode);
+ assert.equal(rankList.querySelector('.competition-self-label'),null);
+ assert.equal(clockHost.querySelector('.competition-self-label'),null);
+ rankDialog.open=false;
+}
 const totals=[
  {...people[0],seconds:2400,totalSeconds:4800,reciters:[{reciter:'ar.alafasy',seconds:2400},{reciter:'ar.yasseraldossaricontinuous',seconds:1800},{reciter:'ar.badralturki',seconds:600}]},
  {...people[1],seconds:2340,totalSeconds:3200,reciters:[{reciter:'ar.alafasy',seconds:2340},{reciter:'ar.yasseraldossaricontinuous',seconds:860}]}

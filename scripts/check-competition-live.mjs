@@ -54,6 +54,11 @@ const intact=()=>{assert.equal(host.querySelector('[data-competition-entry="'+ow
 assert.equal(number(header),500);assert.equal(score(otherCard),stamp(40));
 host.querySelector('#competition-all').click();
 const openBoard=doc.querySelector('.competition-full-list');
+assert.equal(ownCard.getAttribute('aria-current'),'true');
+assert.equal(otherCard.hasAttribute('aria-current'),false);
+const marker=openBoard.querySelector('.competition-self-label');
+assert.equal(marker.closest('[data-competition-entry]').dataset.competitionEntry,ownId);
+assert.equal(marker.textContent,'Вы');
 const remoteRow=openBoard.querySelector('[data-competition-entry="'+otherId+'"]');
 const headphones=remoteRow.querySelector('.competition-listening'),remoteTime=remoteRow.querySelector('.competition-time');
 assert.ok(headphones.hidden);openBoard.scrollTop=42;otherActive=45;
@@ -65,7 +70,7 @@ for(let step=1;step<=15;step++){
  await advance(1000);assert.equal(score(otherCard),stamp(40+step),'Each foreign second is supplied by the real public transport');
  assert.equal(headphones.hidden,step===8);assert.ok(!headphones.hasAttribute('data-on-radio'));
  assert.equal(remoteTime.dataset.rankUiSeconds,String(40+step));assert.equal(openBoard.scrollTop,42);assert.ok(remoteRow.isConnected);
- assert.equal(score(ownCard),stamp(150+step));assert.equal(ownCard.querySelector('[data-competition-reciter-time="'+a+'"]').textContent,stamp(100+step));assert.equal(number(header),500+2*step,'Header and both participants use the same accepted snapshot plus the existing eligible self preview');intact();
+ assert.equal(openBoard.querySelector('.competition-self-label'),marker);assert.equal(score(ownCard),stamp(150+step));assert.equal(ownCard.querySelector('[data-competition-reciter-time="'+a+'"]').textContent,stamp(100+step));assert.equal(number(header),500+2*step,'Header and both participants use the same accepted snapshot plus the existing eligible self preview');intact();
 }
 doc.getElementById('modal').open=false;doc.getElementById('modal-content').replaceChildren();
 assert.equal(thinCalls,16);assert.equal(maxThinInFlight,1);assert.equal(authCalls,0);assert.equal(serverTotal,530);
