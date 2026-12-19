@@ -80,5 +80,12 @@ assert.ok(css.includes('#home-scene[data-home-light=day]'));
 assert.ok(css.includes('var(--glass-table-alpha')&&css.includes('var(--glass-player-alpha'));
 assert.ok(!/url\(|display:\s*none|pointer-events|position:\s*fixed/.test(css));
 assert.equal(css.split('{').length,css.split('}').length);
+// A white body behind the negative-z-index landscape tints the installed
+// status area even if the table itself follows daylight correctly.
+assert.ok(!css.includes(':where(html[data-home-mint]) body{background:#fff'));
+assert.match(css,/body\.home-page\{\s*background-color:var\(--hm-sky-edge/);
+assert.match(css,/data-home-light=day\]\)\{\s*--hm-sky-edge:#9db7cf/);
+assert.match(css,/\.scene-shade\{\s*background:linear-gradient\(180deg,transparent 12%/);
+assert.ok(!css.includes('rgba(235,247,255,calc(.48 * var(--scene-day)))'));
 await win.happyDOM.close();
 console.log('PASS Home theme: original default, 8 languages, opt-in and rollback, reload, backup, storage failure, second tab, day/night, twilight, prayer view and shell assets.');

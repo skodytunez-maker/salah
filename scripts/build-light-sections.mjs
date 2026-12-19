@@ -63,7 +63,8 @@ function split(s){
  return [...parts,s.slice(start).trim()];
 }
 function scoped(s){
- if(protectedSurface.test(s)||/^:root|^html$/.test(s)||!s)return '';
+ // Home owns the edge-to-edge canvas. Other pages set their own body colour.
+ if(s==='body'||protectedSurface.test(s)||/^:root|^html$/.test(s)||!s)return '';
  if(/^html\b/.test(s))return s.replace(/^html/,'html:where([data-home-mint])');
  if(/^\.(?:quran-verse|quran-ayah|quran-reader|quran-word)/.test(s))return ':where(html[data-home-mint]) '+s+(/::/.test(s)?'':':where(:not(.quran-reader:not(.quran-light),.quran-reader:not(.quran-light) *))');
  return ':where(html[data-home-mint]) '+s;

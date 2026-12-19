@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 639 — 19 December 2026
+
+The guide now supports swiping and returning to the same step. This release also corrects the light theme, radio visibility and storage retries. Preserve the announcement from 638 with its existing artwork, acknowledgement and expiry.
+
 ## Silent518 — Support layout and operator continuation (18 November2026)
 
 The owner requested stable closed-conversation placement and owner continuation, with the existing administrator role restricted to explicitly team-shared cases. Keep public515 cards, acknowledgement and expiry. These ordinary Support corrections follow the standing public-fixes direction; no new public Support news or external update push. The independent living-sky refinement is excluded. Physical-phone verification is not claimed.

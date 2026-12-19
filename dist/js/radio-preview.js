@@ -347,7 +347,10 @@ export async function showRadioPreview(host,options={}){
   const body=list.querySelector('ol'),row=body.children[index-from];
   if(row){
    row.setAttribute('aria-current','true');
-   if(redraw||tabEntry)body.scrollTop=Math.max(0,row.offsetTop-body.clientHeight/3);
+   if(redraw||tabEntry){
+    const previous=row.previousElementSibling;
+    body.scrollTop=previous&&row.offsetTop+row.offsetHeight-previous.offsetTop<=body.clientHeight?previous.offsetTop:row.offsetTop;
+   }
   }
  }
  let tabEntry=false;

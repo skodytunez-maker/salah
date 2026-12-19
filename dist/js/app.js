@@ -353,49 +353,127 @@ function welcomeFeatures(returning){
 const featureTourKey='onboarding-feature-tour-v2';
 let onboardingHighlightsShown=false;
 function onboarding(){showOnboarding(false)}
-function featureLinks(){
+function featureLinks(returning){
  const saved=read('quran-last-position',null);
  const resume=Number.isInteger(saved?.surah)&&saved.surah>=1&&saved.surah<=114&&Number.isInteger(saved.ayah)&&saved.ayah>=1&&saved.ayah<=286;
  const publicMode=personalDataAllowed();
- const signed=publicMode&&counterSyncStatus().signedIn;
+ const signed=returning&&publicMode&&counterSyncStatus().signedIn;
  const entries={
   radioHome:['teamUi.radioTitle','quranUi.broadcastLive','#radio?listen=1','M9 8a6 6 0 0 0 0 8m6-8a6 6 0 0 1 0 8M6 4a10 10 0 0 0 0 16M18 4a10 10 0 0 1 0 16M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0'],
   togetherInvite:['releaseUi.together627Title','videoStories.inviteTitle','together','M10 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M2 20c0-7 15-7 15 0M16 5a4 4 0 0 1 0 7m2 3q4 1 4 5'],
   resumeVerse:['nav.quran',resume?'quranUi.resumeReading':'quranUi.surahs',resume?'#quran?surah='+saved.surah+'&ayah='+saved.ayah:'#quran','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
   dailyAdhkar:['nav.adhkar','adhkarUi.periodIntro','#adhkar','M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1'],
-  ajrInvite:['referralUi.ajr',signed?'shareExtra.inviteFriends':'rankingUi.signIn',signed?'#more':'#account','M12 21S2 14 2 8a5.4 5.4 0 0 1 10-2 5.4 5.4 0 0 1 10 2c0 6-10 13-10 13Z'],
+  ajrInvite:['referralUi.ajr',signed?'shareExtra.inviteFriends':'rankingUi.signIn',signed?'#more':'#account','M12 4v16M4 12h16'],
   chooseReciter:['reciterUi.reciters','reciterUi.chooseVoice','#quran?view=reciters','M3 16v-4a9 9 0 1 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2Zm18 0h-4v7h2a2 2 0 0 0 2-2Z'],
   mushafMadani:['quranUi.mushafTitle','quranUi.mushafMadani','#quran?view=mushaf','M5 3h14v18H5zM9 3v18m3-12 2-2 2 2-2 2z'],
   liveWallpapers:['onboardingUi.liveWallpapers','settings.appearance','#settings?section=appearance','M3 4h18v16H3ZM3 17l6-6 4 4 3-3 5 5M14 9h.1']
  };
- return '<ul class="feature-paths">'+welcomeFeatures(true).map(key=>{
+ const sources={radioHome:'nav.home',togetherInvite:'teamUi.radioTitle',resumeVerse:'nav.quran',dailyAdhkar:'nav.adhkar',ajrInvite:'nav.menu',chooseReciter:'nav.quran',mushafMadani:'nav.quran',liveWallpapers:'settings.appearance'};
+ const tips=welcomeFeatures(returning);
+ const cards=tips.map((key,i)=>{
   const id=key.split('.')[1],[label,detail,route,d]=entries[id];
-  return '<li><button type="button" class="feature-path" data-go="'+route+'"'+(id==='togetherInvite'?' data-together="radio"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg><span><strong>'+uiLeaf(label)+'</strong><small>'+uiLeaf(detail)+'</small></span></button></li>';
- }).join('')+'</ul>';
+  const title=id==='resumeVerse'?detail:label;
+  const explanation=returning&&id==='radioHome'?'releaseUi.radio627Text':key;
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+  const content=icon+'<strong>'+uiLeaf(title)+'</strong>';
+  const action=returning?'<button type="button" class="feature-path" data-go="'+route+'"'+(id==='togetherInvite'?' data-together="radio"':'')+'>'+content+'</button>':'<span class="feature-path">'+content+'</span>';
+  return '<li'+(i===0?'':' hidden')+'><div class="feature-example"><div class="feature-location">'+uiLeaf(sources[id])+'</div>'+action+'</div><p>'+uiLeaf(explanation)+'</p></li>';
+ }).join('');
+ const dots=tips.map((_,i)=>'<i'+(i===0?' class="current"':'')+'></i>').join('');
+ return '<div class="feature-guide"><ul class="feature-paths'+(returning?'':' onboarding-highlights')+'" aria-live="polite" aria-atomic="true">'+cards+'</ul>'+
+  '<div class="feature-steps"><button type="button" data-step="-1" '+uiAttribute('teamUi.previousCard')+' disabled>‹</button>'+
+  '<div class="feature-progress"><span dir="ltr">1 / '+tips.length+'</span><div aria-hidden="true">'+dots+'</div></div>'+
+  '<button type="button" data-step="1" '+uiAttribute('teamUi.nextCard')+'>'+uiLeaf('ownerUi.next')+' <b aria-hidden="true">›</b></button>'+
+  (returning?'<button type="button" class="button" data-close hidden>'+uiLeaf('common.done')+'</button>':'')+'</div></div>';
+}
+let endFeatureVisit=null;
+function featureVisit(index,total){
+ endFeatureVisit?.();
+ const bar=document.createElement('div');
+ bar.className='feature-return';
+ bar.innerHTML='<button type="button" data-resume-guide><b aria-hidden="true">‹</b> '+uiLeaf('onboardingUi.discover')+' <span dir="ltr">'+(index+1)+'/'+total+'</span></button><button type="button" '+uiAttribute('common.close')+'>×</button>';
+ const origin=location.hash||'#home';
+ const clear=()=>{bar.remove();window.removeEventListener('hashchange',back);endFeatureVisit=null;};
+ const resume=()=>{clear();showOnboarding(true,true,index);};
+ const back=()=>{
+  if((location.hash||'#home')===origin&&!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden]):not(dialog)'))resume();
+ };
+ bar.firstElementChild.onclick=resume;
+ bar.lastElementChild.onclick=clear;
+ endFeatureVisit=clear;
+ window.addEventListener('hashchange',back);
+ document.body.append(bar);
+}
+function bindFeatureGuide(root,initial){
+ const list=root.querySelector('.feature-paths'),cards=Array.from(list.children);
+ const prev=root.querySelector('[data-step="-1"]'),next=root.querySelector('[data-step="1"]'),done=root.querySelector('.feature-steps [data-close]');
+ const count=root.querySelector('.feature-progress span'),dots=root.querySelectorAll('.feature-progress i');
+ let index=0,gesture=null;
+ function select(n){
+  const step=Math.max(0,Math.min(n,cards.length-1)),last=step===cards.length-1;
+  const focused=document.activeElement;
+  cards.forEach((card,i)=>{card.hidden=i!==step;dots[i].classList.toggle('current',i===step)});
+  count.textContent=(step+1)+' / '+cards.length;
+  prev.disabled=step===0;
+  next.disabled=last;
+  if(done){next.hidden=last;done.hidden=!last}
+  if((focused===next&&last)||(focused===prev&&!step)||focused===done||cards[index].contains(focused)){
+   (last?done||prev:next).focus({preventScroll:true});
+  }
+  index=step;
+ }
+ prev.onclick=()=>select(index-1);
+ next.onclick=()=>select(index+1);
+ const rtl=()=>document.documentElement.dir==='rtl'?-1:1;
+ root.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowRight','ArrowLeft'].includes(e.key))return;
+  e.preventDefault();select(index+(e.key==='ArrowRight'?1:-1)*rtl());
+ };
+ root.addEventListener('touchstart',e=>{
+  gesture=e.touches.length===1?e.touches[0]:null;
+ },{passive:true});
+ root.addEventListener('touchcancel',()=>{gesture=null});
+ root.addEventListener('touchend',e=>{
+  const start=gesture;gesture=null;
+  if(!start||e.touches.length||!e.changedTouches.length)return;
+  const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+  if(Math.abs(dx)<38||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  if(e.cancelable)e.preventDefault();
+  select(index-Math.sign(dx)*rtl());
+ },{passive:false});
+ for(const button of list.querySelectorAll('[data-go]'))button.onclick=()=>{
+  featureVisit(cards.indexOf(button.closest('li')),cards.length);
+  followFeature(button);
+ };
+ select(initial);
 }
 function followFeature(button){
  const dest=button.dataset.go;
  closeModal();
  // The existing delegated Together handler owns sign-in, QR and consent.
  if(dest==='together')return;
- if(dest==='#more'&&location.hash!==dest){
-  button.ownerDocument.defaultView.addEventListener('hashchange',()=>{
+ if(dest==='#more'){
+  const expand=()=>{
    if(location.hash!=='#more'||!personalDataAllowed()||!counterSyncStatus().signedIn)return;
    const toggle=document.querySelector('#app [data-ajr-toggle]');
    if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();
    toggle?.focus();
-  },{once:true});
+  };
+  if(location.hash===dest)expand();
+  else window.addEventListener('hashchange',expand,{once:true});
  }
  location.hash=dest;
 }
-function showOnboarding(returning,replay=false){
+function showOnboarding(returning,replay=false,initial=0){
  const showHighlights=replay||!onboardingHighlightsShown&&read(featureTourKey,false)!==true;
  if(returning&&!showHighlights)return;
- const highlights=returning?featureLinks():showHighlights?'<ul class="onboarding-highlights">'+welcomeFeatures(returning).map(key=>'<li>'+uiLeaf(key)+'</li>').join('')+'</ul>':'';
- const footer=returning?'<button class="button" data-close>'+uiLeaf('common.done')+'</button>':
+ endFeatureVisit?.();
+ const highlights=showHighlights?featureLinks(returning):'';
+ const footer=returning?'':
   '<p class="muted">'+uiLeaf('onboardingUi.note')+'</p><button class="button" id="begin">'+uiLeaf('onboardingUi.chooseCity')+'</button>';
  modal('<section class="salah-onboarding"><div class="modal-head"><div><span class="eyebrow">'+uiLeaf(returning?'onboardingUi.discover':'onboardingUi.welcome')+'</span><h2>SALAH</h2></div><button class="icon-button" data-close '+uiAttribute('common.close')+'>×</button></div>'+highlights+footer+'</section>');
- if(returning)document.querySelectorAll('.salah-onboarding [data-go]').forEach(button=>button.onclick=()=>followFeature(button));
+ const guide=document.getElementById('modal')?.querySelector('.feature-guide');
+ if(guide)bindFeatureGuide(guide,initial);
  if(showHighlights&&!replay){onboardingHighlightsShown=true;write(featureTourKey,true);}
  if(!returning)document.getElementById('begin').onclick=cityDialog;
 }

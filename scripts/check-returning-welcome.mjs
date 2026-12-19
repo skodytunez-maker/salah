@@ -96,5 +96,42 @@ routes.counterSyncStatus=()=>({signedIn:true});
 doc.querySelector('main').innerHTML='<div id="app"><button data-ajr-toggle aria-expanded="false"></button></div>';
 let expands=0;doc.querySelector('[data-ajr-toggle]').onclick=()=>expands++;
 follow('[data-go="#more"]');event(win,'hashchange');assert.equal(expands,1);event(win,'hashchange');assert.equal(expands,1);
+// Follow a visible card and return without losing its position. A swipe must
+// never trigger the feature, even if it starts on the example button.
+vm.runInContext('showOnboarding(true,true)',routes);
+const activeStep=()=>{
+ const cards=Array.from(dialog.querySelectorAll('.feature-paths li'));
+ assert.equal(cards.filter(node=>!node.hidden).length,1);
+ return cards.findIndex(node=>!node.hidden);
+};
+function swipe(dx,dy=0){
+ const target=dialog.querySelector('.feature-paths li:not([hidden]) button');
+ const fire=(type,touches,changedTouches=[])=>{
+  const e=new win.Event(type,{bubbles:true,cancelable:true});
+  Object.assign(e,{touches,changedTouches});
+  target.dispatchEvent(e);return e.defaultPrevented;
+ };
+ fire('touchstart',[{clientX:140,clientY:75}]);
+ return fire('touchend',[],[{clientX:140+dx,clientY:75+dy}]);
+}
+assert.equal(activeStep(),0);assert.equal(swipe(-19),false);assert.equal(swipe(-50,90),false);assert.equal(activeStep(),0);
+assert.equal(swipe(-100),true);assert.equal(activeStep(),1);
+assert.equal(swipe(100),true);assert.equal(activeStep(),0);
+doc.documentElement.dir='rtl';swipe(90);assert.equal(activeStep(),1);doc.documentElement.dir='ltr';
+assert.equal(invites,1);
+dialog.querySelector('[data-step="1"]').click();assert.equal(activeStep(),2);
+dialog.querySelector('.feature-paths li:not([hidden]) [data-go]').click();
+assert.equal(routes.location.hash,'#quran?surah=2&ayah=20');assert.equal(dialog.open,false);
+doc.querySelector('[data-resume-guide]').click();assert.equal(dialog.open,true);assert.equal(activeStep(),2);
+assert.equal(doc.querySelectorAll('.feature-return').length,0);
+dialog.querySelector('.feature-guide').dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+assert.equal(activeStep(),3);
+const origin=routes.location.hash;
+dialog.querySelector('[data-go="#adhkar"]').click();event(win,'hashchange');assert.equal(dialog.open,false);
+routes.location.hash=origin;event(win,'hashchange');assert.ok(dialog.open);assert.equal(activeStep(),3);
+swipe(-90);swipe(-90);assert.equal(activeStep(),4);
+assert.ok(!dialog.querySelector('.feature-steps [data-close]').hidden);
+dialog.querySelector('.feature-steps [data-close]').click();assert.equal(dialog.open,false);
+assert.equal(doc.querySelector('.feature-return'),null);
 await win.happyDOM.close();
 console.log('PASS returning and new users, legacy flag, 8 languages, both audiences, dismiss, reload, delayed and blocked presentation');

@@ -9,7 +9,18 @@ import ru from '../dist/js/i18n/faith/ru.js';
 
 execFileSync(process.execPath,['scripts/build-light-sections.mjs','--check']);
 const read=f=>readFileSync('dist/'+f,'utf8');
-const layers=read('css/home-theme.css').split('/* End generated light sections */')[0];
+const theme=read('css/home-theme.css'),base=read('style.css');
+assert.match(theme,/\.theme-shot\{margin:0;/);
+for(const selector of ['[data-theme-tour] h3','[data-theme-tour] p','.reciter-top-tab small','[data-referral-duration] strong','.radio-dock-brand svg','.radio-running-order .radio-tracks li[aria-current]','.qr-scanner-panel .qr-camera-frame::before','body #toast:not(.update-status)','body.support-conversation-open #support-root.support-chat-shell:not([data-conversation-theme])']){
+ const line=theme.split('/* End generated light sections */')[1].split('\n').find(line=>line.includes('html[data-home-mint]')&&line.includes(selector));
+ assert.ok(line,selector);
+}
+assert.match(base,/#ajr-menu-content\{background:#f4faf7;color:#112923/);
+assert.match(base,/body\.adhkar-reading #toast:not\(\.update-status\)\{[^}]*bottom:auto/);
+const chat=theme.split('body.support-conversation-open #support-root.support-chat-shell[data-support-grouped]{')[1].split('}')[0];
+assert.ok(chat.includes('top:0;height:calc(var(--support-chat-height,100dvh) + var(--support-chat-top,0px))'));
+assert.ok(chat.includes('padding-top:calc(var(--support-chat-top,0px) + max('));
+const layers=theme.split('/* End generated light sections */')[0];
 for(const file of ['knowledge.css','umrah.css','css/learning-cabinets.css','css/allah-names.css','css/adhkar-hub.css','quran-player.css','css/radio-preview.css','qibla.css','css/support.css','css/staff-cabinet.css','css/arabic-alphabet.css','css/reading-check.css']){
  assert.ok(layers.includes('/* '+file+' */'),file);
 }

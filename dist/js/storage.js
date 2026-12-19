@@ -1,3 +1,4 @@
+import{storeWithQuotaRetry}from './storage-quota.js';
 import{UI_LANGUAGE_CODES}from './interface-languages.js';
 import{wallpaperChoice}from './wallpapers.js';
 import{backgroundMode}from './day-night.js';
@@ -66,7 +67,7 @@ export function write(key,value){
  try{
   const raw=JSON.stringify(value);
   if(raw===undefined)throw Error('Not JSON');
-  localStorage.setItem('salah:'+key,raw);
+  storeWithQuotaRetry(localStorage,'salah:'+key,raw);
   if(failedWrites.delete(key))refreshStorageNotice();
   return true;
  }catch(error){

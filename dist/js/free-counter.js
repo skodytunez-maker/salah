@@ -1,3 +1,4 @@
+import{storeWithQuotaRetry}from './storage-quota.js';
 // The current round is device-local; lifetime repetitions use the same private
 // account sync as catalogue adhkar. Resetting a round never resets the lifetime.
 import{shortRoundState,selectShortRound,validCustomDhikr,DEFAULT_SHORT_DHIKR}from './short-dhikr.js';
@@ -13,7 +14,7 @@ export function freeRound(raw){
 }
 export function counterTransaction(storage,writes){
  const previous=writes.map(([key])=>[key,storage.getItem(key)]);
- try{for(const [key,value]of writes)storage.setItem(key,value)}
+ try{for(const [key,value]of writes)storeWithQuotaRetry(storage,key,value)}
  catch(error){for(const [key,value]of previous)try{if(value===null)storage.removeItem(key);else storage.setItem(key,value)}catch{}throw error}
 }
 function legacyProgress(storage){

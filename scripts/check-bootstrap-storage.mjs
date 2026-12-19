@@ -145,6 +145,48 @@ await win.happyDOM.close();
   assert.equal(store.storageNoticeKey,'homeExtra.storageUnavailable');
   store.write('bad',1);assert.equal(store.storageAvailable,true);
   assert.equal(store.storageWarnings.length,1,'never mask malformed records');
+  // A real quota error must be retried on the original key, never silenced.
+  const protectedKeys=['salah:settings','salah:history','salah:prayer-cache:a','salah:quran-bookmarks','salah:adhkar-progress-v2','salah:weather:recent','other:weather:old'];
+  const original=JSON.stringify({fetchedAt:Date.now()});
+  const data=new Map(protectedKeys.map(k=>[k,original]));
+  const stale='salah:weather:old',timing='salah:quran-duration-v1:voice:1';
+  data.set(stale,JSON.stringify({fetchedAt:1,fixture:'x'.repeat(1200)}));
+  data.set(timing,'[1,2]');
+  let attempts=0,mode='quota';
+  const quotaStore={
+   get length(){return data.size},key:i=>[...data.keys()][i],getItem:k=>data.get(k)??null,
+   removeItem:k=>data.delete(k),setItem(k,v){
+    attempts++;
+    if(mode==='denied')throw new DOMException('fixture','SecurityError');
+    if(mode==='full'||data.has(stale)||mode==='timing'&&data.has(timing))throw new DOMException('fixture','QuotaExceededError');
+    data.set(k,v);
+   }
+  };
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:quotaStore});
+  assert.equal(store.write('quran-last-position',{surah:1,ayah:2}),true);
+  assert.equal(attempts,2);assert.equal(store.storageNoticeKey,'');
+  assert.equal(data.has(stale),false);assert.equal(data.has(timing),true);
+  assert.equal(store.read('quran-last-position',null).ayah,2);
+  mode='denied';assert.equal(store.write('fixture',1),false);
+  assert.equal(data.has(timing),true);assert.equal(store.storageNoticeKey,'homeExtra.storageUnavailable');
+  mode='timing';assert.equal(store.write('fixture',1),true);assert.equal(data.has(timing),false);
+  assert.equal(store.storageNoticeKey,'');
+  mode='full';data.set(timing,'[4]');
+  assert.equal(store.write('fixture',2),false);assert.equal(data.get('salah:fixture'),'1');
+  assert.equal(store.storageNoticeKey,'homeExtra.storageQuota');
+  for(const key of protectedKeys)assert.equal(data.get(key),original);
+  mode='ok';store.write('fixture',2);assert.equal(store.storageAvailable,true);
+  const {createAdhkarProgressStore}=await import('../dist/js/adhkar-progress.js');
+  const progress=createAdhkarProgressStore({storage:()=>quotaStore,day:()=> '2026-12-19'});
+  data.delete('salah:adhkar-progress-v2');
+  progress.configure([{id:'fixture',target:3}]);
+  data.set(timing,'[4]');mode='timing';
+  assert.ok((await progress.increment('morning','fixture')).ok);
+  assert.equal(progress.total('fixture'),1);
+  mode='full';assert.equal((await progress.increment('morning','fixture')).ok,false);
+  assert.equal(progress.total('fixture'),1);
+
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:memory});
   store.storageProblem('restore failed');store.write('settings',{});assert.equal(store.storageAvailable,false);
   if(previousWindow)Object.defineProperty(globalThis,'window',previousWindow);else delete globalThis.window;
   await ui.happyDOM.close();

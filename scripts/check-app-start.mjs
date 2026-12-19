@@ -94,18 +94,19 @@ for(const code of ['ru','en','ar','az','de','kk','tg','uz']){
   cityDialog:()=>{cityOpened++;}
  });
  const reopen=settingsOnboarding();
- assert.equal((shown.match(/<li>/g)||[]).length,5);
+ assert.equal((shown.match(/<li(?: hidden)?>/g)||[]).length,5);
  const common=['onboardingUi.chooseReciter','onboardingUi.resumeVerse','onboardingUi.dailyAdhkar'];
  const social=['onboardingUi.radioHome','onboardingUi.togetherInvite'];
  const expected=allowed?[...social,...common]:[...common,'quranUi.mushafMadani','onboardingUi.liveWallpapers'];
- assert.deepEqual([...shown.matchAll(/<li>(.*?)<\/li>/g)].map(match=>match[1]),expected.map(key=>welcomeStrings.t(key)));
+ assert.deepEqual([...shown.matchAll(/<p>(.*?)<\/p>/g)].map(match=>match[1]),expected.map(key=>welcomeStrings.t(key)));
  if(!allowed)for(const key of social)assert.ok(!shown.includes(welcomeStrings.t(key)));
  for(const key of expected){
   assert.notEqual(welcomeStrings.t(key),key);
   assert.ok(shown.includes(welcomeStrings.t(key)));
  }
  assert.deepEqual([...persisted],[['onboarding-feature-tour-v2',true]]);
- assert.equal(cityOpened,0);assert.equal((shown.match(/<button/g)||[]).length,2);
+ assert.equal(cityOpened,0);assert.equal((shown.match(/<button/g)||[]).length,4);
+ assert.match(shown,/data-step="1"/);
  begin.onclick();assert.equal(cityOpened,1);
  reopen();assert.doesNotMatch(shown,/onboarding-highlights/);
  settingsOnboarding();assert.doesNotMatch(shown,/onboarding-highlights/);
