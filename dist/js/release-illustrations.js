@@ -92,7 +92,7 @@ function homeThemeOverview(){
   '<div class="release-new-art">'+sample('day')+sample('night')+'</div><p>'+uiLeaf('settingsExtra.themeOverviewText')+'</p><div data-home-choice></div></article>';
 }
 const changeFeatures=[
- {id:'home-theme-636',match:/^Светлая тема главной\./u},
+ {id:'home-theme-636',match:/^Светлая тема (?:главной|SALAH)\./u},
  {id:'ajr-627',match:/^Аджр\./u},
  {id:'radio-627',match:/^Радио SALAH\./u},
  {id:'together-627',match:/^Слушаем вместе\./u},
@@ -189,7 +189,7 @@ function majorReleaseCards(){return [
 // Known editions have feature-specific pictures. Future public release notes
 // retain illustrated cards automatically instead of reverting to a text list.
 export function releaseIllustrations(version,changes=[]){
- if(version===636&&changes.length===1&&releaseFeatureForChange(changes[0])==='home-theme-636')return homeThemeOverview();
+ if((version===636||version===637)&&changes.length===1&&releaseFeatureForChange(changes[0])==='home-theme-636')return homeThemeOverview();
  if((version===APP_ANNOUNCEMENT.version||version===523||version===583||version===600||version===627)&&version>=395){
   const current=changes.filter(isPublicReleaseChange).slice(0,8);
   return current.length?gallery(current.map(text=>{

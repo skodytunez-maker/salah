@@ -18,7 +18,7 @@ const{showAppRelease,hasSeenAnnouncement}=await import('../dist/js/pwa-updates.j
 const{setInterfaceLanguage,t}=await import('../dist/js/i18n.js');
 localStorage.setItem('salah:update-announcement-seen-v2',String(APP_ANNOUNCEMENT.version));localStorage.setItem('salah:update-last-seen-v1','515');localStorage.setItem('salah:settings','{"school":0}');const before=[...Array(localStorage.length)].map((_,i)=>[localStorage.key(i),localStorage.getItem(localStorage.key(i))]).sort();
 function assertLastAnnouncement(){
- if(APP_ANNOUNCEMENT.version===636){
+ if([636,637].includes(APP_ANNOUNCEMENT.version)){
   assert.equal(dialog.querySelectorAll('[data-theme-tour] .theme-shot img').length,2);
   assert.equal(dialog.querySelectorAll('[data-home-choice] input').length,2);
   return;
@@ -38,7 +38,7 @@ const first=dialog.querySelector('.release-feature'),picture=first.querySelector
 dialog.querySelector('[data-close]').click();assert.equal(localStorage.getItem('salah:update-announcement-seen-v2'),String(APP_ANNOUNCEMENT.version),'Closing current notes preserves the old receipt instead of advancing it to a maintenance version');assert.equal(localStorage.getItem('salah:update-last-seen-v1'),'515');assert.equal(localStorage.getItem('salah:settings'),'{"school":0}');
 showAppRelease(APP_ANNOUNCEMENT);assertLastAnnouncement();assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));dialog.querySelector('[data-close]').click();
 localStorage.removeItem('salah:update-announcement-seen-v2');localStorage.removeItem('salah:update-last-seen-v1');showAppRelease(APP_ANNOUNCEMENT,{available:true});dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),false,'An available,not installed,release cannot be acknowledged');showAppRelease(APP_ANNOUNCEMENT);dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),true);
-if(APP_ANNOUNCEMENT.version===636){
+if([636,637].includes(APP_ANNOUNCEMENT.version)){
  showAppRelease(APP_ANNOUNCEMENT,{available:true});
  assert.equal(dialog.querySelector('[name=announcementTheme]'),null);
  dialog.querySelector('[data-close]').click();

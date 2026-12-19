@@ -19,7 +19,7 @@ const start=(saved,allowed=true,first=false,hash='#home')=>{
  const ctx=vm.createContext({...ui,window:win,document:doc,settings:first?{onboarded:false}:settings,
   location:{hash},currentRoute:hash==='#quran'?'quran':'home',
   read:(k,f)=>saved.get(k)??f,write:(k,v)=>saved.set(k,v),
-  personalDataAllowed:()=>allowed,foregroundAudioBusy,cityDialog:()=>assert.fail('unexpected city prompt'),
+  counterSyncStatus:()=>({signedIn:false}),personalDataAllowed:()=>allowed,foregroundAudioBusy,cityDialog:()=>assert.fail('unexpected city prompt'),
   setTimeout:(f,n)=>{assert.equal(n,1200);pending.add(f);return f},clearTimeout:f=>pending.delete(f)});
  vm.runInContext(block+'\ninitReturningWelcome();',ctx);
  return ctx;
@@ -37,9 +37,12 @@ for(const code of ['ru','en','ar','de','uz','kk','tg','az']){
   assert.equal(dialog.textContent.includes('QR'),allowed);
   const ajr=lang.t('onboardingUi.ajrInvite');
   assert.ok(ajr&&ajr!=='onboardingUi.ajrInvite');
-  assert.equal(dialog.textContent.includes(ajr),allowed);
-  assert.equal(dialog.textContent.includes(lang.t('onboardingUi.radioHome')),allowed);
-  assert.ok(dialog.textContent.includes(lang.t('onboardingUi.resumeVerse')));
+  assert.equal(dialog.textContent.includes(lang.t('referralUi.ajr')),allowed);
+  assert.equal(dialog.textContent.includes(lang.t('teamUi.radioTitle')),allowed);
+  assert.ok(dialog.textContent.includes(lang.t('nav.quran')));
+  assert.equal(dialog.querySelectorAll('button[data-go] svg').length,5);
+  assert.deepEqual([...dialog.querySelectorAll('[data-go]')].map(b=>b.dataset.go),allowed?['#radio?listen=1','together','#quran','#adhkar','#account']:['#quran?view=reciters','#quran','#adhkar','#quran?view=mushaf','#settings?section=appearance']);
+  assert.equal(!!dialog.querySelector('[data-together=radio]'),allowed);
   assert.doesNotMatch(dialog.textContent,/onboardingUi\.|common\.done/);
   assert.equal(dialog.querySelector('#begin,.muted'),null);
   assert.equal(saved.get(key),true);
@@ -75,5 +78,23 @@ home();dialog.querySelector('#modal-content').textContent='existing';dialog.show
 assert.equal(dialog.textContent,'existing');assert.equal(saved.size,0);dialog.close();event(doc,'close');
 flush();assert.equal(saved.get(key),true);assert.ok(dialog.open);
 dialog.close();event(win,'hashchange');assert.equal(pending.size,0);
+lang.setInterfaceLanguage('ru');
+const routes=start(new Map([[key,true],['quran-last-position',{surah:2,ayah:20}]]));
+function follow(selector){
+ vm.runInContext('showOnboarding(true,true)',routes);
+ const target=dialog.querySelector(selector);assert.ok(target,selector);
+ target.click();assert.equal(dialog.open,false);
+}
+follow('[data-go^="#quran?surah"]');assert.equal(routes.location.hash,'#quran?surah=2&ayah=20');
+follow('[data-go="#radio?listen=1"]');assert.equal(routes.location.hash,'#radio?listen=1');
+follow('[data-go="#adhkar"]');assert.equal(routes.location.hash,'#adhkar');
+follow('[data-go="#account"]');assert.equal(routes.location.hash,'#account');
+let invites=0;
+doc.addEventListener('click',e=>{if(e.target.closest('[data-together]'))invites++});
+follow('[data-together=radio]');assert.equal(invites,1);
+routes.counterSyncStatus=()=>({signedIn:true});
+doc.querySelector('main').innerHTML='<div id="app"><button data-ajr-toggle aria-expanded="false"></button></div>';
+let expands=0;doc.querySelector('[data-ajr-toggle]').onclick=()=>expands++;
+follow('[data-go="#more"]');event(win,'hashchange');assert.equal(expands,1);event(win,'hashchange');assert.equal(expands,1);
 await win.happyDOM.close();
 console.log('PASS returning and new users, legacy flag, 8 languages, both audiences, dismiss, reload, delayed and blocked presentation');

@@ -116,7 +116,7 @@ try{
  assert.equal(hasSeenAnnouncement(),false,'Showing news does not acknowledge it');
  releaseModal.close();assert.equal(hasSeenAnnouncement(),false,'Closing without the confirmation leaves the news unacknowledged');
  showAppRelease(APP_ANNOUNCEMENT);assert.equal(releaseModal.open,true);
- if(APP_ANNOUNCEMENT.version===636){
+ if([636,637].includes(APP_ANNOUNCEMENT.version)){
   assert.equal(releaseModal.querySelectorAll('[data-theme-tour]').length,1);
   assert.equal(releaseModal.querySelectorAll('[data-home-choice] input').length,2);
   assert.equal(hasSeenAnnouncement(),false);

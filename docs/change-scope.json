@@ -1,333 +1,125 @@
 {
   "schema": 1,
-  "version": 636,
-  "baseCommit": "776361864dc78d8f2147f49259f15cd21467b128",
-  "note": "SALAH 636 local candidate. Welcome, Quran library, radio and shared listening, mobile resource delivery. Optional adaptive Home theme. Classic remains the default.",
-  "previousReleaseSource": "export const APP_VERSION=635;\nexport const APP_UPDATED_AT='2026-12-18';\nexport const APP_UPDATE_DATE='18 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":627,\"date\":\"2026-12-17\",\"changes\":[\"Радио SALAH. На главной нажмите «Радио», чтобы слушать Коран в прямом эфире. После паузы вы вернётесь к тому же месту, что и остальные слушатели.\",\"Слушаем вместе. Откройте «Слушаем вместе» в плеере Корана или Радио. Покажите QR-код или отправьте ссылку. До 10 человек могут слушать с одного телефона. Время засчитывается каждому.\",\"Близкие. Во время встречи откройте «Близкие» и нажмите «Добавить» рядом с именем. После подтверждения можно приглашать друг друга кнопкой «Позвать» без QR-кода.\",\"Пятничная хутба. В разделе «Коран» откройте трансляции из Мекки или Медины. Нажмите «Пятничная хутба» и выберите язык перевода. Дата указана над списком языков.\",\"Аджр. В меню откройте «Аджр» и поделитесь личной ссылкой или QR-кодом. Здесь видно, сколько слушали Коран ваши друзья и те, кого они пригласили.\"]};\nexport const APP_NEWS_UNTIL='2026-12-24T23:59:59Z';\n",
+  "version": 637,
+  "baseCommit": "d557e9be43e9c365ac7c9bfd947b57c45c988b81",
+  "note": "SALAH 637. Optional light theme across sections, welcome shortcuts and release overview. Classic remains the default.",
+  "previousReleaseSource": "export const APP_VERSION=636;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[\"Светлая тема главной. Выберите оформление прямо в обзоре обновления. Днём таблица светлая, ночью тёмная. Погода и обои сохранятся.\"];\nexport const APP_ANNOUNCEMENT={\"version\":636,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема главной. Выберите оформление прямо в обзоре обновления. Днём таблица светлая, ночью тёмная. Погода и обои сохранятся.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/css/radio-preview.css",
-      "reason": "Radio presentation, reconnect and shared listening timing"
-    },
-    {
-      "path": "dist/index.html",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Opt-in Home palette, appearance preference, day-night and offline shell"
+      "path": "dist/js/app-release.js",
+      "reason": "637 version, announcement, scope and resource sizes"
     },
     {
       "path": "dist/js/app.js",
-      "reason": "Home welcome and navigation reuse / Opt-in Home palette, appearance preference, day-night and offline shell"
-    },
-    {
-      "path": "dist/js/i18n/public/ar.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/public/az.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/public/de.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/public/en.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/public/kk.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/public/ru.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/public/tg.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/public/uz.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/quran/ar.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/quran/az.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/quran/de.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/quran/en.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/quran/kk.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/quran/ru.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/quran/tg.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n/quran/uz.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/i18n-core.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels / Localized Home theme options"
-    },
-    {
-      "path": "dist/js/i18n.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/language-settings.js",
-      "reason": "Locale selection and translated welcome, resume and availability labels"
-    },
-    {
-      "path": "dist/js/listen-together.js",
-      "reason": "Radio presentation, reconnect and shared listening timing"
-    },
-    {
-      "path": "dist/js/quran-data.js",
-      "reason": "Reciter search and online status, reading and weekly listening navigation"
-    },
-    {
-      "path": "dist/js/quran-reciter-library.js",
-      "reason": "Reciter search and online status, reading and weekly listening navigation"
-    },
-    {
-      "path": "dist/js/quran-ui.js",
-      "reason": "Reciter search and online status, reading and weekly listening navigation"
-    },
-    {
-      "path": "dist/js/quran.js",
-      "reason": "Reciter search and online status, reading and weekly listening navigation"
-    },
-    {
-      "path": "dist/js/radio-preview.js",
-      "reason": "Radio presentation, reconnect and shared listening timing"
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Radio presentation, reconnect and shared listening timing"
-    },
-    {
-      "path": "dist/js/reciter-ranking-page.js",
-      "reason": "Reciter search and online status, reading and weekly listening navigation"
-    },
-    {
-      "path": "dist/quran.css",
-      "reason": "Reciter search and online status, reading and weekly listening navigation"
-    },
-    {
-      "path": "dist/sw.js",
-      "reason": "636 version, reviewed scope and resource sizes / Opt-in Home palette, appearance preference, day-night and offline shell"
-    },
-    {
-      "path": "mobile/scripts/build-web-update.mjs",
-      "reason": "Exclude obsolete awards from Android package"
-    },
-    {
-      "path": "scripts/check-android-award-assets.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-app-start.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-interface-on-demand.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-interface-shell.mjs",
-      "reason": "Regression checks for the reviewed changes / Home theme regression and Settings fixtures"
-    },
-    {
-      "path": "scripts/check-navigation-reuse.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-public-language.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-quran-library-language.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-quran-library-performance.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-quran-reading-progress.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-quran-saved-library.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-radio-preview.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-ranking-language.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-reciter-discovery.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-returning-welcome.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-together-groups.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "scripts/check-together-recovery.mjs",
-      "reason": "Regression checks for the reviewed changes"
-    },
-    {
-      "path": "dist/js/app-release.js",
-      "reason": "636 version, reviewed scope and resource sizes"
-    },
-    {
-      "path": "docs/work-queue.md",
-      "reason": "636 version, reviewed scope and resource sizes"
-    },
-    {
-      "path": "docs/change-scope.json",
-      "reason": "636 version, reviewed scope and resource sizes"
-    },
-    {
-      "path": "dist/css/home-theme.css",
-      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
-    },
-    {
-      "path": "dist/js/home-theme.js",
-      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
-    },
-    {
-      "path": "dist/js/storage.js",
-      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
-    },
-    {
-      "path": "dist/js/weather.js",
-      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
-    },
-    {
-      "path": "dist/share.html",
-      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
-    },
-    {
-      "path": "dist/owner.html",
-      "reason": "Opt-in Home palette, appearance preference, day-night and offline shell"
-    },
-    {
-      "path": "scripts/check-home-theme.mjs",
-      "reason": "Home theme regression and Settings fixtures"
-    },
-    {
-      "path": "scripts/check-tyumen-sources.mjs",
-      "reason": "Home theme regression and Settings fixtures"
-    },
-    {
-      "path": "dist/js/i18n/settings/ru.js",
-      "reason": "Localized Home theme options"
-    },
-    {
-      "path": "dist/js/i18n/settings/de.js",
-      "reason": "Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n/settings/ar.js",
-      "reason": "Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n/settings/az.js",
-      "reason": "Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
-      "path": "dist/js/i18n/settings/kk.js",
-      "reason": "Localized Home theme options"
-    },
-    {
-      "path": "dist/js/i18n/settings/tg.js",
-      "reason": "Localized Home theme options"
+      "path": "dist/js/i18n/settings/de.js",
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n/settings/en.js",
-      "reason": "Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
+    },
+    {
+      "path": "dist/js/i18n/settings/kk.js",
+      "reason": "Optional light sections, localized theme settings and guide navigation"
+    },
+    {
+      "path": "dist/js/i18n/settings/ru.js",
+      "reason": "Optional light sections, localized theme settings and guide navigation"
+    },
+    {
+      "path": "dist/js/i18n/settings/tg.js",
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/i18n/settings/uz.js",
-      "reason": "Localized Home theme options"
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
-      "path": "dist/js/pwa-updates.js",
-      "reason": "In-app announcement 636 with adaptive Home tour and theme control"
+      "path": "dist/js/quran-reciter-library.js",
+      "reason": "Optional light sections, localized theme settings and guide navigation"
+    },
+    {
+      "path": "dist/js/quran.js",
+      "reason": "Optional light sections, localized theme settings and guide navigation"
     },
     {
       "path": "dist/js/release-illustrations.js",
-      "reason": "In-app announcement 636 with adaptive Home tour and theme control"
+      "reason": "637 version, announcement, scope and resource sizes"
     },
     {
-      "path": "scripts/check-release-version-notes.mjs",
-      "reason": "In-app announcement 636 with adaptive Home tour and theme control"
+      "path": "dist/style.css",
+      "reason": "Optional light sections, localized theme settings and guide navigation"
+    },
+    {
+      "path": "dist/sw.js",
+      "reason": "637 version, announcement, scope and resource sizes"
+    },
+    {
+      "path": "docs/change-scope.json",
+      "reason": "637 version, announcement, scope and resource sizes"
+    },
+    {
+      "path": "docs/work-queue.md",
+      "reason": "637 version, announcement, scope and resource sizes"
+    },
+    {
+      "path": "scripts/check-mint-hubs.mjs",
+      "reason": "Guide, theme and announcement regression checks"
     },
     {
       "path": "scripts/check-release-illustrations.mjs",
-      "reason": "In-app announcement 636 with adaptive Home tour and theme control"
+      "reason": "Guide, theme and announcement regression checks"
+    },
+    {
+      "path": "scripts/check-release-version-notes.mjs",
+      "reason": "Guide, theme and announcement regression checks"
+    },
+    {
+      "path": "scripts/check-returning-welcome.mjs",
+      "reason": "Guide, theme and announcement regression checks"
     }
   ],
   "generated": [
@@ -1050,8 +842,336 @@
       "sha": "ce5e75fb97f1205ddaa54413483e14e48a5bc546"
     },
     {
+      "path": "dist/assets/radio-host/clear-a1.mp3",
+      "sha": "1c8bce2ec4ee3a23b97a0bbcbc0771c9843c428a"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a2.mp3",
+      "sha": "95da51759b1a29ba7441015db71226ed2e81aafa"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a3.mp3",
+      "sha": "b80610d68045ebf5d9fea32987580b823f2f2ebf"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a4.mp3",
+      "sha": "9c6811b0143de892c411bf9f7b21a65ca90e651f"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-a5.mp3",
+      "sha": "938a2090bff837c0f8da14ff3636f945562c52ff"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-asr.mp3",
+      "sha": "06a40f858ad56182645becdd932dd1f772dcffa2"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-dhuhr.mp3",
+      "sha": "327ec881e82c916494f6ffa9c848a5520ecdf449"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-fajr.mp3",
+      "sha": "cfc7a8151230206e46d685f8d4a3b6c11dc59f53"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-isha.mp3",
+      "sha": "33e82bf48d3b0e5f31b1046120aa0f2645d593b3"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-before-maghrib.mp3",
+      "sha": "298edeccdd1f8832527bc09ca3aabbd09b18aa2e"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-evening.mp3",
+      "sha": "949ddac7c791e44239e94e4fbb1ff528be0dee15"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-friday.mp3",
+      "sha": "abe3d3fe7a6eb47c1f83b7d508751908dd82187c"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-intro.mp3",
+      "sha": "6d980dba93e2f25e049444549f8451522cd906c1"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-minute.mp3",
+      "sha": "696b420d28c3852ae96542315ffe3d58fe5fb436"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-morning.mp3",
+      "sha": "04707f6d8da6ea0383fbf81aebcf37927ae82929"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q1.mp3",
+      "sha": "e641621a40631f889a706c5a6f2fedeeb6d063a1"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q2.mp3",
+      "sha": "8305781a60448ae2c83af79ce2a4fefd75eb4146"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q3.mp3",
+      "sha": "8d0b7df86fc7aa8c709024dda02b7e76d9975dd0"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q4.mp3",
+      "sha": "a969529508fc65cbd183ae77c862e281115aef78"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-q5.mp3",
+      "sha": "fe33bce1d980dd6c305fd79e0073d1de5bb124fd"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-continue.mp3",
+      "sha": "d35f46861c7b5284af8bfc585cdca18293572d11"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-daily.mp3",
+      "sha": "bb4c475dab93affd87da0ef7f319c31fa1df8991"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-dua.mp3",
+      "sha": "3c9832a45904827919783a804d206e90011733f6"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-kindness.mp3",
+      "sha": "572f3380f7eb71f055cc87299d6f025e95ae90ca"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-onair.mp3",
+      "sha": "c9503b5d55437e191be0a8a9f6428a1e8be18e90"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-peace.mp3",
+      "sha": "eddde7c9d0284923979d79741ddf6120b1553703"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-reading.mp3",
+      "sha": "199bcf2042236078d63087d8b90f1f31926546da"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-salawat.mp3",
+      "sha": "ae8e831ee36fab1169b09e89876999824f12e3c6"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-thanks.mp3",
+      "sha": "eed6321e2a08d4412c905e33d0220b35cab24abf"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-together.mp3",
+      "sha": "5ec4a062123a969ea8bc808d7cfcfd83cf428078"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station-welcome.mp3",
+      "sha": "118b125dfc308d96e1659c3ec399861c81668c04"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-station.mp3",
+      "sha": "398faaa830f89f14827628f5f6356ee717b3a676"
+    },
+    {
+      "path": "dist/assets/radio-host/clear-tahajjud.mp3",
+      "sha": "d543c7e2c89db106328b85394befc42152271706"
+    },
+    {
+      "path": "dist/assets/radio-host/opening.mp3",
+      "sha": "f25b3ded80fe65d3960c3c08c09745d6f8012301"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-13-28.mp3",
+      "sha": "74f4bf088729ce944a631e4cde112af9ad7e492e"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-14-7.mp3",
+      "sha": "cc961085e76299fdd2f54adfb60403cf3ed7f988"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-16-128.mp3",
+      "sha": "d8958f332940c41db67815ab104891a944400e2b"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-17-53.mp3",
+      "sha": "3e7428029d528aea7e69a85ca487c5d89d5b4c08"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-2-152.mp3",
+      "sha": "edb3a6123833d1ab7cf439d0e75af6e674dabc57"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-2-153.mp3",
+      "sha": "0ee514d5ee387c22a6401bd2835aeec61ac578ca"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-20-8.mp3",
+      "sha": "0ebdba4f18282ebdb2e1ca5c2830e9b377248300"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-29-69.mp3",
+      "sha": "f3ccb6ba8780739a3c0113c9dae8c1fccdf7bd1c"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-3-139.mp3",
+      "sha": "10419bb2df9bc4134922822a51e8cdaa2d63c75d"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-51-55.mp3",
+      "sha": "0b53940d9f6e3ea508951621fa2d077af381c5ec"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-55-60.mp3",
+      "sha": "f8a83c6603e3ded88009fe3ba5a8b959a001bb71"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-59-24.mp3",
+      "sha": "c24506fb4a44d5efd5f89b23dce9fd4eef8710cf"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-93-11.mp3",
+      "sha": "1bfce90ae93e436204e1c84d954ff12e237891c2"
+    },
+    {
+      "path": "dist/assets/radio-host/verse-94-5.mp3",
+      "sha": "4c6024984f43c31e2905060844f287623849cf39"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a1.mp3",
+      "sha": "fc9beb5ed0a482df8bf3ed76d3fd11835129f300"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a2.mp3",
+      "sha": "179e84e01da73b379f9d4ba38c56d5d5595ba3df"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a3.mp3",
+      "sha": "8a3224a12a05ba785c9678337cd7b1cf9d30ce67"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a4.mp3",
+      "sha": "e67bfeb7335a547f6e4c8cf2a27356ebcb89f03b"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-a5.mp3",
+      "sha": "5cae8390a23b73fa309f05e97683408b2920b70f"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-asr.mp3",
+      "sha": "f04dc73de600665289695ec2c25ebba50acdcc2c"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-dhuhr.mp3",
+      "sha": "75c729240eaa15966bfa22d003cad455b99a0d61"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-fajr.mp3",
+      "sha": "edf3c60dcc51dd48ad08b73f3af1baacf4f37add"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-isha.mp3",
+      "sha": "8f8cee735b535ce7e4b74c1718645b340481c33e"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-before-maghrib.mp3",
+      "sha": "8bc72b4245d37f9f87dee8713bf67695a3636507"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-evening.mp3",
+      "sha": "b6f0566bf068c9e5e33c42ea9528d643603ece49"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-friday.mp3",
+      "sha": "ba43b24f4310021ff26b736937a479c121b762a1"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-intro.mp3",
+      "sha": "6f47e8d5138fa21e98787dab5e825ac3c37ea4d8"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-minute.mp3",
+      "sha": "fbdfa4ce6e1bbb2faf2f9d48e2a5afc86c75c37e"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-morning.mp3",
+      "sha": "d653a3c6b718b88d854f127ab228859219fd1b3a"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q1.mp3",
+      "sha": "f055a6eb8da119433b9d5c348a27062ecc67c9f4"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q2.mp3",
+      "sha": "52b9782393d31043397dfd6545eb146544dcb102"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q3.mp3",
+      "sha": "4fd795398f985728e6097e23fe2f368a4eddf169"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q4.mp3",
+      "sha": "cc1ee19a807f6b4783151966f618c29ea90a714d"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-q5.mp3",
+      "sha": "959940a2ab24ba59ce52e3de866a8e14076420f7"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-continue.mp3",
+      "sha": "4ed99920f084c79a8bef4ed0759de9c723f23071"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-daily.mp3",
+      "sha": "f7751c398f03d97a003c6f8b1c44ac75f3c27024"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-dua.mp3",
+      "sha": "8190a7f955cdbc1508c8a3f6768833bece2dd7c2"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-kindness.mp3",
+      "sha": "4b2199239f0255dac4b652dadaa634376136a13a"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-onair.mp3",
+      "sha": "d79360cebd63c9f0560e7d5b45ec8c2c533809d7"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-peace.mp3",
+      "sha": "ba5fe9422d1dd17b1efc14c23637d208b1371882"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-reading.mp3",
+      "sha": "df5b5096cf969860fca7721df53b10163976d484"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-salawat.mp3",
+      "sha": "1e4202fc95fcdb24d679863e57b058e7e73e86a7"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-thanks.mp3",
+      "sha": "451c4730d847994789e7e9a1678690e2f3add2af"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-together.mp3",
+      "sha": "d3e79c8bddbce41b6ef07cd80f06956c1fb155d2"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station-welcome.mp3",
+      "sha": "2a8cde33fdad3ae204ff619607f9f5cf4d510ac6"
+    },
+    {
+      "path": "dist/assets/radio-host/warm-station.mp3",
+      "sha": "767920dc451f0c507f3cf4ceb766eab12632c044"
+    },
+    {
+      "path": "dist/assets/radio-host/ya-mannan.mp3",
+      "sha": "759d00d228455728bfc32eb80017b2e1beedc3d6"
+    },
+    {
       "path": "dist/assets/reciters/abdelazizsheim.jpg",
       "sha": "8588f77760fd99cdf4947df64d08b25b69815655"
+    },
+    {
+      "path": "dist/assets/reciters/abdulazizalzahrani.jpg",
+      "sha": "a2d46b334d82287626651fd1dea12d356fa1cad8"
     },
     {
       "path": "dist/assets/reciters/abdulbarialthubaity.jpg",
@@ -1082,6 +1202,14 @@
       "sha": "fd88ce70aa516c4ae1216ee876e90cbfd3a37bab"
     },
     {
+      "path": "dist/assets/reciters/abdullahalmousa.jpg",
+      "sha": "eb3e2177d52e044d9fd5cac56c442398d2b89a52"
+    },
+    {
+      "path": "dist/assets/reciters/abdullahalqarafi.webp",
+      "sha": "5578051f5714f08f0cd89f580e5178b86499900e"
+    },
+    {
       "path": "dist/assets/reciters/abdullahbasfar.jpg",
       "sha": "7626558bdef6981e54997c02d932c96a4d759e87"
     },
@@ -1102,12 +1230,20 @@
       "sha": "9ca2789ce1759d2071c7218fe370440da4de42ab"
     },
     {
+      "path": "dist/assets/reciters/abdulrahmanalsuwayid.webp",
+      "sha": "883885b7b2723cd798093fe63782d6eebbf5de88"
+    },
+    {
       "path": "dist/assets/reciters/abdulrahmanmossad.jpg",
       "sha": "99a58162d947254e2d44f2749167ab5eb39dae60"
     },
     {
       "path": "dist/assets/reciters/abdulwadoodhaneef.webp",
       "sha": "fdc10801755cd15b7a22526f8999f68a1bbb781b"
+    },
+    {
+      "path": "dist/assets/reciters/abdulwalialarkani.jpg",
+      "sha": "553a773d4b7d7a801776dd34ec1a82f591431cd2"
     },
     {
       "path": "dist/assets/reciters/abdurrahmanalshahhat.webp",
@@ -1120,6 +1256,10 @@
     {
       "path": "dist/assets/reciters/abubakrshatri.png",
       "sha": "2cc6292f9f487eff149333648e381c28b4ba0eca"
+    },
+    {
+      "path": "dist/assets/reciters/adelalkalbani.jpg",
+      "sha": "0539ce353f508639be3e26e5853f682c56875638"
     },
     {
       "path": "dist/assets/reciters/ahmadalajmi.jpg",
@@ -1162,6 +1302,14 @@
       "sha": "d20d32226258569e709f63bd305bc8b25aa07070"
     },
     {
+      "path": "dist/assets/reciters/alwaleedalshamsan.webp",
+      "sha": "971162a80da6bfc31b4f51d726b8031b3c7c16d5"
+    },
+    {
+      "path": "dist/assets/reciters/aymanrushdisuwaid.jpg",
+      "sha": "2c563e3e4316e260bde8a7fb726012d1b8af77f9"
+    },
+    {
       "path": "dist/assets/reciters/badralturki.jpg",
       "sha": "31e2ee957818cb92fd31e3e45955bafc583966a4"
     },
@@ -1176,6 +1324,10 @@
     {
       "path": "dist/assets/reciters/faresabbad.jpg",
       "sha": "bfa1417c2a282a666a46d555f8127a4462ab34bb"
+    },
+    {
+      "path": "dist/assets/reciters/fatihseferagic.jpg",
+      "sha": "03a2f2a7c194b5dc23b4e51e78af23c5b44656cf"
     },
     {
       "path": "dist/assets/reciters/haithamaldukhain.jpg",
@@ -1214,6 +1366,10 @@
       "sha": "e04bfda1d33ee9b9c556e2832b2fa97c05fc8487"
     },
     {
+      "path": "dist/assets/reciters/jaberalqaytan.webp",
+      "sha": "105f05d7db4012ee68808ff23f08833409d8a7e8"
+    },
+    {
       "path": "dist/assets/reciters/jahongirnematov-460-v2.webp",
       "sha": "30ec172c26c67ec8a4e92161efd530dd572a5c55"
     },
@@ -1232,6 +1388,10 @@
     {
       "path": "dist/assets/reciters/khalifaaltunaiji.webp",
       "sha": "088df68f5134399c21c78e8395522467a4c4676f"
+    },
+    {
+      "path": "dist/assets/reciters/khalilalsaghir.webp",
+      "sha": "0ea1cad2b14a118ad8046c025e72738d79d493d3"
     },
     {
       "path": "dist/assets/reciters/mahermuaiqly.png",
@@ -1282,8 +1442,16 @@
       "sha": "1b1f663039958a2df3d72bdd78aeab8e35c003ee"
     },
     {
+      "path": "dist/assets/reciters/muhammadtahaaljunaid.jpg",
+      "sha": "f8222a8a78e419e88bf85f34ec6cb7e28c019401"
+    },
+    {
       "path": "dist/assets/reciters/mustafaismail.jpg",
       "sha": "979e3585766240f1ef01b99c98c84b36d6b23ad0"
+    },
+    {
+      "path": "dist/assets/reciters/mustafaraadalazzawi.jpg",
+      "sha": "c91213d987932ad23f41f0eda81d93be448afa44"
     },
     {
       "path": "dist/assets/reciters/nabilalrifai.jpg",
@@ -1300,6 +1468,14 @@
     {
       "path": "dist/assets/reciters/obaidamuafaq.jpg",
       "sha": "0bc92b3e2b8c4256843bd5882971cebe5142a255"
+    },
+    {
+      "path": "dist/assets/reciters/omaralqazabri.jpg",
+      "sha": "53a6f53b90fe369328b558247c3aae8ddc3b1a66"
+    },
+    {
+      "path": "dist/assets/reciters/omarhisham.jpg",
+      "sha": "fa6214768beb130c4f0ed5256bd86196a9b663f2"
     },
     {
       "path": "dist/assets/reciters/omaribndiyaaldin.jpg",
@@ -1334,8 +1510,16 @@
       "sha": "4a294160a902bb7c7faf2e97b10a46e932a1d25c"
     },
     {
+      "path": "dist/assets/reciters/salmanalmutairi.webp",
+      "sha": "80c522e352f8de28e1f33ff5137e4287ede04978"
+    },
+    {
       "path": "dist/assets/reciters/saudalshuraim.jpg",
       "sha": "7d2837e62fc88ae3e169fc8b8957672fc92e70c5"
+    },
+    {
+      "path": "dist/assets/reciters/sherifmostafa.jpg",
+      "sha": "1d306ee50dbfad2dd35dbf520e61b883b877df5f"
     },
     {
       "path": "dist/assets/reciters/siratulloraupov.jpg",
@@ -1726,12 +1910,20 @@
       "sha": "b17c480a6dcfd83ebfa81aa47e4a88ece4da4af4"
     },
     {
+      "path": "dist/css/daily-listening.css",
+      "sha": "b7b3bc5c4cab1460227d9c2ef3d3aa0b05ec305d"
+    },
+    {
       "path": "dist/css/error-summary.css",
       "sha": "606bad7dc6c87a6da0f07739c479bfa6dafa9b6a"
     },
     {
       "path": "dist/css/financial-support.css",
       "sha": "ce148b97cf184fb1d3e9d33cbc022139602ed112"
+    },
+    {
+      "path": "dist/css/home-theme.css",
+      "sha": "a51b18467334b5f36f44cac42cf677d4392f0b81"
     },
     {
       "path": "dist/css/homework-work.css",
@@ -1748,6 +1940,10 @@
     {
       "path": "dist/css/lesson-homework.css",
       "sha": "136763f2825215607ac0e47e0698dadd47b32d96"
+    },
+    {
+      "path": "dist/css/listen-together.css",
+      "sha": "8dc620c61765072e0b135d55e37b11980f46954f"
     },
     {
       "path": "dist/css/listening-credit.css",
@@ -1783,7 +1979,7 @@
     },
     {
       "path": "dist/css/radio-preview.css",
-      "sha": "ed9a859928ee49b6c5ed5010614b53e161942fe0"
+      "sha": "11f2362f0f3b5222090052b22cca31c4aa9704d6"
     },
     {
       "path": "dist/css/reading-check.css",
@@ -2887,7 +3083,7 @@
     },
     {
       "path": "dist/index.html",
-      "sha": "61e8bc52e9ec7eacdad1242af720def48236de75"
+      "sha": "6f6c82ea9bf947c4bff2b898a64162c598d3399b"
     },
     {
       "path": "dist/iphone.css",
@@ -3015,7 +3211,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "aaccc3372026e2de811780ec959136f2f4db0c7a"
+      "sha": "fad6ec2ef0aa21d094dd1eaf718581f23860fd42"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3035,7 +3231,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "5a303aca7f963a5241d8762a6c8722f01195a359"
+      "sha": "dc635ec36797db7b00c88cdd0a220866822ffbca"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -3322,6 +3518,10 @@
       "sha": "e277a3b54cd0c1f6bc0f0f31adcb2db3e47ee539"
     },
     {
+      "path": "dist/js/home-theme.js",
+      "sha": "38a0554e6ad4758b38308cd721fbfcdfd040dc98"
+    },
+    {
       "path": "dist/js/homework-work.js",
       "sha": "b642f430364f1a4ebf1fb6107350fa2976d5c93d"
     },
@@ -3331,39 +3531,39 @@
     },
     {
       "path": "dist/js/i18n-core.js",
-      "sha": "f7b06aa311e3ce0a0741de0422d9f7e692a47c92"
+      "sha": "df393ba2e32bdc41446d2c58106b7cca7f160d64"
     },
     {
       "path": "dist/js/i18n-runtime/ar.js",
-      "sha": "6bf29b39ba64821689be9aab1229ac29857d02de"
+      "sha": "00682b8141ec72196b317607f314419847093bea"
     },
     {
       "path": "dist/js/i18n-runtime/az.js",
-      "sha": "48da32834be0126a09c71e4acbfd560349b8198d"
+      "sha": "6d64ef5a46defd38b93c96ba42f97a6d5b2826e2"
     },
     {
       "path": "dist/js/i18n-runtime/de.js",
-      "sha": "cb7ab1b12332c9ae850e83bcb7e43ea7fbe8b861"
+      "sha": "c57b8ed25c032951e9552ee377b1de1a62112ce6"
     },
     {
       "path": "dist/js/i18n-runtime/en.js",
-      "sha": "00e356c7c9366f2eba865559997441f66df10015"
+      "sha": "0525082bd46b23fec7871ecfeb61733560d2dc94"
     },
     {
       "path": "dist/js/i18n-runtime/kk.js",
-      "sha": "44867ddda2a50ecc192cecf20a2c5ab16536d246"
+      "sha": "ddd107cac448919b15dde3cf3b9f1e1e6cb8f064"
     },
     {
       "path": "dist/js/i18n-runtime/ru.js",
-      "sha": "1df2c112cd04370117fb977c971ae744b901873e"
+      "sha": "183e8ad85bc211f406be0023baadbce3e769b26b"
     },
     {
       "path": "dist/js/i18n-runtime/tg.js",
-      "sha": "67d2e1a4bfc59f00a7b07cea7ce3708a9c388d3b"
+      "sha": "4ac02eca11298eac50505bb788f0700056c9d38c"
     },
     {
       "path": "dist/js/i18n-runtime/uz.js",
-      "sha": "132824ba5fb945f801cb98cdc96f693b829c972b"
+      "sha": "de554157056de5c201cbe0c676f8a41a20ea3617"
     },
     {
       "path": "dist/js/i18n-source-catalogues.js",
@@ -3371,7 +3571,7 @@
     },
     {
       "path": "dist/js/i18n.js",
-      "sha": "b88c81c728bae9b70282e128acaccf33e4daf77f"
+      "sha": "7e3269f7d5ca63f80bdde139d2742c2e61df3520"
     },
     {
       "path": "dist/js/i18n/account/ar.js",
@@ -4007,19 +4207,19 @@
     },
     {
       "path": "dist/js/i18n/public/ar.js",
-      "sha": "af31789b70a8bca42f428d71f536c16272248d3a"
+      "sha": "9dc2c914bd78f78d6a95651041235ef5d925be01"
     },
     {
       "path": "dist/js/i18n/public/az.js",
-      "sha": "955eabdb0e21c8d6476f8e64bcbfe7dee9c770a2"
+      "sha": "7f3b289df2a330067f5e3d99ae6862589acfd18c"
     },
     {
       "path": "dist/js/i18n/public/de.js",
-      "sha": "14a6d1792fca0e66763bf6b57c6ff4aba427bf27"
+      "sha": "db49d3cc29a5c8bc933489ad4d3ec415308c06eb"
     },
     {
       "path": "dist/js/i18n/public/en.js",
-      "sha": "5cbef70c43d49a1843fad595b6f1864130f83a1c"
+      "sha": "cfc062602334de77215768df3c04aaa986fbecd9"
     },
     {
       "path": "dist/js/i18n/public/index.js",
@@ -4027,35 +4227,35 @@
     },
     {
       "path": "dist/js/i18n/public/kk.js",
-      "sha": "a5d9fadcd4ebef405c3452ee1eb54754f7b6b56d"
+      "sha": "fdb494ed7caed48fb2cd51fbd5da1904ec49f1c6"
     },
     {
       "path": "dist/js/i18n/public/ru.js",
-      "sha": "8cede044813284b5e2ada4a3ca3df4200974b380"
+      "sha": "83532af769cde7690c66f37dc9ae1a710aef92c7"
     },
     {
       "path": "dist/js/i18n/public/tg.js",
-      "sha": "00d6d876f64e86fabf20221e9b99141edd2db5af"
+      "sha": "da2e98eac7d1e1b5ac51b80f490451d640d9b1a4"
     },
     {
       "path": "dist/js/i18n/public/uz.js",
-      "sha": "9797a3e443f0ddb707993a1a57ffb1e1156eab41"
+      "sha": "72fc93f97652ea549a7b1c1e16be3d633f3cbcf0"
     },
     {
       "path": "dist/js/i18n/quran/ar.js",
-      "sha": "fb4bedc386b1fb2520ebd7472cb203c7579eb168"
+      "sha": "ab0812e8117b5055370355b753fad2031a2ec3d2"
     },
     {
       "path": "dist/js/i18n/quran/az.js",
-      "sha": "09ac3349e1ce2ee59910fae93ea362da01bbd4d9"
+      "sha": "7b7af6c394c9564ca05fc4e18c4727988ed09a0a"
     },
     {
       "path": "dist/js/i18n/quran/de.js",
-      "sha": "9949d883e7f485e1faec2b0f1c44f15ee45c6f35"
+      "sha": "d749bdd133b38f20aea1b5094177a34bf492a0b2"
     },
     {
       "path": "dist/js/i18n/quran/en.js",
-      "sha": "043f5fc946e7efb1800956af3431ed836581fc7d"
+      "sha": "eca7d76a9cbccf1c879488bbbbc418a81473909f"
     },
     {
       "path": "dist/js/i18n/quran/index.js",
@@ -4063,19 +4263,19 @@
     },
     {
       "path": "dist/js/i18n/quran/kk.js",
-      "sha": "f4e182707d89265c313ba5b4075d45a6ed6b93f1"
+      "sha": "d51312a45fd791641a4167e68acfc5b5b7fd0a05"
     },
     {
       "path": "dist/js/i18n/quran/ru.js",
-      "sha": "8c2d6712190955bd8dd537698e36fc0ad6de3367"
+      "sha": "eed0600c7d96a949b23172fd743e0521ac6874c2"
     },
     {
       "path": "dist/js/i18n/quran/tg.js",
-      "sha": "0ec504656d6d74aa674c78f7471616580c7375e8"
+      "sha": "00b23c3cf185c0a19086bb62c2e4fead14bf4e4e"
     },
     {
       "path": "dist/js/i18n/quran/uz.js",
-      "sha": "df73f4f568b860201575d18f40565c941941e789"
+      "sha": "0a288949da1350c810b19be41aac11d9e7e46993"
     },
     {
       "path": "dist/js/i18n/ranking/ar.js",
@@ -4163,19 +4363,19 @@
     },
     {
       "path": "dist/js/i18n/settings/ar.js",
-      "sha": "156981c5b783350190a1d33520ef203b66721d02"
+      "sha": "d19ea6c50c3b2faa924ca3be32644a6a3f9fdcd3"
     },
     {
       "path": "dist/js/i18n/settings/az.js",
-      "sha": "a5a70228b949698df82db4d32d7a04fd17d95bf5"
+      "sha": "5391fc335d357440baf1ddb184f9296ff43496db"
     },
     {
       "path": "dist/js/i18n/settings/de.js",
-      "sha": "768363f4ae9194ac302f6361b2226a79dd757cf9"
+      "sha": "1b622d745c0c7abe87488337a44eb60a18d8db98"
     },
     {
       "path": "dist/js/i18n/settings/en.js",
-      "sha": "21e1ca7f275a94c3f654fa034c2653270fa42338"
+      "sha": "ef16c2313430ea94ce10b4aa89c23c40f11677e9"
     },
     {
       "path": "dist/js/i18n/settings/index.js",
@@ -4183,19 +4383,19 @@
     },
     {
       "path": "dist/js/i18n/settings/kk.js",
-      "sha": "5cb6483532b801ec61183d930ab12c3d06ea68b4"
+      "sha": "4a62362eb19d1081b5f41366ccf68c97d5aea4b1"
     },
     {
       "path": "dist/js/i18n/settings/ru.js",
-      "sha": "b8c335eb7cfd9ed12404cfa9e5ecc2bd9aeb8409"
+      "sha": "7e2fe5c4900f98d4ae997a7c86cfdb35a39a1fdf"
     },
     {
       "path": "dist/js/i18n/settings/tg.js",
-      "sha": "1e548879f99053d82dfc853afa255b378683990e"
+      "sha": "60c2dcb229d55948b2ac1186193d4b84b2132d6b"
     },
     {
       "path": "dist/js/i18n/settings/uz.js",
-      "sha": "31dda40bff9934af1d8fa022ce7ab51f494c2df6"
+      "sha": "cb211accbe2faea50d2240289d3e52ba1b18af17"
     },
     {
       "path": "dist/js/i18n/skyRelease/ar.js",
@@ -4442,6 +4642,22 @@
       "sha": "dc9eb642f473c76f428fa6e40de9318a08991936"
     },
     {
+      "path": "dist/js/khutbah-archive.js",
+      "sha": "efb10593875f41b835b161c1bbe61e1e1989e787"
+    },
+    {
+      "path": "dist/js/khutbah-labels.js",
+      "sha": "49376ce2238c6a0f85f1349bfa07b1ab6b2af112"
+    },
+    {
+      "path": "dist/js/khutbah-time.js",
+      "sha": "a9ac3e5150dce5f0681c5b6817778e34e45985d9"
+    },
+    {
+      "path": "dist/js/khutbah.js",
+      "sha": "6f526f411aa2452635d347262425f8f4d8db41c7"
+    },
+    {
       "path": "dist/js/knowledge-upcoming.js",
       "sha": "753526b320088e94220d57db769ce72b2157237d"
     },
@@ -4459,7 +4675,7 @@
     },
     {
       "path": "dist/js/language-settings.js",
-      "sha": "48eddd9caa3bb5520ce8b1494655f43a449a4205"
+      "sha": "125b1e96606017ec7549ea74a6875c8117fa4cee"
     },
     {
       "path": "dist/js/learning-awards-catalog.js",
@@ -4518,6 +4734,10 @@
       "sha": "7803b074e9b18e4548fc340a3407b744c72e2efa"
     },
     {
+      "path": "dist/js/listen-together.js",
+      "sha": "68bd4f884ebbc6ce67b57e4ff559910628080051"
+    },
+    {
       "path": "dist/js/listener-presence-core.js",
       "sha": "622d8ddbe500c0436924a10fc776cd7435a82c3d"
     },
@@ -4536,6 +4756,10 @@
     {
       "path": "dist/js/listening-summary.js",
       "sha": "80ae8f7a2d366160b6dc1c780d18ee187c89da57"
+    },
+    {
+      "path": "dist/js/listening-week.js",
+      "sha": "38a29b0d0fdc99dfa190b25efca708fffd0f4e97"
     },
     {
       "path": "dist/js/makkah-clock-assets.js",
@@ -4770,6 +4994,10 @@
       "sha": "0f46454c10840c87bedd654a050f96f8c01a44ca"
     },
     {
+      "path": "dist/js/precipitation.js",
+      "sha": "6a211b8be06d81ee1c51d5280485606d800aa5eb"
+    },
+    {
       "path": "dist/js/pronunciation-preload.js",
       "sha": "7d6586614236f575a4968e42c691f8dc5d467c65"
     },
@@ -4779,7 +5007,7 @@
     },
     {
       "path": "dist/js/pwa-updates.js",
-      "sha": "9bd5fe2db5ddab1f63bcbe7a2ec3a1e06bd45ef7"
+      "sha": "bce6a0fd2c96c32d94b231ad5e75da5b4cf213f3"
     },
     {
       "path": "dist/js/qibla-access.js",
@@ -4851,7 +5079,7 @@
     },
     {
       "path": "dist/js/quran-data.js",
-      "sha": "3f6da9499d47eee78a0ba3f03fb4b20d673c803a"
+      "sha": "3ae609b2e0cb8fa11d337546ca9148522a7e345a"
     },
     {
       "path": "dist/js/quran-downloads.js",
@@ -4876,6 +5104,10 @@
     {
       "path": "dist/js/quran-mini-dismiss.js",
       "sha": "e5fd4212745be3f10eb0cb6089c8f71ea9dfddd0"
+    },
+    {
+      "path": "dist/js/quran-minute.js",
+      "sha": "01d75d267fe038a1fd17c79024a14baf743df3c0"
     },
     {
       "path": "dist/js/quran-mushaf-controls.js",
@@ -4995,7 +5227,11 @@
     },
     {
       "path": "dist/js/quran-reciter-library.js",
-      "sha": "276ceeb3b988b919dd8d979140dc66c74221e5ea"
+      "sha": "0083970461c9f769acfbb0e6ac8479fde6647c03"
+    },
+    {
+      "path": "dist/js/quran-reciter-profiles.js",
+      "sha": "4b7f188b1315afc4a76c98845e1a2456030e4690"
     },
     {
       "path": "dist/js/quran-reciter-recording.js",
@@ -5059,19 +5295,43 @@
     },
     {
       "path": "dist/js/quran-ui.js",
-      "sha": "090086c260a36c8c9d1b3056ae29cc6c6c5fccc4"
+      "sha": "911088e157487159ab0d07680cea1bb8dd8c3fc5"
     },
     {
       "path": "dist/js/quran.js",
-      "sha": "0440009a9ecdbb26c2538ca2ae0156210d3400c2"
+      "sha": "baa559da116a7fd41dc6707800d185a3d65f5870"
+    },
+    {
+      "path": "dist/js/radio-broadcast.js",
+      "sha": "28d4a39640a89f319fb011989b5e60870d1bc67b"
     },
     {
       "path": "dist/js/radio-candidates.js",
       "sha": "2005189956be7148e4c5f9137cd5711b784f6d03"
     },
     {
+      "path": "dist/js/radio-features.js",
+      "sha": "6d7bea9bce9da86d0e9b8688367030563e08a32d"
+    },
+    {
+      "path": "dist/js/radio-host.js",
+      "sha": "003126a1dc4b8a2816e52a1bbda067238e1da682"
+    },
+    {
+      "path": "dist/js/radio-listening.js",
+      "sha": "1b1bd74042f6900cf94fab7bdeacb7b9fb12e1d6"
+    },
+    {
+      "path": "dist/js/radio-live.js",
+      "sha": "f91360a8f3ddac0edc7f8a9f704f281cca28ce1a"
+    },
+    {
+      "path": "dist/js/radio-personal.js",
+      "sha": "b27549d7a476cab0fef06245ba3a5ce2b5513c3f"
+    },
+    {
       "path": "dist/js/radio-preview.js",
-      "sha": "663f40f7477abbba43000dfc3717394b8d7ce2ac"
+      "sha": "bb5b3a8e23814af38a88ac5cf9c58704228dad28"
     },
     {
       "path": "dist/js/radio-program-core.js",
@@ -5080,6 +5340,18 @@
     {
       "path": "dist/js/radio-quiz-core.js",
       "sha": "0c423bc265644c9115118e4dc0f0b19c5d756c8a"
+    },
+    {
+      "path": "dist/js/radio-rotation.js",
+      "sha": "c28e0b4fa5440f3de06370110e4c0bfcc09850cc"
+    },
+    {
+      "path": "dist/js/radio-station.js",
+      "sha": "ab59955fb39c8fd0a6f457af9bdc9a2adeb4202f"
+    },
+    {
+      "path": "dist/js/radio-studio.js",
+      "sha": "14960be6aa4f04243d21e5c5e58d5bb22da474f5"
     },
     {
       "path": "dist/js/ranking-ui.js",
@@ -5107,7 +5379,7 @@
     },
     {
       "path": "dist/js/reciter-ranking-page.js",
-      "sha": "cd7311d7337f7b11414675338df260add0b0d555"
+      "sha": "31ec907946126f2e31ee685841208451fad63d9e"
     },
     {
       "path": "dist/js/reciter-ranking-view.js",
@@ -5123,7 +5395,11 @@
     },
     {
       "path": "dist/js/release-illustrations.js",
-      "sha": "cf2f5f44ff166cac6d87f904e6b097aec4363201"
+      "sha": "737b91c74592dea16045d325f580cbc093de41b4"
+    },
+    {
+      "path": "dist/js/release-reactions.js",
+      "sha": "77bca50130a054a68e51e268699b0a1eff94b657"
     },
     {
       "path": "dist/js/reminder-before.js",
@@ -5251,7 +5527,7 @@
     },
     {
       "path": "dist/js/storage.js",
-      "sha": "935904d4a4984e46e97e4dac09f2854a7a4f8410"
+      "sha": "4758639459229e50ee236944e38035a5b21f76f4"
     },
     {
       "path": "dist/js/support-billing-test.js",
@@ -5438,6 +5714,14 @@
       "sha": "a3bf693d0fcaff885cc5f21b3a699aaa567b3533"
     },
     {
+      "path": "dist/js/vendor/livekit-LICENSE.txt",
+      "sha": "67db8588217f266eb561f75fae738656325deac9"
+    },
+    {
+      "path": "dist/js/vendor/livekit.js",
+      "sha": "c931c3d03c778b67ef61a06396600561cd062e15"
+    },
+    {
       "path": "dist/js/vendor/maplibre/LICENSE.txt",
       "sha": "1e8acbb54fa7baddc844377507cc5a79353174fb"
     },
@@ -5510,8 +5794,12 @@
       "sha": "5aef2b7dd15c37601581746367af44ab176cf149"
     },
     {
+      "path": "dist/js/weather-surface.js",
+      "sha": "1d78b1030ff00f667287267a5686bde14cff826a"
+    },
+    {
       "path": "dist/js/weather.js",
-      "sha": "d4a17bd154a05af1525b035c53f66b5184db5347"
+      "sha": "4e5a28158fda30a5f9c797617c2e2cdfd0db7b76"
     },
     {
       "path": "dist/knowledge.css",
@@ -5539,7 +5827,7 @@
     },
     {
       "path": "dist/owner.html",
-      "sha": "deb533258c0b0f9188f704051877a2fdd82193ce"
+      "sha": "92ac3b84f35d5529d99fc079c98d4743c8c273d7"
     },
     {
       "path": "dist/privacy.html",
@@ -5555,7 +5843,7 @@
     },
     {
       "path": "dist/quran.css",
-      "sha": "c5ab673efeb5a846a136518898ad64b09f545b53"
+      "sha": "bd2b3b1cb8b1564948764c81d18ae64ba247021f"
     },
     {
       "path": "dist/reciter-portrait-credits.html",
@@ -5571,7 +5859,7 @@
     },
     {
       "path": "dist/share.html",
-      "sha": "23af6dc7a2b4ef42c7a987bb781342914073cc40"
+      "sha": "5e12625360d262436c1586265d8c3d7f2dea4971"
     },
     {
       "path": "dist/soft-depth.css",
@@ -5583,7 +5871,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "76f33bfec0c30bec620fe11bee53a8726c5374ff"
+      "sha": "f06bd5eb132d864b7dd133f1df3f861d08042ba5"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6155,7 +6443,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "96df24734549f5e020699997a0bc0b26eabc2315"
+      "sha": "11af359e71a65ea4c74d8a10ef222170c036272d"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6422,6 +6710,10 @@
       "sha": "507882eb00133da886c01eac485f9e1a5a9599bb"
     },
     {
+      "path": "docs/qarafi-portrait-provenance.json",
+      "sha": "faf753feaa5340212477b2c5777c5d20406bba42"
+    },
+    {
       "path": "docs/qibla-current-location-500.md",
       "sha": "43af88f0c5b7a6a5a5541785a54c7a3daddde7d0"
     },
@@ -6510,8 +6802,16 @@
       "sha": "e043c6f448fc80e6e47170a718335a4184adfead"
     },
     {
+      "path": "docs/radio-nasheed-credits.md",
+      "sha": "0249cc2c99e04c6f3a20f2b2d1c44a6a8216b240"
+    },
+    {
       "path": "docs/radio-preview.md",
       "sha": "071d8da831f98ce805864b5c55af4024e9a160c1"
+    },
+    {
+      "path": "docs/radio-program.md",
+      "sha": "97e63bd74cb16187b637c2c2e1f4a4829e8b21eb"
     },
     {
       "path": "docs/raupov-audio-availability-20261012.json",
@@ -6554,8 +6854,20 @@
       "sha": "eaeb2cec27517f25e52d2f282b102c854347164c"
     },
     {
+      "path": "docs/reciter-profiles.md",
+      "sha": "d80e82e8ae01d69fe2a7000ab1db175d99a407c4"
+    },
+    {
       "path": "docs/reciter-rankings.md",
       "sha": "884b1087b5456f3f285b33fc55b1bdd3e0f8410b"
+    },
+    {
+      "path": "docs/reciters-630-provenance.json",
+      "sha": "799baf0e2ad6606c4fe87606bd3d0428eb6f131a"
+    },
+    {
+      "path": "docs/reciters-631-provenance.json",
+      "sha": "a6f6cec699ee8245e22c0bfb8f2a4af199bfe602"
     },
     {
       "path": "docs/recognition-expansion-369.md",
@@ -6699,7 +7011,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "f89e28322b975584ca7d964d92811c420553738b"
+      "sha": "8dd7bb247962ec58f578e2df44640e4c10bd4532"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -6915,7 +7227,7 @@
     },
     {
       "path": "mobile/scripts/build-web-update.mjs",
-      "sha": "58416de7e435b99f2aae0d82f7b6857b13fdc14b"
+      "sha": "5ffaf5e0988db849a9f90d3e3e18ca048677f3d1"
     },
     {
       "path": "mobile/scripts/check-web-update.py",
@@ -7050,6 +7362,10 @@
       "sha": "6b3b9b11c24da7a1bb0b66cbe954571f2987d198"
     },
     {
+      "path": "scripts/build-radio-continuous.mjs",
+      "sha": "af72c4c4d7307661ee299134c072e4af4b39e145"
+    },
+    {
       "path": "scripts/build-update-resource-sizes.mjs",
       "sha": "6257fe52077f1d2a7cbc47570ef7595fcff38996"
     },
@@ -7146,6 +7462,10 @@
       "sha": "89093697b3304e6f14ce96fa67916eb7380bbf46"
     },
     {
+      "path": "scripts/check-android-award-assets.mjs",
+      "sha": "50989132f3c61530a6761035497ff2bd868968d6"
+    },
+    {
       "path": "scripts/check-android-icons.mjs",
       "sha": "2aa39202fc964dc8ed3a45655ef45f24f18feb55"
     },
@@ -7171,7 +7491,7 @@
     },
     {
       "path": "scripts/check-app-start.mjs",
-      "sha": "3be09a1b1d7cf5f97e0878e8c39fca7357279800"
+      "sha": "f5bcdb01c6c202924e07a065ba1ef90fe2fc346e"
     },
     {
       "path": "scripts/check-app-state-sql.mjs",
@@ -7298,6 +7618,10 @@
       "sha": "db84c9f3dfb361d76f13a90630529078768eb121"
     },
     {
+      "path": "scripts/check-competition-adhkar.mjs",
+      "sha": "33b9eebb71c106ba3fd98116ec1b7d4532366cc8"
+    },
+    {
       "path": "scripts/check-competition-client.mjs",
       "sha": "a60aafa45079557cb163dac8601608ccf4de925b"
     },
@@ -7340,6 +7664,10 @@
     {
       "path": "scripts/check-daily-dua.mjs",
       "sha": "14c2a95dbdc88d4aa28d04932bb9201eea59a144"
+    },
+    {
+      "path": "scripts/check-daily-listening.mjs",
+      "sha": "fce20e60892d869420c6cbbb0c1811285548db6d"
     },
     {
       "path": "scripts/check-daily-reminder-messages.mjs",
@@ -7458,6 +7786,10 @@
       "sha": "3dadf835646c41ac1e9dbfc02a531a4ad7401567"
     },
     {
+      "path": "scripts/check-home-theme.mjs",
+      "sha": "d6661fef0d7e2e7d1c84fb936c06037f738feb9e"
+    },
+    {
       "path": "scripts/check-home-weather-continuity.mjs",
       "sha": "35d18022fc0459f7fb715b7950e84c85a29825ac"
     },
@@ -7494,8 +7826,16 @@
       "sha": "c2864a400f1af5a7a6d839424159b22b8e1fea3f"
     },
     {
+      "path": "scripts/check-interface-on-demand.mjs",
+      "sha": "60c2d8d8b1cd37414a7148fe2f2414fa2242d31b"
+    },
+    {
+      "path": "scripts/check-interface-selection.mjs",
+      "sha": "71bb065c65cef1ce412e924b93cdd7cdbb8d7eaf"
+    },
+    {
       "path": "scripts/check-interface-shell.mjs",
-      "sha": "6ea42eb24126f5f5c17f7a5742b6b4957eee05d9"
+      "sha": "e152369e9513746b9b852241b6a9aea7948a0f8f"
     },
     {
       "path": "scripts/check-ios-widget.mjs",
@@ -7504,6 +7844,10 @@
     {
       "path": "scripts/check-isolated-reminder-test.mjs",
       "sha": "8355d1ab69cc89120732e15fb515721853b4ee4b"
+    },
+    {
+      "path": "scripts/check-khutbah.mjs",
+      "sha": "afc6516014ea8fdea46365ab12a0022c5dec98d9"
     },
     {
       "path": "scripts/check-knowledge-coming-soon.mjs",
@@ -7548,6 +7892,14 @@
     {
       "path": "scripts/check-lessons-language.mjs",
       "sha": "fed0070e0cfbe12501481f77862207bf6f5be548"
+    },
+    {
+      "path": "scripts/check-listen-together-api.mjs",
+      "sha": "abda3ebcb45c0ef4aa34adb567913958d9ba5a13"
+    },
+    {
+      "path": "scripts/check-listen-together.mjs",
+      "sha": "bf9fe41ad08109d485e38e70b924365742e712a0"
     },
     {
       "path": "scripts/check-listener-presence-sql.mjs",
@@ -7622,6 +7974,10 @@
       "sha": "715a072a01b283f91451dec29218aa80809aae85"
     },
     {
+      "path": "scripts/check-morning-worker.mjs",
+      "sha": "42988ca774a76b403c9471a736b4f9acb332de94"
+    },
+    {
       "path": "scripts/check-mushaf-listening.mjs",
       "sha": "1b1ef85954db0cc80a673a8f815cb8a207e0a4d3"
     },
@@ -7684,6 +8040,10 @@
     {
       "path": "scripts/check-nature-video-assets.mjs",
       "sha": "89019af0b72be0abd448189e8339b4e53ae3b8fc"
+    },
+    {
+      "path": "scripts/check-navigation-reuse.mjs",
+      "sha": "f14f8e60d45c998d0b0336a1bae81f9fe798bdfa"
     },
     {
       "path": "scripts/check-notification-invite.mjs",
@@ -7806,6 +8166,10 @@
       "sha": "5a8d52f5fb3374f09e684b5045bb917f6ccbed38"
     },
     {
+      "path": "scripts/check-personal-invite.mjs",
+      "sha": "8d37667677cefe45d54483bb3cb12c2117eff042"
+    },
+    {
       "path": "scripts/check-player-language.mjs",
       "sha": "e21099c69dc856871616cf91c00ffaffeb00f26f"
     },
@@ -7820,6 +8184,10 @@
     {
       "path": "scripts/check-prayer-offline.mjs",
       "sha": "86a52451fc4b8e709993d1a9c5b184144fd18ed2"
+    },
+    {
+      "path": "scripts/check-precipitation.mjs",
+      "sha": "6ea5224505b33916b11ad975dba40f0aa35c193b"
     },
     {
       "path": "scripts/check-presence-background.mjs",
@@ -7843,7 +8211,7 @@
     },
     {
       "path": "scripts/check-public-language.mjs",
-      "sha": "42f238fa01fa2d2fbd76fc9dccbeae01bba192f5"
+      "sha": "c271d53f2a7f38494cebbe9593ef49345cd1f6b6"
     },
     {
       "path": "scripts/check-public-sky-policy.mjs",
@@ -7931,7 +8299,11 @@
     },
     {
       "path": "scripts/check-quran-library-language.mjs",
-      "sha": "c1fc8f535858811721b44c9e1da5a2b9edeaccd5"
+      "sha": "08184c1db81dc4b1f61627927acc4123cab2ccdb"
+    },
+    {
+      "path": "scripts/check-quran-library-performance.mjs",
+      "sha": "8ccd5a0877fe4689c0696e222c446d1fe142c3e6"
     },
     {
       "path": "scripts/check-quran-listen-share.mjs",
@@ -8031,7 +8403,7 @@
     },
     {
       "path": "scripts/check-quran-reading-progress.mjs",
-      "sha": "606c058ae9c35fc11e576db2f36f6cd1bca384f0"
+      "sha": "d3f148a6e39328721dd76ea69a7891ffde142aa8"
     },
     {
       "path": "scripts/check-quran-recognition.mjs",
@@ -8043,7 +8415,7 @@
     },
     {
       "path": "scripts/check-quran-saved-library.mjs",
-      "sha": "f877b67766bc51cd29c9039807e3d9bb5d4f020e"
+      "sha": "63e4680d5398603fdcf92420e65b8514a3c647aa"
     },
     {
       "path": "scripts/check-quran-session-recovery.mjs",
@@ -8094,12 +8466,60 @@
       "sha": "961b776f12d44356a1397a5622448d5edf24839c"
     },
     {
+      "path": "scripts/check-radio-broadcast.mjs",
+      "sha": "1075cac5a7a6654a094112437a1258e89fd288db"
+    },
+    {
+      "path": "scripts/check-radio-continuous.mjs",
+      "sha": "b4bcbf8eb9fbe98202a42d361ed905aae944ee6d"
+    },
+    {
+      "path": "scripts/check-radio-day.mjs",
+      "sha": "ee4d41203bef8bff6944ee57553046469d1221a3"
+    },
+    {
+      "path": "scripts/check-radio-listening-meter.mjs",
+      "sha": "0bc9b1247b1cd5dc8e26408897f8f23b3b3cec12"
+    },
+    {
+      "path": "scripts/check-radio-live.mjs",
+      "sha": "4ebf73bd925883814b49b086e5f6ff34c36ed5ef"
+    },
+    {
+      "path": "scripts/check-radio-personal.mjs",
+      "sha": "38c1cbbc2cee9b75f6e70c05f0b6ea1c99054c2b"
+    },
+    {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "b7aee0a3b3dbde6038c5ecf2f6ebc301f9bae05b"
+      "sha": "ac53dc449b50b8dfc4630767c4fa88b274af3111"
+    },
+    {
+      "path": "scripts/check-radio-reconnect.mjs",
+      "sha": "e60a916a25b3b6de5b2e0b159a117c0377bcfd6d"
+    },
+    {
+      "path": "scripts/check-radio-rotation.mjs",
+      "sha": "584b4e5a16477c72f9c85d841caa3e6a0feeb375"
+    },
+    {
+      "path": "scripts/check-radio-station.mjs",
+      "sha": "cdcfd4f8ab787b706a333f9d007553a3c10ef070"
+    },
+    {
+      "path": "scripts/check-radio-studio.mjs",
+      "sha": "3573f36b08e7c6ec739bc339e9a88a6c35f425ed"
+    },
+    {
+      "path": "scripts/check-radio-timeline.mjs",
+      "sha": "a67ea301140a7c2941c410bc2ed4ab57802a80e7"
+    },
+    {
+      "path": "scripts/check-radio-windows.mjs",
+      "sha": "3bb9df9beb9dbfb5dfad37ee817578491d4fe4f9"
     },
     {
       "path": "scripts/check-ranking-language.mjs",
-      "sha": "c65778c10c65206b3f95c000e4e9fc146b9998a6"
+      "sha": "e49c8832785830ae8c69edb850ec3ab641b6d5e6"
     },
     {
       "path": "scripts/check-reading-reciters-460.mjs",
@@ -8115,7 +8535,7 @@
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
-      "sha": "1afea3acb492f629760cd95518b28514056e595a"
+      "sha": "68ce6c8b9cbdb18325770ac703a5d872a3746ad9"
     },
     {
       "path": "scripts/check-reciter-expansion-418.mjs",
@@ -8132,6 +8552,10 @@
     {
       "path": "scripts/check-reciter-popularity.mjs",
       "sha": "94bc8a6310660060db964941941f445f36e206e3"
+    },
+    {
+      "path": "scripts/check-reciter-profiles.mjs",
+      "sha": "4887ddb5a44b3df994129c9ae361400232185c36"
     },
     {
       "path": "scripts/check-reciter-ranking.mjs",
@@ -8151,11 +8575,19 @@
     },
     {
       "path": "scripts/check-release-illustrations.mjs",
-      "sha": "b30f5c1afbb456edfde7f4cdfc7c1b57f2069afd"
+      "sha": "30905bc309478a946295ad6d8c1a36b670445658"
+    },
+    {
+      "path": "scripts/check-release-reactions.mjs",
+      "sha": "9fc7bac3dfd998a91d6ae0ab395d2092cb900740"
     },
     {
       "path": "scripts/check-release-version-notes.mjs",
-      "sha": "db4eb5e42cf3c44e4f9c431c3da6c65acea3c4ea"
+      "sha": "c6b61f0a93b2e6644538aa43a2d82bccca34ee9a"
+    },
+    {
+      "path": "scripts/check-returning-welcome.mjs",
+      "sha": "4f9adede2a89dbe9dbd2c3b684c81e6e241c4b51"
     },
     {
       "path": "scripts/check-rights-register.mjs",
@@ -8270,6 +8702,10 @@
       "sha": "e722bf7f3e4a699317fc7ff96e6f210454fe4f22"
     },
     {
+      "path": "scripts/check-staff-reactions.mjs",
+      "sha": "5bfa054636f3cf4d0e379a17875b6240fe478b3a"
+    },
+    {
       "path": "scripts/check-staff-request-actor.mjs",
       "sha": "9636b1605b62216c0412a8ff2e1acf4963a31ce8"
     },
@@ -8374,6 +8810,10 @@
       "sha": "62caab20d194698cbb219aed41309964128ec9e5"
     },
     {
+      "path": "scripts/check-support-reactions.mjs",
+      "sha": "a162ae21dc815e4a9ed064a654ea2e9030e16e0b"
+    },
+    {
       "path": "scripts/check-support-reply-photos.mjs",
       "sha": "1713845bcef88fc21da326e1c754ff6ad01cfce1"
     },
@@ -8458,6 +8898,18 @@
       "sha": "68e778492c9370b2e4ba1aeedecf7d81d3d51732"
     },
     {
+      "path": "scripts/check-together-cadence.mjs",
+      "sha": "fd5498fa4b75b1a5178b33a601d4f604ef0e9eb0"
+    },
+    {
+      "path": "scripts/check-together-groups.mjs",
+      "sha": "6ab38393872d71a21cf697a353f22f78ff47bf3e"
+    },
+    {
+      "path": "scripts/check-together-recovery.mjs",
+      "sha": "b113cdd36267bd092505d4049fc193b2b6788169"
+    },
+    {
       "path": "scripts/check-transcription.mjs",
       "sha": "4a38ad135a1e88303a01a93c087dd2384cd5c37f"
     },
@@ -8479,7 +8931,7 @@
     },
     {
       "path": "scripts/check-tyumen-sources.mjs",
-      "sha": "7f74fc46bdc3a088a7cad7915aa9cd1d2ef60fb5"
+      "sha": "c9b594b49d1aa7d8758318c72bb4158e173678b2"
     },
     {
       "path": "scripts/check-umrah.mjs",
@@ -8516,6 +8968,10 @@
     {
       "path": "scripts/check-weather-data.mjs",
       "sha": "a4bfb581846d806af3964c3417a7c4333faa160d"
+    },
+    {
+      "path": "scripts/check-winter-yard.mjs",
+      "sha": "a720c6487a08488bd260df56ebae63a12e890e9d"
     },
     {
       "path": "scripts/expand-quran-recognition.mjs",
@@ -8750,6 +9206,22 @@
       "sha": "fa5f286f1bbed01d40cb7ba4d4b067d19b0b96d5"
     },
     {
+      "path": "supabase/functions/haramain-khutbah/core.mjs",
+      "sha": "926d15502d5f95b64d1a6345a4e751fb4a7c81cb"
+    },
+    {
+      "path": "supabase/functions/haramain-khutbah/index.ts",
+      "sha": "f048b6b38b484023b684de934b6c5a9857f6b38c"
+    },
+    {
+      "path": "supabase/functions/listen-together/core.mjs",
+      "sha": "a2612d0b8cd22678d23575ae2546875aa585dbd2"
+    },
+    {
+      "path": "supabase/functions/listen-together/index.ts",
+      "sha": "55b536c2ad1614b1691e604670197fa63ee30890"
+    },
+    {
       "path": "supabase/functions/listening-now/activity-presence.mjs",
       "sha": "e25c0b5ecf386e46e39393560840b7d8e89643fe"
     },
@@ -8796,6 +9268,42 @@
     {
       "path": "supabase/functions/qr-login/index.ts",
       "sha": "5eeb21888e8dba710de6571031a4dca780796d4e"
+    },
+    {
+      "path": "supabase/functions/radio-program/core.mjs",
+      "sha": "70b86d54bee7e3c452ef8c10df5994825ad63e36"
+    },
+    {
+      "path": "supabase/functions/radio-program/day.mjs",
+      "sha": "93cb3bcbb3699c97983faf2a8d1c19d3e08835de"
+    },
+    {
+      "path": "supabase/functions/radio-program/index.ts",
+      "sha": "61e0852b7e48c07d4f4dfb9aab45d3cdff493170"
+    },
+    {
+      "path": "supabase/functions/radio-program/notifications.mjs",
+      "sha": "e15278dd848545b4d787746fcdd562c586be0275"
+    },
+    {
+      "path": "supabase/functions/radio-quiz/core.mjs",
+      "sha": "dd3ad69bca3d5950cf4eb669626a7229cbc0f4b5"
+    },
+    {
+      "path": "supabase/functions/radio-quiz/index.ts",
+      "sha": "3f7ca38dd407fbeeb26fe846b812ce2227919fa0"
+    },
+    {
+      "path": "supabase/functions/radio-studio/index.ts",
+      "sha": "08e21d91c51666fef4c7914d8e80f1da19d31636"
+    },
+    {
+      "path": "supabase/functions/radio-studio/media.mjs",
+      "sha": "b23f7b5d121facc38e1000a6d2127c52ed91cb17"
+    },
+    {
+      "path": "supabase/functions/radio-studio/studio.mjs",
+      "sha": "c2a9ac8a4ed90a81d1dd5c496eccd29ea25145b3"
     },
     {
       "path": "supabase/functions/reciter-competition/awards.mjs",
@@ -8856,6 +9364,14 @@
     {
       "path": "supabase/functions/reciter-popularity/recorded-minute.mjs",
       "sha": "504900b0b8a50fbea79ee47574de1cadcc06373d"
+    },
+    {
+      "path": "supabase/functions/release-reactions/core.mjs",
+      "sha": "4e90d701566212fd0e4da8cd4e29357abd1c75d8"
+    },
+    {
+      "path": "supabase/functions/release-reactions/index.ts",
+      "sha": "56a99641f7ed5c899dfee02ba517bdbf3b8eba78"
     },
     {
       "path": "supabase/functions/staff-cabinet/chat-room-avatar.sql",
@@ -9182,6 +9698,70 @@
       "sha": "9d2cd3dac198d82f1ec20a8272b0bce3039ac632"
     },
     {
+      "path": "supabase/migrations/20261215205510_radio_listener_quiz.sql",
+      "sha": "c28a5bea36a6329f23f3299c30cfe9ed19b8458c"
+    },
+    {
+      "path": "supabase/migrations/20261216054000_radio_program.sql",
+      "sha": "34151ae37ea12c3bfe3d64d5d670f036f425c0f0"
+    },
+    {
+      "path": "supabase/migrations/20261216061000_radio_studio.sql",
+      "sha": "8e559718fe47244cdb68feda048901b10afa9172"
+    },
+    {
+      "path": "supabase/migrations/20261216105924_radio_audience.sql",
+      "sha": "18a9ea6626c0763e3192520d4215278ef3369e02"
+    },
+    {
+      "path": "supabase/migrations/20261216141507_support_reactions.sql",
+      "sha": "d3668c7871aca892e11a0d3667803759b7220d9b"
+    },
+    {
+      "path": "supabase/migrations/20261216141509_staff_reactions.sql",
+      "sha": "66b2e7b154d43ff344972f2a54477b782d624954"
+    },
+    {
+      "path": "supabase/migrations/20261216200000_radio_continuous.sql",
+      "sha": "cf382b2ab0810d542d177b4bc80274ba3053f1e5"
+    },
+    {
+      "path": "supabase/migrations/20261216220000_radio_shuffle.sql",
+      "sha": "5b9a1c454a0dfe4f968dffc3b05158635e61542b"
+    },
+    {
+      "path": "supabase/migrations/20261217080000_listen_together.sql",
+      "sha": "5ef9fed0a6d41a40fb40bd2108d09cf9bf2d5366"
+    },
+    {
+      "path": "supabase/migrations/20261217101500_together_contacts.sql",
+      "sha": "1aa8dfe87236b4fd81e6608c5f8b28ecb12f17ac"
+    },
+    {
+      "path": "supabase/migrations/20261217102500_release_reactions.sql",
+      "sha": "7577f62e2290ad9f104b5f63ac5eb71af810649f"
+    },
+    {
+      "path": "supabase/migrations/20261217123000_together_wakeup.sql",
+      "sha": "cdb18af4866b7b3772bb2c9791963cfb19ec2f8f"
+    },
+    {
+      "path": "supabase/migrations/20261217173000_radio_progress.sql",
+      "sha": "564392480c6788c1d68609eafbb041ff6f7ca76d"
+    },
+    {
+      "path": "supabase/migrations/20261217191029_radio_listener_badge.sql",
+      "sha": "7b3aec92d8a6b2e1d6f4f950a50dd8155ecdb1fb"
+    },
+    {
+      "path": "supabase/migrations/20261217200500_abdullah_al_qarafi_listening.sql",
+      "sha": "fa33055e1fb4077d49e7e8134af3735abb98b510"
+    },
+    {
+      "path": "supabase/migrations/20261217213000_five_streaming_reciters.sql",
+      "sha": "972ed941e15bc2c7cc64fd23e9f4a4f5cb4f3cc8"
+    },
+    {
       "path": "supabase/native-support-devices.sql",
       "sha": "ba5aff3b83767ebcf89d776acd1034dbb78d7da9"
     },
@@ -9304,754 +9884,6 @@
     {
       "path": "tests/support/check-unlink.cjs",
       "sha": "3882645ac7dd7b3ec4a2461f022ee742152ecb43"
-    },
-    {
-      "path": "dist/js/radio-live.js",
-      "sha": "f91360a8f3ddac0edc7f8a9f704f281cca28ce1a"
-    },
-    {
-      "path": "scripts/check-radio-live.mjs",
-      "sha": "4ebf73bd925883814b49b086e5f6ff34c36ed5ef"
-    },
-    {
-      "path": "supabase/migrations/20261215205510_radio_listener_quiz.sql",
-      "sha": "c28a5bea36a6329f23f3299c30cfe9ed19b8458c"
-    },
-    {
-      "path": "supabase/functions/radio-quiz/core.mjs",
-      "sha": "dd3ad69bca3d5950cf4eb669626a7229cbc0f4b5"
-    },
-    {
-      "path": "supabase/functions/radio-quiz/index.ts",
-      "sha": "3f7ca38dd407fbeeb26fe846b812ce2227919fa0"
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "sha": "4a7d1f802de604db9a53636bdab05011c8459998"
-    },
-    {
-      "path": "scripts/check-radio-station.mjs",
-      "sha": "cdcfd4f8ab787b706a333f9d007553a3c10ef070"
-    },
-    {
-      "path": "dist/js/radio-host.js",
-      "sha": "003126a1dc4b8a2816e52a1bbda067238e1da682"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a1.mp3",
-      "sha": "1c8bce2ec4ee3a23b97a0bbcbc0771c9843c428a"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a2.mp3",
-      "sha": "95da51759b1a29ba7441015db71226ed2e81aafa"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a3.mp3",
-      "sha": "b80610d68045ebf5d9fea32987580b823f2f2ebf"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a4.mp3",
-      "sha": "9c6811b0143de892c411bf9f7b21a65ca90e651f"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-a5.mp3",
-      "sha": "938a2090bff837c0f8da14ff3636f945562c52ff"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-asr.mp3",
-      "sha": "06a40f858ad56182645becdd932dd1f772dcffa2"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-dhuhr.mp3",
-      "sha": "327ec881e82c916494f6ffa9c848a5520ecdf449"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-fajr.mp3",
-      "sha": "cfc7a8151230206e46d685f8d4a3b6c11dc59f53"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-isha.mp3",
-      "sha": "33e82bf48d3b0e5f31b1046120aa0f2645d593b3"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-before-maghrib.mp3",
-      "sha": "298edeccdd1f8832527bc09ca3aabbd09b18aa2e"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-evening.mp3",
-      "sha": "949ddac7c791e44239e94e4fbb1ff528be0dee15"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-friday.mp3",
-      "sha": "abe3d3fe7a6eb47c1f83b7d508751908dd82187c"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-intro.mp3",
-      "sha": "6d980dba93e2f25e049444549f8451522cd906c1"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-morning.mp3",
-      "sha": "04707f6d8da6ea0383fbf81aebcf37927ae82929"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q1.mp3",
-      "sha": "e641621a40631f889a706c5a6f2fedeeb6d063a1"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q2.mp3",
-      "sha": "8305781a60448ae2c83af79ce2a4fefd75eb4146"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q3.mp3",
-      "sha": "8d0b7df86fc7aa8c709024dda02b7e76d9975dd0"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q4.mp3",
-      "sha": "a969529508fc65cbd183ae77c862e281115aef78"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-q5.mp3",
-      "sha": "fe33bce1d980dd6c305fd79e0073d1de5bb124fd"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station.mp3",
-      "sha": "398faaa830f89f14827628f5f6356ee717b3a676"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a1.mp3",
-      "sha": "fc9beb5ed0a482df8bf3ed76d3fd11835129f300"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a2.mp3",
-      "sha": "179e84e01da73b379f9d4ba38c56d5d5595ba3df"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a3.mp3",
-      "sha": "8a3224a12a05ba785c9678337cd7b1cf9d30ce67"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a4.mp3",
-      "sha": "e67bfeb7335a547f6e4c8cf2a27356ebcb89f03b"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-a5.mp3",
-      "sha": "5cae8390a23b73fa309f05e97683408b2920b70f"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-asr.mp3",
-      "sha": "f04dc73de600665289695ec2c25ebba50acdcc2c"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-dhuhr.mp3",
-      "sha": "75c729240eaa15966bfa22d003cad455b99a0d61"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-fajr.mp3",
-      "sha": "edf3c60dcc51dd48ad08b73f3af1baacf4f37add"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-isha.mp3",
-      "sha": "8f8cee735b535ce7e4b74c1718645b340481c33e"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-before-maghrib.mp3",
-      "sha": "8bc72b4245d37f9f87dee8713bf67695a3636507"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-evening.mp3",
-      "sha": "b6f0566bf068c9e5e33c42ea9528d643603ece49"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-friday.mp3",
-      "sha": "ba43b24f4310021ff26b736937a479c121b762a1"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-intro.mp3",
-      "sha": "6f47e8d5138fa21e98787dab5e825ac3c37ea4d8"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-morning.mp3",
-      "sha": "d653a3c6b718b88d854f127ab228859219fd1b3a"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q1.mp3",
-      "sha": "f055a6eb8da119433b9d5c348a27062ecc67c9f4"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q2.mp3",
-      "sha": "52b9782393d31043397dfd6545eb146544dcb102"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q3.mp3",
-      "sha": "4fd795398f985728e6097e23fe2f368a4eddf169"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q4.mp3",
-      "sha": "cc1ee19a807f6b4783151966f618c29ea90a714d"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-q5.mp3",
-      "sha": "959940a2ab24ba59ce52e3de866a8e14076420f7"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station.mp3",
-      "sha": "767920dc451f0c507f3cf4ceb766eab12632c044"
-    },
-    {
-      "path": "dist/assets/radio-host/ya-mannan.mp3",
-      "sha": "759d00d228455728bfc32eb80017b2e1beedc3d6"
-    },
-    {
-      "path": "dist/js/radio-personal.js",
-      "sha": "b27549d7a476cab0fef06245ba3a5ce2b5513c3f"
-    },
-    {
-      "path": "dist/js/radio-rotation.js",
-      "sha": "c28e0b4fa5440f3de06370110e4c0bfcc09850cc"
-    },
-    {
-      "path": "docs/radio-nasheed-credits.md",
-      "sha": "0249cc2c99e04c6f3a20f2b2d1c44a6a8216b240"
-    },
-    {
-      "path": "scripts/check-personal-invite.mjs",
-      "sha": "8d37667677cefe45d54483bb3cb12c2117eff042"
-    },
-    {
-      "path": "scripts/check-radio-personal.mjs",
-      "sha": "38c1cbbc2cee9b75f6e70c05f0b6ea1c99054c2b"
-    },
-    {
-      "path": "scripts/check-radio-reconnect.mjs",
-      "sha": "e60a916a25b3b6de5b2e0b159a117c0377bcfd6d"
-    },
-    {
-      "path": "scripts/check-radio-rotation.mjs",
-      "sha": "584b4e5a16477c72f9c85d841caa3e6a0feeb375"
-    },
-    {
-      "path": "scripts/check-radio-windows.mjs",
-      "sha": "3bb9df9beb9dbfb5dfad37ee817578491d4fe4f9"
-    },
-    {
-      "path": "dist/assets/radio-host/opening.mp3",
-      "sha": "f25b3ded80fe65d3960c3c08c09745d6f8012301"
-    },
-    {
-      "path": "dist/js/radio-broadcast.js",
-      "sha": "28d4a39640a89f319fb011989b5e60870d1bc67b"
-    },
-    {
-      "path": "dist/js/radio-studio.js",
-      "sha": "14960be6aa4f04243d21e5c5e58d5bb22da474f5"
-    },
-    {
-      "path": "dist/js/vendor/livekit-LICENSE.txt",
-      "sha": "67db8588217f266eb561f75fae738656325deac9"
-    },
-    {
-      "path": "dist/js/vendor/livekit.js",
-      "sha": "c931c3d03c778b67ef61a06396600561cd062e15"
-    },
-    {
-      "path": "docs/radio-program.md",
-      "sha": "97e63bd74cb16187b637c2c2e1f4a4829e8b21eb"
-    },
-    {
-      "path": "scripts/check-radio-broadcast.mjs",
-      "sha": "1075cac5a7a6654a094112437a1258e89fd288db"
-    },
-    {
-      "path": "scripts/check-radio-studio.mjs",
-      "sha": "3573f36b08e7c6ec739bc339e9a88a6c35f425ed"
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "70b86d54bee7e3c452ef8c10df5994825ad63e36"
-    },
-    {
-      "path": "supabase/functions/radio-program/index.ts",
-      "sha": "61e0852b7e48c07d4f4dfb9aab45d3cdff493170"
-    },
-    {
-      "path": "supabase/functions/radio-program/notifications.mjs",
-      "sha": "e15278dd848545b4d787746fcdd562c586be0275"
-    },
-    {
-      "path": "supabase/functions/radio-studio/index.ts",
-      "sha": "08e21d91c51666fef4c7914d8e80f1da19d31636"
-    },
-    {
-      "path": "supabase/functions/radio-studio/media.mjs",
-      "sha": "b23f7b5d121facc38e1000a6d2127c52ed91cb17"
-    },
-    {
-      "path": "supabase/functions/radio-studio/studio.mjs",
-      "sha": "c2a9ac8a4ed90a81d1dd5c496eccd29ea25145b3"
-    },
-    {
-      "path": "supabase/migrations/20261216054000_radio_program.sql",
-      "sha": "34151ae37ea12c3bfe3d64d5d670f036f425c0f0"
-    },
-    {
-      "path": "supabase/migrations/20261216061000_radio_studio.sql",
-      "sha": "8e559718fe47244cdb68feda048901b10afa9172"
-    },
-    {
-      "path": "supabase/migrations/20261216105924_radio_audience.sql",
-      "sha": "18a9ea6626c0763e3192520d4215278ef3369e02"
-    },
-    {
-      "path": "scripts/check-interface-selection.mjs",
-      "sha": "71bb065c65cef1ce412e924b93cdd7cdbb8d7eaf"
-    },
-    {
-      "path": "scripts/check-radio-timeline.mjs",
-      "sha": "840f27d34ea978c81dfaa0cda24b5953e4b6a589"
-    },
-    {
-      "path": "scripts/check-staff-reactions.mjs",
-      "sha": "5bfa054636f3cf4d0e379a17875b6240fe478b3a"
-    },
-    {
-      "path": "scripts/check-support-reactions.mjs",
-      "sha": "a162ae21dc815e4a9ed064a654ea2e9030e16e0b"
-    },
-    {
-      "path": "supabase/migrations/20261216141507_support_reactions.sql",
-      "sha": "d3668c7871aca892e11a0d3667803759b7220d9b"
-    },
-    {
-      "path": "supabase/migrations/20261216141509_staff_reactions.sql",
-      "sha": "66b2e7b154d43ff344972f2a54477b782d624954"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-tahajjud.mp3",
-      "sha": "d543c7e2c89db106328b85394befc42152271706"
-    },
-    {
-      "path": "scripts/check-radio-day.mjs",
-      "sha": "ee4d41203bef8bff6944ee57553046469d1221a3"
-    },
-    {
-      "path": "scripts/build-radio-continuous.mjs",
-      "sha": "af72c4c4d7307661ee299134c072e4af4b39e145"
-    },
-    {
-      "path": "scripts/check-radio-continuous.mjs",
-      "sha": "b4bcbf8eb9fbe98202a42d361ed905aae944ee6d"
-    },
-    {
-      "path": "supabase/functions/radio-program/day.mjs",
-      "sha": "93cb3bcbb3699c97983faf2a8d1c19d3e08835de"
-    },
-    {
-      "path": "supabase/migrations/20261216200000_radio_continuous.sql",
-      "sha": "cf382b2ab0810d542d177b4bc80274ba3053f1e5"
-    },
-    {
-      "path": "supabase/migrations/20261216220000_radio_shuffle.sql",
-      "sha": "5b9a1c454a0dfe4f968dffc3b05158635e61542b"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-continue.mp3",
-      "sha": "d35f46861c7b5284af8bfc585cdca18293572d11"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-daily.mp3",
-      "sha": "bb4c475dab93affd87da0ef7f319c31fa1df8991"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-kindness.mp3",
-      "sha": "572f3380f7eb71f055cc87299d6f025e95ae90ca"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-onair.mp3",
-      "sha": "c9503b5d55437e191be0a8a9f6428a1e8be18e90"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-peace.mp3",
-      "sha": "eddde7c9d0284923979d79741ddf6120b1553703"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-reading.mp3",
-      "sha": "199bcf2042236078d63087d8b90f1f31926546da"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-thanks.mp3",
-      "sha": "eed6321e2a08d4412c905e33d0220b35cab24abf"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-together.mp3",
-      "sha": "5ec4a062123a969ea8bc808d7cfcfd83cf428078"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-welcome.mp3",
-      "sha": "118b125dfc308d96e1659c3ec399861c81668c04"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-continue.mp3",
-      "sha": "4ed99920f084c79a8bef4ed0759de9c723f23071"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-daily.mp3",
-      "sha": "f7751c398f03d97a003c6f8b1c44ac75f3c27024"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-kindness.mp3",
-      "sha": "4b2199239f0255dac4b652dadaa634376136a13a"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-onair.mp3",
-      "sha": "d79360cebd63c9f0560e7d5b45ec8c2c533809d7"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-peace.mp3",
-      "sha": "ba5fe9422d1dd17b1efc14c23637d208b1371882"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-reading.mp3",
-      "sha": "df5b5096cf969860fca7721df53b10163976d484"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-thanks.mp3",
-      "sha": "451c4730d847994789e7e9a1678690e2f3add2af"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-together.mp3",
-      "sha": "d3e79c8bddbce41b6ef07cd80f06956c1fb155d2"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-welcome.mp3",
-      "sha": "2a8cde33fdad3ae204ff619607f9f5cf4d510ac6"
-    },
-    {
-      "path": "scripts/check-morning-worker.mjs",
-      "sha": "42988ca774a76b403c9471a736b4f9acb332de94"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-dua.mp3",
-      "sha": "3c9832a45904827919783a804d206e90011733f6"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-station-salawat.mp3",
-      "sha": "ae8e831ee36fab1169b09e89876999824f12e3c6"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-13-28.mp3",
-      "sha": "74f4bf088729ce944a631e4cde112af9ad7e492e"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-14-7.mp3",
-      "sha": "cc961085e76299fdd2f54adfb60403cf3ed7f988"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-16-128.mp3",
-      "sha": "d8958f332940c41db67815ab104891a944400e2b"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-17-53.mp3",
-      "sha": "3e7428029d528aea7e69a85ca487c5d89d5b4c08"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-2-152.mp3",
-      "sha": "edb3a6123833d1ab7cf439d0e75af6e674dabc57"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-2-153.mp3",
-      "sha": "0ee514d5ee387c22a6401bd2835aeec61ac578ca"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-20-8.mp3",
-      "sha": "0ebdba4f18282ebdb2e1ca5c2830e9b377248300"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-29-69.mp3",
-      "sha": "f3ccb6ba8780739a3c0113c9dae8c1fccdf7bd1c"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-3-139.mp3",
-      "sha": "10419bb2df9bc4134922822a51e8cdaa2d63c75d"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-51-55.mp3",
-      "sha": "0b53940d9f6e3ea508951621fa2d077af381c5ec"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-55-60.mp3",
-      "sha": "f8a83c6603e3ded88009fe3ba5a8b959a001bb71"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-59-24.mp3",
-      "sha": "c24506fb4a44d5efd5f89b23dce9fd4eef8710cf"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-93-11.mp3",
-      "sha": "1bfce90ae93e436204e1c84d954ff12e237891c2"
-    },
-    {
-      "path": "dist/assets/radio-host/verse-94-5.mp3",
-      "sha": "4c6024984f43c31e2905060844f287623849cf39"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-dua.mp3",
-      "sha": "8190a7f955cdbc1508c8a3f6768833bece2dd7c2"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-station-salawat.mp3",
-      "sha": "1e4202fc95fcdb24d679863e57b058e7e73e86a7"
-    },
-    {
-      "path": "dist/css/daily-listening.css",
-      "sha": "b7b3bc5c4cab1460227d9c2ef3d3aa0b05ec305d"
-    },
-    {
-      "path": "dist/css/listen-together.css",
-      "sha": "8dc620c61765072e0b135d55e37b11980f46954f"
-    },
-    {
-      "path": "dist/js/listen-together.js",
-      "sha": "6ac2950bbc3d0fc7317a5568cb6bcc2d4b71c4b7"
-    },
-    {
-      "path": "dist/js/listening-week.js",
-      "sha": "38a29b0d0fdc99dfa190b25efca708fffd0f4e97"
-    },
-    {
-      "path": "dist/js/precipitation.js",
-      "sha": "6a211b8be06d81ee1c51d5280485606d800aa5eb"
-    },
-    {
-      "path": "dist/js/quran-minute.js",
-      "sha": "01d75d267fe038a1fd17c79024a14baf743df3c0"
-    },
-    {
-      "path": "dist/js/radio-features.js",
-      "sha": "6d7bea9bce9da86d0e9b8688367030563e08a32d"
-    },
-    {
-      "path": "dist/js/radio-listening.js",
-      "sha": "1b1bd74042f6900cf94fab7bdeacb7b9fb12e1d6"
-    },
-    {
-      "path": "dist/js/weather-surface.js",
-      "sha": "1d78b1030ff00f667287267a5686bde14cff826a"
-    },
-    {
-      "path": "scripts/check-daily-listening.mjs",
-      "sha": "fce20e60892d869420c6cbbb0c1811285548db6d"
-    },
-    {
-      "path": "scripts/check-listen-together.mjs",
-      "sha": "bf9fe41ad08109d485e38e70b924365742e712a0"
-    },
-    {
-      "path": "scripts/check-precipitation.mjs",
-      "sha": "6ea5224505b33916b11ad975dba40f0aa35c193b"
-    },
-    {
-      "path": "supabase/migrations/20261217080000_listen_together.sql",
-      "sha": "5ef9fed0a6d41a40fb40bd2108d09cf9bf2d5366"
-    },
-    {
-      "path": "dist/js/khutbah-archive.js",
-      "sha": "efb10593875f41b835b161c1bbe61e1e1989e787"
-    },
-    {
-      "path": "dist/js/khutbah-labels.js",
-      "sha": "49376ce2238c6a0f85f1349bfa07b1ab6b2af112"
-    },
-    {
-      "path": "dist/js/khutbah-time.js",
-      "sha": "a9ac3e5150dce5f0681c5b6817778e34e45985d9"
-    },
-    {
-      "path": "dist/js/khutbah.js",
-      "sha": "6f526f411aa2452635d347262425f8f4d8db41c7"
-    },
-    {
-      "path": "scripts/check-khutbah.mjs",
-      "sha": "afc6516014ea8fdea46365ab12a0022c5dec98d9"
-    },
-    {
-      "path": "scripts/check-listen-together-api.mjs",
-      "sha": "abda3ebcb45c0ef4aa34adb567913958d9ba5a13"
-    },
-    {
-      "path": "supabase/functions/haramain-khutbah/core.mjs",
-      "sha": "926d15502d5f95b64d1a6345a4e751fb4a7c81cb"
-    },
-    {
-      "path": "supabase/functions/haramain-khutbah/index.ts",
-      "sha": "f048b6b38b484023b684de934b6c5a9857f6b38c"
-    },
-    {
-      "path": "supabase/functions/listen-together/core.mjs",
-      "sha": "a2612d0b8cd22678d23575ae2546875aa585dbd2"
-    },
-    {
-      "path": "supabase/functions/listen-together/index.ts",
-      "sha": "55b536c2ad1614b1691e604670197fa63ee30890"
-    },
-    {
-      "path": "dist/js/release-reactions.js",
-      "sha": "77bca50130a054a68e51e268699b0a1eff94b657"
-    },
-    {
-      "path": "scripts/check-release-reactions.mjs",
-      "sha": "9fc7bac3dfd998a91d6ae0ab395d2092cb900740"
-    },
-    {
-      "path": "supabase/functions/release-reactions/core.mjs",
-      "sha": "4e90d701566212fd0e4da8cd4e29357abd1c75d8"
-    },
-    {
-      "path": "supabase/functions/release-reactions/index.ts",
-      "sha": "56a99641f7ed5c899dfee02ba517bdbf3b8eba78"
-    },
-    {
-      "path": "supabase/migrations/20261217101500_together_contacts.sql",
-      "sha": "1aa8dfe87236b4fd81e6608c5f8b28ecb12f17ac"
-    },
-    {
-      "path": "supabase/migrations/20261217102500_release_reactions.sql",
-      "sha": "7577f62e2290ad9f104b5f63ac5eb71af810649f"
-    },
-    {
-      "path": "supabase/migrations/20261217123000_together_wakeup.sql",
-      "sha": "cdb18af4866b7b3772bb2c9791963cfb19ec2f8f"
-    },
-    {
-      "path": "scripts/check-radio-listening-meter.mjs",
-      "sha": "0bc9b1247b1cd5dc8e26408897f8f23b3b3cec12"
-    },
-    {
-      "path": "scripts/check-winter-yard.mjs",
-      "sha": "a720c6487a08488bd260df56ebae63a12e890e9d"
-    },
-    {
-      "path": "supabase/migrations/20261217173000_radio_progress.sql",
-      "sha": "564392480c6788c1d68609eafbb041ff6f7ca76d"
-    },
-    {
-      "path": "supabase/migrations/20261217191029_radio_listener_badge.sql",
-      "sha": "7b3aec92d8a6b2e1d6f4f950a50dd8155ecdb1fb"
-    },
-    {
-      "path": "dist/assets/reciters/abdulazizalzahrani.jpg",
-      "sha": "a2d46b334d82287626651fd1dea12d356fa1cad8"
-    },
-    {
-      "path": "dist/assets/reciters/abdullahalmousa.jpg",
-      "sha": "eb3e2177d52e044d9fd5cac56c442398d2b89a52"
-    },
-    {
-      "path": "dist/assets/reciters/abdullahalqarafi.webp",
-      "sha": "5578051f5714f08f0cd89f580e5178b86499900e"
-    },
-    {
-      "path": "dist/assets/reciters/abdulwalialarkani.jpg",
-      "sha": "553a773d4b7d7a801776dd34ec1a82f591431cd2"
-    },
-    {
-      "path": "dist/assets/reciters/adelalkalbani.jpg",
-      "sha": "0539ce353f508639be3e26e5853f682c56875638"
-    },
-    {
-      "path": "dist/assets/reciters/aymanrushdisuwaid.jpg",
-      "sha": "2c563e3e4316e260bde8a7fb726012d1b8af77f9"
-    },
-    {
-      "path": "dist/assets/reciters/fatihseferagic.jpg",
-      "sha": "03a2f2a7c194b5dc23b4e51e78af23c5b44656cf"
-    },
-    {
-      "path": "dist/assets/reciters/muhammadtahaaljunaid.jpg",
-      "sha": "f8222a8a78e419e88bf85f34ec6cb7e28c019401"
-    },
-    {
-      "path": "dist/assets/reciters/mustafaraadalazzawi.jpg",
-      "sha": "c91213d987932ad23f41f0eda81d93be448afa44"
-    },
-    {
-      "path": "dist/assets/reciters/omaralqazabri.jpg",
-      "sha": "53a6f53b90fe369328b558247c3aae8ddc3b1a66"
-    },
-    {
-      "path": "dist/assets/reciters/omarhisham.jpg",
-      "sha": "fa6214768beb130c4f0ed5256bd86196a9b663f2"
-    },
-    {
-      "path": "dist/assets/reciters/sherifmostafa.jpg",
-      "sha": "1d306ee50dbfad2dd35dbf520e61b883b877df5f"
-    },
-    {
-      "path": "docs/qarafi-portrait-provenance.json",
-      "sha": "faf753feaa5340212477b2c5777c5d20406bba42"
-    },
-    {
-      "path": "docs/reciters-630-provenance.json",
-      "sha": "799baf0e2ad6606c4fe87606bd3d0428eb6f131a"
-    },
-    {
-      "path": "supabase/migrations/20261217200500_abdullah_al_qarafi_listening.sql",
-      "sha": "fa33055e1fb4077d49e7e8134af3735abb98b510"
-    },
-    {
-      "path": "dist/assets/reciters/abdulrahmanalsuwayid.webp",
-      "sha": "883885b7b2723cd798093fe63782d6eebbf5de88"
-    },
-    {
-      "path": "dist/assets/reciters/alwaleedalshamsan.webp",
-      "sha": "971162a80da6bfc31b4f51d726b8031b3c7c16d5"
-    },
-    {
-      "path": "dist/assets/reciters/jaberalqaytan.webp",
-      "sha": "105f05d7db4012ee68808ff23f08833409d8a7e8"
-    },
-    {
-      "path": "dist/assets/reciters/khalilalsaghir.webp",
-      "sha": "0ea1cad2b14a118ad8046c025e72738d79d493d3"
-    },
-    {
-      "path": "dist/assets/reciters/salmanalmutairi.webp",
-      "sha": "80c522e352f8de28e1f33ff5137e4287ede04978"
-    },
-    {
-      "path": "docs/reciters-631-provenance.json",
-      "sha": "a6f6cec699ee8245e22c0bfb8f2a4af199bfe602"
-    },
-    {
-      "path": "supabase/migrations/20261217213000_five_streaming_reciters.sql",
-      "sha": "972ed941e15bc2c7cc64fd23e9f4a4f5cb4f3cc8"
-    },
-    {
-      "path": "dist/js/quran-reciter-profiles.js",
-      "sha": "4b7f188b1315afc4a76c98845e1a2456030e4690"
-    },
-    {
-      "path": "docs/reciter-profiles.md",
-      "sha": "d80e82e8ae01d69fe2a7000ab1db175d99a407c4"
-    },
-    {
-      "path": "scripts/check-competition-adhkar.mjs",
-      "sha": "33b9eebb71c106ba3fd98116ec1b7d4532366cc8"
-    },
-    {
-      "path": "scripts/check-reciter-profiles.mjs",
-      "sha": "4887ddb5a44b3df994129c9ae361400232185c36"
-    },
-    {
-      "path": "scripts/check-together-cadence.mjs",
-      "sha": "fd5498fa4b75b1a5178b33a601d4f604ef0e9eb0"
-    },
-    {
-      "path": "dist/assets/radio-host/clear-minute.mp3",
-      "sha": "696b420d28c3852ae96542315ffe3d58fe5fb436"
-    },
-    {
-      "path": "dist/assets/radio-host/warm-minute.mp3",
-      "sha": "fbdfa4ce6e1bbb2faf2f9d48e2a5afc86c75c37e"
     }
   ]
 }
