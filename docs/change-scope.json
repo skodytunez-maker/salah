@@ -84,6 +84,10 @@
     {
       "path": "scripts/check-bootstrap-storage.mjs",
       "reason": "Retry storage writes on quota pressure using disposable cache data"
+    },
+    {
+      "path": "scripts/check-menu-screens.mjs",
+      "reason": "Select the main route listener separately from welcome tour listeners when testing settings Back."
     }
   ],
   "generated": [
