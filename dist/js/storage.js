@@ -170,7 +170,9 @@ export function normalizeHistory(value,{strict=false,warnings=[]}={}){
  }
  return result;
 }
-export const settings=normalizeSettings(read('settings',{}),{warnings:storageWarnings});
+// Only a missing record is a fresh start. Legacy settings and backups keep classic.
+export function readStartupSettings(){return read('settings',{homeTheme:'mint'},null)}
+export const settings=normalizeSettings(readStartupSettings()??{},{warnings:storageWarnings});
 export const history=normalizeHistory(read('history',{}),{warnings:storageWarnings});
 const replace=(target,value)=>{for(const key of Object.keys(target))delete target[key];Object.assign(target,value)};
 // Keep live references used by the app and other modules when restoring data.

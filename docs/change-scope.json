@@ -1,45 +1,117 @@
 {
   "schema": 1,
-  "version": 641,
-  "baseCommit": "cb2708b5dc4501976465360d2749331ae9a4e402",
-  "note": "SALAH 641. Align light section titles, match the video news row to Menu and distinguish personal rankings.",
-  "previousReleaseSource": "export const APP_VERSION=640;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 642,
+  "baseCommit": "a8f750888336b9d187f65f012059d7a42bbdb1cc",
+  "note": "SALAH 642. Match community Ajr to the shared lifetime board, distinguish podium rings and avoid redundant Quran catalogue work. Discard only a newly created incomplete shell after failed installation. Skip the catalogue network wait on explicitly offline startup. Extend the bottom of the timetable on large portrait iPhones. Add the Umrah invocation at the miqat and hill dhikr with an optional Quranic supplication.",
+  "previousReleaseSource": "export const APP_VERSION=641;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Prepare maintenance candidate 641 and retain announcement 638"
+      "reason": "Prepare maintenance candidate 642 and retain announcement 638"
     },
     {
       "path": "dist/sw.js",
-      "reason": "Prepare maintenance candidate 641 and retain announcement 638"
+      "reason": "Version 642 and safe cleanup of failed shell installs."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Prepare maintenance candidate 641 and retain announcement 638"
+      "reason": "Prepare maintenance candidate 642 and retain announcement 638"
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Prepare maintenance candidate 641 and retain announcement 638"
+      "reason": "Prepare maintenance candidate 642 and retain announcement 638"
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Prepare maintenance candidate 641 and retain announcement 638"
+      "reason": "Prepare maintenance candidate 642 and retain announcement 638"
     },
     {
       "path": "dist/css/home-theme.css",
-      "reason": "Align light hub titles and distinguish the personal ranking accent."
+      "reason": "Contrast for light podium portrait borders only. Include first-run theme selector and regression checks."
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "reason": "Cover light hub offsets, story icon and ranking accents."
+      "reason": "Check light podium colors."
+    },
+    {
+      "path": "supabase/functions/account-referrals/ajr-summary.mjs",
+      "reason": "Include shared seconds in the community scope only."
+    },
+    {
+      "path": "supabase/functions/reciter-competition/listening-totals.mjs",
+      "reason": "Match lifetime shared score sources, eligibility and rounding."
+    },
+    {
+      "path": "scripts/check-account-referrals.mjs",
+      "reason": "Compare Ajr with the shared board using radio and group fixtures."
+    },
+    {
+      "path": "dist/js/quran-reciter-library.js",
+      "reason": "Skip unchanged control lists on position and byte ticks, reuse search terms."
+    },
+    {
+      "path": "scripts/check-mint-hubs.mjs",
+      "reason": "Check fast progress, language, chapter and remount transitions."
+    },
+    {
+      "path": "scripts/check-update-download-progress.mjs",
+      "reason": "Verify failed new-shell cleanup, pre-existing shells, denied cache operations and original error."
+    },
+    {
+      "path": "dist/js/approved-catalog.js",
+      "reason": "Use validated saved catalogue directly while offline, revalidate on reconnect."
+    },
+    {
+      "path": "scripts/check-approved-catalog-lifecycle.mjs",
+      "reason": "Offline cold start, bounded fallback, corrupted cache and reconnect."
+    },
+    {
+      "path": "dist/home-selected.css",
+      "reason": "Extend timetable bottom by 2.5 CSS px within the gap on large portrait iPhones."
+    },
+    {
+      "path": "scripts/check-home-theme.mjs",
+      "reason": "Check timetable sizing gates, focus exclusion and spacing balance. Include first-run theme selector and regression checks."
+    },
+    {
+      "path": "dist/js/umrah-content.js",
+      "reason": "Sourced wording at miqat, Safa and Marwa."
+    },
+    {
+      "path": "dist/js/umrah.js",
+      "reason": "Render the Arabic, transcription and meaning inline in Umrah lessons."
+    },
+    {
+      "path": "scripts/check-umrah.mjs",
+      "reason": "Validate the offline cards, step progress, wording and Arabic direction."
+    },
+    {
+      "path": "dist/js/storage.js",
+      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
+    },
+    {
+      "path": "dist/js/home-theme.js",
+      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
     },
     {
       "path": "dist/js/app.js",
-      "reason": "Use the standard menu icon helper for video news."
+      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
     },
     {
-      "path": "dist/style.css",
-      "reason": "Show the outline story icon with the other light menu icons."
+      "path": "scripts/check-public-language.mjs",
+      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
+    },
+    {
+      "path": "scripts/check-returning-welcome.mjs",
+      "reason": "First-run theme choice with light preselected, preserving legacy preferences."
+    },
+    {
+      "path": "scripts/check-release-version-notes.mjs",
+      "reason": "Cover mint on a fresh install and classic on an existing legacy settings record before import."
+    },
+    {
+      "path": "scripts/check-interface-shell.mjs",
+      "reason": "Cover mint on a fresh install and classic on an existing legacy settings record before import."
     }
   ],
   "generated": [
@@ -1843,7 +1915,7 @@
     },
     {
       "path": "dist/css/home-theme.css",
-      "sha": "e4ffbf552f0f6e8489a7e5276a60fbead20e6272"
+      "sha": "6118cecf65aacc9ea883cbaf92d9470b024bb4d9"
     },
     {
       "path": "dist/css/homework-work.css",
@@ -3131,7 +3203,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "37b7ca40763b5ac28d69243201917f2850b34226"
+      "sha": "ce86d87ce4e34fa2d377146de26e1d12b301058d"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3151,7 +3223,7 @@
     },
     {
       "path": "dist/js/app.js",
-      "sha": "f0057d028cf19ea3e304dd800703fb6727a10e66"
+      "sha": "1182f1c37f6a376cbaa864b6a63a1bdf654754d5"
     },
     {
       "path": "dist/js/approved-catalog.js",
@@ -5791,11 +5863,11 @@
     },
     {
       "path": "dist/style.css",
-      "sha": "053f6fee29975e35ad7dabf1531254dfbd4c04c4"
+      "sha": "5cc155aeff3128707daa32789405accac1484d6c"
     },
     {
       "path": "dist/sw.js",
-      "sha": "b08971b1a4a6951f1422d9a46da78c195d8007fb"
+      "sha": "04e869c570d11646539e642519e2a63ddd73ed51"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6367,7 +6439,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "c484aadcca7b3aa78430141f65c44f45e5bfef65"
+      "sha": "aa126dfb3c447849ad4b1ad928b5e288d3a18b5b"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6807,7 +6879,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "35c9e9ca25b9b11b6ccc610362ccae289cf1bbac"
+      "sha": "dbcf02adcc1d37a493914c89293531778dcb4e8b"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6935,7 +7007,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "a994e4d200a8a776c7f5a2566949eabedb74e9f5"
+      "sha": "2ac473cf54efdb78db05dbe239305380669824ce"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7823,7 +7895,7 @@
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "sha": "9252230b421d235c76e6679df0aa426ff032d202"
+      "sha": "d264cb9b1111aa9ad8f0da46917c5820a0d32477"
     },
     {
       "path": "scripts/check-listen-together-api.mjs",

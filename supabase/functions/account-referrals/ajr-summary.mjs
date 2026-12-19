@@ -6,7 +6,7 @@ export async function readAccountAdjr(sql,uid){
  const [referrals]=await sql`select code,seconds from salah_referrals_private.own_summary(${uid}::uuid)`;
  const code=referrals?.code??null;
  if(uid===SALAH_OWNER_ID){
-  const totals=await readCommunityListeningByReciter(sql);
+  const totals=await readCommunityListeningByReciter(sql,null,{includeShared:true});
   const seconds=Array.from(totals.values()).reduce((sum,value)=>sum+value,0);
   return {code,seconds,scope:'community'};
  }

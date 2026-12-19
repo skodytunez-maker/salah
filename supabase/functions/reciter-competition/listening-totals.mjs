@@ -11,14 +11,25 @@ export async function readListeningTotals(sql,day){
 }
 
 // Use the same eligible listeners as the combined public board.
-export async function readCommunityListeningByReciter(sql,reciters=null){
+export async function readCommunityListeningByReciter(sql,reciters=null,{includeShared=false}={}){
  const filter=reciters===null?null:JSON.stringify(reciters);
- const rows=await sql`with credited as (
-  select s.reciter,s.seconds from public.competition_scores('all',current_date) s
+ const rows=await sql`with account_scores as (
+  select user_id,reciter,seconds from public.competition_scores('all',current_date)
+  union all
+  -- Match the shared board. Round after adding days per person, and use only
+  -- the lifetime radio bucket. Neither source belongs to an individual voice.
+  select d.person,'@together',floor(sum(d.ms)/1000)::bigint from salah_together_private.days d
+  where ${includeShared} group by d.person having sum(d.ms)>=1000
+  union all
+  select user_id,'@together',seconds from salah_competition_private.radio_progress
+  where ${includeShared} and day='-infinity'::date and seconds>0
+ ), credited as (
+  select s.reciter,s.seconds from account_scores s
   join salah_competition_private.preferences p using(user_id)
   join public.reciter_listener_visibility v using(user_id)
   join auth.users u on u.id=s.user_id
   where p.enabled and v.mode in ('initial','profile')
+   and (s.reciter<>'@together' or u.banned_until is null or u.banned_until<=statement_timestamp())
    and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false)
   union all
   select s.reciter,s.seconds from salah_competition_private.guest_scores('all',current_date) s

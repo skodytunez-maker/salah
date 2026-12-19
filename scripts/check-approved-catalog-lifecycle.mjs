@@ -16,11 +16,29 @@ function fixture(){
   const text=await response.text(),entry={text,revision:JSON.parse(text).entries[0]?.revision??0};writes.push(entry);activeWrites++;maxWrites=Math.max(maxWrites,activeWrites);
   try{if(writeHeld){const gate=deferred();entry.resolve=()=>{saved=text;gate.resolve();};entry.reject=()=>gate.reject(Error('storage failed'));await gate.promise;}else saved=text;}finally{activeWrites--;}
  }};
- const context=vm.createContext({window:{},URL,Response,AbortController,AbortSignal:{timeout:()=>new AbortController().signal},Date:FixtureDate,setTimeout:(fn,ms)=>{timers.set(++serial,{fn,at:clock+ms});return serial;},clearTimeout:id=>timers.delete(id),caches:{open:()=>{opens++;if(openFailure)return Promise.reject(Error('storage denied'));return openGate?openGate.promise:Promise.resolve(cache);}},fetch:(url,options)=>{assert.equal(url,'https://kbltwszfvphgbxdbczsb.supabase.co/functions/v1/approved-catalog');assert.equal(options.credentials,'omit');assert.equal(options.referrerPolicy,'no-referrer');assert.equal(options.cache,'no-cache');assert.ok(!options.headers?.Authorization);requests.push({url,options});return network(url,options);}});
+ const navigator={};
+ const context=vm.createContext({window:{},navigator,URL,Response,AbortController,AbortSignal:{timeout:()=>new AbortController().signal},Date:FixtureDate,setTimeout:(fn,ms)=>{timers.set(++serial,{fn,at:clock+ms});return serial;},clearTimeout:id=>timers.delete(id),caches:{open:()=>{opens++;if(openFailure)return Promise.reject(Error('storage denied'));return openGate?openGate.promise:Promise.resolve(cache);}},fetch:(url,options)=>{assert.equal(url,'https://kbltwszfvphgbxdbczsb.supabase.co/functions/v1/approved-catalog');assert.equal(options.credentials,'omit');assert.equal(options.referrerPolicy,'no-referrer');assert.equal(options.cache,'no-cache');assert.ok(!options.headers?.Authorization);requests.push({url,options});return network(url,options);}});
  const api=vm.runInContext(source.replaceAll('export ','')+';({approvedCatalog,applyApprovedReciters,applyApprovedWallpapers});',context);
  const start=(method=()=>api.approvedCatalog())=>{const state={done:false,value:null,error:null};state.task=Promise.resolve().then(method).then(value=>{state.done=true;state.value=value;return value;},error=>{state.done=true;state.error=error;throw error;});return state;};
  const advance=async ms=>{clock+=ms;for(let n=0;n<30;n++){const next=[...timers].find(([,t])=>t.at<=clock);if(!next)break;timers.delete(next[0]);next[1].fn();await turn();}};
- return{api,start,requests,writes,timers,cache,advance,setNetwork:fn=>network=fn,setSaved:text=>saved=text,getSaved:()=>saved,holdOpen(){openGate=deferred();return{resolve:()=>openGate.resolve(cache)};},holdMatch(){matchGate=deferred();return matchGate;},holdWrites:()=>writeHeld=true,denyOpen:()=>openFailure=true,get opens(){return opens;},get maxWrites(){return maxWrites;},get matches(){return matches;}};
+ return{navigator,api,start,requests,writes,timers,cache,advance,setNetwork:fn=>network=fn,setSaved:text=>saved=text,getSaved:()=>saved,holdOpen(){openGate=deferred();return{resolve:()=>openGate.resolve(cache)};},holdMatch(){matchGate=deferred();return matchGate;},holdWrites:()=>writeHeld=true,denyOpen:()=>openFailure=true,get opens(){return opens;},get maxWrites(){return maxWrites;},get matches(){return matches;}};
+}
+// A known offline boot must not spend the fetch timeout before reading saved data.
+const offlineBoot=fixture();
+offlineBoot.navigator.onLine=false;offlineBoot.setSaved(json(7));offlineBoot.setNetwork(()=>new Promise(()=>{}));
+const cold=offlineBoot.start(),second=offlineBoot.start();await turn();
+assert.equal(offlineBoot.requests.length,0,'Offline startup must not wait on a network request');
+assert.equal(cold.done,true);assert.equal(cold.value[0].revision,7);assert.equal(second.value[0].revision,7);
+assert.equal(offlineBoot.matches,1);assert.equal(offlineBoot.timers.size,0);
+await offlineBoot.api.approvedCatalog();assert.equal(offlineBoot.matches,1);
+offlineBoot.navigator.onLine=true;offlineBoot.setNetwork(async()=>reply(8));
+assert.equal((await offlineBoot.api.approvedCatalog())[0].revision,8,'First online use must revalidate');
+await offlineBoot.api.approvedCatalog();assert.equal(offlineBoot.requests.length,1);
+for(const value of [null,'{bad json',json(1)]){
+ const local=fixture();local.navigator.onLine=false;local.setSaved(value);
+ if(value===json(1))local.holdOpen();
+ const pending=local.start();await turn();await local.advance(1000);
+ assert.equal(pending.done,true);assert.equal(pending.value.length,0);assert.equal(local.requests.length,0);assert.equal(local.timers.size,0);
 }
 // The actual public function must release startup after valid network data;
 // persistence may be slow or permanently stalled without owning that result.

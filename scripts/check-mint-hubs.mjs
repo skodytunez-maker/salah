@@ -45,6 +45,56 @@ for(const mint of [false,true])for(const saved of [[],demo.map(r=>r.id)]){
  assert.equal(app.querySelector('audio'),null);
  cleanup?.();
 }
+// Exercise a real 114-row profile with simulated playback/queue notifications.
+{
+ const {quranPlayback:play}=await load('quran-session'),{quranDownloadQueue:queue}=await load('quran-downloads');
+ const reciter=RECITERS.find(r=>!r.variantOf&&!r.availableSurahs&&r.offline!==false).id;
+ const tracks=[Object.freeze({reciter,number:2})];
+ const playing={reciter,surah:{number:2},status:'playing'};
+ const downloading={reciter,completed:[],pending:tracks,surah:2,bytes:0,currentBytes:0,status:'downloading'};
+ let sync,update,closed=0;
+ const originals=[play,queue].map(o=>Object.getOwnPropertyDescriptors(o));
+ try{
+  play.subscribe=fn=>{sync=fn;fn(playing);return ()=>closed++;};
+  queue.subscribe=fn=>{update=fn;fn(downloading);return ()=>closed++;};
+  Object.defineProperty(queue,'busy',{get:()=>true});
+  Object.defineProperty(queue,'state',{get:()=>downloading});
+  Object.defineProperty(play,'state',{get:()=>playing});
+  const cleanup=mountReciterLibrary(app,index,reciter,null);
+  assert.equal(app.querySelectorAll('[data-reciter-play]').length,114);
+  const control=n=>app.querySelector('[data-reciter-play="'+n+'"]');
+  const pressed=n=>control(n).getAttribute('aria-pressed');
+  assert.equal(pressed(2),'true');
+  assert.equal(app.querySelector('[data-reciter-download="2"]').disabled,true);
+  const query=app.querySelectorAll;
+  let scans=0;
+  app.querySelectorAll=function(selector){
+   if(['[data-reciter-play]','[data-reciter-download]'].includes(selector))scans++;
+   return query.call(this,selector);
+  };
+  try{
+   for(let n=1;n<=10;n++){
+    sync({...playing,positionSeconds:n});
+    update({...downloading,currentBytes:n*1024,pending:tracks.slice()});
+   }
+   assert.equal(scans,0,'Progress alone must not rescan 114 rows');
+   assert.ok(app.querySelector('#reciter-download-status').textContent.includes('10'));
+   sync({...playing,status:'paused'});assert.equal(pressed(2),'false');
+   sync({...playing,surah:{number:3}});assert.equal(pressed(3),'true');
+   update({...downloading,pending:[],completed:tracks,status:'complete'});
+   assert.ok(app.querySelector('[data-reciter-download="2"]').textContent.includes(i.t('reciterUi.saved')));
+   i.setInterfaceLanguage('en');
+   assert.ok(control(2).textContent.includes(i.t('player.pause')));
+   app.querySelector('[data-reciter-favorite]').click();
+   assert.equal(pressed(2),'true','A rebuilt list needs fresh controls');
+  }finally{delete app.querySelectorAll;cleanup();}
+  assert.equal(closed,2);
+ }finally{
+  [play,queue].forEach((o,n)=>Object.defineProperties(o,originals[n]));
+ }
+}
+
+
 await w.happyDOM.close();
 console.log('PASS mint tabs, scanner, voice recognition, real favorites, classic fallback and top links');
 

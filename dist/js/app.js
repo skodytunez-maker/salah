@@ -45,7 +45,7 @@ import{initSoftDepth,mountSoftDepthSetting}from './soft-depth.js';
 initSoftDepth();
 import{initGlassInterface,mountGlassSettings}from './glass-settings.js';
 initGlassInterface();
-import{initHomeTheme,mountHomeTheme}from './home-theme.js';
+import{initHomeTheme,mountHomeTheme,mountHomeThemeNews}from './home-theme.js';
 initHomeTheme();
 import{initNativeSupportNotifications}from './native-support-push.js';
 
@@ -471,12 +471,17 @@ function showOnboarding(returning,replay=false,initial=0){
  endFeatureVisit?.();
  const highlights=showHighlights?featureLinks(returning):'';
  const footer=returning?'':
+  '<div class="welcome-theme" data-home-choice><strong id="theme-news-heading">'+uiLeaf('settingsExtra.homeTheme')+'</strong></div>'+
   '<p class="muted">'+uiLeaf('onboardingUi.note')+'</p><button class="button" id="begin">'+uiLeaf('onboardingUi.chooseCity')+'</button>';
  modal('<section class="salah-onboarding"><div class="modal-head"><div><span class="eyebrow">'+uiLeaf(returning?'onboardingUi.discover':'onboardingUi.welcome')+'</span><h2>SALAH</h2></div><button class="icon-button" data-close '+uiAttribute('common.close')+'>×</button></div>'+highlights+footer+'</section>');
  const guide=document.getElementById('modal')?.querySelector('.feature-guide');
  if(guide)bindFeatureGuide(guide,initial);
  if(showHighlights&&!replay){onboardingHighlightsShown=true;write(featureTourKey,true);}
- if(!returning)document.getElementById('begin').onclick=cityDialog;
+ if(!returning){
+  const picker=document.getElementById('modal')?.querySelector('.welcome-theme');
+  if(picker)mountHomeThemeNews(picker);
+  document.getElementById('begin').onclick=cityDialog;
+ }
 }
 function initReturningWelcome(){
  if(!settings.onboarded||read(featureTourKey,false)===true)return;

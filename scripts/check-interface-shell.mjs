@@ -55,7 +55,7 @@ const stopSettingsCopy=subscribeLanguage(ctx.updateSettingsTranslations);
 vm.runInContext(source.slice(source.indexOf('function more(){'),source.indexOf("window.addEventListener('salah:counter-status'")),ctx);
 
 ctx.nav();ctx.settingsPage();
-assert.ok(doc.querySelector('#home-theme-setting input[value=classic]').checked);
+assert.ok(doc.querySelector('#home-theme-setting input[value=mint]').checked);
 assert.deepEqual([...doc.querySelectorAll('#mobile-nav [data-i18n]')].map(node=>node.textContent),['Главная','Знания','Коран','Азкары','Меню']);
 assert.equal(doc.getElementById('location-button').textContent,'Настройки');assert.equal(doc.getElementById('location-button').hasAttribute('data-i18n'),false,'A selected city is user data, never a placeholder to translate');
 assert.equal(app.querySelector('.page-head h1').textContent,'Оформление и атмосфера');

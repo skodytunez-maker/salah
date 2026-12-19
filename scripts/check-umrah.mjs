@@ -41,6 +41,34 @@ function browser(hash='#umrah',storage=new Storage(),fetchImpl=async()=>({ok:tru
  });
  const module=new Script(executable).runInContext(context);return{host,body,location,storage,module,open:()=>module.showUmrah(host)};
 }
+// Exercise the actual offline lesson renderer, including direct entry on either hill card.
+const verse201=JSON.parse(await read('dist/data/quran/2.json')).verses.find(v=>v.ayah===201);
+const offlineLesson=async id=>{
+ const screen=browser('#umrah?step='+id,new Storage(),()=>assert.fail('Offline lesson requested network'));
+ await screen.open();
+ assert.equal(JSON.parse(screen.storage.getItem('salah:umrah-progress')).index,umrahSteps.findIndex(s=>s.id===id));
+ return screen.host;
+};
+const miqatCard=await offlineLesson('miqat');
+assert.equal(miqatCard.querySelector('.umrah-arabic').textContent,'لَبَّيْكَ اللَّهُمَّ عُمْرَةً');
+assert.match(miqatCard.textContent,/Ляббайка Аллаахумма ‘умратан/);
+assert.match(miqatCard.textContent,/отвечаю на Твой призыв совершить умру/);
+assert.equal((await offlineLesson('ihram')).querySelector('.umrah-arabic').textContent,umrahSteps.find(s=>s.id==='ihram').formula.arabic);
+for(const id of ['safa','sai']){
+ const lesson=await offlineLesson(id),arabic=lesson.querySelectorAll('.umrah-arabic');
+ assert.equal(arabic.length,2);
+ for(const p of arabic){assert.equal(p.getAttribute('dir'),'rtl');assert.equal(p.getAttribute('lang'),'ar');}
+ assert.match(arabic[0].textContent,/أَنْجَزَ وَعْدَهُ/);
+ assert.equal(arabic[1].textContent,verse201.arabic.slice(verse201.arabic.indexOf('رَبَّنَا')));
+ assert.match(lesson.textContent,/три раза/);
+ assert.match(lesson.textContent,/После первого и второго раза/);
+ assert.match(lesson.textContent,/своими словами/);
+ assert.match(lesson.textContent,/Аль-Бакара, 2:201/);
+ assert.equal(lesson.querySelectorAll('.umrah-meaning').length,2);
+}
+assert.equal((await offlineLesson('tawaf')).querySelectorAll('.umrah-formula').length,0);
+
+
 let page=browser('#umrah?step=tawaf');await page.open();assert.match(page.host.textContent,/семь полных кругов/);assert.ok(page.body.classList.contains('umrah-focus'));
 assert.equal(JSON.parse(page.storage.getItem('salah:umrah-progress')).index,5);assert.equal(page.storage.getItem('salah:learning-progress'),null);assert.equal(page.storage.getItem('salah:adhkar-progress-v2'),null);
 page=browser('#umrah',page.storage);await page.open();assert.match(page.host.textContent,/Продолжить · шаг 6/);assert.equal(page.body.classList.contains('umrah-focus'),false);

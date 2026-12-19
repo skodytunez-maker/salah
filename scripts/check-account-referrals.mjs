@@ -228,6 +228,23 @@ try{
  assert.deepEqual(await ownerAdjr(),before);
  assert.equal((await ownerAdjr()).seconds,(await publicAll()).listeningTotal);
  assert.deepEqual(await readAccountAdjr(sql,owner),recommendedBefore);
+
+ // The production all-time ranking requests shared=1. Daily radio buckets must
+ // never count a second time and sub-second room credits round per listener.
+ const sharedAll=()=>combinedPublicBoard(sql,'all',day,{},true,{thin:true,shared:true});
+ await db.query("insert into salah_competition_private.radio_progress(user_id,device_id,day,seconds) values ($1,$2,'-infinity',24083),($1,$2,current_date,100),($3,$2,'-infinity',310)",[listener,device,pending]);
+ await db.query("insert into salah_together_private.days(person,day,ms) values ($1,current_date,17535900),($1,current_date-1,650),($2,current_date,600),($3,current_date,2000)",[listener,owner,pending]);
+ const sharedTotal=(await sharedAll()).listeningTotal;
+ assert.equal(sharedTotal,before.seconds+41619);
+ assert.equal((await ownerAdjr()).seconds,sharedTotal,'Community Ajr must include exactly the same radio and room seconds as the combined all-time ranking');
+ assert.deepEqual(await readAccountAdjr(sql,owner),recommendedBefore,'No shared seconds in referral or reciter attribution');
+ await db.query("update auth.users set banned_until=now()+interval '1 hour' where id=$1",[listener]);
+ assert.equal((await ownerAdjr()).seconds,before.seconds);
+ assert.equal((await ownerAdjr()).seconds,(await sharedAll()).listeningTotal);
+ await db.query("update auth.users set banned_until=null where id=$1",[listener]);
+ await db.query("update public.reciter_listener_visibility set mode='hidden' where user_id=$1",[listener]);
+ assert.equal((await ownerAdjr()).seconds,(await sharedAll()).listeningTotal);
+
 }finally{await db.close();}
 console.log('PASS: two referral levels, pinned attribution after a rename, and owner lifetime total matches the public board with the daily fix.');
 

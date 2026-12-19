@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 642 — 19 December 2026
+
+Align community listening totals, improve podium contrast and reduce reciter control updates. Offer light by default on fresh installs and include Umrah supplications. Preserve announcement 638, acknowledgement and expiry.
+
 ## Maintenance 641 — 19 December 2026
 
 Align the light hub titles below the status area, match the Video news menu row and distinguish My top. Preserve announcement 638, acknowledgement and expiry.

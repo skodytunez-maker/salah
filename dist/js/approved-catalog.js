@@ -20,7 +20,7 @@ function completeCatalog(text){
  return rows;
 }
 export function createApprovedCatalogLoader({fetcher=(...args)=>globalThis.fetch(...args),getCacheStorage=()=>globalThis.caches,now=()=>Date.now(),schedule=(...args)=>globalThis.setTimeout(...args),cancel=id=>globalThis.clearTimeout(id)}={}){
- let task=null,loadedAt=-Infinity,entries=[],opening=null,writing=false,queuedWrite=null;
+ let task=null,offlineOnly=false,loadedAt=-Infinity,entries=[],opening=null,writing=false,queuedWrite=null;
  // CacheStorage has no abort contract. Share an outstanding open and never let
  // optional persistence own the network result or accumulate competing writes.
  const openCache=()=>{
@@ -41,9 +41,12 @@ export function createApprovedCatalogLoader({fetcher=(...args)=>globalThis.fetch
   }}finally{writing=false;}})();
  };
  return async function load(){
-  if(task)return task;const age=now()-loadedAt;if(age>=0&&age<60000)return entries;
+  if(task)return task;
+  const offline=globalThis.navigator?.onLine===false,age=now()-loadedAt;
+  // Revalidate on the first online call after an offline-only lookup.
+  if(age>=0&&age<60000&&(offline||!offlineOnly))return entries;
   const cache=openCache(),pending=(async()=>{
-   try{
+   if(!offline)try{
     const controller=new AbortController();
     const result=await bounded(async()=>{
      const response=await fetcher(CATALOG_URL,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache',signal:controller.signal});
@@ -51,13 +54,13 @@ export function createApprovedCatalogLoader({fetcher=(...args)=>globalThis.fetch
      const text=await response.text();return{text,rows:completeCatalog(text)};
     },2500,()=>controller.abort());
     entries=result.rows;persist(result.text,cache);
-   }catch{
-    if(!entries.length)try{
-     const saved=await bounded(async()=>{const target=await cache,response=await target?.match(CATALOG_URL);return response?completeCatalog(await response.text()):null;},1000);
-     if(saved)entries=saved;
-    }catch{}
-   }
-   loadedAt=now();return entries;
+    offlineOnly=false;loadedAt=now();return entries;
+   }catch{}
+   if(!entries.length)try{
+    const saved=await bounded(async()=>{const target=await cache,response=await target?.match(CATALOG_URL);return response?completeCatalog(await response.text()):null;},1000);
+    if(saved)entries=saved;
+   }catch{}
+   offlineOnly=offline;loadedAt=now();return entries;
   })();task=pending;try{return await pending;}finally{if(task===pending)task=null;}
  };
 }

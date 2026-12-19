@@ -14,9 +14,10 @@ if(APP_VERSION>APP_ANNOUNCEMENT.version)assert.notDeepEqual(APP_CHANGES,APP_ANNO
 const w=new Window({url:'https://fixture.invalid/salah/',width:390,height:844}),doc=w.document;
 Object.assign(globalThis,{window:w,document:doc,localStorage:w.localStorage,sessionStorage:w.sessionStorage,location:w.location,Event:w.Event,matchMedia:()=>({matches:false})});
 doc.body.innerHTML='<dialog id="modal"><div id="modal-content"></div></dialog>';const dialog=doc.getElementById('modal');
+localStorage.setItem('salah:settings','{"school":0}');
 const{showAppRelease,hasSeenAnnouncement}=await import('../dist/js/pwa-updates.js');
 const{setInterfaceLanguage,t}=await import('../dist/js/i18n.js');
-localStorage.setItem('salah:update-announcement-seen-v2',String(APP_ANNOUNCEMENT.version));localStorage.setItem('salah:update-last-seen-v1','515');localStorage.setItem('salah:settings','{"school":0}');const before=[...Array(localStorage.length)].map((_,i)=>[localStorage.key(i),localStorage.getItem(localStorage.key(i))]).sort();
+localStorage.setItem('salah:update-announcement-seen-v2',String(APP_ANNOUNCEMENT.version));localStorage.setItem('salah:update-last-seen-v1','515');const before=[...Array(localStorage.length)].map((_,i)=>[localStorage.key(i),localStorage.getItem(localStorage.key(i))]).sort();
 function assertLastAnnouncement(){
  if([636,637,638].includes(APP_ANNOUNCEMENT.version)){
   assert.equal(dialog.querySelectorAll('[data-theme-tour] .theme-shot img').length,2);

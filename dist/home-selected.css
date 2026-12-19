@@ -313,3 +313,12 @@ body.home-page.has-quran-audio .home-prayer-center:has(#home-owner-update:not([h
 }
 
 body.home-page.has-quran-audio .workspace:has(#home-owner-update:not([hidden])){padding-bottom:var(--quran-audio-reserve,184px)!important}
+
+/* Large portrait iPhones at 3x: extend the lower edge by about 0.4 mm.
+   Take it from the 10px gap so the centered header and actions stay put. */
+@supports (-webkit-touch-callout:none){
+ @media (orientation:portrait) and (min-width:414px) and (max-width:440px) and (min-height:896px) and (-webkit-min-device-pixel-ratio:3){
+  body.home-page .home-prayer-center>.prayer-stage:has(>.central-prayer.timetable){margin-bottom:-2.5px}
+  body.home-page .home-prayer-center>.prayer-stage>.central-prayer.timetable{padding-bottom:2.5px}
+ }
+}

@@ -78,7 +78,8 @@ export function mountReciterLibrary(host,index,chosen,filter){
  let disposePortraits=null;
  let renderedDay=listeningDayKey(Date.now());let listeningPeriod=read('reciter-listening-period','day');if(!['day','week','month','all'].includes(listeningPeriod))listeningPeriod='day';let disposeRuqyah=null;let closed=false,request=0,currentQuery='',searchOpen=false,renderedDiscovery='',rankingMode=filter==='salah-top'?'global':'personal',popularIds=null,popularError=false,savedSurahs=new Set();const r=visibleReciters().find(r=>r.id===chosen)||null;
  const discoveryKey=(now=Date.now())=>recentReciters(RECITERS,now).map(r=>r.id+':'+reciterIsPromoted(r,now)).join('|');
- const draw=()=>{const now=Date.now();if(!r&&filter==='new'&&!recentReciters(RECITERS,now).length)filter=null;renderedDay=listeningDayKey(now);renderedDiscovery=discoveryKey(now);
+ let lastPlayRows=null,lastDownloadRows=null;
+ const draw=()=>{lastPlayRows=lastDownloadRows=null;const now=Date.now();if(!r&&filter==='new'&&!recentReciters(RECITERS,now).length)filter=null;renderedDay=listeningDayKey(now);renderedDiscovery=discoveryKey(now);
   disposePortraits?.();disposePortraits=null;disposeRuqyah?.();disposeRuqyah=null;
   const saved=favorites().filter(reciterIsAvailable),selected=saved.map(id=>reciterInfo(id)),others=catalogReciters.filter(r=>!saved.includes(r.id)),favoriteView=filter==='favorites',newView=filter==='new',newReaders=recentReciters(RECITERS,now),ruqyahView=filter==='ruqyah',popularView=['popular','my-top','salah-top'].includes(filter);
   host.innerHTML='<section class="quran-library quran-reciters-library">'+quranSectionTabs(r?'reciters':'catalog')+(!r&&!filter?listeningShelf(selected,index):'')+(r?'<div class="reciter-topnav"><a class="reciter-back-catalog" href="#quran?view=reciters">'+actionLabel('back',t('reciterUi.allReciters'))+'</a>'+favoriteButton(r,saved)+'</div>':'')+(r?
@@ -89,8 +90,28 @@ export function mountReciterLibrary(host,index,chosen,filter){
   disposePortraits=watchDecodedImages(host);disposeRuqyah=bindRuqyah(host);bindPopularConsent(host);host.querySelectorAll('[data-listening-period]').forEach(button=>button.onclick=e=>{listeningPeriod=button.dataset.listeningPeriod;write('reciter-listening-period',listeningPeriod);draw();if(e.detail===0)host.querySelector('[data-listening-period="'+listeningPeriod+'"]')?.focus();});
   host.querySelectorAll('[data-reciter-favorite]').forEach(button=>button.onclick=e=>{const id=button.dataset.reciterFavorite;if(!saveReciterFavorite(id))return;draw();sync(quranPlayback.state);syncDownload(quranDownloadQueue.state);if(e.detail===0)host.querySelector('[data-reciter-favorite="'+id+'"]')?.focus();});
   host.querySelector('#quran-open-listening-scanner').onclick=showListeningScanner;
-  const search=host.querySelector('#reciter-search');if(search)search.oninput=()=>{currentQuery=search.value;const normalize=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[\s‐‑–—-]+/g,' ').trim();const q=normalize(search.value);const shelf=host.querySelector('.mint-listening');if(shelf)shelf.hidden=!!q;let count=0;host.querySelectorAll('.reciter-card').forEach(card=>{card.hidden=!normalize(card.textContent+' '+(card.dataset.aliases||'')).includes(q);if(!card.hidden)count++;});host.querySelector('#reciter-search-empty').hidden=count>0||!q;};
+  const search=host.querySelector('#reciter-search');
   if(search){
+   const normalize=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[\s‐‑–—-]+/g,' ').trim();
+   const cards=Array.from(host.querySelectorAll('.reciter-card'));
+   const shelf=host.querySelector('.mint-listening'),empty=host.querySelector('#reciter-search-empty');
+   let terms,language;
+   search.oninput=()=>{
+    currentQuery=search.value;
+    const q=normalize(currentQuery);
+    if(q&&(!terms||language!==getLanguage())){
+     language=getLanguage();
+     terms=cards.map(card=>normalize(card.textContent+' '+(card.dataset.aliases||'')));
+    }
+    if(shelf)shelf.hidden=!!q;
+    let count=0;
+    cards.forEach((card,i)=>{
+     const visible=!q||terms[i].includes(q);
+     if(card.hidden===visible)card.hidden=!visible;
+     if(visible)count++;
+    });
+    empty.hidden=count>0||!q;
+   };
    const trigger=host.querySelector('#reciter-search-toggle'),panel=host.querySelector('#reciter-search-panel');
    const setOpen=open=>{
     searchOpen=open;
@@ -150,26 +171,49 @@ function syncDownload(state){
   if(track.reciter===r.id)savedSurahs.add(track.number);
  }
  const waiting=new Set(state.pending.filter(track=>track.reciter===r.id).map(track=>track.number));
- host.querySelectorAll('[data-reciter-download]').forEach(button=>{
-  const number=Number(button.dataset.reciterDownload),queued=waiting.has(number);
-  const working=queued&&matches&&state.surah===number&&busy,saved=savedSurahs.has(number);
-  const label=working?t('downloadUi.downloading'):saved?t('reciterUi.saved'):queued
-   ?t(busy?'reciterUi.downloadQueued':'downloadUi.resume'):t('downloadUi.download');
-  if(button.dataset.downloadLabel!==label){
-   button.innerHTML=actionLabel('download',label);
-   button.dataset.downloadLabel=label;
-  }
-  const accessibleLabel=saved?'reciterUi.savedNamed':queued&&busy?'reciterUi.queuedNamed':'reciterUi.downloadNamed';
-  setUiAttribute(button,'aria-label',accessibleLabel,{name:index.surahs[number-1].name,reciter:r.name});
-  const disabled=queued&&busy;
-  if(button.disabled!==disabled)button.disabled=disabled;
- });
+ // Byte progress changes the status line, not the 114 download controls.
+ const key=[getLanguage(),busy,matches?state.surah:0,savedSurahs.size,...waiting].join(':');
+ if(key!==lastDownloadRows){
+  host.querySelectorAll('[data-reciter-download]').forEach(button=>{
+   const number=Number(button.dataset.reciterDownload),queued=waiting.has(number);
+   const working=queued&&matches&&state.surah===number&&busy,saved=savedSurahs.has(number);
+   const label=working?t('downloadUi.downloading'):saved?t('reciterUi.saved'):queued
+    ?t(busy?'reciterUi.downloadQueued':'downloadUi.resume'):t('downloadUi.download');
+   if(button.dataset.downloadLabel!==label){
+    button.innerHTML=actionLabel('download',label);
+    button.dataset.downloadLabel=label;
+   }
+   const accessibleLabel=saved?'reciterUi.savedNamed':queued&&busy?'reciterUi.queuedNamed':'reciterUi.downloadNamed';
+   setUiAttribute(button,'aria-label',accessibleLabel,{name:index.surahs[number-1].name,reciter:r.name});
+   const disabled=queued&&busy;
+   if(button.disabled!==disabled)button.disabled=disabled;
+  });
+  lastDownloadRows=key;
+ }
  const status=host.querySelector('#reciter-download-status');if(status){if(matches&&busy)setUiLabel(status,'reciterUi.downloadProgress',{name:index.surahs[state.surah-1].name,value:new Intl.NumberFormat(getLocale()).format(Math.round((state.bytes+(state.currentBytes||0))/1024))});else{const key=matches?{complete:'reciterUi.savedHint',paused:'reciterUi.downloadPaused',error:downloadErrorKey(state)}[state.status]:busy?'reciterUi.otherDownload':null;if(key)setUiLabel(status,key);else clearUiLabel(status);}}
  const pause=host.querySelector('#reciter-download-pause');if(pause)pause.hidden=!matches||!busy;
 }
  const refreshDiscovery=()=>{if(closed||r||document.hidden||document.activeElement===host.querySelector('#reciter-search'))return;if(discoveryKey()!==renderedDiscovery)draw();};
  const discoveryTimer=!r&&!['popular','my-top','salah-top'].includes(filter)?setInterval(refreshDiscovery,60000):null;document.addEventListener('visibilitychange',refreshDiscovery);
- const sync=state=>{if(closed)return;host.querySelectorAll('[data-reciter-play]').forEach(b=>{const match=(state.reciter===r?.id||state.reciter===r?.continuousReciter)&&state.surah?.number===Number(b.dataset.reciterPlay),playing=match&&['playing','loading'].includes(state.status);b.setAttribute('aria-pressed',String(playing));const label=playing?t('player.pause'):match&&state.status==='error'?t('shareUi.retry'):match&&state.status==='paused'?t('reciterUi.resume'):t('quranUi.listen'),control=b.querySelector('.reciter-play-label');if(control.dataset.playLabel!==label){control.innerHTML=actionLabel(playing?'pause':'play',label);control.dataset.playLabel=label;}});};draw();const refreshGlobal=()=>{if(closed||r||filter!=='salah-top'||document.hidden||document.activeElement===host.querySelector('#reciter-search'))return;void loadPopularReciters().then(ids=>{if(closed)return;popularIds=ids;popularError=false;if(document.activeElement!==host.querySelector('#reciter-search'))draw();}).catch(()=>{if(closed)return;popularError=true;draw();});};refreshGlobal();const globalTimer=filter==='salah-top'?setInterval(refreshGlobal,60000):null;const periodTimer=['popular','my-top'].includes(filter)?setInterval(()=>{if(!closed&&!r&&renderedDay!==listeningDayKey(Date.now())&&document.activeElement!==host.querySelector('#reciter-search'))draw();},60000):null;window.addEventListener('salah:popularity-updated',refreshGlobal);document.addEventListener('visibilitychange',refreshGlobal);const refreshConsent=()=>{if(!closed&&!r&&['popular','my-top','salah-top'].includes(filter))draw();};window.addEventListener('salah:counter-status',refreshConsent);const refreshListening=()=>{if(closed||r||!['popular','my-top'].includes(filter))return;if(document.activeElement===host.querySelector('#reciter-search')){const {totals,totalSeconds}=personalListening(listeningPeriod);const heading=host.querySelector('.reciter-personal-total strong');if(heading)heading.textContent=formatListeningTime(totalSeconds);host.querySelectorAll('[data-personal-time]').forEach(el=>el.textContent=formatListeningTime(totals[el.dataset.personalTime]));}else draw();};window.addEventListener('salah:personal-listening',refreshListening);const unsubscribe=quranPlayback.subscribe(sync);const unsubscribeDownload=quranDownloadQueue.subscribe(syncDownload);if(r)void offlineAudioStore.listRecordings(r.id).then(records=>{if(closed)return;for(const record of records)savedSurahs.add(record.surah);syncDownload(quranDownloadQueue.state);}).catch(()=>{});
+ const sync=state=>{
+  if(closed||!r)return;
+  // A position tick does not change the active chapter or its control.
+  const number=state.reciter===r.id||state.reciter===r.continuousReciter?state.surah?.number:null;
+  const key=[getLanguage(),number,number?state.status:''].join(':');
+  if(lastPlayRows===key)return;
+  host.querySelectorAll('[data-reciter-play]').forEach(b=>{
+   const match=number===Number(b.dataset.reciterPlay),playing=match&&['playing','loading'].includes(state.status);
+   if(b.getAttribute('aria-pressed')!==String(playing))b.setAttribute('aria-pressed',String(playing));
+   const label=playing?t('player.pause'):match&&state.status==='error'?t('shareUi.retry'):match&&state.status==='paused'?t('reciterUi.resume'):t('quranUi.listen');
+   const control=b.querySelector('.reciter-play-label');
+   if(control.dataset.playLabel!==label){
+    control.innerHTML=actionLabel(playing?'pause':'play',label);
+    control.dataset.playLabel=label;
+   }
+  });
+  lastPlayRows=key;
+ };
+ draw();const refreshGlobal=()=>{if(closed||r||filter!=='salah-top'||document.hidden||document.activeElement===host.querySelector('#reciter-search'))return;void loadPopularReciters().then(ids=>{if(closed)return;popularIds=ids;popularError=false;if(document.activeElement!==host.querySelector('#reciter-search'))draw();}).catch(()=>{if(closed)return;popularError=true;draw();});};refreshGlobal();const globalTimer=filter==='salah-top'?setInterval(refreshGlobal,60000):null;const periodTimer=['popular','my-top'].includes(filter)?setInterval(()=>{if(!closed&&!r&&renderedDay!==listeningDayKey(Date.now())&&document.activeElement!==host.querySelector('#reciter-search'))draw();},60000):null;window.addEventListener('salah:popularity-updated',refreshGlobal);document.addEventListener('visibilitychange',refreshGlobal);const refreshConsent=()=>{if(!closed&&!r&&['popular','my-top','salah-top'].includes(filter))draw();};window.addEventListener('salah:counter-status',refreshConsent);const refreshListening=()=>{if(closed||r||!['popular','my-top'].includes(filter))return;if(document.activeElement===host.querySelector('#reciter-search')){const {totals,totalSeconds}=personalListening(listeningPeriod);const heading=host.querySelector('.reciter-personal-total strong');if(heading)heading.textContent=formatListeningTime(totalSeconds);host.querySelectorAll('[data-personal-time]').forEach(el=>el.textContent=formatListeningTime(totals[el.dataset.personalTime]));}else draw();};window.addEventListener('salah:personal-listening',refreshListening);const unsubscribe=quranPlayback.subscribe(sync);const unsubscribeDownload=quranDownloadQueue.subscribe(syncDownload);if(r)void offlineAudioStore.listRecordings(r.id).then(records=>{if(closed)return;for(const record of records)savedSurahs.add(record.surah);syncDownload(quranDownloadQueue.state);}).catch(()=>{});
  function paintLanguage(){if(closed)return;translateQuranUi(host);paintProfiles(host,r);sync(quranPlayback.state);syncDownload(quranDownloadQueue.state);
   for(const button of host.querySelectorAll('[data-listening-period]'))setUiLabel(button,{day:'reciterUi.day',week:'reciterUi.week',month:'reciterUi.month',all:'reciterUi.allTime'}[button.dataset.listeningPeriod]);
   for(const button of host.querySelectorAll('[data-reciter-favorite]'))setUiAttribute(button,'aria-label',button.getAttribute('aria-pressed')==='true'?'reciterUi.favoriteRemoveName':'reciterUi.favoriteAddName',{name:reciterInfo(button.dataset.reciterFavorite).name});

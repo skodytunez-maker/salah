@@ -1,4 +1,4 @@
-import{settings,read,updateSettings}from './storage.js';
+import{settings,readStartupSettings,updateSettings}from './storage.js';
 import{t}from './i18n.js';
 import{esc}from './ui.js';
 
@@ -16,7 +16,7 @@ function paint(doc){
 export function initHomeTheme({doc=document,win=window}={}){
  const sync=()=>paint(doc);
  const reload=()=>{
-  const latest=read('settings',{},null);
+  const latest=readStartupSettings();
   if(!latest)return;
   settings.homeTheme=latest.homeTheme==='mint'?'mint':'classic';
   sync();

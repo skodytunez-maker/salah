@@ -14,9 +14,11 @@ const ui=await import('../dist/js/ui.js'),lang=await import('../dist/js/i18n.js'
 const dialog=doc.getElementById('modal'),key='onboarding-feature-tour-v2';
 const settings=Object.freeze({onboarded:true,city:Object.freeze({name:'Test'}),method:3});
 const {foregroundAudioBusy,setForegroundAudio}=await import('../dist/js/audio-focus.js');
+const {mountHomeThemeNews,initHomeTheme}=await import('../dist/js/home-theme.js');
+const stopTheme=initHomeTheme();
 const pending=new Set();
 const start=(saved,allowed=true,first=false,hash='#home')=>{
- const ctx=vm.createContext({...ui,window:win,document:doc,settings:first?{onboarded:false}:settings,
+ const ctx=vm.createContext({...ui,mountHomeThemeNews,window:win,document:doc,settings:first?{onboarded:false}:settings,
   location:{hash},currentRoute:hash==='#quran'?'quran':'home',
   read:(k,f)=>saved.get(k)??f,write:(k,v)=>saved.set(k,v),
   counterSyncStatus:()=>({signedIn:false}),personalDataAllowed:()=>allowed,foregroundAudioBusy,cityDialog:()=>assert.fail('unexpected city prompt'),
@@ -54,6 +56,14 @@ for(const code of ['ru','en','ar','de','uz','kk','tg','az']){
 const fresh=new Map(),initial=start(fresh,true,true);
 assert.equal(pending.size,0);vm.runInContext('onboarding()',initial);
 assert.ok(dialog.querySelector('#begin'));assert.equal(dialog.querySelectorAll('li').length,5);
+const choice=value=>dialog.querySelector('.welcome-theme input[value="'+value+'"]');
+assert.ok(choice('mint').checked);
+choice('classic').click();
+assert.ok(choice('classic').checked&&!doc.documentElement.hasAttribute('data-home-mint'));
+assert.equal(JSON.parse(localStorage.getItem('salah:settings')).homeTheme,'classic');
+choice('mint').click();
+assert.ok(doc.documentElement.hasAttribute('data-home-mint'));
+stopTheme();
 dialog.close();start(fresh);flush();assert.equal(dialog.open,false);
 const saved=new Map(),ctx=start(saved,true,false,'#quran');
 const home=()=>{ctx.location.hash='#home';ctx.currentRoute='home';event(win,'hashchange')};

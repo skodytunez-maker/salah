@@ -62,6 +62,7 @@ assert.ok(theme.includes('body.about-screen #atmosphere{visibility:hidden}'),'Ke
 assert.ok(theme.includes('body.about-screen .about-page .about-app{padding-bottom:20px}')&&theme.includes('body.about-screen .about-page .about-social-links{margin-top:12px}'),'Leave space around About actions');
 assert.ok(theme.includes('body.about-screen .about-page .about-social-link{\n  border-radius:16px;'),'Round the light About action');
 assert.match(theme,/\[data-owner-view="home"\],\[data-owner-view="users"\]\)>\.admin-intro\.owner-workspace\{\s*background:transparent;border:0;box-shadow:none/,'Remove only the outer owner panel');
+for(const medal of ['gold','silver','bronze'])assert.ok(theme.includes(':is(.competition-card,.rank-podium-card).rank-medal-'+medal+' img.reciter-portrait{border-color:'),'Keep the light podium accent on the portrait border only');
 await w.happyDOM.close();
 console.log('PASS: light sections in sync, reading choices isolated, five and six pillars with source.');
 

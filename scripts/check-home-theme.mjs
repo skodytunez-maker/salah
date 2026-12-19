@@ -55,6 +55,18 @@ storage.setItem('salah:settings',JSON.stringify({...prior,homeTheme:'mint'}));
 win.dispatchEvent(new win.StorageEvent('storage',{key:'salah:settings'}));
 assert.ok(active()&&radio('mint').checked);
 storage.removeItem('salah:settings');win.dispatchEvent(new win.Event('pageshow'));
+assert.ok(active()&&radio('mint').checked);
+const fresh=await import('../dist/js/storage.js?first-start');
+assert.equal(fresh.settings.homeTheme,'mint');
+assert.equal(storage.getItem('salah:settings'),null);
+assert.ok(fresh.updateSettings({onboarded:true}));
+assert.equal(JSON.parse(storage.getItem('salah:settings')).homeTheme,'mint');
+assert.ok(fresh.updateSettings({homeTheme:'classic'}));
+assert.equal((await import('../dist/js/storage.js?after-choice')).settings.homeTheme,'classic');
+storage.setItem('salah:settings','{');
+assert.equal((await import('../dist/js/storage.js?damaged')).settings.homeTheme,'classic');
+storage.setItem('salah:settings',JSON.stringify(prior));
+win.dispatchEvent(new win.Event('pageshow'));
 assert.ok(!active()&&radio('classic').checked);
 stop();
 const scene=doc.getElementById('home-scene'),weather=read('js/weather.js');
@@ -89,3 +101,31 @@ assert.match(css,/\.scene-shade\{\s*background:linear-gradient\(180deg,transpare
 assert.ok(!css.includes('rgba(235,247,255,calc(.48 * var(--scene-day)))'));
 await win.happyDOM.close();
 console.log('PASS Home theme: original default, 8 languages, opt-in and rollback, reload, backup, storage failure, second tab, day/night, twilight, prayer view and shell assets.');
+
+// Exercise the size gate and cascade with the actual Home structure. Happy DOM
+// needs explicit WebKit and resolution inputs and does not measure layout.
+const homeCss=read('home-selected.css');
+const start=homeCss.indexOf('/* Large portrait iPhones');
+assert.ok(start>=0,'Large iPhone timetable adjustment missing');
+const adjustment=homeCss.slice(start);
+assert.match(adjustment,/@supports \(-webkit-touch-callout:none\)/);
+assert.match(adjustment,/\(-webkit-min-device-pixel-ratio:3\)/);
+for(const [width,height,ratio,ios,active] of [
+ [414,896,3,true,true],[428,926,3,true,true],[430,932,3,true,true],[440,956,3,true,true],
+ [414,896,2,true,false],[393,852,3,true,false],[402,874,3,true,false],[430,780,3,true,false],
+ [932,430,3,true,false],[768,1024,3,true,false],[430,932,3,false,false]
+]){
+ const frame=new Window({width,height}),d=frame.document;
+ const style=d.createElement('style');
+ style.textContent=ios?adjustment.replace('(-webkit-min-device-pixel-ratio:3)',ratio>=3?'(min-width:1px)':'(max-width:1px)'):'';
+ d.head.append(style);d.body.className='home-page has-quran-audio';
+ for(const mint of [false,true])for(const mode of ['focus','timetable']){
+  d.documentElement.toggleAttribute('data-home-mint',mint);
+  d.body.innerHTML='<div class="app-home-shell"><div class="home-prayer-center"><div class="prayer-stage"><button class="central-prayer '+mode+'"><span class="central-table"></span></button></div><div id="home-adhkar-suggestion"></div></div></div>';
+  const table=d.querySelector('button'),stage=table.parentNode,delta=active&&mode==='timetable'?2.5:0;
+  assert.equal(parseFloat(frame.getComputedStyle(table).paddingBottom)||0,delta);
+  assert.equal((parseFloat(frame.getComputedStyle(stage).marginBottom)||0)+delta,0,'Preserve center height and next control position');
+ }
+ await frame.happyDOM.close();
+}
+console.log('PASS Large iPhone timetable CSS, portrait/density gates, both themes and countdown.');

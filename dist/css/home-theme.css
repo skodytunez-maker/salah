@@ -2060,6 +2060,9 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
 @media not (forced-colors:active){
  html[data-home-mint] #app .reciter-top-tab:not([aria-current=page]){border-color:#d6e5df;background:#fff}
  html[data-home-mint] #app .reciter-top-personal{color:#885016}
+ html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-gold img.reciter-portrait{border-color:#a67300}
+ html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-silver img.reciter-portrait{border-color:#657b94}
+ html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-bronze img.reciter-portrait{border-color:#af5326}
  /* Menu and Adhkar already reserve the system inset on the workspace. */
  html[data-home-mint] body:is(.menu-page,.adhkar-hub-open) .workspace{padding-top:calc(var(--salah-safe-top,0px) + 24px)}
  html[data-home-mint] body.menu-page #app > .page-head{margin-top:0}
@@ -2098,3 +2101,10 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
  }
 }
 @keyframes ajr-light-reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+.salah-onboarding .welcome-theme{margin-block:14px}
+.salah-onboarding .welcome-theme>strong{display:block;font-size:.92rem;margin-bottom:8px}
+@media not (forced-colors:active){
+ html[data-home-mint] #modal .welcome-theme .home-theme-options{background:#e8f4ef}
+ html[data-home-mint] #modal .welcome-theme .home-theme-choice{color:#264c40}
+}
