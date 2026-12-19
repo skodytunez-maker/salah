@@ -148,6 +148,10 @@
     {
       "path": "scripts/check-quran-reading-progress.mjs",
       "reason": "Exercise the theme, player, update notice and reader settings"
+    },
+    {
+      "path": "scripts/check-quran-library-language.mjs",
+      "reason": "Provide actual reader appearance helpers to the isolated Quran language test"
     }
   ],
   "generated": [

@@ -1,3 +1,4 @@
+import {readingTheme,readingOptions} from '../dist/js/home-theme.js';
 import {mushafSwipe} from '../dist/js/quran-mushaf-core.js';
 import {readerOpening,readerLine} from '../dist/js/quran-reader-script.js';
 import{reciterIsAvailable,visibleReciters}from '../dist/js/quran-reciters.js';
@@ -32,7 +33,7 @@ let state={surah:{number:1},meta:sourceIndex.surahs[0],ayah:2,status:'playing',r
 const playback={get state(){return state;},subscribe(fn){listeners.add(fn);fn(state);return()=>listeners.delete(fn);},start(){actions.audio++;},stop(){actions.audio++;},toggle(){actions.audio++;},pause(){actions.audio++;},seek(){actions.seek++;}};
 import {mountMinute} from '../dist/js/quran-minute.js';
 import {mountWeek} from '../dist/js/listening-week.js';
-const ctx=vm.createContext({mountMinute,mountWeek,mountPageCoverage:()=>()=>{},mushafSwipe,readerOpening,readerLine,reciterIsAvailable,visibleReciters,...language,...labels,document:doc,window:w,location:w.location,history:w.history,URLSearchParams,Intl,AbortController,read:(key,fallback)=>storage.has(key)?storage.get(key):fallback,write:(key,value)=>{actions.writes++;storage.set(key,value);return true;},
+const ctx=vm.createContext({readingTheme,readingOptions,mountMinute,mountWeek,mountPageCoverage:()=>()=>{},mushafSwipe,readerOpening,readerLine,reciterIsAvailable,visibleReciters,...language,...labels,document:doc,window:w,location:w.location,history:w.history,URLSearchParams,Intl,AbortController,read:(key,fallback)=>storage.has(key)?storage.get(key):fallback,write:(key,value)=>{actions.writes++;storage.set(key,value);return true;},
  RECITERS,reciterInfo,reciterHasSurah,reciterOptions,normalizeReciterFavorites:()=>[],RECITER_FAVORITES_KEY:'favorites',esc,toast(){},actionIcon:()=>'<svg aria-hidden="true"></svg>',actionLabel:(_name,text)=>'<svg aria-hidden="true"></svg><span>'+esc(text)+'</span>',
  loadIndex:async()=>{actions.loads++;return sourceIndex;},loadSurah:async()=>{actions.loads++;return surah;},validPosition,applyApprovedReciters:async()=>{},quranPlayback:playback,readingPositions:()=>({}),readReadingPosition:()=>null,saveReadingPosition:()=>true,readListeningPosition:()=>null,readResumeAfterDismiss:()=>null,
  QURAN_TRANSLATION_IDS:['ru.kuliev',foreignId,arabicMeaningId],BUNDLED_TRANSLATION_ID:'ru.kuliev',quranTranslations:{list:async()=>[foreignMeaning],loadSurah(id,number,{signal}={}){assert.ok(id===foreignId||id===arabicMeaningId);assert.equal(number,1);assert.equal(signal?.aborted||false,false);actions.loads++;return Promise.resolve(id===arabicMeaningId?arabicMeaning:foreignMeaning);}},mountQuranTranslationPicker(_button,{onSelect}){actions.pickerMounts++;chooseMeaning=onSelect;return()=>{};},
