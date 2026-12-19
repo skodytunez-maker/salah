@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "settingsExtra.themeOverview":"Басты беттің ашық тақырыбы",
+ "settingsExtra.themeOverviewText":"Кесте күндіз ашық, түнде қою түске ауысады. Келесі намаз ашық жасыл түспен белгіленеді. Тұсқағаз бен ауа райы сақталады.",
  "settingsExtra.homeTheme":"Басты бет тақырыбы",
  "settingsExtra.standardTheme":"Стандартты",
  "settingsExtra.lightTheme":"Ашық",

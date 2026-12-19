@@ -116,7 +116,11 @@ try{
  assert.equal(hasSeenAnnouncement(),false,'Showing news does not acknowledge it');
  releaseModal.close();assert.equal(hasSeenAnnouncement(),false,'Closing without the confirmation leaves the news unacknowledged');
  showAppRelease(APP_ANNOUNCEMENT);assert.equal(releaseModal.open,true);
- if(APP_ANNOUNCEMENT.version===627){
+ if(APP_ANNOUNCEMENT.version===636){
+  assert.equal(releaseModal.querySelectorAll('[data-theme-tour]').length,1);
+  assert.equal(releaseModal.querySelectorAll('[data-home-choice] input').length,2);
+  assert.equal(hasSeenAnnouncement(),false);
+ }else if(APP_ANNOUNCEMENT.version===627){
   assert.equal(releaseModal.querySelectorAll('[data-news-topic]').length,5);
   assert.equal(releaseModal.querySelectorAll('.news-reactions button').length,25);
   assert.equal(releaseModal.querySelector('[data-release-page]').textContent,'1/5');

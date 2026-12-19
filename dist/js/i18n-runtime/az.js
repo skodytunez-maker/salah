@@ -3318,6 +3318,8 @@ export default Object.freeze({
  "settingsExtra.standardTheme": "Standart",
  "settingsExtra.tahajjud": "Təhəccüd",
  "settingsExtra.tahajjudNote": "Məğribdən növbəti Sübhə qədər gecənin son üçdə birinin başlanğıcı.",
+ "settingsExtra.themeOverview": "Əsas ekran üçün açıq mövzu",
+ "settingsExtra.themeOverviewText": "Cədvəl gündüz açıq, gecə tünd rəngdədir. Növbəti namaz nanə yaşılı ilə seçilir. Fon və canlı hava saxlanılır.",
  "settingsExtra.transition": "Keçid",
  "settingsExtra.transitions": "Yumşaq keçidlər",
  "settingsExtra.update": "Yenilə",

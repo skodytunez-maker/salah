@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "settingsExtra.themeOverview":"المظهر الفاتح للشاشة الرئيسية",
+ "settingsExtra.themeOverviewText":"يظهر جدول الصلاة بلون فاتح نهارًا وداكن ليلًا. يميّز اللون الأخضر النعناعي الصلاة القادمة. تبقى الخلفية والطقس المباشر كما هما.",
  "settingsExtra.homeTheme":"مظهر الشاشة الرئيسية",
  "settingsExtra.standardTheme":"الافتراضي",
  "settingsExtra.lightTheme":"الفاتح",

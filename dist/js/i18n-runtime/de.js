@@ -3318,6 +3318,8 @@ export default Object.freeze({
  "settingsExtra.standardTheme": "Standard",
  "settingsExtra.tahajjud": "Tahadschud",
  "settingsExtra.tahajjudNote": "Beginn des letzten Nachtdrittels zwischen Maghrib und dem nächsten Fadschr.",
+ "settingsExtra.themeOverview": "Helles Design für die Startseite",
+ "settingsExtra.themeOverviewText": "Die Gebetszeiten sind tagsüber hell und nachts dunkel hinterlegt. Mintgrün markiert das nächste Gebet. Hintergrund und Live-Wetter bleiben erhalten.",
  "settingsExtra.transition": "Übergang",
  "settingsExtra.transitions": "Sanfte Übergänge",
  "settingsExtra.update": "Aktualisieren",

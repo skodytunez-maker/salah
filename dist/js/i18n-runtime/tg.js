@@ -3318,6 +3318,8 @@ export default Object.freeze({
  "settingsExtra.standardTheme": "Стандартӣ",
  "settingsExtra.tahajjud": "Таҳажҷуд",
  "settingsExtra.tahajjudNote": "Оғози сеяки охири шаб аз Шом то Бомдоди оянда.",
+ "settingsExtra.themeOverview": "Мавзуи равшани саҳифаи асосӣ",
+ "settingsExtra.themeOverviewText": "Ҷадвал рӯзона равшан ва шабона тира мешавад. Ранги сабзи равшан намози навбатиро нишон медиҳад. Тасвири замина ва обу ҳавои зинда нигоҳ дошта мешаванд.",
  "settingsExtra.transition": "Гузариш",
  "settingsExtra.transitions": "Гузаришҳои нарм",
  "settingsExtra.update": "Навсозӣ",

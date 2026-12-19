@@ -18,6 +18,11 @@ const{showAppRelease,hasSeenAnnouncement}=await import('../dist/js/pwa-updates.j
 const{setInterfaceLanguage,t}=await import('../dist/js/i18n.js');
 localStorage.setItem('salah:update-announcement-seen-v2',String(APP_ANNOUNCEMENT.version));localStorage.setItem('salah:update-last-seen-v1','515');localStorage.setItem('salah:settings','{"school":0}');const before=[...Array(localStorage.length)].map((_,i)=>[localStorage.key(i),localStorage.getItem(localStorage.key(i))]).sort();
 function assertLastAnnouncement(){
+ if(APP_ANNOUNCEMENT.version===636){
+  assert.equal(dialog.querySelectorAll('[data-theme-tour] .theme-shot img').length,2);
+  assert.equal(dialog.querySelectorAll('[data-home-choice] input').length,2);
+  return;
+ }
  if(APP_ANNOUNCEMENT.version===627){
   assert.deepEqual([...dialog.querySelectorAll('[data-news-topic]')].map(x=>x.dataset.newsTopic),['radio','together','close','khutbah','ajr']);
  }else{
@@ -33,6 +38,40 @@ const first=dialog.querySelector('.release-feature'),picture=first.querySelector
 dialog.querySelector('[data-close]').click();assert.equal(localStorage.getItem('salah:update-announcement-seen-v2'),String(APP_ANNOUNCEMENT.version),'Closing current notes preserves the old receipt instead of advancing it to a maintenance version');assert.equal(localStorage.getItem('salah:update-last-seen-v1'),'515');assert.equal(localStorage.getItem('salah:settings'),'{"school":0}');
 showAppRelease(APP_ANNOUNCEMENT);assertLastAnnouncement();assert.match(dialog.querySelector('.eyebrow').textContent,new RegExp(String(APP_ANNOUNCEMENT.version)));dialog.querySelector('[data-close]').click();
 localStorage.removeItem('salah:update-announcement-seen-v2');localStorage.removeItem('salah:update-last-seen-v1');showAppRelease(APP_ANNOUNCEMENT,{available:true});dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),false,'An available,not installed,release cannot be acknowledged');showAppRelease(APP_ANNOUNCEMENT);dialog.querySelector('[data-close]').click();assert.equal(hasSeenAnnouncement(),true);
+if(APP_ANNOUNCEMENT.version===636){
+ showAppRelease(APP_ANNOUNCEMENT,{available:true});
+ assert.equal(dialog.querySelector('[name=announcementTheme]'),null);
+ dialog.querySelector('[data-close]').click();
+ showAppRelease();
+ assert.equal(localStorage.getItem('salah:settings'),'{"school":0}');
+ const selected=()=>dialog.querySelector('[name=announcementTheme]:checked').value;
+ const verify=value=>{
+  assert.equal(selected(),value);
+  assert.equal(JSON.parse(localStorage.getItem('salah:settings')).homeTheme,value);
+  assert.equal(doc.documentElement.hasAttribute('data-home-mint'),value==='mint');
+ };
+ assert.equal(selected(),'classic');
+ dialog.querySelector('[value=mint]').click();
+ verify('mint');
+ dialog.querySelector('[data-close]').click();
+ showAppRelease();
+ verify('mint');
+ const track=dialog.querySelector('[data-home-choice] .home-theme-options');
+ track.getBoundingClientRect=()=>({left:0,width:300});
+ track.setPointerCapture=()=>{};
+ function drag(x,y){
+  const p={pointerId:1,button:0,clientX:240,clientY:20};
+  track.onpointerdown(p);p.clientX=x;p.clientY=y;
+  track.onpointermove(p);track.onpointerup(p);
+ }
+ drag(233,95);verify('mint');
+ drag(36,20);verify('classic');
+ doc.documentElement.dir='rtl';
+ drag(36,20);verify('mint');
+ doc.documentElement.dir='ltr';
+ dialog.querySelector('[value=classic]').click();verify('classic');
+ dialog.querySelector('[data-close]').click();
+}
 if(APP_ANNOUNCEMENT.version===600){
  localStorage.setItem('salah:update-announcement-seen-v2','583');
  assert.equal(hasSeenAnnouncement(),false);

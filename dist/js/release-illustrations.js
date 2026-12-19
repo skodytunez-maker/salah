@@ -85,7 +85,14 @@ function listeningNews(id){
   photo('madinah',group?'night':'day')+'<span class="news-pair">'+(group?phones:persons)+'</span>';
  return '<article class="release-feature release-guide" data-news-topic="'+topic+'"><div class="release-new-art news-art'+(topic==='ajr'?' release-motion-preview':'')+'" aria-hidden="true">'+art+'</div><h3>'+uiLeaf('releaseUi.'+topic+'627Title')+'</h3><p>'+uiLeaf('releaseUi.'+topic+'627Text')+'</p></article>';
 }
+function homeThemeOverview(){
+ const sample=phase=>'<figure><div class="theme-shot '+phase+'" aria-hidden="true"><img src="./assets/'+phase+'-mosque.webp" alt=""><b>SALAH</b>'+
+  '<span class="sample-table">'+('<i></i>'.repeat(6))+'</span><span class="sample-dock">'+('<i></i>'.repeat(5))+'</span></div><figcaption>'+uiLeaf('settingsExtra.'+phase)+'</figcaption></figure>';
+ return '<article class="release-feature" data-theme-tour><h3 id="theme-news-heading">'+uiLeaf('settingsExtra.themeOverview')+'</h3>'+
+  '<div class="release-new-art">'+sample('day')+sample('night')+'</div><p>'+uiLeaf('settingsExtra.themeOverviewText')+'</p><div data-home-choice></div></article>';
+}
 const changeFeatures=[
+ {id:'home-theme-636',match:/^Светлая тема главной\./u},
  {id:'ajr-627',match:/^Аджр\./u},
  {id:'radio-627',match:/^Радио SALAH\./u},
  {id:'together-627',match:/^Слушаем вместе\./u},
@@ -182,6 +189,7 @@ function majorReleaseCards(){return [
 // Known editions have feature-specific pictures. Future public release notes
 // retain illustrated cards automatically instead of reverting to a text list.
 export function releaseIllustrations(version,changes=[]){
+ if(version===636&&changes.length===1&&releaseFeatureForChange(changes[0])==='home-theme-636')return homeThemeOverview();
  if((version===APP_ANNOUNCEMENT.version||version===523||version===583||version===600||version===627)&&version>=395){
   const current=changes.filter(isPublicReleaseChange).slice(0,8);
   return current.length?gallery(current.map(text=>{
@@ -231,5 +239,3 @@ export function releaseIllustrations(version,changes=[]){
  );
  return gallery(cards);
 }
-
-

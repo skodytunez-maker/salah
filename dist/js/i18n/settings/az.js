@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "settingsExtra.themeOverview":"Əsas ekran üçün açıq mövzu",
+ "settingsExtra.themeOverviewText":"Cədvəl gündüz açıq, gecə tünd rəngdədir. Növbəti namaz nanə yaşılı ilə seçilir. Fon və canlı hava saxlanılır.",
  "settingsExtra.homeTheme":"Əsas ekranın mövzusu",
  "settingsExtra.standardTheme":"Standart",
  "settingsExtra.lightTheme":"Açıq",

@@ -312,6 +312,22 @@
     {
       "path": "dist/js/i18n/settings/uz.js",
       "reason": "Localized Home theme options"
+    },
+    {
+      "path": "dist/js/pwa-updates.js",
+      "reason": "In-app announcement 636 with adaptive Home tour and theme control"
+    },
+    {
+      "path": "dist/js/release-illustrations.js",
+      "reason": "In-app announcement 636 with adaptive Home tour and theme control"
+    },
+    {
+      "path": "scripts/check-release-version-notes.mjs",
+      "reason": "In-app announcement 636 with adaptive Home tour and theme control"
+    },
+    {
+      "path": "scripts/check-release-illustrations.mjs",
+      "reason": "In-app announcement 636 with adaptive Home tour and theme control"
     }
   ],
   "generated": [

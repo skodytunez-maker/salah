@@ -3318,6 +3318,8 @@ export default Object.freeze({
  "settingsExtra.standardTheme": "Standard",
  "settingsExtra.tahajjud": "Tahajjud",
  "settingsExtra.tahajjudNote": "The beginning of the final third of the night, from Maghrib to the next Fajr.",
+ "settingsExtra.themeOverview": "Light Home theme",
+ "settingsExtra.themeOverviewText": "The timetable is light by day and dark at night. Mint highlights the next prayer. Your wallpaper and live weather stay in place.",
  "settingsExtra.transition": "Transition",
  "settingsExtra.transitions": "Smooth transitions",
  "settingsExtra.update": "Update",

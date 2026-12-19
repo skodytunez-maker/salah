@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "settingsExtra.themeOverview":"Helles Design für die Startseite",
+ "settingsExtra.themeOverviewText":"Die Gebetszeiten sind tagsüber hell und nachts dunkel hinterlegt. Mintgrün markiert das nächste Gebet. Hintergrund und Live-Wetter bleiben erhalten.",
  "settingsExtra.homeTheme":"Startseiten-Design",
  "settingsExtra.standardTheme":"Standard",
  "settingsExtra.lightTheme":"Hell",

@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "settingsExtra.themeOverview":"Светлая тема главной",
+ "settingsExtra.themeOverviewText":"Днём таблица светлая, ночью становится тёмной. Мятная полоска показывает ближайший намаз. Обои и живая погода сохранятся.",
  "settingsExtra.homeTheme":"Тема главной",
  "settingsExtra.standardTheme":"Стандартная",
  "settingsExtra.lightTheme":"Светлая",

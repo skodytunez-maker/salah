@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "settingsExtra.themeOverview":"Мавзуи равшани саҳифаи асосӣ",
+ "settingsExtra.themeOverviewText":"Ҷадвал рӯзона равшан ва шабона тира мешавад. Ранги сабзи равшан намози навбатиро нишон медиҳад. Тасвири замина ва обу ҳавои зинда нигоҳ дошта мешаванд.",
  "settingsExtra.homeTheme":"Мавзуи саҳифаи асосӣ",
  "settingsExtra.standardTheme":"Стандартӣ",
  "settingsExtra.lightTheme":"Равшан",

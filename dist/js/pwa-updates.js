@@ -4,7 +4,8 @@ import{createUpdateDownloadProgress}from './update-download-progress.js';
 import{illustratedReleaseMarkup,bindIllustratedRelease}from './release-gallery.js';
 import{isPublicReleaseChange}from './release-illustrations.js';
 import {APP_VERSION,APP_UPDATED_AT,APP_CHANGES,APP_ANNOUNCEMENT} from './app-release.js';
-import {esc,modal} from './ui.js';
+import {esc,modal,bindUiLanguage} from './ui.js';
+import{mountHomeThemeNews}from './home-theme.js';
 let manualCheck=null;
 const CHECK_INTERVAL=5*60*1000;
 const ENTRY_CHECK_INTERVAL=30*1000;
@@ -34,6 +35,11 @@ export function showAppRelease(release=currentRelease.changes.length?currentRele
  modal('<div class="release-dialog"><span class="eyebrow">SALAH'+(safe.version?' · '+esc(String(safe.version)):'')+' · <time data-release-date datetime="'+esc(safe.date)+'">'+esc(releaseDate(safe.date))+'</time></span><h2 tabindex="-1" autofocus data-i18n="'+(available?'pwaUi.willChange':'pwaUi.whatsNew')+'">'+esc(t(available?'pwaUi.willChange':'pwaUi.whatsNew'))+'</h2>'+(illustratedReleaseMarkup(safe.version,safe.changes)||'<ul>'+safe.changes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')+'<button class="button secondary" type="button" data-close data-i18n="pwaUi.understood">'+esc(t('pwaUi.understood'))+'</button></div>');
  if(!available)bindNewsReactions(document.querySelector('.release-dialog'),safe.version);
  bindIllustratedRelease(document.querySelector('.release-dialog'));
+ const themeTour=document.querySelector('.release-dialog [data-theme-tour]');
+ if(themeTour){
+  mountHomeThemeNews(themeTour.querySelector('[data-home-choice]'),available);
+  bindUiLanguage(themeTour.closest('.release-dialog'));
+ }
  const openStories=document.querySelector('.release-dialog [data-story-open]');
  if(openStories&&!available){
   const dialog=document.getElementById('modal');

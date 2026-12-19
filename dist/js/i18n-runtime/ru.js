@@ -3366,6 +3366,8 @@ export default Object.freeze({
  "settingsExtra.standardTheme": "Стандартная",
  "settingsExtra.tahajjud": "Тахаджуд",
  "settingsExtra.tahajjudNote": "Начало последней трети ночи от Магриба до следующего Фаджра.",
+ "settingsExtra.themeOverview": "Светлая тема главной",
+ "settingsExtra.themeOverviewText": "Днём таблица светлая, ночью становится тёмной. Мятная полоска показывает ближайший намаз. Обои и живая погода сохранятся.",
  "settingsExtra.transition": "Переход",
  "settingsExtra.transitions": "Плавные переходы",
  "settingsExtra.update": "Обновить",

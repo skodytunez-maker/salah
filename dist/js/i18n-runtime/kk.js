@@ -3318,6 +3318,8 @@ export default Object.freeze({
  "settingsExtra.standardTheme": "Стандартты",
  "settingsExtra.tahajjud": "Тәһәжжүд",
  "settingsExtra.tahajjudNote": "Ақшамнан келесі Таңға дейінгі түннің соңғы үштен бірінің басталуы.",
+ "settingsExtra.themeOverview": "Басты беттің ашық тақырыбы",
+ "settingsExtra.themeOverviewText": "Кесте күндіз ашық, түнде қою түске ауысады. Келесі намаз ашық жасыл түспен белгіленеді. Тұсқағаз бен ауа райы сақталады.",
  "settingsExtra.transition": "Ауысу",
  "settingsExtra.transitions": "Бірқалыпты ауысулар",
  "settingsExtra.update": "Жаңарту",

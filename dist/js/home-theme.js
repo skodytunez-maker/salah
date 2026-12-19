@@ -6,7 +6,9 @@ function paint(doc){
  const root=doc.documentElement;
  const mint=settings.homeTheme==='mint';
  if(mint!==root.hasAttribute('data-home-mint'))root.toggleAttribute('data-home-mint',mint);
- for(const input of doc.querySelectorAll('#home-theme-setting input[name="homeTheme"]')){
+ const notice=doc.querySelector('[data-home-choice]');
+ if(notice)notice.dataset.choice=settings.homeTheme;
+ for(const input of doc.querySelectorAll('#home-theme-setting input[name="homeTheme"],[data-home-choice] input[name="announcementTheme"]')){
   input.checked=settings.homeTheme===input.value;
  }
 }
@@ -39,9 +41,13 @@ export function mountHomeTheme(host,notify){
  host.innerHTML='<fieldset aria-describedby="home-theme-hint"><legend>'+text('homeTheme')+'</legend><div class="home-theme-options">'+
   choice('classic','standardTheme')+choice('mint','lightTheme')+'</div><p id="home-theme-hint" class="muted">'+text('lightThemeHint')+'</p></fieldset>';
  paint(host.ownerDocument);
+ bindChoice(host,notify);
+}
+
+function bindChoice(host,notify){
  host.onchange=event=>{
   const input=event.target;
-  if(!input.matches('input[name="homeTheme"]:checked')||!['classic','mint'].includes(input.value))return;
+  if(!input.matches('input[type="radio"]:checked')||!['classic','mint'].includes(input.value))return;
   const previous=settings.homeTheme;
   if(previous===input.value)return;
   if(!updateSettings({homeTheme:input.value})){
@@ -50,4 +56,50 @@ export function mountHomeTheme(host,notify){
   }
   paint(host.ownerDocument);
  };
+}
+
+export function mountHomeThemeNews(host,available=false){
+ if(!host||available)return;
+ const choice=(value,key)=>'<label class="home-theme-choice"><input type="radio" name="announcementTheme" value="'+value+'"><span data-i18n="settingsExtra.'+key+'">'+esc(t('settingsExtra.'+key))+'</span></label>';
+ host.innerHTML='<div class="home-theme-options" role="radiogroup" aria-labelledby="theme-news-heading">'+choice('classic','standardTheme')+choice('mint','lightTheme')+'</div><small role="status"></small>';
+ paint(host.ownerDocument);
+ const note=host.querySelector('small');
+ bindChoice(host,message=>{note.textContent=message;});
+ host.addEventListener('change',()=>{note.textContent='';},true);
+ // A native radio pair keeps keyboard, voice input and tap activation. Drag
+ // horizontally within this same control without owning vertical page scroll.
+ const track=host.querySelector('.home-theme-options');
+ let drag=null;
+ const fraction=e=>{
+  const raw=(e.clientX-drag.left)/drag.width;
+  return drag.rtl?1-raw:raw;
+ };
+ const clear=()=>{drag=null;track.style.removeProperty('--slide');track.classList.remove('dragging');};
+ track.onpointerdown=e=>{
+  if(e.button!==0||e.isPrimary===false||drag)return;
+  const box=track.getBoundingClientRect();
+  if(!box.width)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:box.left,width:box.width,rtl:host.ownerDocument.documentElement.dir==='rtl'};
+ };
+ track.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.started){
+   const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+   if(dy>dx&&dy>6){clear();return;}
+   if(dx<7)return;
+   drag.started=true;
+   if(track.hasPointerCapture?.(e.pointerId)===false)try{track.setPointerCapture(e.pointerId);}catch{clear();return;}
+   track.classList.add('dragging');
+  }
+  track.style.setProperty('--slide',Math.min(1,Math.max(0,2*fraction(e)-.5))*100+'%');
+ };
+ track.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const choice=drag.started?(fraction(e)>.5?'mint':'classic'):null;
+  clear();
+  if(choice)track.querySelector('[value="'+choice+'"]').click();
+ };
+ track.onpointercancel=clear;
+ track.onlostpointercapture=e=>{if(e.target===track)clear();};
+ track.onpointerleave=e=>{if(drag&&!drag.started&&drag.id===e.pointerId)clear();};
 }

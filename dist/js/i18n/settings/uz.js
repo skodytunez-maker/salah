@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "settingsExtra.themeOverview":"Bosh ekran uchun yorug‘ mavzu",
+ "settingsExtra.themeOverviewText":"Jadval kunduzi yorug‘, kechasi to‘q rangda bo‘ladi. Keyingi namoz och yashil rang bilan belgilanadi. Fon va jonli ob-havo saqlanadi.",
  "settingsExtra.homeTheme":"Bosh ekran mavzusi",
  "settingsExtra.standardTheme":"Standart",
  "settingsExtra.lightTheme":"Yorug‘",

@@ -3318,6 +3318,8 @@ export default Object.freeze({
  "settingsExtra.standardTheme": "Standart",
  "settingsExtra.tahajjud": "Tahajjud",
  "settingsExtra.tahajjudNote": "Shomdan keyingi Bomdodgacha bo‘lgan tunning oxirgi uchdan bir qismi boshlanishi.",
+ "settingsExtra.themeOverview": "Bosh ekran uchun yorug‘ mavzu",
+ "settingsExtra.themeOverviewText": "Jadval kunduzi yorug‘, kechasi to‘q rangda bo‘ladi. Keyingi namoz och yashil rang bilan belgilanadi. Fon va jonli ob-havo saqlanadi.",
  "settingsExtra.transition": "O‘tish",
  "settingsExtra.transitions": "Silliq o‘tishlar",
  "settingsExtra.update": "Yangilash",

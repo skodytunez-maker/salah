@@ -3414,6 +3414,8 @@ export default Object.freeze({
  "settingsExtra.standardTheme": "الافتراضي",
  "settingsExtra.tahajjud": "التهجد",
  "settingsExtra.tahajjudNote": "بداية الثلث الأخير من الليل المحسوب من المغرب إلى الفجر التالي.",
+ "settingsExtra.themeOverview": "المظهر الفاتح للشاشة الرئيسية",
+ "settingsExtra.themeOverviewText": "يظهر جدول الصلاة بلون فاتح نهارًا وداكن ليلًا. يميّز اللون الأخضر النعناعي الصلاة القادمة. تبقى الخلفية والطقس المباشر كما هما.",
  "settingsExtra.transition": "الانتقال",
  "settingsExtra.transitions": "انتقالات سلسة",
  "settingsExtra.update": "تحديث",

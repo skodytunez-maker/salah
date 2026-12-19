@@ -1,4 +1,6 @@
 export default Object.freeze({
+ "settingsExtra.themeOverview":"Light Home theme",
+ "settingsExtra.themeOverviewText":"The timetable is light by day and dark at night. Mint highlights the next prayer. Your wallpaper and live weather stay in place.",
  "settingsExtra.homeTheme":"Home theme",
  "settingsExtra.standardTheme":"Standard",
  "settingsExtra.lightTheme":"Light",
