@@ -120,6 +120,10 @@
     {
       "path": "scripts/check-returning-welcome.mjs",
       "reason": "Guide, theme and announcement regression checks"
+    },
+    {
+      "path": "scripts/check-tyumen-sources.mjs",
+      "reason": "Exercise the replay shortcut alongside the existing Tyumen settings checks"
     }
   ],
   "generated": [
