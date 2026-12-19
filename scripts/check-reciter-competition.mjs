@@ -123,6 +123,55 @@ for(const guest of [false,true])for(const mode of ['total','favorite']){
  assert.equal(clockHost.querySelector('.competition-self-label'),null);
  rankDialog.open=false;
 }
+// Exercise the actual full ranking open handler with deterministic phone geometry.
+{
+ const oldModal=ctx.modal;
+ const board=Array.from({length:35},(_,i)=>({...people[0],id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),rank:i===26?26:i+1,guest:i===26,seconds:3600-i}));
+ let list,visibleHeight=410;
+ ctx.modal=html=>{
+  oldModal(html);
+  list=rankList.querySelector('.competition-full-list');
+  assert(!list.contains(rankList.querySelector('[data-close]')));
+  Object.defineProperties(list,{clientHeight:{value:visibleHeight},scrollHeight:{value:35*84+30}});
+  [...list.children].forEach((el,i)=>Object.defineProperties(el,{offsetTop:{value:i*84+(i>10?30:0)},offsetHeight:{value:i===10?106:76}}));
+ };
+ const accessFor=i=>({viewerId:board[i]?.id,viewerGuest:!!board[i]?.guest});
+ const openAt=i=>{
+  const access=accessFor(i);
+  clockHost.innerHTML=api.competitionMarkup(board,access);
+  api.bindCompetitionView(clockHost,access);
+  clockHost.querySelector('#competition-all').click();
+ };
+ clockHost.scrollTop=39;
+ openAt(26);
+ const target=26*84+30+38-205;
+ assert.equal(list.scrollTop,target,'Center a guest by public ID despite tied ranks and variable row heights');
+ assert.equal(clockHost.scrollTop,39);
+ list.scrollTop=130;
+ list.dispatchEvent(new clockWindow.Event('scroll'));
+ api.updateCompetitionTimes(clockHost,board);
+ api.bindCompetitionView(clockHost,accessFor(26));
+ assert.equal(list.scrollTop,130);
+ openAt(26);assert.equal(list.scrollTop,target,'Reopening recenters');
+ openAt(0);assert.equal(list.scrollTop,0);
+ openAt(34);assert.equal(list.scrollTop,list.scrollHeight-list.clientHeight);
+ openAt(10);assert.equal(list.scrollTop,10*84+53-205);
+ openAt(-1);assert.equal(list.scrollTop,0,'No ranking entry starts at the leaders');
+ api.bindCompetitionView(clockHost,accessFor(26));
+ assert.equal(list.scrollTop,target,'Late identity may center an untouched list');
+ openAt(-1);list.scrollTop=60;list.dispatchEvent(new clockWindow.Event('scroll'));
+ list.scrollTop=0;api.bindCompetitionView(clockHost,accessFor(26));
+ assert.equal(list.scrollTop,0,'A manual scroll wins, even after returning to the top');
+ assert.equal(list.querySelector('[aria-current=true]').dataset.competitionEntry,board[26].id);
+ for(const height of [260,620,3000]){
+  visibleHeight=height;
+  openAt(16);
+  assert.equal(list.scrollTop,Math.max(0,Math.min(16*84+30+38-height/2,35*84+30-height)),'Center the signed-in viewer within the available height');
+ }
+ rankDialog.open=false;ctx.modal=oldModal;
+}
+
+
 const totals=[
  {...people[0],seconds:2400,totalSeconds:4800,reciters:[{reciter:'ar.alafasy',seconds:2400},{reciter:'ar.yasseraldossaricontinuous',seconds:1800},{reciter:'ar.badralturki',seconds:600}]},
  {...people[1],seconds:2340,totalSeconds:3200,reciters:[{reciter:'ar.alafasy',seconds:2340},{reciter:'ar.yasseraldossaricontinuous',seconds:860}]}

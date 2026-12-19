@@ -605,3 +605,19 @@ body.mushaf-reading .mushaf-print-line{border-bottom:0}body.mushaf-reading .mush
 /* Frame the original studio photograph without altering the source. */
 img[src$="/sherifmostafa.jpg"]{object-view-box:inset(2% 20% 38% 20%)}
 .reciter-card img[src$="/sherifmostafa.jpg"],.reciter-profile img[src$="/sherifmostafa.jpg"]{object-view-box:inset(0 21% 30% 23%)}
+
+/* Align the list duration with the name after the 28px avatar and 6px gap. */
+.competition-list-row .competition-time{
+ margin-inline-start:34px;margin-top:1px;text-align:start;overflow-wrap:anywhere
+}
+/* Keep the full ranking's controls outside its own scrollport. */
+.competition-full-panel{
+ display:flex;flex-direction:column;min-height:0;
+ max-height:calc(85vh - 62px - var(--salah-safe-top,0px) - var(--salah-safe-bottom,0px));
+ max-height:calc(85dvh - 62px - var(--salah-safe-top,0px) - var(--salah-safe-bottom,0px))
+}
+.competition-full-panel>.modal-head{flex:none}
+.competition-full-panel>.competition-full-list{
+ position:relative;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;
+ grid-auto-rows:max-content;scroll-behavior:auto
+}

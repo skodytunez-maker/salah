@@ -101,6 +101,12 @@ function markViewer(root,id){
  if(!card)return;
  card.setAttribute('aria-current','true');
  card.querySelector('.competition-person-identity').insertAdjacentHTML('beforeend','<small class="competition-self-label">'+uiLeaf('supportUi.you')+'</small>');
+ const list=card.closest('.competition-full-list');
+ if(!list||list.hasAttribute('data-positioned')||list.scrollTop!==0)return;
+ list.dataset.positioned='';
+ // Use the row's real position (ties, wrapped text, awards), never its rank.
+ const center=card.offsetTop+(card.offsetHeight-list.clientHeight)/2;
+ list.scrollTop=Math.max(0,Math.min(center,list.scrollHeight-list.clientHeight));
 }
 export function bindCompetitionView(host,access={},mode='total',selected=new Map(),toggleMode=()=>{}){
  const viewer=access.viewerId&&entries.find(p=>p.id===access.viewerId&&!!p.guest===!!access.viewerGuest);
@@ -137,7 +143,18 @@ export function bindCompetitionView(host,access={},mode='total',selected=new Map
   }
   if(!counterSyncStatus().signedIn||competitionOwn()?.id!==p.id)return;
   rankingModal('<div class="modal-head"><h2>'+(p.mode==='profile'?esc(p.nickname):uiLeaf('rankingUi.nicknameHidden'))+"</h2><button class=\"text-button\" data-close>"+uiLeaf("rankingUi.close")+"</button></div>"+avatar(p)+'<p data-rank-ui-listened="'+score(p,mode)+'">'+esc(t('rankingUi.timeListened',{time:rankingTime(score(p,mode))}))+'</p>'+(p.mode==='initial'?"<p class=\"muted\">"+uiLeaf("rankingUi.listenerAnonymous")+"</p>":''));});
- const all=host.querySelector('#competition-all');if(all)all.onclick=()=>{rankingModal("<div class=\"modal-head\"><h2>"+uiLeaf("rankingUi.salahTop")+"</h2><button class=\"text-button\" data-close>"+uiLeaf("rankingUi.close")+"</button></div><div class=\"competition-full-list\">"+entries.map(p=>row(p,access,mode)).join('')+'</div>');const root=document.getElementById('modal-content');root.querySelectorAll('a').forEach(link=>link.onclick=closeModal);bindCompetitionView(root,access,mode);};
+ const all=host.querySelector('#competition-all');
+ if(all)all.onclick=()=>{
+  rankingModal('<div class="competition-full-panel"><div class="modal-head"><h2>'+uiLeaf('rankingUi.salahTop')+
+   '</h2><button class="text-button" data-close>'+uiLeaf('rankingUi.close')+'</button></div>'+
+   '<div class="competition-full-list" tabindex="0">'+entries.map(p=>row(p,access,mode)).join('')+'</div></div>');
+  const root=document.getElementById('modal-content');
+  const list=root.querySelector('.competition-full-list');
+  // Identity can arrive later. Never move a list the listener has started browsing.
+  list.addEventListener('scroll',()=>{list.dataset.positioned='';},{once:true});
+  root.querySelectorAll('a').forEach(link=>link.onclick=closeModal);
+  bindCompetitionView(root,access,mode);
+ };
 }
 
 export function updateCompetitionTimes(host,rows,mode='total'){

@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 644 — 19 December 2026
+
+Open the full ranking at the current listener and align list durations under nicknames. Preserve announcement 638 and its acknowledgement.
+
 ## Maintenance 643 — 19 December 2026
 
 Highlight the current listener in the ranking. Preserve announcement 638 and its acknowledgement.
