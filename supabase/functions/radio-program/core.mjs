@@ -27,12 +27,31 @@ export async function withAudience(sql,state){
  }
 }
 
-async function resolveDay(state,programme){
+// Older listeners can roll into another day before their next poll. Their
+// local pool differs, but they already honour a server-frozen track list.
+// Keep it off checkpoints and out of responses for the matching planner.
+const followingTracks=new WeakMap();
+function nextForListener(plan,start,zone,catalogue){
+ if(catalogue===String(plan.next.catalogue))return plan.next;
+ let prefix=followingTracks.get(plan);
+ if(!prefix){
+  prefix=continuousDay(start,zone,plan.next).tracks;
+  followingTracks.set(plan,prefix);
+ }
+ return {...plan.next,prefix};
+}
+
+// The first checkpoint is written only at rollover. Until then, a show
+// started before 648 still uses the 631 pool on reads AND on tail edits.
+function broadcastCursor(live){
+ return live.cursor??{at:live.startedAt,sequence:0,curated:live.curated===true,catalogue:live.initialCatalogue??631};
+}
+async function resolveDay(state,programme,catalogue){
  for(let attempt=0;attempt<3;attempt++){
   const live=state.live;
   if(!live?.continuous)return state;
   const {startedAt:start,zone}=live,day=86400000;
-  let cursor=live.cursor??{at:start,sequence:0,curated:live.curated===true};
+  let cursor=broadcastCursor(live);
   if(!live.mixed&&!cursor.mixed)cursor={...cursor,legacy:true};
   const previous=cursor.sequence;
   // Bound catch-up after multiple silent days. Replay the preceding day
@@ -52,8 +71,8 @@ async function resolveDay(state,programme){
    }
   }
   // Existing fixed-duration clients also understand a current-day clock.
-  return {now:state.now,live:{...live,cursor:undefined,startedAt:cursor.at,originAt:start,endsAt:plan.until+300000,
-   tracks:plan.tracks,dayUntil:plan.until,episode:plan.episode,nextCursor:plan.next}};
+  return {now:state.now,live:{...live,cursor:undefined,initialCatalogue:undefined,startedAt:cursor.at,originAt:start,endsAt:plan.until+300000,
+   tracks:plan.tracks,dayUntil:plan.until,episode:plan.episode,nextCursor:nextForListener(plan,start,zone,catalogue)}};
  }
  throw Error('radio clock contention');
 }
@@ -130,6 +149,7 @@ export function createProgramHandler({gate,programme,alerts,notify}){
    b=JSON.parse(body+decoder.decode());
   }catch{return reply(400);}
   if(!valid(b))return reply(400);
+  const catalogue=new URL(req.url).searchParams.get("catalogue");
   try{
    if(['start','stop','duration','shuffle'].includes(b.action)){
     const auth=req.headers.get('authorization')||'';
@@ -142,17 +162,17 @@ export function createProgramHandler({gate,programme,alerts,notify}){
    if(b.action==='shuffle'){
     const {now,live}=await programme('state',null,null);
     if(live?.id!==b.id||(live.revision??0)!==b.revision||live.vocals?.length||(!live.continuous&&!live.mixed))return reply(409);
-    const change=shuffleTail(live,now,live.zone??b.zone);
+    const change=shuffleTail(live.continuous?{...live,cursor:broadcastCursor(live)}:live,now,live.zone??b.zone);
     if(!change)return reply(409);
     const result=await programme('shuffle',b.id,{...change,revision:b.revision,hours:live.hours});
     if(result.conflict)return reply(409);
-    return reply(200,await resolveDay(result,programme));
+    return reply(200,await resolveDay(result,programme,catalogue));
    }
    const {hours,tracks}=b;
-   const state=await programme(b.action,b.id??null,b.action==='start'?(b.continuous?{hours,continuous:true,mixed:true,curated:true,zone:b.zone,vocals:[]}:{hours,vocals:[],tracks,...(b.slots?{mixed:true}:{})}):b.action==='duration'?{hours,previousHours:b.previousHours}:null);
+   const state=await programme(b.action,b.id??null,b.action==='start'?(b.continuous?{hours,continuous:true,mixed:true,curated:true,initialCatalogue:648,zone:b.zone,vocals:[]}:{hours,vocals:[],tracks,...(b.slots?{mixed:true}:{})}):b.action==='duration'?{hours,previousHours:b.previousHours}:null);
    if(state.conflict)return reply(409);
    if(b.action==='start'&&state.live)notify(state.live.id);
-   return reply(200,b.action==='headline'?state:await resolveDay(state,programme));
+   return reply(200,b.action==='headline'?state:await resolveDay(state,programme,catalogue));
   }catch{return reply(503);}
  };
 }

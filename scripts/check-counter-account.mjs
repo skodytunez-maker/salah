@@ -61,7 +61,7 @@ function browser(){
   signOut:async options=>{fixture.signOuts.push(options);fixture.session=null;return{error:null};}
  };
  const navigator={onLine:true};class FixtureDate extends Date{static now(){return fixture.now;}}
- const context=createContext({t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,teamPreviewVerified:()=>false,teamPreviewNews:{refresh(){},open(){}},createAdhkarActivityQueue,mountAccountLessonLink:()=>{},lessonAccountReturn,hasFounderWelcomeSeen,accountProfileMarkup,mountQrScanner:(area,options)=>{fixture.scannerOptions=options;},setQrApproval:request=>{fixture.qrApproval=request;},history:{state:{},replaceState(state,title,url){fixture.qrUrl=url;location.hash=url.slice(url.indexOf('#'));}},mountAccountAwards:()=>{},mountAccountAvatar:()=>{},mountAccountDevices:(area,options)=>{fixture.deviceMount=options.mountIn;const panel=new Element('details');panel.innerHTML='<div class="account-device-body"></div>';options.mountIn.append(panel);return panel;},captureQrApproval:()=>false,hasQrApproval:()=>!!fixture.qrApproval,mountQrApproval:async(area,session)=>{fixture.qrMounted=!!session;fixture.qrGate?.resolve();return true;},mountQrLogin:()=>{},stopQrLogin:()=>{},Date:FixtureDate,location,document:{addEventListener(){},get hidden(){return !!fixture.hidden;},createElement:tag=>new Element(tag),getElementById:id=>app.querySelector('#'+id)},window,navigator,crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},localStorage:storage,URLSearchParams,mountStaffEntry:async container=>{assert.ok(container);container.hidden=true;},mountOwnerAccount:async container=>{assert.ok(container);container.hidden=true;},createCounterSync,accountAuthClient:()=>({auth}),checkAccountSession:createSessionGuard({getAuth:()=>auth,now:()=>fixture.now}),OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture-public-key',Event,AbortSignal,Response,
+ const context=createContext({t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,teamPreviewVerified:()=>false,teamPreviewNews:{refresh(){},open(){}},createAdhkarActivityQueue,mountAccountLessonLink:()=>{},lessonAccountReturn,hasFounderWelcomeSeen,accountProfileMarkup,mountQrScanner:(area,options)=>{fixture.scannerOptions=options;},setQrApproval:request=>{fixture.qrApproval=request;},history:{state:{},replaceState(state,title,url){if(fixture.restrictedHistory)throw Error('History unavailable');fixture.qrUrl=url;location.hash=url.slice(url.indexOf('#'));}},mountAccountAwards:()=>{},mountAccountAvatar:()=>{},mountAccountDevices:(area,options)=>{fixture.deviceMount=options.mountIn;const panel=new Element('details');panel.innerHTML='<div class="account-device-body"></div>';options.mountIn.append(panel);return panel;},captureQrApproval:()=>false,hasQrApproval:()=>!!fixture.qrApproval,mountQrApproval:async(area,session)=>{fixture.qrMounted=!!session;fixture.qrGate?.resolve();return true;},mountQrLogin:()=>{},stopQrLogin:()=>{},Date:FixtureDate,location,document:{addEventListener(){},get hidden(){return !!fixture.hidden;},createElement:tag=>new Element(tag),getElementById:id=>app.querySelector('#'+id)},window,navigator,crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},localStorage:storage,URLSearchParams,mountStaffEntry:async container=>{assert.ok(container);container.hidden=true;},mountOwnerAccount:async container=>{assert.ok(container);container.hidden=true;},createCounterSync,accountAuthClient:()=>({auth}),checkAccountSession:createSessionGuard({getAuth:()=>auth,now:()=>fixture.now}),OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture-public-key',Event,AbortSignal,Response,
   fetch:async(url,options)=>{assert.equal(url,'https://fixture.invalid/functions/v1/adhkar-sync');assert.equal(options.cache,'no-store');assert.equal(options.credentials,'omit');fixture.syncRequests++;if(fixture.syncGate)await fixture.syncGate.promise;return Response.json({totals:{}});},
   esc:value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),setTimeout:(fn,delay)=>fixture.arm?.(fn,delay)??0,clearTimeout(id){fixture.cancel?.(id);},setInterval:(fn,delay)=>{if(delay===30000)fixture.periodic=fn;return 0;}});
  Object.assign(context,{normalizeReferralCode,invitationFromHash});
@@ -121,6 +121,44 @@ await open(noCode);
 noCode.select('#counter-account-invite').value='';
 await requestCode(noCode);
 assert.equal(noCode.fixture.mail[0].options.data.salah_invite_code,undefined,'An invitee can decline');
+// A second invite received during verification must not become a hidden
+// default when the user corrects the email and declines the first invitation.
+const waitingInvite=browser();
+waitingInvite.location.hash='#account?ref=SALAH-1234ABCD';
+await open(waitingInvite);
+await requestCode(waitingInvite);
+const pendingCode=waitingInvite.select('#counter-email-code');
+assert.ok(pendingCode);
+waitingInvite.location.hash='#account?ref=SALAH-9988AABB';
+await waitingInvite.showCounterAccount(waitingInvite.app);
+assert.equal(waitingInvite.location.hash,'#account','Consume the stale invite while waiting for mail');
+assert.equal(waitingInvite.select('#counter-email-code'),pendingCode);
+waitingInvite.fixture.now+=60001;
+await waitingInvite.select('#counter-email-resend').onclick();
+assert.equal(waitingInvite.fixture.mail[1].options.data.salah_invite_code,'SALAH-1234ABCD');
+await waitingInvite.select('#counter-email-change').onclick();
+assert.equal(waitingInvite.select('#counter-account-invite').value,'SALAH-1234ABCD');
+waitingInvite.select('#counter-account-invite').value='';
+await waitingInvite.showCounterAccount(waitingInvite.app);
+assert.equal(waitingInvite.select('#counter-account-invite').value,'');
+await requestCode(waitingInvite);
+assert.equal(waitingInvite.fixture.mail[2].options.data.salah_invite_code,undefined);
+console.log('PASS referral declined after OTP return and email change stays empty');
+const restrictedInvite=browser();
+restrictedInvite.fixture.restrictedHistory=true;
+restrictedInvite.location.hash='#account?ref=SALAH-1234ABCD';
+await open(restrictedInvite);
+assert.equal(restrictedInvite.select('#counter-account-invite').value,'SALAH-1234ABCD');
+restrictedInvite.select('#counter-account-invite').value='';
+await restrictedInvite.showCounterAccount(restrictedInvite.app);
+assert.equal(restrictedInvite.select('#counter-account-invite').value,'','Restricted history must not restore a declined code on resume');
+await requestCode(restrictedInvite);
+restrictedInvite.location.hash='#account?ref=SALAH-9988AABB';
+await restrictedInvite.showCounterAccount(restrictedInvite.app);
+await restrictedInvite.select('#counter-email-change').onclick();
+await restrictedInvite.showCounterAccount(restrictedInvite.app);
+await requestCode(restrictedInvite);
+assert(restrictedInvite.fixture.mail.every(m=>!m.options.data.salah_invite_code));
 const otherPhone=browser();
 await open(otherPhone);
 assert.ok(!otherPhone.select('#counter-account-invite').value);

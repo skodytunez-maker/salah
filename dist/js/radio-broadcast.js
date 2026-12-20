@@ -14,7 +14,7 @@ function save(win,key,value){
 async function send(payload,signal){
  const headers={'Content-Type':'application/json',apikey:OWNER_PUBLIC_KEY};
  if(['start','stop','duration','shuffle'].includes(payload.action))headers.Authorization='Bearer '+await teamPreviewAccessToken();
- const response=await fetch(OWNER_PROJECT_URL+'/functions/v1/radio-program',{
+ const response=await fetch(OWNER_PROJECT_URL+'/functions/v1/radio-program?catalogue=648',{
   method:'POST',headers,body:JSON.stringify(payload),signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'
  });
  if(!response.ok)throw Object.assign(Error('broadcast'),{status:response.status});
@@ -147,7 +147,9 @@ export function mountBroadcast(root,{catalog,station,staff,allowed,restoreTracks
  // the host has left the studio. Continue on the same server-anchored grid.
  function roll(current){
   if(!valid()||!current.continuous||current.id!==live?.id||!advanceDay)return null;
-  const cursor=current.nextCursor;
+  // A poll may have delivered the new rollover policy without changing today's tracks.
+  const cursor=live.startedAt===current.startedAt&&live.nextCursor?.at===current.dayUntil
+   ?live.nextCursor:current.nextCursor;
   const plan=advanceDay(current.originAt,current.zone,cursor);
   const tracks=restoreTracks(plan.tracks);
   if(!tracks.length||tracks.length!==plan.tracks.length)return null;

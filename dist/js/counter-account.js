@@ -96,19 +96,27 @@ function statusText(){return status==='saved'?'':status==='saving'?uiMessage('ac
 function updateStatus(){const el=document.getElementById('account-sync-status');if(el&&counterSyncStatus().signedIn&&el.getAttribute('data-account-notice')!=='1'){setUiMessage(el,statusText());el.hidden=status==='saved';el.setAttribute('data-sync-reason',['local_data_invalid','invalid_counts','invalid_component','device_changed','account_changed','auth_unavailable','invalid_session','sign_in_required','try_later','storage_unavailable','mfa_required'].includes(reason)?reason:reason?'unavailable':'');}const mfa=document.getElementById('account-mfa');if(mfa)mfa.hidden=reason!=='mfa_required';}
 // Only a standalone invitation may prefill registration. Never replace a draft
 // or carry a code into another account, recovery or a device approval.
+// If the browser rejects URL cleanup, treat that fragment as consumed for
+// this form only. Returning from Mail must respect a cleared field.
+const unremovedInvites=new WeakMap();
 function applyInvitation(area){
  const code=invitationFromHash(location.hash);
- if(!code)return;
+ if(!code){unremovedInvites.delete(area);return;}
  const input=area.querySelector('#counter-account-invite');
- if(input&&!input.value&&!hasQrApproval())input.value=code;
- try{history.replaceState(history.state,'',location.pathname+location.search+'#account');}catch{/* Restricted history must not break registration. */}
+ if(input&&!input.value&&!hasQrApproval()&&unremovedInvites.get(area)!==code)input.value=code;
+ try{
+  history.replaceState(history.state,'',location.pathname+location.search+'#account');
+  unremovedInvites.delete(area);
+ }catch{unremovedInvites.set(area,code);}
 }
 export async function showCounterAccount(container,message='',force=false,mode=''){
  // Returning from the mail app repaints this route. Keep the current form and
  // code step; explicit account actions below request a fresh screen.
  if(captureQrApproval())force=true;
  if(!force&&host===container&&accountArea&&container.querySelector('#account-form-area')===accountArea&&
-    (accountArea.querySelector('#counter-account-invite')||counterSyncStatus().signedIn))applyInvitation(accountArea);
+    // Consume a new link even on the code step. Only the visible registration
+    // field can accept it; never leave it queued behind an email change.
+    (accountArea.querySelector('#counter-account-email-form')||counterSyncStatus().signedIn))applyInvitation(accountArea);
  if(!force&&host===container&&accountArea&&location.hash.split('?')[0]==='#account'&&container.querySelector('#account-form-area')===accountArea){if(new URLSearchParams(location.hash.split('?')[1]||'').get('owner')==='1'){const panel=container.querySelector('.owner-account');if(panel)panel.open=true;}return;}
  stopQrLogin();const screen=++accountScreen;host=container;
  container.innerHTML='<section class="panel section owner-login"><div class="account-title-row"><h1 id="counter-account-heading">'+uiLeaf('accountUi.myAccount')+'</h1><span class="account-verified-badge" id="counter-account-verified" role="img" '+uiAttribute('accountUi.signedIn',{},'aria-label')+' hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7 12.3 3.2 3.1 6.8-7.1" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><p id="account-sync-status" class="muted" role="status">'+uiLeaf('accountUi.checkingSignIn')+'</p><div id="account-form-area"></div></section>';

@@ -41,8 +41,22 @@ const api=vm.runInContext(source.replace(/^import.*\n/gm,'').replace(/export /g,
 const people=Array.from({length:6},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),mode:'initial',initial:'SA',reciter:'ar.alafasy',seconds:2400-i*60,rank:i+1,nickname:'Hidden nickname',hasPhoto:false}));
 const html=api.competitionMarkup(people);assert.equal((html.match(/class="competition-card /g)||[]).length,3);assert.equal((html.match(/class="competition-list-row"/g)||[]).length,2);assert.ok(!html.includes('Hidden nickname'));assert.match(html,/rank-medal-gold/);assert.match(html,/rank-medal-silver/);assert.match(html,/rank-medal-bronze/);assert.match(html,/40 мин/);assert.match(html,/Весь рейтинг/);
 const tied=api.competitionMarkup([{...people[0],rank:1},{...people[1],rank:1},{...people[2],rank:3}]);assert.equal((tied.match(/rank-medal-gold/g)||[]).length,2);assert.match(tied,/rank-medal-bronze/);
-for(const [rank,color]of [[1,'#d8be88'],[2,'#c2cbd8'],[3,'#bf926c']])assert.match(api.avatar({...people[0],rank}),new RegExp('--listener-ring:'+color),'User avatar must use its actual medal, including full list and profile popup');
-assert.match(api.avatar({...people[0],rank:1}),/--listener-ring:#d8be88/);assert.match(api.avatar({...people[1],rank:1}),/--listener-ring:#d8be88/);
+for(const [rank,color]of [[1,'gold'],[2,'silver'],[3,'bronze']])assert.match(api.avatar({...people[0],rank}),new RegExp('--listener-ring:var\\(--rank-'+color+'\\)'),'User avatar must use its actual medal, including full list and profile popup');
+for(const person of people.slice(0,2))assert.ok(api.avatar({...person,rank:1}).includes('--listener-ring:var(--rank-gold)'));
+// Different initials also need separation. The popup and full list share these rings.
+const mixed=Array.from({length:103},(_,i)=>({...people[0],id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),rank:i+1,initial:'A'+i%7}));
+api.competitionMarkup(mixed);
+const hues=()=>mixed.slice(3).map(p=>Number(api.avatar(p).match(/--listener-ring:hsl\(([\d.]+)/)?.[1]));
+const first=hues();
+assert.equal(new Set(first).size,100);
+for(let i=0;i<first.length;i++){
+ assert.ok(first[i]<=7||first[i]>=88);
+ const delta=Math.abs(first[i]-first[i-1]);
+ if(i)assert.ok(Math.min(delta,360-delta)>=69.99,'Adjacent users need distinct colours');
+}
+api.competitionMarkup(mixed);
+assert.deepEqual(hues(),first);
+api.competitionMarkup(people);
 api.competitionMarkup(people);const fourthRing=api.avatar(people[3]).match(/--listener-ring:([^"]+)/)[1],fifthRing=api.avatar(people[4]).match(/--listener-ring:([^"]+)/)[1];assert.notEqual(fourthRing,fifthRing,'Matching anonymous initials below medal places retain distinct identity colors');
 
 // Actual podium markup and live updates keep compact seconds and accessible full durations.

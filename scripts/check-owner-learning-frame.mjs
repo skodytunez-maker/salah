@@ -85,6 +85,51 @@ try{
  probe.verified=true;probe.token=async()=>{throw Error('expired');};mount(host,'online-lessons');f=host.querySelector('iframe');n=new URLSearchParams(new URL(f.src).hash.slice(1)).get('nonce');message({type:'salah:owner-preview-ready',nonce:n});await new Promise(r=>realTimeout(r,0));
  assert.equal(f.isConnected,false);assert.equal(host.querySelector('button').hidden,false,'A failed grant removes the frame but keeps retry');
  probe.verified=false;probe.token=async()=>'renewed-token';probe.revalidate=async()=>{probe.verified=true;return true;};host.querySelector('button').click();await new Promise(r=>realTimeout(r,0));assert.ok(host.querySelector('iframe'),'Retry revalidates an expired owner grant before remounting');
+ stop();
+ // Simulate an interrupted load without starting a lesson or making network requests.
+ const net=(connected,notify=true)=>{
+  Object.defineProperty(w.navigator,'onLine',{configurable:true,value:connected});
+  if(notify)w.dispatchEvent(new w.Event(connected?'online':'offline'));
+ };
+ const visibility=hidden=>{
+  Object.defineProperty(doc,'hidden',{configurable:true,value:hidden});
+  w.dispatchEvent(new w.Event('visibilitychange'));
+ };
+ const currentFrame=()=>host.querySelector('iframe');
+ const frameId=node=>new URLSearchParams(new URL(node.src).hash.slice(1)).get('nonce');
+ const tell=(node,type,extra={})=>message({type:'salah:owner-preview-'+type,nonce:frameId(node),...extra});
+ probe.verified=true;
+ net(false,false);mount(host,'online-lessons');
+ const initial=currentFrame();
+ connectionDeadline();assert.equal(host.querySelector('button').hidden,false);
+ visibility(true);net(true);assert.equal(currentFrame(),initial,'Do not reconnect in the background');
+ visibility(false);
+ const replacement=currentFrame();
+ assert.notEqual(frameId(replacement),frameId(initial),'Reconnect the interrupted lesson entry after network recovery');
+ net(true);assert.equal(currentFrame(),replacement,'Repeated events must not restart a healthy attempt');
+ const tokensBefore=sent.filter(x=>x.data.token).length;
+ tell(initial,'ready');tell(initial,'loaded');await new Promise(r=>realTimeout(r,0));
+ assert.equal(sent.filter(x=>x.data.token).length,tokensBefore);assert(replacement.hidden);
+ tell(replacement,'ready');await new Promise(r=>realTimeout(r,0));
+ net(false);net(true);assert.equal(currentFrame(),replacement,'Do not interrupt access verification');
+ tell(replacement,'loaded');tell(replacement,'busy',{busy:true});
+ net(false);net(true);visibility(true);visibility(false);
+ assert.equal(currentFrame(),replacement);assert(busy());assert(!replacement.hidden);
+ stop();net(false);net(true);assert.equal(currentFrame(),null);
+ mount(host,'online-lessons');const interrupted=currentFrame();
+ net(false);visibility(true);net(true,false);visibility(false);
+ assert.notEqual(currentFrame(),interrupted,'Recover on foreground even when the online event was missed');
+ const leaving=currentFrame(),previousHash=location.hash;
+ net(false);location.hash='#home';net(true);
+ assert.equal(currentFrame(),leaving,'Do not reconnect after navigation away');
+ location.hash=previousHash;
+ const denied=currentFrame();probe.verified=false;
+ net(false);net(true);assert.equal(currentFrame(),denied,'No retry without current authorization');
+ probe.authChanged();assert.equal(currentFrame(),null);net(true);assert.equal(currentFrame(),null);
+ probe.verified=true;mount(host,'online-lessons');const stalled=currentFrame();
+ connectionDeadline();net(true);assert.notEqual(currentFrame(),stalled,'A restored network can rescue a timed-out load');
+ stop();
+ console.log('PASS interrupted lesson entry, background recovery, missed online, token boundaries, no restart of a live lesson');
 }finally{stop();globalThis.setTimeout=realTimeout;}
 await w.happyDOM.close();
 console.log('PASS: internal owner frame, strict origin/source/nonce handshake, token privacy, revocation, validated progress and audio/update state.');

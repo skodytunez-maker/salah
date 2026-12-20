@@ -1998,6 +1998,64 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
 
 }
 
+/* Mint surfaces with legacy inverse colours and custom switch thumbs.
+   Keep the track separate from the thumb, including on the ranking panel. */
+@media not (forced-colors:active){
+ html[data-home-mint] details.lesson-passage{background:#f1f7f5}
+ html[data-home-mint] .dua-theme-card{background:#f1f7f5;border-color:#d6e5df}
+ html[data-home-mint] .dua-theme-card strong{color:#132a24}
+ html[data-home-mint] .dua-theme-card small{color:#47645c}
+ html[data-home-mint] .dua-theme-card:is(:hover,:focus-visible){border-color:#006651}
+ html[data-home-mint] .video-story-engagement [data-share-send],
+ html[data-home-mint] .story-reply-open form button{
+  background:#006651;color:#fff
+ }
+ html[data-home-mint] .rs-broadcast.on-air .rb-head strong:before{background:#08775d;box-shadow:none}
+ html[data-home-mint] .rb-audience svg{stroke:#006651}
+ html[data-home-mint] .rs-list .is-next .rs-play,
+ html[data-home-mint] .rs-list [aria-pressed=true] .rs-play,
+ html[data-home-mint] .rs-personal button[aria-pressed=true] i{
+  color:#fff;background:#006651;border-color:#006651
+ }
+ html[data-home-mint] .rs-personal button:not([aria-pressed=true]) i::before{border-inline-start-color:#006651}
+ html[data-home-mint] .rs-personal button[aria-pressed=true] i::before{background:#fff}
+ html[data-home-mint] .reminder-switch span,
+ html[data-home-mint] .rank-privacy-bar input[role=switch],
+ html[data-home-mint] .rb-listener-alerts .rb-alerts input,
+ html[data-home-mint] .rs-controls [data-auto] i,
+ html[data-home-mint] .staff-push-switch input{
+  background:#607770;border-color:#607770
+ }
+ html[data-home-mint] .reminder-switch input:checked+span,
+ html[data-home-mint] .rank-privacy-bar input[role=switch]:checked,
+ html[data-home-mint] .rb-listener-alerts .rb-alerts input:checked,
+ html[data-home-mint] .rs-controls [data-auto][aria-checked=true] i,
+ html[data-home-mint] .staff-push-switch input:checked{
+  background:#006651;border-color:#006651
+ }
+ html[data-home-mint] .reminder-switch input+span:after,
+ html[data-home-mint] .rank-privacy-bar input[role=switch]::before,
+ html[data-home-mint] .rb-listener-alerts .rb-alerts input:before,
+ html[data-home-mint] .rs-controls [data-auto] i:before{
+  background:#fff;box-shadow:none
+ }
+ html[data-home-mint] .staff-push-switch input{background-image:radial-gradient(circle at 10px 50%,#fff 0 7px,transparent 7.5px)}
+ html[data-home-mint] .staff-push-switch input:checked{background-image:radial-gradient(circle at 25px 50%,#fff 0 7px,transparent 7.5px)}
+ html[data-home-mint] .reminder-check input:not(:checked){border-color:#607770}
+ html[data-home-mint] .reminder-check input:checked:after{border-color:#fff}
+}
+
+/* Shared medal colours for the podium, full board and profile. */
+@media not (forced-colors:active){
+ :root{--rank-gold:#ffcf32;--rank-silver:#d1dfef;--rank-bronze:#ed8946;--rank-tone:64%}
+ html[data-home-mint]{--rank-gold:#d89b00;--rank-silver:#8094ae;--rank-bronze:#c35a21;--rank-tone:40%}
+ :is(.competition-card,.rank-podium-card).rank-medal-gold .reciter-portrait{border-color:var(--rank-gold)}
+ :is(.competition-card,.rank-podium-card).rank-medal-silver .reciter-portrait{border-color:var(--rank-silver)}
+ :is(.competition-card,.rank-podium-card).rank-medal-bronze .reciter-portrait{border-color:var(--rank-bronze)}
+ .competition-user-face{color:#f4f8ff}
+ html[data-home-mint] .competition-user-face{color:#183e33}
+}
+
 /* Contrast on the actual surface, including overlays opened from Home. */
 @media not (forced-colors:active){
  html[data-home-mint] #modal .release-dialog [data-theme-tour] h3{color:#00634e}
@@ -2063,9 +2121,9 @@ html[dir=rtl] [data-home-choice] .home-theme-options::before{transform:translate
 @media not (forced-colors:active){
  html[data-home-mint] #app .reciter-top-tab:not([aria-current=page]){border-color:#d6e5df;background:#fff}
  html[data-home-mint] #app .reciter-top-personal{color:#885016}
- html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-gold img.reciter-portrait{border-color:#a67300}
- html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-silver img.reciter-portrait{border-color:#657b94}
- html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-bronze img.reciter-portrait{border-color:#af5326}
+ html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-gold img.reciter-portrait{border-color:var(--rank-gold)}
+ html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-silver img.reciter-portrait{border-color:var(--rank-silver)}
+ html[data-home-mint] :is(.competition-card,.rank-podium-card).rank-medal-bronze img.reciter-portrait{border-color:var(--rank-bronze)}
  /* Menu and Adhkar already reserve the system inset on the workspace. */
  html[data-home-mint] body:is(.menu-page,.adhkar-hub-open) .workspace{padding-top:calc(var(--salah-safe-top,0px) + 24px)}
  html[data-home-mint] body.menu-page #app > .page-head{margin-top:0}

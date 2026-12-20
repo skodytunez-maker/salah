@@ -157,7 +157,7 @@ export function scheduledRadioUrl(reciter,surah,duration){
 export function radioVoiceAllowed(id){
  // Personal streaming only until broadcast rights and timings are confirmed.
  if(['ar.abdullahalmousa','ar.abdulwalialarkani','ar.fatihseferagic','ar.muhammadtahaaljunaid','ar.omarhisham','ar.sherifmostafa','ar.abdulazizalzahrani','ar.adelalkalbani','ar.mustafaraadalazzawi','ar.aymanrushdisuwaid','ar.omaralqazabri'].includes(id))return false;
- return id!=='ar.kamilsamigullin'&&id!=='ar.abdullahkhayyat'&&id!=='ar.zainmuhammadahmad';
+ return id!=='ar.kamilsamigullin'&&id!=='ar.abdullahkhayyat'&&id!=='ar.zainmuhammadahmad'&&id!=='ar.noreensiddiq';
 }
 // Additional full MP3 timings in ms, indexed like dayCatalogue. Keep the
 // old draw reproducible for a day already in progress during an upgrade.
@@ -168,7 +168,7 @@ export function measuredRadioLength(reciter,surah){
  const t=extraTimings[i][surah]??dayCatalogue[i][2][surah];
  return Array.isArray(t)?t.reduce((a,b)=>a+b,0):t;
 }
-function drawRadio({previousCatalogue=false,curated=false,legacy=false,prefix=[],startedAt,zone,hours=24,seed=0,preferred=[],continuous=false,limit=86400000,sequence=0,lastVoice,lastSurah,lastEvening=null,day=radioDayNumber(startedAt,zone)},resolve){
+function drawRadio({previousCatalogue=false,restorePriorPool=false,curated=false,legacy=false,prefix=[],startedAt,zone,hours=24,seed=0,preferred=[],continuous=false,limit=86400000,sequence=0,lastVoice,lastSurah,lastEvening=null,day=radioDayNumber(startedAt,zone)},resolve){
  let state=(Math.imul(day,2654435761)^seed)>>>0;
  const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
  const groups=new Map(),baqarah=[],seen=new Set();
@@ -186,7 +186,9 @@ function drawRadio({previousCatalogue=false,curated=false,legacy=false,prefix=[]
  for(const t of preferred)if(radioVoiceAllowed(t.reciter))offer(t,true);
  let eligibleIndex=0;
  for(const [i,[reciter,server,durations]] of dayCatalogue.entries()){
-  if(!radioVoiceAllowed(reciter)||previousCatalogue&&["ar.salmanalmutairi","ar.khalilalsaghir","ar.abdulrahmanalsuwayid","ar.alwaleedalshamsan","ar.jaberalqaytan"].includes(reciter))continue;
+  // Reconstruct an already-broadcast clock only. Fresh draws and requests always use the current policy.
+  if(!radioVoiceAllowed(reciter)&&!(restorePriorPool&&reciter==='ar.noreensiddiq'))continue;
+  if(previousCatalogue&&["ar.salmanalmutairi","ar.khalilalsaghir","ar.abdulrahmanalsuwayid","ar.alwaleedalshamsan","ar.jaberalqaytan"].includes(reciter))continue;
   const rank=eligibleIndex++;
   const phase=(rank+day)%3;
   if(phase===0)continue;
@@ -276,7 +278,7 @@ function drawRadio({previousCatalogue=false,curated=false,legacy=false,prefix=[]
  }
  if(!continuous)return tracks;
  const last=tracks.at(-1);
- return {tracks,until:startedAt+from,next:{catalogue:631,curated:true,mixed:true,at:startedAt+from,sequence:sequence+1,lastVoice:last.reciter,lastSurah:last.surah,lastEvening}};
+ return {tracks,until:startedAt+from,next:{catalogue:648,curated:true,mixed:true,at:startedAt+from,sequence:sequence+1,lastVoice:last.reciter,lastSurah:last.surah,lastEvening}};
 
 }
 
@@ -288,7 +290,8 @@ export function continuousDay(start,zone,cursor={at:start,sequence:0,curated:tru
  // Restore the already published day with its original pool until the next complete boundary.
  const previousCatalogue=!cursor.catalogue&&(cursor.sequence>0||!!cursor.prefix);
  const day=radioDayNumber(start,zone)+cursor.sequence;
- const plan=drawRadio({...cursor,previousCatalogue,limit,continuous:true,startedAt:cursor.at,zone,day});
+ const restorePriorPool=previousCatalogue||cursor.catalogue===631;
+ const plan=drawRadio({...cursor,previousCatalogue,restorePriorPool,limit,continuous:true,startedAt:cursor.at,zone,day});
  // Append only after the final complete surah. A shuffled tail keeps the same episode.
  plan.episode=((day%minuteReadings.length)+minuteReadings.length)%minuteReadings.length;
  plan.until+=minuteLength(plan.episode);
@@ -310,7 +313,7 @@ export function shuffleTail(live,now,zone){
   if(at>=hour){at+=RADIO_IDENT_MS;hour=(Math.floor(at/3600000)+1)*3600000;}
  }
  if(!prefix.length||prefix.length===old.tracks.length||cursor.at+at>=(continuous?old.until:live.endsAt))return;
- const next={...cursor,catalogue:631,prefix,curated:true,mixed:true,seed:((live.revision??0)+1)*2654435761>>>0};
+ const next={...cursor,catalogue:648,prefix,curated:true,mixed:true,seed:((live.revision??0)+1)*2654435761>>>0};
  const tracks=continuous?continuousDay(start,zone,next).tracks:drawRadio({...next,startedAt:start,zone,hours});
  if(tracks.length<=prefix.length)return;
  return {before:cursor.at+at,sequence:cursor.sequence,...(continuous?{cursor:next}:{tracks,zone})};

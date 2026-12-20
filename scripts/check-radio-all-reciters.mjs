@@ -16,9 +16,9 @@ for(const page of ['index','owner','share']){
   assert.ok(media.includes(reciter.server),page+' media-src blocks '+reciter.id);
  }
 }
-const omitted=['ar.abdullahalmousa','ar.abdulwalialarkani','ar.fatihseferagic','ar.muhammadtahaaljunaid','ar.omarhisham','ar.sherifmostafa','ar.abdulazizalzahrani','ar.adelalkalbani','ar.mustafaraadalazzawi','ar.aymanrushdisuwaid','ar.omaralqazabri','ar.abdullahkhayyat','ar.zainmuhammadahmad'];
+const omitted=['ar.abdullahalmousa','ar.abdulwalialarkani','ar.fatihseferagic','ar.muhammadtahaaljunaid','ar.omarhisham','ar.sherifmostafa','ar.abdulazizalzahrani','ar.adelalkalbani','ar.mustafaraadalazzawi','ar.aymanrushdisuwaid','ar.omaralqazabri','ar.abdullahkhayyat','ar.zainmuhammadahmad','ar.noreensiddiq'];
 assert.deepEqual(RADIO_VOICES,RECITERS.filter(r=>!r.variantOf&&!omitted.includes(r.id)).map(r=>r.id));
-assert.equal(RADIO_VOICES.length,81);
+assert.equal(RADIO_VOICES.length,80);
 for(const id of omitted)assert.equal(reciterInfo(id).id,id);
 assert.deepEqual(radioCandidateBatch(index,[...omitted,'ar.kamilsamigullin']),[]);
 assert(RADIO_VOICES.includes('ar.abdullahalqarafi'));

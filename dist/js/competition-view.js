@@ -1,10 +1,9 @@
 import{watchDecodedImages}from './image-presentation.js';
 import{t}from './i18n.js';
 import{uiLeaf,uiAttribute,uiTextAttributes}from './ui.js';
-import{read,write}from './storage.js';
 import{esc,closeModal}from './ui.js';
 import{reciterInfo}from './quran-reciters.js';
-import{listenerRing,assignListenerRings,medalForRank}from './reciter-ranking-core.js';
+import{listenerRing,medalForRank}from './reciter-ranking-core.js';
 import{competitionAvatar,competitionOwn}from './competition-client.js';
 import{awardArtwork}from './quran-awards-core.js';
 import{ownerVerified,verifyOwner,ownerNeedsMfa}from './owner-auth.js';
@@ -13,7 +12,34 @@ import{rankingTime,rankingModal}from './ranking-ui.js';
 let entries=[],rings={};
 const label=p=>p.mode==='profile'?p.nickname:p.initial;
 export function competitionProfilePreview(id){const entry=entries.find(row=>row.id===id);return entry&&['profile','initial'].includes(entry.mode)?label(entry):'';}
-const medalRings={gold:'#d8be88',silver:'#c2cbd8',bronze:'#bf926c'};
+const medalRings={gold:'var(--rank-gold)',silver:'var(--rank-silver)',bronze:'var(--rank-bronze)'};
+// Only use public board IDs. Never persist the list of participants.
+// Keep a returning colour unless it would blend with a neighbouring row.
+function boardRings(rows,previous){
+ const result=Object.create(null),recent=[],used=new Set();
+ const distance=(a,b)=>Math.min(Math.abs(a-b),360-Math.abs(a-b));
+ for(const {id,rank} of rows){
+  if(medalForRank(rank)||Object.hasOwn(result,id))continue;
+  let hash=0;
+  for(const ch of id)hash=(Math.imul(hash,31)+ch.charCodeAt(0))>>>0;
+  const seed=previous[id]??((Math.imul(hash,2654435761)>>>0)%3600)/10;
+  let best=-1,hue=seed;
+  // Try a bounded sequence of hues in tenths of a degree. Nearest rows count most.
+  for(let i=0;i<32;i++){
+   const h=(Math.round(seed*10)+i*1379)%3600/10;
+   // Leave the warm metallic range to medal winners.
+   if((h>7&&h<88)||used.has(h))continue;
+   if(recent.length&&distance(h,recent[0])<70)continue;
+   const gap=recent.reduce((n,other,j)=>Math.min(n,distance(h,other)*(j+1)),180);
+   if(gap>best){best=gap;hue=h;}
+   if(gap>=85||(i===0&&previous[id]!==undefined&&gap>=35))break;
+  }
+  result[id]=hue;used.add(hue);recent.unshift(hue);if(recent.length>7)recent.pop();
+ }
+ return result;
+}
+const participantRing=p=>medalRings[medalForRank(p.rank)]??(rings[p.id]===undefined?listenerRing(p.id):
+ 'hsl('+rings[p.id]+' 72% var(--rank-tone))');
 const listening=p=>['initial','profile'].includes(p.mode)&&Number.isFinite(p.listeningUntil)&&p.listeningUntil>Date.now();
 const headphones='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v8H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 1-2Zm16 0h-3v8h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-1-2Z"/></svg>';
 const radioSignal='<svg viewBox="-3 -3 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"><circle cx="14" cy="14" r="3.15" fill="currentColor" stroke="none"/><path d="M8.5 8.5a7.8 7.8 0 0 0 0 11m11-11a7.8 7.8 0 0 1 0 11M5 5a12.7 12.7 0 0 0 0 18M23 5a12.7 12.7 0 0 1 0 18"/></svg>';
@@ -22,7 +48,7 @@ const playbackBadge=p=>{
  const radio=p.activeRadio===true&&listening(p);
  return '<span class="competition-listening" role="img" '+uiAttribute(badgeKey(radio),{},'aria-label')+(radio?' data-on-radio':'')+(listening(p)?'':' hidden')+'>'+(radio?radioSignal:headphones)+'</span>';
 };
-const avatar=p=>'<span class="competition-user-face" data-listening-person="'+esc(p.id)+'" style="--listener-ring:'+(medalRings[medalForRank(p.rank)]||rings[p.id]||listenerRing(p.id))+'"><span>'+esc(p.initial)+'</span>'+(p.mode==='profile'&&p.hasPhoto?'<img src="'+esc(competitionAvatar(p.id))+'" alt="" loading="lazy">':'')+playbackBadge(p)+'</span>';
+const avatar=p=>'<span class="competition-user-face" data-listening-person="'+esc(p.id)+'" style="--listener-ring:'+participantRing(p)+'"><span>'+esc(p.initial)+'</span>'+(p.mode==='profile'&&p.hasPhoto?'<img src="'+esc(competitionAvatar(p.id))+'" alt="" loading="lazy">':'')+playbackBadge(p)+'</span>';
 const leaderAwards=p=>{const kinds=[...new Set(Array.isArray(p.awards)?p.awards:[])].filter(k=>k==='week'||k==='month');return kinds.length?'<span class="competition-award-badges" data-count="'+kinds.length+'">'+kinds.map(k=>'<span class="competition-leader-award"><span class="competition-leader-picture competition-leader-'+k+'"><img src="'+awardArtwork(k)+'" alt=""></span><small>'+uiLeaf(k==='week'?'rankingUi.weekLeader':'rankingUi.monthLeader')+'</small></span>').join('')+'</span>':'';};
 const person=(p,access)=>{
  const content='<span class="competition-person-identity">'+avatar(p)+'<strong>'+esc(label(p))+'</strong></span>'+leaderAwards(p);
@@ -78,7 +104,7 @@ function radioTime(p,access,mode){
  return '<span class="competition-radio-time">'+(p.reciter==='@together'?'':uiLeaf('ownerUi.radio')+' ')+'<bdi dir="ltr" data-radio-seconds>'+podiumTime(p.radioSeconds)+'</bdi></span>';
 }
 export function competitionMarkup(rows,access={},mode='total',showModeSwitch=true){
- entries=rows.slice();const saved=read('listener-ring-colors-v1',{});rings=assignListenerRings(entries,saved);if(Object.keys(rings).length)write('listener-ring-colors-v1',Object.fromEntries(Object.entries({...saved,...rings}).slice(-512)));
+ entries=rows.slice();rings=boardRings(entries,rings);
  if(!entries.length)return "<p class=\"reciter-empty\">"+uiLeaf("rankingUi.listenersWillAppear")+"</p>";
  const top=entries.slice(0,3),hasTotals=top.every(person=>person.totalSeconds!==undefined),showModes=hasTotals||mode==='favorite';
  const podium=top.map((p,i)=>{

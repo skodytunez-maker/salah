@@ -54,7 +54,7 @@ console.log({plans:48,min,largest,shortestGap});
 // The same date in the selected city reproduces the same default draft.
 // A change of day never edits an already published array of slots.
 const eligible=new Set(RADIO_VOICES.filter(reciterIsAvailable).map(id=>reciterInfo(id).continuousReciter||id));
-assert.equal(eligible.size,81);
+assert.equal(eligible.size,80);
 const midnight=Date.parse('2026-12-17T00:00:00+05:00');
 assert.equal(radioDayNumber(midnight-1,zone)+1,radioDayNumber(midnight,zone));
 assert.equal(radioDayNumber(midnight,'Europe/Moscow'),radioDayNumber(midnight-1,zone));
@@ -66,6 +66,7 @@ for(let d=0;d<12;d++){
  const p=planRadioDay(catalog,{startedAt,zone});
  const tracks=new Set(p.map(t=>t.reciter+':'+t.surah));
  const voices=new Set(p.map(t=>t.reciter));
+ assert(!voices.has('ar.noreensiddiq'));
  assert.ok([Math.floor(eligible.size*2/3),Math.ceil(eligible.size*2/3)].includes(voices.size));
  for(const t of p)allChapters.add(t.surah);
  const firstHours=p.slice(0,radioOrder(p,startedAt,3,zone).length);
@@ -99,7 +100,7 @@ for(let d=0;d<12;d++){
 }
 assert.equal(allChapters.size,114);
 assert.equal(measuredVoices.size,5);
-console.log('PASS 12 daily draws, 81 voices across consecutive days, separate city midnight, measured verse boundaries');
+console.log('PASS 12 daily draws, 80 voices across consecutive days, separate city midnight, measured verse boundaries');
 
 // A late start joins the host city's evening, irrespective of device time.
 // Do not insert a second reading at midnight or truncate one at the deadline.

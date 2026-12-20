@@ -1,3 +1,4 @@
+import {duaThemeGrid} from '../dist/js/daily-dua-themes.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -63,6 +64,67 @@ assert.ok(theme.includes('body.about-screen .about-page .about-app{padding-botto
 assert.ok(theme.includes('body.about-screen .about-page .about-social-link{\n  border-radius:16px;'),'Round the light About action');
 assert.match(theme,/\[data-owner-view="home"\],\[data-owner-view="users"\]\)>\.admin-intro\.owner-workspace\{\s*background:transparent;border:0;box-shadow:none/,'Remove only the outer owner panel');
 for(const medal of ['gold','silver','bronze'])assert.ok(theme.includes(':is(.competition-card,.rank-podium-card).rank-medal-'+medal+' img.reciter-portrait{border-color:'),'Keep the light podium accent on the portrait border only');
+// Test the cascade on real base styles as well as the generated colour layer.
+{
+ const view=new Window({width:393,height:852}),d=view.document;
+ const sheet=d.createElement('style');
+ sheet.textContent=['style.css','quran.css','css/radio-preview.css','css/video-stories.css',
+  'reminders.css','daily-dua.css','css/staff-cabinet.css','css/home-theme.css'].map(read).join('\n');
+ d.head.append(sheet);
+ const markup=`<main id="app">
+  <section class="daily-dua-shell">${duaThemeGrid(JSON.parse(read("data/daily-dua.json")))}</section>
+  <details class="lesson-passage" open><summary class="passage-toggle"><span>Lesson</span></summary></details>
+  <div class="rank-privacy-bar"><input role="switch" type="checkbox"></div>
+  <label class="reminder-switch"><input type="checkbox"><span></span></label>
+  <div class="radio-station">
+   <div class="rb-audience"><svg></svg></div>
+   <div class="rs-list"><button class="is-next"><i class="rs-play"></i></button></div>
+   <div class="rb-listener-alerts"><label class="rb-alerts"><input type="checkbox"></label></div>
+   <div class="rs-controls"><button data-auto aria-checked="false"><i></i></button></div>
+  </div>
+  <label class="staff-push-switch"><input type="checkbox"></label>
+  <div class="video-story-engagement story-reply-open"><form><button></button></form><button data-share-send></button></div>
+ </main>`;
+ d.body.innerHTML=markup;
+ const find=s=>d.querySelector(s),style=s=>view.getComputedStyle(find(s));
+ const tracks=['.rank-privacy-bar input','.reminder-switch span','.rb-alerts input','.rs-controls i','.staff-push-switch input'];
+ const snapshot=()=>[...tracks,'.dua-theme-card','.dua-theme-card strong','.dua-theme-card small','.lesson-passage','.rs-play','.rb-audience svg','form button','[data-share-send]'].map(s=>[
+  style(s).backgroundColor,style(s).color,style(s).getPropertyValue('stroke'),style(s).backgroundImage]);
+ const classic=snapshot();
+ d.documentElement.setAttribute('data-home-mint','');
+ d.body.innerHTML=markup;
+ const cards=d.querySelectorAll('.dua-theme-card');
+ assert.equal(cards.length,11);
+ for(const card of cards){
+  const css=el=>view.getComputedStyle(el);
+  assert.equal(css(card).backgroundColor,'#f1f7f5',card.dataset.duaTheme);
+  assert.equal(css(card.querySelector('strong')).color,'#132a24');
+  assert.equal(css(card.querySelector('small')).color,'#47645c');
+ }
+ assert.equal(style('.lesson-passage').backgroundColor,'#f1f7f5');
+ assert.equal(style('.passage-toggle span').color,'#132a24');
+ assert.equal(style('.rb-audience svg').getPropertyValue('stroke'),'#006651');
+ for(const s of ['.rs-play','form button','[data-share-send]']){
+  assert.equal(style(s).color,'#fff',s);
+  assert.equal(style(s).backgroundColor,'#006651',s);
+ }
+ for(const checked of [false,true,false]){
+  d.body.innerHTML=checked?markup.replaceAll('type="checkbox"','type="checkbox" checked'):markup;
+  find('[data-auto]').setAttribute('aria-checked',String(checked));
+  for(const s of tracks)assert.equal(style(s).backgroundColor,checked?'#006651':'#607770',s);
+  assert.ok(style('.staff-push-switch input').backgroundImage.includes(checked?'25px':'10px'));
+ }
+ // Happy DOM does not paint pseudo-elements. Check the actual light override group.
+ const overrides=theme.slice(theme.indexOf('/* Mint surfaces with legacy'));
+ const thumb=overrides.split('background:#fff;box-shadow:none')[0].split('}').pop();
+ for(const s of ['.reminder-switch input+span:after','.rank-privacy-bar input[role=switch]::before',
+  '.rb-listener-alerts .rb-alerts input:before','.rs-controls [data-auto] i:before'])assert.ok(thumb.includes(s),s);
+ assert.ok(overrides.includes('.rb-head strong:before{background:#08775d;box-shadow:none}'));
+ d.documentElement.removeAttribute('data-home-mint');
+ d.body.innerHTML=markup;
+ assert.deepEqual(snapshot(),classic);
+ await view.happyDOM.close();
+}
 await w.happyDOM.close();
 console.log('PASS: light sections in sync, reading choices isolated, five and six pillars with source.');
 

@@ -168,6 +168,10 @@ try{
     win.localStorage.setItem(pref,id);
     s=join(end-1000);assert.ok(s.dockState().adhan,id);position(end/1000-1);leave(s);
     s=join(end);assert.ok(!s.dockState().adhan,id);leave(s);
+    s=join(-1000);hide(true);t=asr+end-1000;hide(false);
+    assert.ok(s.dockState().adhan,id);position(end/1000-1);leave(s);
+    s=join(-1000);hide(true);t=asr+end;hide(false);
+    assert.ok(!s.dockState().adhan,id);leave(s);
    }
    win.localStorage.removeItem(pref);win.localStorage.removeItem('salah:radio-day:'+key);
   }
@@ -177,11 +181,36 @@ try{
   clock.nativeAdhan=true;clock.reminders={enabled:true,prayers:{Asr:{adhan:true}}};
   s=join(35000);assert.ok(!s.dockState().adhan);leave(s);
   delete clock.nativeAdhan;delete clock.reminders;
+  s=join(-1000);hide(true);t=asr+75000;hide(false);
+  assert.ok(s.dockState().adhan,'Resume from background during the Asr call');position(75);
+  const resumed=plays.length;tick();assert.equal(plays.length,resumed);leave(s);
+  s=join(-1000);hide(true);t=asr+132075;hide(false);
+  assert.ok(!s.dockState().adhan,'Skip an expired call on foreground');leave(s);
+  win.localStorage.setItem('salah:radio-muezzin:Asr','nafees');
+  s=join(-1000);hide(true);t=asr+150000;hide(false);
+  assert.ok(s.dockState().adhan);position(150);leave(s);
+  online=false;s=join(-1000);hide(true);t=asr+150000;hide(false);
+  assert.ok(!s.dockState().adhan);leave(s);online=true;
+  win.localStorage.removeItem('salah:radio-muezzin:Asr');
+  s=join(-1000);hide(true);state('interrupted');audio.pause();t=asr+75000;
+  state('active');await Promise.resolve();hide(false);delete session.state;
+  assert.ok(s.dockState().adhan,'Resume after a system interruption during Asr');position(75);leave(s);
+  s=join(-1000);s.toggleListening();const heldCount=plays.length;
+  hide(true);t=asr+75000;hide(false);
+  assert.equal(plays.length,heldCount,'A manual pause must survive foregrounding');leave(s);
+  clock.nativeAdhan=true;clock.reminders={enabled:true,prayers:{Asr:{adhan:true}}};
+  s=join(-1000);hide(true);t=asr+75000;hide(false);
+  assert.ok(!s.dockState().adhan,'Native alarm owns this prayer');leave(s);
+  delete clock.nativeAdhan;delete clock.reminders;
+  win.localStorage.setItem(option,'off');
+  s=join(-1000,false);hide(true);t=asr+75000;hide(false);
+  assert.ok(!s.dockState().adhan,'Opt-out survives foregrounding');leave(s);
+  win.localStorage.removeItem(option);
   s=join(-1000);s.toggleListening();t=asr+75000;s.toggleListening();
   assert.ok(s.dockState().adhan);position(75);leave(s);
   s=join(-1000);assert.ok(!s.dockState().adhan);
   t=asr;tick();assert.ok(s.dockState().adhan);position(0);leave(s);
-  console.log('PASS adhan: Tyumen 13:45:15, delay, pause, re-entry, 17 voice boundaries, fallback, native alarm and live return');
+  console.log('PASS adhan: Tyumen 13:45:15, delay, pause, system interruption, foreground and re-entry, 17 voice boundaries, fallback, native alarm and live return');
   win.localStorage.removeItem(seen);delete clock.zone;Object.assign(clock,saved);
   t=original;startedAt=t;audio.duration=30;
  }

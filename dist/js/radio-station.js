@@ -213,6 +213,9 @@ const callSeconds=Object.freeze({
 function callLength(row,backup){
  return callSeconds[backup&&sources[row.id]?(row.key==='Fajr'?'mansour-fajr':'mansour'):row.id];
 }
+function callInProgress(row,stamp,offline){
+ return Number.isFinite(row?.at)&&stamp>=row.at&&(stamp-row.at)/1000<callLength(row,offline);
+}
 const minute=60000;
 
 
@@ -240,7 +243,7 @@ function scheduledEvents(clock){
  }
  return events;
 }
-export function dueEvent(clock,prev,now,live=false){
+export function dueEvent(clock,prev,now,live=false,rows,offline=false){
  if(!Number.isFinite(prev)||now<=prev)return;
  const delayed=now-prev>15000;
  if(delayed&&!live)return;
@@ -252,7 +255,9 @@ export function dueEvent(clock,prev,now,live=false){
   const night=tahajjudFor(now,{previous:clock.yesterday,today:clock.times,next:clock.tomorrow});
   if(night)events.push({at:night.time,key:'tahajjud',priority:1});
  }
- return events.filter(e=>prev<e.at&&e.at<=now&&(!delayed||e.priority===3&&now-e.at<=60000))
+ // A background timer may wake well into the selected muezzin's recording.
+ const current=e=>callInProgress((rows??radioDay(clock)).find(r=>r.key===e.key&&r.at===e.at),now,offline);
+ return events.filter(e=>prev<e.at&&e.at<=now&&(!delayed||e.priority===3&&current(e)))
   .sort((a,b)=>b.priority-a.priority||a.at-b.at)[0];
 }
 export function nextRadioEvent(clock,now,voice){
@@ -570,8 +575,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   playbackSession.setIntent(true,{reacquire:explicit});
   setForegroundAudio(job,true);if(active!==job)return;
   if(timeline){
-   // A listener can pause the surah before prayer and press Play during the call.
-   if(explicit&&job.slot&&joinCurrentCall())return;
+   // Both Play and an authorized system resume can fall inside the live call.
+   if(job.slot&&joinCurrentCall())return;
    job.reanchor=true;
    if(job.syncCall){
     if(!job.syncCall())return;
@@ -919,8 +924,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  function joinCurrentCall(){
   if(!broadcast||!scheduled||scheduleChoice===false)return false;
   const stamp=now();
-  const call=day.find(row=>Number.isFinite(row.at)&&!(clock.nativeAdhan&&row.regular)&&
-   stamp>=row.at&&(stamp-row.at)/1000<callLength(row,win.navigator.onLine===false));
+  const call=day.find(row=>!(clock.nativeAdhan&&row.regular)&&callInProgress(row,stamp,win.navigator.onLine===false));
   if(!call)return false;
   playing=true;
   return startCall(call.key,call.at);
@@ -930,7 +934,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
  function handleAdhan({key,at}){
   if(lastCall?.key===key&&lastCall.at===at)return true;
   if(!broadcast||!playing||active?.held||!scheduled||!ready()||
-     !Number.isFinite(at)||now()<at||now()-at>60000||!day.some(row=>row.key===key&&row.at===at&&!(clock.nativeAdhan&&row.regular)))return false;
+     !callInProgress(day.find(row=>row.key===key&&row.at===at&&!(clock.nativeAdhan&&row.regular)),now(),win.navigator.onLine===false))return false;
   return startCall(key,at);
  }
  function startCall(key,at){
@@ -1002,7 +1006,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    }
    city=id;previous=null;
   }
-  const event=scheduled&&(!broadcast||playing)&&dueEvent(clock,previous,stamp,!!broadcast&&playing),due=event?.key;previous=stamp;
+  const event=scheduled&&(!broadcast||playing)&&dueEvent(clock,previous,stamp,!!broadcast&&playing,day,win.navigator.onLine===false),due=event?.key;previous=stamp;
   if(!due){
    // A suspended document can miss online. Reuse the pending request
    // and its ownership checks, without fetching or starting a new timer.

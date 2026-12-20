@@ -29,7 +29,7 @@ export const canContinueOwnerPreview=()=>ownerNativeActive()||Boolean(active?.fr
 export function stopOwnerLearningPreview(){stopOwnerNativePreview();stopOwnerFramePreview();stopTeamLearningDemo();}
 function stopOwnerFramePreview(){
  if(!active)return;
- const previous=active;active=null;clearInterval(previous.timer);clearTimeout(previous.timeout);previous.stopAuth?.();previous.stopLanguage?.();previous.viewport?.dispose();window.removeEventListener('message',previous.listen);window.removeEventListener('visibilitychange',previous.foreground);
+ const previous=active;active=null;clearInterval(previous.timer);clearTimeout(previous.timeout);previous.stopNetwork?.();previous.stopAuth?.();previous.stopLanguage?.();previous.viewport?.dispose();window.removeEventListener('message',previous.listen);window.removeEventListener('visibilitychange',previous.foreground);
  try{previous.frame.contentWindow?.postMessage({type:'salah:owner-preview-leave',nonce:previous.nonce},origin);}catch{}
  previous.frame.remove();
 }
@@ -62,7 +62,28 @@ export function mountOwnerLearningPreview(host,feature){
  const fail=message=>{if(active!==context)return;clearTimeout(context.timeout);context.failed=true;frame.hidden=true;shell.setAttribute('aria-busy','false');status.hidden=false;setUiMessage(status,message);retry.hidden=false;};
  const expire=()=>{if(active!==context||context.loaded)return;if(document.hidden)return;fail(context.ready?uiMessage('classroomUi.accessFailed'):uiMessage('classroomUi.serviceNotResponding'));};
  const wait=()=>{clearTimeout(context.timeout);if(active===context&&!context.loaded&&!context.failed)context.timeout=setTimeout(expire,20000);};
- context.foreground=()=>{if(!document.hidden)wait();};window.addEventListener('visibilitychange',context.foreground);
+ // Recover only an interrupted initial connection. Once the lesson responds,
+ // the embedded service owns reconnects, including its access check and call.
+ const mountedHash=location.hash;
+ let interrupted=feature==='online-lessons'&&window.navigator.onLine===false;
+ const recover=()=>{
+  if(feature!=='online-lessons'||!interrupted||document.hidden||window.navigator.onLine===false)return;
+  interrupted=false;
+  if(active!==context||location.hash!==mountedHash||!frame.isConnected||context.ready||context.loaded||context.busy||retry.disabled||!ownerVerified())return;
+  retry.click();
+ };
+ context.foreground=()=>{if(!document.hidden){recover();wait();}};
+ window.addEventListener('visibilitychange',context.foreground);
+ if(feature==='online-lessons'){
+  const offline=()=>{interrupted=true;};
+  const online=()=>{if(context.failed)interrupted=true;recover();};
+  window.addEventListener('offline',offline);
+  window.addEventListener('online',online);
+  context.stopNetwork=()=>{
+   window.removeEventListener('offline',offline);
+   window.removeEventListener('online',online);
+  };
+ }
  retry.onclick=async()=>{
   if(!shell.isConnected||active&&active!==context||retry.disabled)return;retry.disabled=true;
   try{if(!ownerVerified())await verifyOwner({verifySession:true});if(!shell.isConnected||active&&active!==context)return;
