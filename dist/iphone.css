@@ -165,6 +165,7 @@
 
 /* Settings are grouped by purpose, with advanced controls tucked away. */
 .settings-grid{grid-template-columns:1fr;gap:12px;max-width:720px;margin:auto}
+body.menu-page #app .list-button,body.settings-page #settings-form summary,body.settings-page #app .diagnostic-setting>summary{-webkit-tap-highlight-color:transparent}
 .settings-group{padding:0;overflow:hidden}
 .settings-group>summary{display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:18px 22px;list-style:none;cursor:pointer;font-size:16px;font-weight:600}
 .settings-group>summary::-webkit-details-marker,.settings-extra>summary::-webkit-details-marker{display:none}

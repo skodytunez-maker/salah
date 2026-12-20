@@ -981,6 +981,7 @@
 :where(html[data-home-mint]) :is(#settings-form,#app .diagnostic-setting) .settings-section-icon{border-color:#9bd4c1;background:#ddf5eb}
 :where(html[data-home-mint]) :is(#settings-form .settings-subsection,#app .diagnostic-setting){border-color:#d6e5df;background:#f1f7f5}
 :where(html[data-home-mint]) :is(#settings-form details.settings-subsection,#app details.diagnostic-setting)>summary::after{border-color:#d6e5df}
+:where(html[data-home-mint]) body.settings-page #settings-form .settings-grid>.panel.settings-group{box-shadow:none}
 :where(html[data-home-mint]) #settings-form .settings-city-select{background:#f1f7f5;border-color:#d6e5df}
 :where(html[data-home-mint]) #settings-form .settings-city-select>svg{border-color:#9bd4c1;background:#ddf5eb}
 :where(html[data-home-mint]) #settings-form .settings-city-field{border-color:#d6e5df;background:#f1f7f5}

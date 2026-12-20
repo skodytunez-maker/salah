@@ -1,57 +1,65 @@
 {
   "schema": 1,
-  "version": 645,
-  "baseCommit": "52637b4d24064689032c322ed12a4999d5c0c744",
-  "note": "Resume a waiting radio stream when the visible page missed an online event. Respect explicit stop and playback ownership. Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times.",
-  "previousReleaseSource": "export const APP_VERSION=644;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 646,
+  "baseCommit": "b0d007744c72179b76aa9e70e8a4bc8376480c5b",
+  "note": "Join an ongoing local adhan at the elapsed position for the selected recording, then return to the live programme. Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list. Permit only the three missing Way2Quran reciter directories for media playback in all three shells.",
+  "previousReleaseSource": "export const APP_VERSION=645;\nexport const APP_UPDATED_AT='2026-12-20';\nexport const APP_UPDATE_DATE='20 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
     },
     {
       "path": "dist/js/radio-station.js",
-      "reason": "Resume a waiting radio stream when the visible page missed an online event. Respect explicit stop and playback ownership."
+      "reason": "Join an ongoing local adhan at the elapsed position for the selected recording, then return to the live programme."
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "reason": "Resume a waiting radio stream when the visible page missed an online event. Respect explicit stop and playback ownership."
+      "reason": "Join an ongoing local adhan at the elapsed position for the selected recording, then return to the live programme."
     },
     {
-      "path": "dist/js/weather.js",
-      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
+      "path": "dist/iphone.css",
+      "reason": "Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list."
     },
     {
-      "path": "dist/js/sky-atmosphere.js",
-      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
-    },
-    {
-      "path": "scripts/check-home-weather-continuity.mjs",
-      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
-    },
-    {
-      "path": "scripts/check-sky-atmosphere.mjs",
-      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
+      "path": "dist/css/home-theme.css",
+      "reason": "Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list."
     },
     {
       "path": "scripts/check-home-theme.mjs",
-      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
+      "reason": "Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list."
+    },
+    {
+      "path": "dist/index.html",
+      "reason": "Permit only the three missing Way2Quran reciter directories for media playback in all three shells."
+    },
+    {
+      "path": "dist/owner.html",
+      "reason": "Permit only the three missing Way2Quran reciter directories for media playback in all three shells."
+    },
+    {
+      "path": "dist/share.html",
+      "reason": "Permit only the three missing Way2Quran reciter directories for media playback in all three shells."
+    },
+    {
+      "path": "scripts/check-radio-all-reciters.mjs",
+      "reason": "Permit only the three missing Way2Quran reciter directories for media playback in all three shells."
     }
   ],
   "generated": [
@@ -3143,7 +3151,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "25ca44d56845451bdaf0bc9e589a79c3775ab296"
+      "sha": "a980588619792ac71e8a0eeafcbd53fd9aad78ef"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5279,7 +5287,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "ab59955fb39c8fd0a6f457af9bdc9a2adeb4202f"
+      "sha": "197fbe9f4d9760a6d6c7cfc12f8ea773506779e8"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -5375,7 +5383,7 @@
     },
     {
       "path": "dist/js/sky-atmosphere.js",
-      "sha": "9acb0c21c40793a39d07fe4f8dab1aac99f32b6f"
+      "sha": "b1425775368add9e6ebacca5312dccbd7e866cf4"
     },
     {
       "path": "dist/js/sky-city-matte-data.js",
@@ -5735,7 +5743,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "4e5a28158fda30a5f9c797617c2e2cdfd0db7b76"
+      "sha": "5170fc97d6e5c2c5fe9130a279ae90db9c36d430"
     },
     {
       "path": "dist/knowledge.css",
@@ -5807,7 +5815,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "eedfccb6b906ee3fc60762b9ea1140bcc761abf1"
+      "sha": "704ff0e86fb97f1c41460e561be5fb36ddeb4c5f"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6379,7 +6387,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "45e72f40746422450f2c0b20f40d54235c866295"
+      "sha": "009f73564841b5270b1da3ab9895754c3f488883"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6819,7 +6827,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "ba6f339b45c361ddb02c8d4ebe928704b6ff641d"
+      "sha": "ccfa1270797bdde9f049326346c1a70e2f10fffe"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6947,7 +6955,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "a8106999324713f416dc8de72ac113b9044c56c9"
+      "sha": "9b7f0c9ecd64f161494c18b7f07940a830fe3be6"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7727,11 +7735,11 @@
     },
     {
       "path": "scripts/check-home-theme.mjs",
-      "sha": "1a8c47181ac3ec5877341b3f7939c6af833f7c78"
+      "sha": "30960efdb2dac2b1eb8aebd4f12ed40f7a3f0052"
     },
     {
       "path": "scripts/check-home-weather-continuity.mjs",
-      "sha": "35d18022fc0459f7fb715b7950e84c85a29825ac"
+      "sha": "b5ec430c40aab0970fd639ca4258371a2401903e"
     },
     {
       "path": "scripts/check-homework-exchange.mjs",
@@ -8443,7 +8451,7 @@
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "sha": "e60a916a25b3b6de5b2e0b159a117c0377bcfd6d"
+      "sha": "9dad7de5db527ecf0ddfb39b9611805f82feee99"
     },
     {
       "path": "scripts/check-radio-rotation.mjs",
@@ -8591,7 +8599,7 @@
     },
     {
       "path": "scripts/check-sky-atmosphere.mjs",
-      "sha": "168e200fcc587c7418f62870082da764de0f1a89"
+      "sha": "fdd1cc6cdc8190371e0f41f22750eab1cde7c522"
     },
     {
       "path": "scripts/check-sky-matte-repair.mjs",

@@ -99,6 +99,28 @@ assert.match(css,/body\.home-page\{\s*background-color:var\(--hm-sky-edge/);
 assert.match(css,/data-home-light=day\]\)\{\s*--hm-sky-edge:#9db7cf/);
 assert.match(css,/\.scene-shade\{\s*background:linear-gradient\(180deg,transparent 12%/);
 assert.ok(!css.includes('rgba(235,247,255,calc(.48 * var(--scene-day)))'));
+const phone=read('iphone.css');
+assert.ok(phone.includes('body.menu-page #app .list-button,body.settings-page #settings-form summary,body.settings-page #app .diagnostic-setting>summary{-webkit-tap-highlight-color:transparent}'));
+assert.ok(phone.includes('.settings-group summary:focus-visible'));
+assert.ok(css.includes('body.menu-page .list-button:not(.account-entry):active'));
+const flatSettings=css.split('\n').find(line=>line.includes('.settings-grid>.panel.settings-group{box-shadow:none}'));
+assert.ok(flatSettings);
+{
+ const ui=new Window(),d=ui.document;
+ d.documentElement.classList.add('soft-depth');
+ d.body.className='settings-page';
+ d.body.innerHTML='<form id="settings-form"><div class="settings-grid"><details class="panel settings-group"><summary>City</summary></details></div></form><aside class="panel"></aside>';
+ const style=d.createElement('style');
+ style.textContent=read('soft-depth.css')+'\n'+flatSettings;
+ d.head.append(style);
+ const shadow=()=>ui.getComputedStyle(d.querySelector('details')).boxShadow;
+ const base=shadow();assert.ok(base&&base!=='none');
+ d.documentElement.setAttribute('data-home-mint','');
+ assert.equal(shadow(),'none');
+ assert.equal(ui.getComputedStyle(d.querySelector('aside')).boxShadow,base);
+ d.documentElement.removeAttribute('data-home-mint');assert.equal(shadow(),base);
+ await ui.happyDOM.close();
+}
 await win.happyDOM.close();
 console.log('PASS Home theme: original default, 8 languages, opt-in and rollback, reload, backup, storage failure, second tab, day/night, twilight, prayer view and shell assets.');
 

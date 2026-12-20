@@ -1,5 +1,21 @@
 import assert from 'node:assert/strict';import fs from 'node:fs/promises';import{RECITERS,reciterInfo,reciterHasSurah}from '../dist/js/quran-reciters.js';import{RADIO_VOICES,radioCandidateBatch,measureRadioTrack}from '../dist/js/radio-candidates.js';import{measureRadioCandidates}from '../dist/js/radio-program-core.js';import{loadIndex}from '../dist/js/quran-data.js';
 const index=JSON.parse(await fs.readFile(new URL('../dist/data/quran-index.json',import.meta.url),'utf8'));const fetchOriginal=globalThis.fetch;globalThis.fetch=async()=>Response.json(index);await loadIndex();globalThis.fetch=fetchOriginal;
+// A scheduled MP3 can respond to Range requests and still be blocked
+// by the installed shell. Check every Way2Quran reciter, not just the picker.
+for(const page of ['index','owner','share']){
+ const html=await fs.readFile(new URL('../dist/'+page+'.html',import.meta.url),'utf8');
+ const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+ const directives=policy.split(';').map(d=>d.trim().split(/\s+/));
+ const media=directives.find(([type])=>type==='media-src');
+ const host='https://media.way2quran.com';
+ assert.ok(!media.includes(host)&&!media.includes(host+'/'));
+ for(const [type,...paths] of directives){
+  if(type!=='media-src')assert.ok(!paths.some(path=>path.startsWith(host)),page+' '+type);
+ }
+ for(const reciter of RECITERS.filter(r=>r.server?.startsWith(host+'/'))){
+  assert.ok(media.includes(reciter.server),page+' media-src blocks '+reciter.id);
+ }
+}
 const omitted=['ar.abdullahalmousa','ar.abdulwalialarkani','ar.fatihseferagic','ar.muhammadtahaaljunaid','ar.omarhisham','ar.sherifmostafa','ar.abdulazizalzahrani','ar.adelalkalbani','ar.mustafaraadalazzawi','ar.aymanrushdisuwaid','ar.omaralqazabri','ar.abdullahkhayyat','ar.zainmuhammadahmad'];
 assert.deepEqual(RADIO_VOICES,RECITERS.filter(r=>!r.variantOf&&!omitted.includes(r.id)).map(r=>r.id));
 assert.equal(RADIO_VOICES.length,81);

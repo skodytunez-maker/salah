@@ -201,6 +201,18 @@ export function radioDay({times,tomorrow,reminders}={},choices={}){
  };});
  return rows;
 }
+// Seconds from the pinned MP3 frame counts or CBR audio bytes. This lets
+// Play choose the right source synchronously, before the first network read.
+// Once metadata arrives the player's actual duration takes precedence.
+const callSeconds=Object.freeze({
+ 'mansour-fajr':186.671,'basit-fajr':193.236,'nawaf-fajr':221.902,'toubar-fajr':288.418,'mishary-fajr':187.376,
+ nafees:212.820,qatami:132.075,mulla:198.165,saad:219.429,mishary:257.149,
+ basit:187.120,hijazi:214.395,zamel:173.148,junayd:151.463,dosari:182.356,filkawi:214.968,
+ mansour:131.553
+});
+function callLength(row,backup){
+ return callSeconds[backup&&sources[row.id]?(row.key==='Fajr'?'mansour-fajr':'mansour'):row.id];
+}
 const minute=60000;
 
 
@@ -558,9 +570,15 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   playbackSession.setIntent(true,{reacquire:explicit});
   setForegroundAudio(job,true);if(active!==job)return;
   if(timeline){
+   // A listener can pause the surah before prayer and press Play during the call.
+   if(explicit&&job.slot&&joinCurrentCall())return;
    job.reanchor=true;
-   if(!job.slot||job.audio.ended){stop(true);return start('stream');}
-   if(!align(job,0))return;
+   if(job.syncCall){
+    if(!job.syncCall())return;
+   }else{
+    if(!job.slot||job.audio.ended){stop(true);return start('stream');}
+    if(!align(job,0))return;
+   }
   }
   describe();job.restart();
  }
@@ -757,6 +775,27 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    // A quick Pause → Play can reject the old promise after a successful
    // restart on the very same element and job. Only the latest attempt owns it.
    let attempt=0;
+   if(row&&automatic&&playing&&broadcast){
+    let seconds=callLength(row,job.fallback);
+    job.reanchor=true;
+    job.syncCall=(initial=false)=>{
+     if(active!==job||job.held)return false;
+     const target=(now()-row.at)/1000;
+     if(target<0||target>=seconds){finish();return false;}
+     // Set the default position before play() on iOS, then correct for
+     // network delay when the new media becomes seekable.
+     if(initial||Math.abs(audio.currentTime-target)>0.25){
+      try{audio.currentTime=target;}catch{if(!initial){finish();return false;}}
+     }
+     return true;
+    };
+    audio.onloadedmetadata=()=>{
+     if(active!==job)return;
+     if(Number.isFinite(audio.duration)&&audio.duration>0)seconds=audio.duration;
+     job.syncCall();
+    };
+    job.useBackup=()=>{seconds=callLength(row,true);return job.syncCall(true);};
+   }
    const playAudio=onFailure=>{
     const token=++attempt;
     Promise.resolve(audio.play()).catch(error=>{if(token===attempt)onFailure(error);});
@@ -777,6 +816,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
      job.fallback=true;
      try{
       audio.src=backup;
+      if(job.useBackup&&!job.useBackup())return;
       describe();watch();playAudio(fail);return;
      }catch{}
     }
@@ -820,9 +860,14 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
       job.held=null;previous=now();
       if(timeline){
        job.reanchor=true;
-       if(!job.slot){stop(true);return start('stream');}
+       if(!job.slot&&!job.syncCall){stop(true);return start('stream');}
       }
       setForegroundAudio(job,true);if(active!==job)return;describe();
+     }
+     if(job.syncCall){
+      // A seek can emit playing again. Do not chase buffer latency forever.
+      if(job.reanchor&&!job.syncCall())return;
+      job.reanchor=false;
      }
      if(point&&!align(job,0.35))return;
      playbackSession.notifyPlaying();syncControls(job,'playing');
@@ -857,7 +902,9 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    };watch();audio.src=src;
    // A reused player may still expose the previous file's end before
    // metadata arrives, including when switching to a manual station ID.
-   if(point?.seconds>0||playing&&(handoff||!job.restoring)&&audio.currentTime>0){
+   if(job.syncCall){
+    if(!job.syncCall(true))return;
+   }else if(point?.seconds>0||playing&&(handoff||!job.restoring)&&audio.currentTime>0){
     try{audio.currentTime=point?.seconds??0;}catch{}
    }
    setForegroundAudio(job,true);if(active!==job)return;
@@ -868,12 +915,25 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    playAudio(fail);
   }catch{if(!job||active===job){stop();report('rsError');}}
  }
+ // Re-entering the station rejoins the same instant, even after Stop.
+ function joinCurrentCall(){
+  if(!broadcast||!scheduled||scheduleChoice===false)return false;
+  const stamp=now();
+  const call=day.find(row=>Number.isFinite(row.at)&&!(clock.nativeAdhan&&row.regular)&&
+   stamp>=row.at&&(stamp-row.at)/1000<callLength(row,win.navigator.onLine===false));
+  if(!call)return false;
+  playing=true;
+  return startCall(call.key,call.at);
+ }
  // Both the app reminder and the radio timer can arrive first.
  // Only the active programme can take ownership from the ordinary reminder.
  function handleAdhan({key,at}){
   if(lastCall?.key===key&&lastCall.at===at)return true;
   if(!broadcast||!playing||active?.held||!scheduled||!ready()||
      !Number.isFinite(at)||now()<at||now()-at>60000||!day.some(row=>row.key===key&&row.at===at&&!(clock.nativeAdhan&&row.regular)))return false;
+  return startCall(key,at);
+ }
+ function startCall(key,at){
   start(key,true);
   if(active?.key!==key)return false;
   lastCall={key,at};
@@ -995,8 +1055,9 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(b===stream){
    if(active?.held)return continueStream(active,true);
    if(playing){stop();setSchedule(false);return;}
-   if(broadcast)onListen();
+   if(broadcast){onListen();refresh();}
    if(scheduleChoice!==false&&canSchedule)setSchedule(true);
+   if(joinCurrentCall())return;
    start('stream');return;
   }
   const key=b.dataset.track;

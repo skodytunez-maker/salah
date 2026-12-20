@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
-import {mountRadioStation} from '../dist/js/radio-station.js';
+import {mountRadioStation,voicesFor} from '../dist/js/radio-station.js';
 import {foregroundAudioBusy,setForegroundAudio} from '../dist/js/audio-focus.js';
 import {claimPlayback} from '../dist/js/media-playback-focus.js';
 
@@ -110,6 +110,81 @@ try{
   audio.onloadedmetadata();
  };
  const position=seconds=>assert.ok(Math.abs(audio.currentTime-seconds)<0.001,`Expected ${seconds}s, got ${audio.currentTime}s`);
+ // Late entry is live, not a replay. Asr in Tyumen on 20 December.
+ {
+  const saved={...clock},original=t,asr=Date.parse('2026-12-20T13:44:00+05:00');
+  const seen='salah:radio-day:Asr',option='salah:radio-adhan-schedule-v1';
+  Object.assign(clock,{times:{Asr:asr},date:'2026-12-20',zone:'Asia/Yekaterinburg'});
+  const join=(delay,listener=true)=>{
+   t=asr+delay;startedAt=t-64833;
+   const before=plays.length,station=reopen('late-asr',listener);
+   assert.equal(plays.length,before,'Opening the page is silent');
+   press();assert.equal(plays.length,before+1);
+   return station;
+  };
+  const leave=s=>{press();s.dispose();};
+  let s=join(75000);
+  assert.ok(s.dockState().adhan,'13:45:15 in Tyumen should join the 13:44 Asr call');
+  assert.match(audio.src,/Qatami/);position(75);
+  const count=plays.length;
+  t+=1500;audio.currentTime=0;audio.duration=132.075;audio.onloadedmetadata();position(76.5);
+  tick();assert.equal(plays.length,count);
+  s.toggleListening();t+=8000;s.toggleListening();position(84.5);
+  assert.ok(s.dockState().adhan);
+  t=asr+132075;audio.onended();
+  assert.ok(!s.dockState().adhan&&s.listening());
+  assert.equal(plays.length,count+2);
+  assert.equal(audio.src,initial[2].src);metadata();position(7.075);
+  leave(s);
+  for(const delay of [0,120000,132000]){
+   s=join(delay);assert.ok(s.dockState().adhan);position(delay/1000);leave(s);
+   s=join(delay+50);assert.ok(s.dockState().adhan);position((delay+50)/1000);leave(s);
+  }
+  for(const delay of [132075,150000,600000]){
+   s=join(delay);assert.ok(!s.dockState().adhan);leave(s);
+  }
+  // An alternate muezzin has a different end time and a shorter offline backup.
+  win.localStorage.setItem('salah:radio-muezzin:Asr','nafees');
+  begin=false;s=join(150000);assert.ok(s.dockState().adhan);position(150);
+  audio.onerror();assert.ok(!s.dockState().adhan);leave(s);
+  s=join(74000);t+=1000;audio.onerror();assert.match(audio.src,/adhan-mansour/);position(75);leave(s);
+  begin=true;online=false;
+  s=join(150000);assert.ok(!s.dockState().adhan);leave(s);
+  online=true;win.localStorage.removeItem('salah:radio-muezzin:Asr');
+  s=join(131000);t+=2000;audio.duration=132.075;audio.onloadedmetadata();
+  assert.ok(!s.dockState().adhan,'Loading crossed the end of the call');leave(s);
+  s=join(75000);audio.duration=74;audio.onloadedmetadata();
+  assert.ok(!s.dockState().adhan,'Use actual media length once loaded');leave(s);
+  // Probe both sides of the actual recording boundary for every voice.
+  const ends={ 'mansour-fajr':186671,'basit-fajr':193236,'nawaf-fajr':221902,
+   'toubar-fajr':288418,'mishary-fajr':187376,nafees:212820,qatami:132075,
+   mansour:131553,mulla:198165,saad:219429,mishary:257149,basit:187120,hijazi:214395,
+   zamel:173148,junayd:151463,dosari:182356,filkawi:214968 };
+  for(const key of ['Fajr','Asr']){
+   clock.times={[key]:asr};
+   const pref='salah:radio-muezzin:'+key;
+   for(const [id] of voicesFor(key)){
+    const end=ends[id];assert.ok(end,id);
+    win.localStorage.setItem(pref,id);
+    s=join(end-1000);assert.ok(s.dockState().adhan,id);position(end/1000-1);leave(s);
+    s=join(end);assert.ok(!s.dockState().adhan,id);leave(s);
+   }
+   win.localStorage.removeItem(pref);win.localStorage.removeItem('salah:radio-day:'+key);
+  }
+  win.localStorage.setItem(option,'off');
+  s=join(35000,false);assert.ok(!s.dockState().adhan);leave(s);
+  win.localStorage.removeItem(option);
+  clock.nativeAdhan=true;clock.reminders={enabled:true,prayers:{Asr:{adhan:true}}};
+  s=join(35000);assert.ok(!s.dockState().adhan);leave(s);
+  delete clock.nativeAdhan;delete clock.reminders;
+  s=join(-1000);s.toggleListening();t=asr+75000;s.toggleListening();
+  assert.ok(s.dockState().adhan);position(75);leave(s);
+  s=join(-1000);assert.ok(!s.dockState().adhan);
+  t=asr;tick();assert.ok(s.dockState().adhan);position(0);leave(s);
+  console.log('PASS adhan: Tyumen 13:45:15, delay, pause, re-entry, 17 voice boundaries, fallback, native alarm and live return');
+  win.localStorage.removeItem(seen);delete clock.zone;Object.assign(clock,saved);
+  t=original;startedAt=t;audio.duration=30;
+ }
  let desk=reopen('current',false);
  press();metadata();t+=4833;audio.currentTime=4.833;audio.onended();
  metadata();t+=30000;audio.currentTime=30;audio.onended();metadata();
