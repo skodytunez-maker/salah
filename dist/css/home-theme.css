@@ -981,7 +981,6 @@
 :where(html[data-home-mint]) :is(#settings-form,#app .diagnostic-setting) .settings-section-icon{border-color:#9bd4c1;background:#ddf5eb}
 :where(html[data-home-mint]) :is(#settings-form .settings-subsection,#app .diagnostic-setting){border-color:#d6e5df;background:#f1f7f5}
 :where(html[data-home-mint]) :is(#settings-form details.settings-subsection,#app details.diagnostic-setting)>summary::after{border-color:#d6e5df}
-:where(html[data-home-mint]) body.settings-page #settings-form .settings-grid>.panel.settings-group{box-shadow:none}
 :where(html[data-home-mint]) #settings-form .settings-city-select{background:#f1f7f5;border-color:#d6e5df}
 :where(html[data-home-mint]) #settings-form .settings-city-select>svg{border-color:#9bd4c1;background:#ddf5eb}
 :where(html[data-home-mint]) #settings-form .settings-city-field{border-color:#d6e5df;background:#f1f7f5}
@@ -1805,6 +1804,7 @@ html:where([data-home-mint])[data-glass-mode="on"] #quran-global-player:not(.is-
 /* Existing full-bleed scene under both prayer views. Keep city masks, weather,
    draw order, player reserve, safe areas and all interactions owned by Home. */
 @media not (forced-colors:active){
+:where(html[data-home-mint]) body.settings-page #settings-form .settings-grid>.panel.settings-group{box-shadow:none}
 /* Match the backing canvas behind the system status area to the sky.
    Keep the fixed scene edge-to-edge and the safe insets on content only. */
 html[data-home-mint]:has(body.home-page){
