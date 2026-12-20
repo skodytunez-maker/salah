@@ -1845,10 +1845,12 @@ html[data-home-mint] body.home-page .central-prayer.focus :is(.central-next-labe
  color:var(--hm-ink);text-shadow:var(--hm-shadow)
 }
 html[data-home-mint] body.home-page #home-radio-entry .home-radio-beacon{
- color:var(--hm-radio);text-shadow:var(--hm-shadow)
+ color:var(--hm-radio);text-shadow:none
 }
-html[data-home-mint] body.home-page #home-listening-now,
 html[data-home-mint] body.home-page #home-radio-entry .radio-audience-count{
+ color:var(--hm-ink);text-shadow:none
+}
+html[data-home-mint] body.home-page #home-listening-now{
  color:var(--hm-ink);text-shadow:var(--hm-shadow);--activity-detail:var(--hm-accent)
 }
 html[data-home-mint] body.home-page #home-listening-now svg{color:var(--hm-accent);filter:none}
@@ -1861,7 +1863,7 @@ html[data-home-mint] body.home-page #quran-global-player:not(.is-expanded){
  color:var(--hm-ink);border-color:var(--hm-edge);text-shadow:none;
  background:rgba(var(--hm-sheet),var(--hm-dock-alpha));
  -webkit-backdrop-filter:blur(var(--hm-blur));backdrop-filter:blur(var(--hm-blur));
- box-shadow:0 4px 16px #09283a14,inset 0 1px #ffffff15
+ box-shadow:inset 0 1px #ffffff15
 }
 html[data-home-mint] body.home-page .app-home-shell .central-prayer.timetable{
  background:rgba(var(--hm-sheet),var(--hm-table-alpha));max-width:min(282px,69vw)

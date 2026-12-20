@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 647 — 20 December 2026
+
+Keep the original red radio signal and neutral listener count, remove their text shadows and retain just the inner highlight on Home glass panels. Preserve announcement 638.
+
 ## Maintenance 646 — 20 December 2026
 
 Join an ongoing local adhan at the elapsed position for the selected recording, then return to the live programme. Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list. Permit only the three missing Way2Quran reciter directories for media playback in all three shells. Preserve announcement 638.

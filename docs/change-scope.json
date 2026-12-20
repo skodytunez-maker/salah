@@ -1,65 +1,37 @@
 {
   "schema": 1,
-  "version": 646,
-  "baseCommit": "b0d007744c72179b76aa9e70e8a4bc8376480c5b",
-  "note": "Join an ongoing local adhan at the elapsed position for the selected recording, then return to the live programme. Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list. Permit only the three missing Way2Quran reciter directories for media playback in all three shells.",
-  "previousReleaseSource": "export const APP_VERSION=645;\nexport const APP_UPDATED_AT='2026-12-20';\nexport const APP_UPDATE_DATE='20 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 647,
+  "baseCommit": "bba464d82187429dca49afda7980a37d1810859f",
+  "note": "Keep the original red radio signal and neutral listener count, remove their text shadows and retain just the inner highlight on Home glass panels.",
+  "previousReleaseSource": "export const APP_VERSION=646;\nexport const APP_UPDATED_AT='2026-12-20';\nexport const APP_UPDATE_DATE='20 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 647 preserving announcement 638."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 647 preserving announcement 638."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 647 preserving announcement 638."
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 647 preserving announcement 638."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Prepare maintenance candidate 646 preserving announcement 638."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Join an ongoing local adhan at the elapsed position for the selected recording, then return to the live programme."
-    },
-    {
-      "path": "scripts/check-radio-reconnect.mjs",
-      "reason": "Join an ongoing local adhan at the elapsed position for the selected recording, then return to the live programme."
-    },
-    {
-      "path": "dist/iphone.css",
-      "reason": "Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list."
+      "reason": "Prepare maintenance candidate 647 preserving announcement 638."
     },
     {
       "path": "dist/css/home-theme.css",
-      "reason": "Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list."
+      "reason": "Keep the original red radio signal and neutral listener count, remove their text shadows and retain just the inner highlight on Home glass panels."
     },
     {
       "path": "scripts/check-home-theme.mjs",
-      "reason": "Remove grey tap highlights from menu and settings rows and remove panel shadows on the mint settings list."
-    },
-    {
-      "path": "dist/index.html",
-      "reason": "Permit only the three missing Way2Quran reciter directories for media playback in all three shells."
-    },
-    {
-      "path": "dist/owner.html",
-      "reason": "Permit only the three missing Way2Quran reciter directories for media playback in all three shells."
-    },
-    {
-      "path": "dist/share.html",
-      "reason": "Permit only the three missing Way2Quran reciter directories for media playback in all three shells."
-    },
-    {
-      "path": "scripts/check-radio-all-reciters.mjs",
-      "reason": "Permit only the three missing Way2Quran reciter directories for media playback in all three shells."
+      "reason": "Keep the original red radio signal and neutral listener count, remove their text shadows and retain just the inner highlight on Home glass panels."
     }
   ],
   "generated": [
@@ -1863,7 +1835,7 @@
     },
     {
       "path": "dist/css/home-theme.css",
-      "sha": "4ac14acfcf6e5b0632e5d6af5639f34253cb4fb4"
+      "sha": "ef4a6e3fe96deae4fd8fd67f38ab8190a1380f1f"
     },
     {
       "path": "dist/css/homework-work.css",
@@ -3023,11 +2995,11 @@
     },
     {
       "path": "dist/index.html",
-      "sha": "6f6c82ea9bf947c4bff2b898a64162c598d3399b"
+      "sha": "f95a3b119fd8b12d89738fe893d3559bc3ccd71b"
     },
     {
       "path": "dist/iphone.css",
-      "sha": "a71de49672913bc9a43b09e7c349959ea2657347"
+      "sha": "167a92af1e3b32b2cca660cc70c3b9c5e5bbb980"
     },
     {
       "path": "dist/js/account-avatar-core.js",
@@ -3151,7 +3123,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "a980588619792ac71e8a0eeafcbd53fd9aad78ef"
+      "sha": "6b949d73e182ce292fc550aa1dfbe7055cbb16ef"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5287,7 +5259,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "197fbe9f4d9760a6d6c7cfc12f8ea773506779e8"
+      "sha": "7e8620f009afce70a23e23a1e5300b0cd619db06"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -5771,7 +5743,7 @@
     },
     {
       "path": "dist/owner.html",
-      "sha": "92ac3b84f35d5529d99fc079c98d4743c8c273d7"
+      "sha": "b85a2987b59a37e4a268058ed6fbaabe8bda2fcf"
     },
     {
       "path": "dist/privacy.html",
@@ -5803,7 +5775,7 @@
     },
     {
       "path": "dist/share.html",
-      "sha": "5e12625360d262436c1586265d8c3d7f2dea4971"
+      "sha": "5a2418bd01ba0d2eb9631b91cc68d5a282703723"
     },
     {
       "path": "dist/soft-depth.css",
@@ -5815,7 +5787,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "704ff0e86fb97f1c41460e561be5fb36ddeb4c5f"
+      "sha": "d5c1245616abc2e1ca5677f18ee237a0168a83c4"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6387,7 +6359,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "009f73564841b5270b1da3ab9895754c3f488883"
+      "sha": "604cfae43a8f403aeb728a74d97dc53ac6345fe5"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6827,7 +6799,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "ccfa1270797bdde9f049326346c1a70e2f10fffe"
+      "sha": "93d19cbe38b72c8b4a30c53a19ac0193bc1eded4"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6955,7 +6927,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "9b7f0c9ecd64f161494c18b7f07940a830fe3be6"
+      "sha": "0c19885fcd90269871b78afe031d6dceb9fc9106"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7735,7 +7707,7 @@
     },
     {
       "path": "scripts/check-home-theme.mjs",
-      "sha": "30960efdb2dac2b1eb8aebd4f12ed40f7a3f0052"
+      "sha": "d66429286c9b81524c4fd5b3546d1951b116f937"
     },
     {
       "path": "scripts/check-home-weather-continuity.mjs",
@@ -8419,7 +8391,7 @@
     },
     {
       "path": "scripts/check-radio-all-reciters.mjs",
-      "sha": "961b776f12d44356a1397a5622448d5edf24839c"
+      "sha": "381e9eaeae6785ee75f7a1eff592b45c84122cf4"
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
@@ -8451,7 +8423,7 @@
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "sha": "9dad7de5db527ecf0ddfb39b9611805f82feee99"
+      "sha": "c0973b2ce7e47601bd473eb9404847dfb29a13e9"
     },
     {
       "path": "scripts/check-radio-rotation.mjs",

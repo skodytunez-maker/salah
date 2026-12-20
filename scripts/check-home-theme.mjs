@@ -121,6 +121,37 @@ assert.ok(flatSettings);
  d.documentElement.removeAttribute('data-home-mint');assert.equal(shadow(),base);
  await ui.happyDOM.close();
 }
+// Check the actual Home colour rules against the overcast styles from the standard theme.
+{
+ const view=new Window({width:393,height:852}),d=view.document;
+ d.body.className='home-page';
+ d.body.innerHTML='<div id="home-scene" data-home-light="day"></div><main id="app"><div class="app-home-shell"><span id="home-radio-entry" class="home-radio-entry"><a class="home-radio-beacon"><svg></svg><span>Радио</span><bdi class="radio-audience-count">0</bdi></a></span><span id="home-listening-now" class="home-listening-now" data-activity-tone="overcast"></span><button class="central-prayer timetable"></button></div></main><div id="radio-home-player" class="is-playing"><span class="radio-dock-brand"><svg></svg></span></div>';
+ const sheet=d.createElement('style');
+ sheet.textContent=read('css/radio-preview.css')+'\n'+css.slice(css.indexOf('/* End generated light sections */'));
+ d.head.append(sheet);
+ const styleOf=s=>view.getComputedStyle(d.querySelector(s));
+ const beacon='.home-radio-beacon',original=styleOf(beacon).color;
+ d.documentElement.setAttribute('data-home-mint','');
+ for(const [phase,tint,ink] of [['day','#941325','#091f25'],['night','#ffaca7','#f7fbff']]){
+  d.querySelector('#home-scene').setAttribute('data-home-light',phase);
+  const sample=d.createElement('span');sample.style.color=tint;d.body.append(sample);
+  const expected=view.getComputedStyle(sample).color;
+  for(const item of [beacon,beacon+' svg','.radio-dock-brand svg']){
+   assert.equal(styleOf(item).color,expected,phase+' '+item);
+  }
+  sample.style.color=ink;
+  assert.equal(styleOf('.radio-audience-count').color,view.getComputedStyle(sample).color);
+  assert.equal(styleOf(beacon).textShadow,'none');
+  assert.equal(styleOf('.radio-audience-count').textShadow,'none');
+  assert.equal(styleOf(beacon+' svg').filter,'none');
+  assert.match(styleOf('.central-prayer').boxShadow,/^inset [^,]*$|^inset .*rgba?\([^)]+\)$/);
+  sample.remove();
+ }
+ d.documentElement.removeAttribute('data-home-mint');
+ assert.equal(styleOf(beacon).color,original);
+ await view.happyDOM.close();
+ console.log('PASS Home radio red day/night signal and neutral audience count, shadow-free signal and label, light glass edges and standard theme rollback.');
+}
 await win.happyDOM.close();
 console.log('PASS Home theme: original default, 8 languages, opt-in and rollback, reload, backup, storage failure, second tab, day/night, twilight, prayer view and shell assets.');
 
