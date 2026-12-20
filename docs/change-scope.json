@@ -1,41 +1,57 @@
 {
   "schema": 1,
-  "version": 644,
-  "baseCommit": "f99a185ab5fd515387c4ef1a2a6f4222d7a2cf32",
-  "note": "SALAH 644. Open the full SALAH ranking at the viewer’s highlighted entry. Keep the dialog header visible and respect manual scrolling. Align list durations under listener names.",
-  "previousReleaseSource": "export const APP_VERSION=643;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 645,
+  "baseCommit": "52637b4d24064689032c322ed12a4999d5c0c744",
+  "note": "Resume a waiting radio stream when the visible page missed an online event. Respect explicit stop and playback ownership. Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times.",
+  "previousReleaseSource": "export const APP_VERSION=644;\nexport const APP_UPDATED_AT='2026-12-19';\nexport const APP_UPDATE_DATE='19 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Prepare 644 ranking update preserving announcement 638."
+      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Prepare 644 ranking update preserving announcement 638."
+      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Prepare 644 ranking update preserving announcement 638."
+      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Prepare 644 ranking update preserving announcement 638."
+      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Prepare 644 ranking update preserving announcement 638."
+      "reason": "Prepare maintenance candidate 645 preserving announcement 638."
     },
     {
-      "path": "dist/js/competition-view.js",
-      "reason": "Position the full ranking once on open and cover late viewer identity, scrolling and duration alignment in list rows."
+      "path": "dist/js/radio-station.js",
+      "reason": "Resume a waiting radio stream when the visible page missed an online event. Respect explicit stop and playback ownership."
     },
     {
-      "path": "dist/quran.css",
-      "reason": "Position the full ranking once on open and cover late viewer identity, scrolling and duration alignment in list rows."
+      "path": "scripts/check-radio-reconnect.mjs",
+      "reason": "Resume a waiting radio stream when the visible page missed an online event. Respect explicit stop and playback ownership."
     },
     {
-      "path": "scripts/check-reciter-competition.mjs",
-      "reason": "Position the full ranking once on open and cover late viewer identity, scrolling and duration alignment in list rows."
+      "path": "dist/js/weather.js",
+      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
+    },
+    {
+      "path": "dist/js/sky-atmosphere.js",
+      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
+    },
+    {
+      "path": "scripts/check-home-weather-continuity.mjs",
+      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
+    },
+    {
+      "path": "scripts/check-sky-atmosphere.mjs",
+      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
+    },
+    {
+      "path": "scripts/check-home-theme.mjs",
+      "reason": "Snowy overcast at dawn uses diffuse blue sky and dark mint theme text. Keep original photo lighting, disc occlusion and prayer times."
     }
   ],
   "generated": [
@@ -3127,7 +3143,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "73e43da89b1fd8c9cd10a3a9d3ea9576f576a8a4"
+      "sha": "25ca44d56845451bdaf0bc9e589a79c3775ab296"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3263,7 +3279,7 @@
     },
     {
       "path": "dist/js/competition-view.js",
-      "sha": "9dc293989f482bccea3fb96d8a9f064cf970eff5"
+      "sha": "ccaf287ff7fb0090da2a38e608918e36c3f05e3c"
     },
     {
       "path": "dist/js/conversation-theme-assets.js",
@@ -5763,7 +5779,7 @@
     },
     {
       "path": "dist/quran.css",
-      "sha": "bd2b3b1cb8b1564948764c81d18ae64ba247021f"
+      "sha": "816dbfbadfb1b83e554564994855cbc51e386ff0"
     },
     {
       "path": "dist/reciter-portrait-credits.html",
@@ -5791,7 +5807,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "0cc40a9e7fe5a73a09c5b36be13c4f37e6e8e6e8"
+      "sha": "eedfccb6b906ee3fc60762b9ea1140bcc761abf1"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6363,7 +6379,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "1b0aab58bf1ef71d2c2eb67591484a49ed44dbb4"
+      "sha": "45e72f40746422450f2c0b20f40d54235c866295"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6803,7 +6819,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "eddfaad05d70506402bd45357308062577dade13"
+      "sha": "ba6f339b45c361ddb02c8d4ebe928704b6ff641d"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6931,7 +6947,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "65469f67c8dd65928cbb78d7df69c9b5c999a9a5"
+      "sha": "a8106999324713f416dc8de72ac113b9044c56c9"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -8463,7 +8479,7 @@
     },
     {
       "path": "scripts/check-reciter-competition.mjs",
-      "sha": "9ec8c845e78c9b6171d2f9408246b7fdec3e588b"
+      "sha": "4db76ad3c48a177df32e664af880273e0c470e54"
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",

@@ -62,10 +62,18 @@ export function skyAtmosphereStyle(frame={}){
  // A daily gold/rose family spreads gently through the same continuous sky
  // field; its stronger light remains directional around the low Sun.
  zenith=rgbMix(zenith,warmColor,warmStrength*.012);middle=rgbMix(middle,warmColor,warmStrength*.045);horizon=rgbMix(horizon,warmColor,warmStrength*.065);
+ // Snow reflects twilight back into the low deck. Keep the deck opaque
+ // and let its scattered morning light precede the ground exposure.
+ const east=smooth(Math.sin(finite(frame.sun?.azimuth)*Math.PI/180)*2);
+ const snowDawn=clamp(finite(frame.snow))*east*smooth((clouds-.45)/.45)*(1-smooth(fog/.65))*
+  smooth((day-.015)/.195)*(1-smooth((day-.60)/.40));
+ if(snowDawn){
+  zenith=rgbMix(zenith,[176,209,244],snowDawn);middle=rgbMix(middle,[181,207,237],snowDawn);horizon=rgbMix(horizon,[166,188,216],snowDawn);
+ }
  // Coverage is an area fraction. Thin parts of a broken night cloud deck
  // still transmit light. Keep the existing daylight, fog and full cover.
  const nightGaps=smooth((-altitude-3)/6)*(1-smooth(skyLight/.16))*smooth((clouds-.72)/.215)*(1-smooth((clouds-.96)/.04))*(1-smooth(fog/.78));
- return {veil,lunarHaze,cloudTint,duskBlue:Math.max(duskBlue,indigo),styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
+ return {snowDawn,veil,lunarHaze,cloudTint,duskBlue:Math.max(duskBlue,indigo),styleKey:index+':'+place,day,skyLight,clouds,fog,warmth,zenith,middle,horizon,nightGaps,
   cropX:seed(1)*1.6,cropY:seed(2)*.5,scale:mix(.88,1.25,seed(3)),
   layerMix:mix(.22,.40,seed(4)),phase:seed(5)*TAU,
   // Positive base advection is continuous. The daily wind perturbation has
@@ -211,6 +219,12 @@ export function createSkyAtmosphere({canvasFactory,texture=null}={}){
       const ambient=v<.54?mix(style.zenith[c],style.middle[c],v/.54):mix(style.middle[c],style.horizon[c],(v-.54)/.46);
       data[i+c]=mix(data[i+c],ambient*glow,style.cloudTint);
      }
+    }
+    if(style.snowDawn){
+     const detail=(f.light-.5)*54;
+     data[i]=mix(data[i],184+detail,style.snowDawn);
+     data[i+1]=mix(data[i+1],219-12*v+detail,style.snowDawn);
+     data[i+2]=mix(data[i+2],253-19*v+detail,style.snowDawn);
     }
     // A translucent blue veil lets the real phase show through without
     // drawing an artificial opening around the Moon.

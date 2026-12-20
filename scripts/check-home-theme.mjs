@@ -70,7 +70,7 @@ win.dispatchEvent(new win.Event('pageshow'));
 assert.ok(!active()&&radio('classic').checked);
 stop();
 const scene=doc.getElementById('home-scene'),weather=read('js/weather.js');
-const fn=vm.runInNewContext('('+weather.slice(weather.indexOf('function paintSceneLight('),weather.indexOf('function paintSky('))+')',{liveSkyActive:()=>false});
+const fn=vm.runInNewContext(weather.slice(weather.indexOf('function setHomeLight('),weather.indexOf('function paintSky('))+'\npaintSceneLight',{liveSkyActive:()=>false});
 for(const [mode,expected]of [['light','day'],['dark','night']]){
  fn(scene,sceneForMode(0,null,mode));assert.equal(scene.dataset.homeLight,expected);
 }

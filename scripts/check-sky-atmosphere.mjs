@@ -24,6 +24,24 @@ const texture={width:64,height:48};
 const base={width:320,height:640,horizonY:360,day:.30,clouds:.55,fog:0,instant:Date.parse('2026-11-17T11:20:00Z'),latitude:57.153,longitude:65.5343,motionTime:0,sun:{x:240,y:335,altitude:-.3},moon:{x:130,y:180,altitude:18}};
 const fields=['cropX','cropY','scale','layerMix','phase','windOffset','windSpeed','edgeWarmth','glowStrength','lightStrength'];
 const firstStyle=skyAtmosphereStyle(base);
+{
+ const snow={...base,day:.212,instant:Date.parse("2026-12-20T09:04:40+05:00"),sun:{...base.sun,altitude:-1.355,azimuth:133},clouds:1,snow:1};
+ const painter=createSkyAtmosphere({canvasFactory:factory,texture}),cloudCanvas=canvas();
+ const shot=painter.render({...snow,cloudCanvas,skyCanvas:canvas()});
+ assert.equal(shot.skyVisibility,0);assert.equal(shot.moonGate,0);assert.equal(shot.style.veil,0);
+ assert.ok(shot.style.snowDawn>.98&&shot.style.zenith[2]>225);
+ const pixels=cloudCanvas.context.pixels;let sum=0,min=255,max=0;
+ for(let i=0;i<pixels.length;i+=4){
+  sum+=pixels[i+1];min=Math.min(min,pixels[i+1]);max=Math.max(max,pixels[i+1]);
+  assert.equal(pixels[i+3],255);assert.ok(pixels[i+2]>pixels[i]+35);
+ }
+ assert.ok(sum*4/pixels.length>180&&max-min>20,"Bright and textured even at full coverage");
+ for(const other of [{day:0},{day:1},{fog:1},{clouds:.3},{sun:{...snow.sun,azimuth:227}}]){
+  assert.deepEqual(skyAtmosphereStyle({...snow,...other}),skyAtmosphereStyle({...snow,...other,snow:0}));
+ }
+ assert.ok(skyAtmosphereStyle({...snow,day:.1}).snowDawn<.5);
+ painter.dispose();reads=allocations=0;
+}
 const highDeck={...base,day:1,clouds:.98,veil:1};
 const thin=skyAtmosphereStyle(highDeck),dense=skyAtmosphereStyle({...highDeck,veil:0});
 assert.equal(thin.clouds,dense.clouds);

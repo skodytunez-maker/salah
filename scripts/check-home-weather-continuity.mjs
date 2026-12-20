@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {Window} from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {wallpapers,skyObjects,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonAppearance,moonPhasePath} from '../dist/js/wallpapers.js';
 import {sceneForMode,sceneAt,previewScene} from '../dist/js/day-night.js';
+import {skyAtmosphereStyle} from '../dist/js/sky-atmosphere.js';
 import {weatherFrame,weatherKey} from '../dist/js/weather-data.js';
 import {observeSurface,paintSurface} from '../dist/js/weather-surface.js';
 import {applyWallpaperLayout} from '../dist/js/wallpaper-layout.js';
@@ -35,7 +36,7 @@ const makeSurface=()=>{
 const context=vm.createContext({precipitationField,sceneWind,observeSurface,paintSurface,weatherKey,ADVANCED_SKY_AVAILABLE:true,ownerVerified:()=>false,document:doc,window:w,settings,t,uiLeaf,uiAttribute,uiMessage,setUiMessage,setUiAttribute,actionIcon,wallpapers,previewClock,SCENE_PREVIEW_DURATION,SCENE_PREVIEW_STOPS,skyProjectionFrame,projectSkyObjects,moonAppearance,moonPhasePath,applyWallpaperLayout,layoutSkyObjects,sceneForMode,sceneAt,previewScene,weatherFrame,skyObjects,getPosition,getMoonPosition,
  performance:{now:()=>mono},Date:class extends Date{static now(){return wall;}},AbortController,
  loadDecodedImage:async()=>{loads++;return {complete:true,naturalWidth:1536,naturalHeight:1024};},watchDecodedImages:()=>()=>{},loadSkyMattes:async()=>makeSurface(),
- createSkyAtmosphere:()=>({setTexture(){},dispose(){disposals++;},render(frame){paints.push({...frame});return {sourceReady:true,skyVisibility:1-frame.clouds};}}),
+ createSkyAtmosphere:()=>({setTexture(){},dispose(){disposals++;},render(frame){paints.push({...frame});return {sourceReady:true,skyVisibility:1-frame.clouds,style:skyAtmosphereStyle(frame)};}}),
  requestAnimationFrame:fn=>{raf.set(++nextRAF,fn);return nextRAF;},cancelAnimationFrame:id=>raf.delete(id)
 });
 const source=await readFile(new URL('../dist/js/weather.js',import.meta.url),'utf8');
@@ -84,8 +85,20 @@ settings.weather=true;settings.motion=true;tick();assert.deepEqual(sample(),{clo
 settings.motion=false;settings.transitions=false;observed.weather_code=2;observed.cloud_cover=40;tick();assert.equal(frame().clouds,target);assert.equal(frame().fog,0);
 settings.transitions=true;doc.hidden=true;doc.dispatchEvent(new w.Event('visibilitychange'));const hiddenPaints=paints.length;tick(1500);assert.equal(paints.length,hiddenPaints);assert.equal(raf.size,0);
 doc.hidden=false;tick();assert.equal(frame().clouds,target);
+// Snow and rain can have identical coverage and veil. Only the former
+// gets diffuse morning light, including while animation is disabled.
+wall=Date.parse('2026-12-20T09:04:40+05:00');
+Object.assign(observed,{dataAt:wall,fetchedAt:wall,weather_code:71,cloud_cover:100,precipitation:.1});
+settings.transitions=false;tick(500);
+assert.equal(frame().snow,1);assert.equal(frame().clouds,1);assert.equal(frame().veil,undefined);
+assert.ok(frame().day<.23&&frame().sun.altitude<0&&skyAtmosphereStyle(frame()).snowDawn>.97);
+assert.equal(scene.dataset.homeLight,'day','Use dark text over pale snow clouds');
+settings.transitions=true;observed.weather_code=61;tick(500);tick(3000);
+assert.ok(Math.abs(frame().snow-.5)<.01);assert.equal(scene.dataset.homeLight,'night');
+tick(3200);assert.equal(frame().snow,undefined);assert.equal(frame().clouds,1);
+settings.transitions=false;observed.weather_code=73;tick(500);assert.equal(scene.dataset.homeLight,'day');
 wall+=2*24*3600000;tick();assert.deepEqual(sample(),{clouds:0,fog:0},'Stale observations must not remain fresh because of retained route state');
-assert.equal(disposals,0);assert.equal(doc.getElementById('countdown').textContent,'00:21:41');
+assert.equal(scene.dataset.homeLight,'night');assert.equal(disposals,0);assert.equal(doc.getElementById('countdown').textContent,'00:21:41');
 assert.equal(settings.liveSky,true);assert.equal(settings.weather,true);assert.equal(vm.runInContext('previewActive()',context),false);
 await w.happyDOM.close();
 console.log('PASS: Home returns retain current clouds/fog, canvas and decoded images; off-route/hidden motion stops, real weather transitions keep their original clock, disabled/stale/reduced-motion policies and unrelated UI remain intact.');

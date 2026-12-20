@@ -677,7 +677,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   const unregister=registerPlayback(token,cancel);
   const release=subscribeAudioOwners(()=>{if(foregroundAudioBusy())cancel();});
   token.cancel=()=>{unregister();release();win.removeEventListener('online',reconnect);};
-  networkWait=token;
+  token.reconnect=reconnect;networkWait=token;
   win.addEventListener('online',reconnect);
   describe();report('rsOffline');
  }
@@ -944,6 +944,9 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   }
   const event=scheduled&&(!broadcast||playing)&&dueEvent(clock,previous,stamp,!!broadcast&&playing),due=event?.key;previous=stamp;
   if(!due){
+   // A suspended document can miss online. Reuse the pending request
+   // and its ownership checks, without fetching or starting a new timer.
+   if(networkWait&&!doc.hidden&&win.navigator.onLine===true)return networkWait.reconnect();
    if(timeline&&!playing&&!active)showLive();
    if(active?.finishIfEnded?.())return;
    if(active?.returnProbe&&checkReturn(active,stamp))return;

@@ -140,6 +140,29 @@ try{
   source=value;audio.ended=false;audio.currentTime=0;audio.duration=NaN;
  }});
  audio.removeAttribute=key=>{if(key==='src')unloads++;};
+ // A suspended page can miss the online event. Check both immediate and
+ // delayed navigator updates, plus an explicit stop before returning.
+ for(const mode of ['visible','delayed','stop']){
+  startedAt=t-64833;
+  desk=reopen('missed-online-'+mode);press();metadata();
+  const beforeDrop=plays.length;
+  online=false;audio.onerror();assert.ok(el('.rs-status').textContent);
+  if(mode==='stop')press();
+  hide(true);t+=8000;
+  if(mode!=='delayed')online=true;
+  hide(false);
+  if(mode==='delayed'){
+   assert.equal(plays.length,beforeDrop,'Stay silent while still offline');
+   online=true;tick();
+  }
+  const expected=beforeDrop+(mode==='stop'?0:1);
+  assert.equal(plays.length,expected,'Rejoin a waiting station only if still requested: '+mode);
+  if(mode!=='stop'){metadata();position(13);}
+  recover();tick();
+  assert.equal(plays.length,expected,'Late online must not restart playback');
+  desk.dispose();
+ }
+
  for(const mode of ['locked','return','opening','manual']){
   hide(false);
   startedAt=mode==='opening'?t:t-64833;

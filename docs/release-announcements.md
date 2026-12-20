@@ -1,5 +1,11 @@
 # SALAH release announcements
 
+## Maintenance 645 — 20 December 2026
+
+Maintenance only. Lighten snow clouds gradually at dawn and match the Home text contrast. No new announcement.
+
+Recover a waiting radio stream after a missed online event. Preserve announcement 638 and its acknowledgement.
+
 ## Maintenance 644 — 19 December 2026
 
 Open the full ranking at the current listener and align list durations under nicknames. Preserve announcement 638 and its acknowledgement.

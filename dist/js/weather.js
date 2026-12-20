@@ -444,11 +444,12 @@ function sampleSkyWeather(now=performance.now()){
  const t=Math.max(0,Math.min(1,(now-skyWeatherStarted)/6000)),mix=t*t*(3-2*t);
  skyWeather={clouds:skyWeatherFrom.clouds+(skyWeatherTarget.clouds-skyWeatherFrom.clouds)*mix,fog:skyWeatherFrom.fog+(skyWeatherTarget.fog-skyWeatherFrom.fog)*mix};
  if(skyWeatherFrom.veil||skyWeatherTarget.veil)skyWeather.veil=(skyWeatherFrom.veil||0)*(1-mix)+(skyWeatherTarget.veil||0)*mix;
+ if(skyWeatherFrom.snow||skyWeatherTarget.snow)skyWeather.snow=(skyWeatherFrom.snow||0)*(1-mix)+(skyWeatherTarget.snow||0)*mix;
  if(t===1){skyWeather={...skyWeatherTarget};skyWeatherStarted=null;}return skyWeather;
 }
 function setSkyWeather(target,immediate=false){
- const now=performance.now(),same=target.clouds===skyWeatherTarget.clouds&&target.fog===skyWeatherTarget.fog&&target.veil===skyWeatherTarget.veil;
- if(immediate||!skyWeatherInitialized){const changed=!skyWeatherInitialized||skyWeather.clouds!==target.clouds||skyWeather.fog!==target.fog||skyWeather.veil!==target.veil;skyWeather=skyWeatherFrom=skyWeatherTarget={...target};skyWeatherStarted=null;skyWeatherInitialized=true;return changed;}
+ const now=performance.now(),same=target.clouds===skyWeatherTarget.clouds&&target.fog===skyWeatherTarget.fog&&target.veil===skyWeatherTarget.veil&&target.snow===skyWeatherTarget.snow;
+ if(immediate||!skyWeatherInitialized){const changed=!skyWeatherInitialized||skyWeather.clouds!==target.clouds||skyWeather.fog!==target.fog||skyWeather.veil!==target.veil||skyWeather.snow!==target.snow;skyWeather=skyWeatherFrom=skyWeatherTarget={...target};skyWeatherStarted=null;skyWeatherInitialized=true;return changed;}
  if(same){sampleSkyWeather(now);return false;}
  sampleSkyWeather(now);skyWeatherFrom={...skyWeather};skyWeatherTarget={...target};skyWeatherStarted=now;return false;
 }
@@ -519,7 +520,7 @@ function renderForeground(scene,cache,weather,haze=0){
 function renderUnifiedSky(scene,force=false){
  if(!liveSkyActive()||skyPageHidden)return false;
  const now=performance.now();if(!force&&lastSkyDrawAt!==null&&now-lastSkyDrawAt<Math.max(1000/12,lastSkyDrawCost*3))return scene.dataset.unifiedSky==='ready';
- const fallback=()=>{scene.dataset.unifiedSky='fallback';scene.style.removeProperty?.('--scene-celestial-visibility');const effect=document.getElementById('weather-layer');if(effect)effect.dataset.unifiedSky='off';return false;};
+ const fallback=()=>{setHomeLight(scene,skyFrame.day,0);scene.dataset.unifiedSky='fallback';scene.style.removeProperty?.('--scene-celestial-visibility');const effect=document.getElementById('weather-layer');if(effect)effect.dataset.unifiedSky='off';return false;};
  if(!document.body.classList.contains('home-page')||document.hidden)return scene.dataset.unifiedSky==='ready';
  if(scene.dataset.imagePending==='true'&&!force)return scene.dataset.unifiedSky==='ready';
  if(!skySurface?.valid||!cloudTextureImage||!skyProjectionPlane||!skyProjected||!Number.isFinite(skyInstant))return fallback();
@@ -532,9 +533,10 @@ function renderUnifiedSky(scene,force=false){
   moon.radius=Math.max(9,Math.min(16,plane.width*.025))*width/plane.width;
   moon.light=skyProjected.moon*moonLight;
   skyRenderer??=createSkyAtmosphere({canvasFactory:createSkyCanvas,texture:cloudTextureImage});
-  const result=skyRenderer.render({skyCanvas:base,cloudCanvas:front,width,height,horizonY:Math.max(1,Math.min(height,(foregroundSkyBottom(cache)-plane.top)/plane.height*height)),sun:point('sun'),moon,day:skyFrame.day,clouds:weather.clouds,veil:weather.veil,fog:weather.fog,instant:skyInstant,latitude:settings.city?.latitude,longitude:settings.city?.longitude,motionTime:skyMotionTime});
+  const result=skyRenderer.render({skyCanvas:base,cloudCanvas:front,width,height,horizonY:Math.max(1,Math.min(height,(foregroundSkyBottom(cache)-plane.top)/plane.height*height)),sun:{...point('sun'),azimuth:astronomy?.sun?.azimuth},moon,day:skyFrame.day,snow:weather.snow,clouds:weather.clouds,veil:weather.veil,fog:weather.fog,instant:skyInstant,latitude:settings.city?.latitude,longitude:settings.city?.longitude,motionTime:skyMotionTime});
   const haze=seaHazeAmount(skySurface.dayMetrics?.sourceKey,skyFrame.day,weather);
   if(!result.sourceReady||!renderForeground(scene,cache,weather,haze))return fallback();
+  setHomeLight(scene,skyFrame.day,result.style?.snowDawn||0);
   if(haze)paintSeaHaze(front,result.skyHeight,cache.dayPlan.main.height*height/plane.height,haze,false);
   const gate=skyWeatherTarget.clouds>=.94||skyWeatherTarget.fog>=.78?0:result.skyVisibility;
   const opaqueMoon=skyWeatherTarget.clouds>=1&&!(skyWeatherTarget.veil>.32&&result.style?.lunarHaze);
@@ -557,7 +559,7 @@ function paintWeather(effect,now,weather,frame,home,scene){
  const fog=active&&view.kind==='fog',opaque=clouds>=.94;
  // Leaving Home only pauses its renderer. Keep its weather snapshot and any
  // real transition so returning never replays a clear-to-cloudy introduction.
- lastCloudCover=clouds;const weatherReset=home&&setSkyWeather({clouds,fog:fog?1:0,...(active&&view.veil?{veil:view.veil}:{})},scenePreview||!active||weatherPreview===null&&!settings.weather||reduced||!settings.transitions);
+ lastCloudCover=clouds;const weatherReset=home&&setSkyWeather({clouds,fog:fog?1:0,...(active&&view.veil?{veil:view.veil}:{}),...(active&&view.kind==='snow'?{snow:1}:{})},scenePreview||!active||weatherPreview===null&&!settings.weather||reduced||!settings.transitions);
  prepareCloudTexture(scene,home&&!!skySurface?.valid&&scene.dataset.imagePending!=='true');
  scene.style.setProperty('--scene-sky-visibility',String(fog||opaque?0:Math.max(0,1-clouds*clouds*1.08)));
  // Without the cloud canvas, fade the Moon directly on the masked photo.
@@ -610,10 +612,14 @@ function paintMoon(scene,instant){
  scene.style.setProperty('--sky-moon-glow',String(glow));
  scene.dataset.skyFacing=Number.isFinite(settings.city?.latitude)?settings.city.latitude<0?'north':'south':'unknown';
 }
-function paintSceneLight(scene,frame){
- // The optional Home palette follows actual illumination, including the scene preview.
- const daylight=frame.day >= (scene.dataset.homeLight==='day' ? .52 : .60) ? 'day' : 'night';
+function setHomeLight(scene,day,snowDawn){
+ // Keep the text legible over bright snow clouds, independent of photo exposure.
+ scene.snowDawn=snowDawn;
+ const daylight=Math.max(day,snowDawn) >= (scene.dataset.homeLight==='day' ? .52 : .60) ? 'day' : 'night';
  if(scene.dataset.homeLight!==daylight)scene.dataset.homeLight=daylight;
+}
+function paintSceneLight(scene,frame){
+ setHomeLight(scene,frame.day,liveSkyActive()&&scene.dataset.unifiedSky==='ready'?scene.snowDawn||0:0);
  skyFrame=frame;if(!liveSkyActive()){scene.style.setProperty('--scene-photo-exposure','1');return;}
  const mix=(a,b,t)=>a.map((value,i)=>Math.round(value+(b[i]-value)*t)),sum=frame.dawn+frame.dusk,warm=Math.max(0,Math.min(1,sum)),morning=sum>0?frame.dawn/sum:.5;
  const colors={zenith:mix([3,10,25],[47,105,156],frame.day),middle:mix([9,23,43],[105,154,186],frame.day),horizon:mix([20,34,53],[193,206,214],frame.day)};
