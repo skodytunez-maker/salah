@@ -127,8 +127,21 @@ for(const medal of ['gold','silver','bronze'])assert.ok(theme.includes(':is(.com
 }
 // Keep the full cascade. Older components still use fallback colours in var().
 {
+ // WebKit exposes a separate track and value. Firefox uses the element as the track.
+ for(const selector of ['.award-refill-chip progress','.names-progress','.app-download-copy progress']){
+  const rule=':where(html[data-home-mint]) '+selector;
+  for(const [suffix,colour] of [['','#cfe7df'],['::-webkit-progress-bar','#cfe7df'],['::-webkit-progress-value','#08775d'],['::-moz-progress-bar','#08775d']]){
+   const line=theme.split('\n').find(row=>row.startsWith(rule+suffix+'{'));
+   assert.ok(line?.includes('background:'+colour),selector+suffix+' needs '+colour);
+  }
+ }
  const css=[...read('index.html').matchAll(/href="\.\/([^"]+\.css)"/g)].map(x=>read(x[1])).join('\n').replaceAll('@media(','@media (');
  const markup=`<div class="workspace"><main id="app">
+  <div id="account-awards">
+   <button class="award-streak-head"><img class="series-switch-arrow"></button>
+   <button class="award-heading-switch"><img></button>
+   <span class="award-refill-chip"><progress value="3" max="7"></progress></span>
+  </div>
   <section class="app-bootstrap"><button class="app-bootstrap__retry">Retry</button></section>
   <div class="settings-save"><button class="button"><svg class="settings-icon"></svg></button></div>
   <div class="wallpaper-picker-tile"><button class="wallpaper-picker-face">Wallpaper</button>
@@ -152,6 +165,7 @@ for(const medal of ['gold','silver','bronze'])assert.ok(theme.includes(':is(.com
     <section class="video-story-responses"><ul class="video-story-comments"><li>Text</li></ul><form><textarea></textarea><button></button></form></section>
    </div></section></div></dialog>`;
  const checks=[
+  ['.award-refill-chip progress','#cfe7df'],
   ['.app-bootstrap__retry','#006651','#fff'],['.settings-save .settings-icon',null,'#fff'],
   ['.wallpaper-picker-tile','#f1f7f5'],['.wallpaper-picker-face',null,'#005943'],['#wallpaper-picker summary',null,'#005943'],
   ['#background-mode [aria-pressed=false]','#f1f7f5','#264c40'],['#background-mode [aria-pressed=true]','#d9f4e9','#005943'],
@@ -178,6 +192,9 @@ for(const medal of ['gold','silver','bronze'])assert.ok(theme.includes(':is(.com
   const classic=snapshot();
   d.documentElement.setAttribute('data-home-mint','');
   const mint=snapshot();
+  for(const arrow of ['.series-switch-arrow','.award-heading-switch img']){
+   assert.equal(view.getComputedStyle(d.querySelector(arrow)).filter,'none',width+' '+arrow);
+  }
   checks.forEach(([selector,bg,fg],i)=>{
    if(bg)assert.equal(mint[i][0],bg,width+' background '+selector);
    if(fg)assert.equal(mint[i][1],fg,width+' foreground '+selector);

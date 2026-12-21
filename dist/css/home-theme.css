@@ -988,8 +988,8 @@
 :where(html[data-home-mint]) .app-download-copy span{color:#47645c}
 :where(html[data-home-mint]) .app-download-copy progress{accent-color:#006651;background:#cfe7df}
 :where(html[data-home-mint]) .app-download-copy progress::-webkit-progress-bar{background:#cfe7df}
-:where(html[data-home-mint]) .app-download-copy progress::-webkit-progress-value{background:#cfe7df}
-:where(html[data-home-mint]) .app-download-copy progress::-moz-progress-bar{background:#cfe7df}
+:where(html[data-home-mint]) .app-download-copy progress::-webkit-progress-value{background:#08775d}
+:where(html[data-home-mint]) .app-download-copy progress::-moz-progress-bar{background:#08775d}
 :where(html[data-home-mint]) .app-download-progress button{color:#47645c}
 :where(html[data-home-mint]) .app-download-progress button:focus-visible{outline-color:#006651}
 :where(html[data-home-mint]) #toast.update-status{border-color:#9bd4c1;background:#fff;color:#132a24;box-shadow:0 3px 14px #0e392810}
@@ -1249,8 +1249,8 @@ html:where([data-home-mint])[data-glass-mode="on"] #quran-global-player:not(.is-
 :where(html[data-home-mint]) #account-awards .award-streak-head:focus-visible{outline-color:#006651}
 :where(html[data-home-mint]) .award-reserve-chip{border-color:#d6e5df;color:#47645c}
 :where(html[data-home-mint]) .award-reserve-chip strong{color:#132a24}
-:where(html[data-home-mint]) .award-refill-chip progress{background:#08775d}
-:where(html[data-home-mint]) .award-refill-chip progress::-webkit-progress-bar{background:#08775d}
+:where(html[data-home-mint]) .award-refill-chip progress{background:#cfe7df}
+:where(html[data-home-mint]) .award-refill-chip progress::-webkit-progress-bar{background:#cfe7df}
 :where(html[data-home-mint]) .award-refill-chip progress::-webkit-progress-value{background:#08775d}
 :where(html[data-home-mint]) .award-refill-chip progress::-moz-progress-bar{background:#08775d}
 :where(html[data-home-mint]) .award-fixed-header .modal-head{border-bottom-color:#d6e5df}
@@ -1428,8 +1428,8 @@ html:where([data-home-mint])[data-glass-mode="on"] #quran-global-player:not(.is-
 /* css/allah-names.css */
 :where(html[data-home-mint]) .names-progress{background:#cfe7df;accent-color:#006651}
 :where(html[data-home-mint]) .names-progress::-webkit-progress-bar{background:#cfe7df}
-:where(html[data-home-mint]) .names-progress::-webkit-progress-value{background:#cfe7df}
-:where(html[data-home-mint]) .names-progress::-moz-progress-bar{background:#cfe7df}
+:where(html[data-home-mint]) .names-progress::-webkit-progress-value{background:#08775d}
+:where(html[data-home-mint]) .names-progress::-moz-progress-bar{background:#08775d}
 :where(html[data-home-mint]) .names-resume{border-color:#9bd4c1;background:#ddf5eb}
 :where(html[data-home-mint]) .names-search input{border-color:#d6e5df}
 :where(html[data-home-mint]) .names-tile{border-color:#d6e5df;background:#f1f7f5}
@@ -1778,6 +1778,8 @@ html:where([data-home-mint])[data-glass-mode="on"] #quran-global-player:not(.is-
 /* Light controls surrounded by media keep their own surface. The video,
    map tiles, camera and the user's reading palette remain independent. */
 @media not (forced-colors:active){
+ html[data-home-mint] #account-awards .series-switch-arrow,
+ html[data-home-mint] #account-awards .award-heading-switch img{filter:none;opacity:.72}
  html[data-home-mint]{
   --panel:#f1f7f5;--accent:#00634e;--nav-active:#d9f4e9
  }

@@ -42,7 +42,10 @@ function colors(body,sel){
   if(key==='color')add(key,p.ink);
   else if(key.startsWith('background')){
    if(/(?:overlay|scrim|backdrop|lightbox|dimmer|viewer|video|camera|player-nature|cover-photo|story-media|image-frame|^#home-|\.photo-|\.rs-photo|\.avatar img|::selection)/.test(sel))continue;
-   if(/(?:progress|meter|track|range|bar|timeline|fill|dot|indicator|switch|toggle|slider)/.test(sel)&&!/(?:toolbar|topbar|sidebar|search-bar|tab-bar|player-bar|\.switch-row|\.quran-global-controls|[a-z]bar-)/.test(sel)){
+   // Native progress parts take priority over words in ancestor names such as "refill".
+   if(/::-(?:webkit-progress-value|moz-progress-bar)$/.test(sel))add('background','#08775d');
+   else if(sel.endsWith('::-webkit-progress-bar')||/(?:^|\s)progress$/.test(sel))add('background','#cfe7df');
+   else if(/(?:progress|meter|track|range|bar|timeline|fill|dot|indicator|switch|toggle|slider)/.test(sel)&&!/(?:toolbar|topbar|sidebar|search-bar|tab-bar|player-bar|\.switch-row|\.quran-global-controls|[a-z]bar-)/.test(sel)){
     add('background',/(?:\bi\b|:checked|aria-checked=true|active|::after|thumb|fill|dot|indicator|meter i)/.test(sel)?'#08775d':'#cfe7df');
    }else if(/(?:badge|\.active\b|[[]aria-(?:pressed|selected|current)=|\.is-(?:selected|active|current|mine)|\.selected\b)/.test(sel))add('background','#d9f4e9');
    else add('background',p.wash);

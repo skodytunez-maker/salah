@@ -1,73 +1,45 @@
 {
   "schema": 1,
-  "version": 649,
-  "baseCommit": "1442d5ea3223b6efe51e7b2d130b0bc52874549f",
-  "note": "Resume the in-progress local adhan at the live position on a native audio wake, network recovery or return from suspension. Respect manual pause during loading and the recorded end. Avoid repeated seeks during buffering. Preserve opted-in radio and group listening time on leaderboard retries and single-period reads. Fix light-theme contrast on Quran live and nature panels, story replies, chat drafts, map controls, knowledge, settings, ranking and activity panels. Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache.",
-  "previousReleaseSource": "export const APP_VERSION=648;\nexport const APP_UPDATED_AT='2026-12-20';\nexport const APP_UPDATE_DATE='20 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 650,
+  "baseCommit": "89807c435203677aa1d6fa1897772de0ba72b05b",
+  "note": "Distinguish progress from the track for reserve recovery, app downloads and the Names section in the light theme. Align mobile portrait controls and restore contrast on account arrows. Keep award and listening calculations unchanged.",
+  "previousReleaseSource": "export const APP_VERSION=649;\nexport const APP_UPDATED_AT='2026-12-20';\nexport const APP_UPDATE_DATE='20 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
+      "reason": "Maintenance version and date, retain announcement 638."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
+      "reason": "Versioned cache and resource sizes."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
+      "reason": "Review 650 against published 649."
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
+      "reason": "Record quiet maintenance."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
-    },
-    {
-      "path": "dist/js/radio-station.js",
-      "reason": "Resume the in-progress local adhan at the live position on a native audio wake, network recovery or return from suspension. Respect manual pause during loading and the recorded end. Avoid repeated seeks during buffering."
-    },
-    {
-      "path": "scripts/check-radio-reconnect.mjs",
-      "reason": "Resume the in-progress local adhan at the live position on a native audio wake, network recovery or return from suspension. Respect manual pause during loading and the recorded end. Avoid repeated seeks during buffering."
-    },
-    {
-      "path": "supabase/functions/reciter-competition/index.ts",
-      "reason": "Preserve opted-in radio and group listening time on leaderboard retries and single-period reads."
-    },
-    {
-      "path": "scripts/check-competition-responsive.mjs",
-      "reason": "Preserve opted-in radio and group listening time on leaderboard retries and single-period reads."
+      "reason": "Record account checks."
     },
     {
       "path": "dist/css/home-theme.css",
-      "reason": "Fix light-theme contrast on Quran live and nature panels, story replies, chat drafts, map controls, knowledge, settings, ranking and activity panels."
+      "reason": "Track and fill colours and readable award arrows."
+    },
+    {
+      "path": "dist/css/owner-workspace.css",
+      "reason": "Align photo control bounds."
+    },
+    {
+      "path": "scripts/build-light-sections.mjs",
+      "reason": "Classify native progress parts before ancestor keywords."
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "reason": "Fix light-theme contrast on Quran live and nature panels, story replies, chat drafts, map controls, knowledge, settings, ranking and activity panels."
-    },
-    {
-      "path": "dist/js/storage-quota.js",
-      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
-    },
-    {
-      "path": "dist/js/quran.js",
-      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
-    },
-    {
-      "path": "dist/js/quran-reading-progress.js",
-      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
-    },
-    {
-      "path": "scripts/check-bootstrap-storage.mjs",
-      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
-    },
-    {
-      "path": "scripts/check-quran-reading-progress.mjs",
-      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
+      "reason": "Check contrast, native track and fill rules, rollback."
     }
   ],
   "generated": [
@@ -1871,7 +1843,7 @@
     },
     {
       "path": "dist/css/home-theme.css",
-      "sha": "bc4f05f35bd2ade7a8bc98c8f167f8d48348aa09"
+      "sha": "e975fc7ee757c70f79a4506d6d2d5570db191bb0"
     },
     {
       "path": "dist/css/homework-work.css",
@@ -3159,7 +3131,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "2f88b3d86b9ce40f2d98a5a2c9e164ba54ff5b7a"
+      "sha": "8cbac1d5d1df9994cd8c22ca106ad50e51928e99"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5159,7 +5131,7 @@
     },
     {
       "path": "dist/js/quran-reading-progress.js",
-      "sha": "480dcc99007c4588504222571afd268bfe6d4b13"
+      "sha": "a15bdf27e46818479b2c474c3e376854fd278b13"
     },
     {
       "path": "dist/js/quran-reciter-audience.js",
@@ -5247,7 +5219,7 @@
     },
     {
       "path": "dist/js/quran.js",
-      "sha": "8c95e83de921dde27d3dea924706e7ca5f67695e"
+      "sha": "ff1d21a752eb159579e9bb1e5aa6d004df0b951a"
     },
     {
       "path": "dist/js/radio-broadcast.js",
@@ -5295,7 +5267,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "52671ef6b604022e2fbd25b805ad546d5556ee5c"
+      "sha": "03529ccfd1f6f224114e33a358d25fd1c783e159"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -5475,7 +5447,7 @@
     },
     {
       "path": "dist/js/storage-quota.js",
-      "sha": "2988be80f38b33bd1f46fb69ca2f426b4e49c9af"
+      "sha": "28150996a18b732fe57ed19f1ec519920bb5d9aa"
     },
     {
       "path": "dist/js/storage.js",
@@ -5823,7 +5795,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "91de4dc979e72158f0661e180332fe5bb55df2be"
+      "sha": "67a131f94c538d86eb7474a3f64a2cdb8b06bfe4"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6395,7 +6367,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "ef4ed5adf2e73a9d9a1f5fd6638933e82d955498"
+      "sha": "71e5e1172203a188248e796648953087daa27c91"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6835,7 +6807,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "0c811618d68e0e71b3bfc5f4d1303744c44f1e34"
+      "sha": "1e006843ed69f21f2d5560b7bce5499dbf3467e0"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6963,7 +6935,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "ad176f220b57fc3b931b1252321ee64b7a7037c7"
+      "sha": "798276a4e29b54805ce6e67651913901a044440f"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7511,7 +7483,7 @@
     },
     {
       "path": "scripts/check-bootstrap-storage.mjs",
-      "sha": "e8b6d938ca2394a7ad281ba1f8bc2d2bd685624e"
+      "sha": "0414167908c8397c3be672e12d41011de8766844"
     },
     {
       "path": "scripts/check-broadcast-audio.mjs",
@@ -7599,7 +7571,7 @@
     },
     {
       "path": "scripts/check-competition-responsive.mjs",
-      "sha": "863a2f03121b8a699731af4fd6a0709f1394586b"
+      "sha": "7e7d2b18661ee8375d75fa0a63172fd2a2601d48"
     },
     {
       "path": "scripts/check-competition-sql.mjs",
@@ -7851,7 +7823,7 @@
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "sha": "bfbc6c184fb75ed15c8d9cec2d3c784a44f0f4cf"
+      "sha": "a51a929371d7b41bd5c7cbdea148ce8828719e06"
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
@@ -8367,7 +8339,7 @@
     },
     {
       "path": "scripts/check-quran-reading-progress.mjs",
-      "sha": "287ebd82a320cf1eb5c2b97e03998768f65a6641"
+      "sha": "bdf877112e96ebbaa1eee85fb903e17da14708b0"
     },
     {
       "path": "scripts/check-quran-recognition.mjs",
@@ -8459,7 +8431,7 @@
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "sha": "188c6e19e4580bbc746bb282210c0876896353ed"
+      "sha": "b973d16d707af5f22063ef839097dd63589bcf27"
     },
     {
       "path": "scripts/check-radio-rotation.mjs",
@@ -9283,7 +9255,7 @@
     },
     {
       "path": "supabase/functions/reciter-competition/index.ts",
-      "sha": "dc5679fe9fcd107e43981d646e516bd1ac1a5572"
+      "sha": "f5c4a55b32b441491dbce9688788b55ba8d165b5"
     },
     {
       "path": "supabase/functions/reciter-competition/learning-catalog.mjs",

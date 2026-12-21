@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 650 — 21 December 2026
+
+Distinguish progress from the track for reserve recovery, app downloads and the Names section in the light theme. Align mobile portrait controls and restore contrast on account arrows. Keep award and listening calculations unchanged. Preserve the existing announcement.
+
 ## Maintenance 649 — 20 December 2026
 
 Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache. Keep the existing public announcement unchanged.
