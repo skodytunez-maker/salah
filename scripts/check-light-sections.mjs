@@ -125,6 +125,69 @@ for(const medal of ['gold','silver','bronze'])assert.ok(theme.includes(':is(.com
  assert.deepEqual(snapshot(),classic);
  await view.happyDOM.close();
 }
+// Keep the full cascade. Older components still use fallback colours in var().
+{
+ const css=[...read('index.html').matchAll(/href="\.\/([^"]+\.css)"/g)].map(x=>read(x[1])).join('\n').replaceAll('@media(','@media (');
+ const markup=`<div class="workspace"><main id="app">
+  <section class="app-bootstrap"><button class="app-bootstrap__retry">Retry</button></section>
+  <div class="settings-save"><button class="button"><svg class="settings-icon"></svg></button></div>
+  <div class="wallpaper-picker-tile"><button class="wallpaper-picker-face">Wallpaper</button>
+   <details class="landmark-cities" id="wallpaper-picker"><summary>City</summary></details></div>
+  <div class="background-mode-buttons" id="background-mode">
+   <button aria-pressed="false">Day</button><button aria-pressed="true">Night</button></div>
+  <section class="names-page"><a class="names-source">Source</a></section>
+  <div class="owner-activity-card"></div><div class="owner-geo-tabs"><button aria-pressed="true"></button></div>
+  <div class="salah-emoji-panel"></div><button class="competition-score-mode"></button>
+  <div class="qibla-map-panel"><div class="qibla-map-toolbar"><button aria-pressed="true"></button></div>
+   <div class="qibla-map-places"><button></button></div><p class="qibla-map-3d-note"></p></div>
+  <section id="support-root" class="support-chat-shell"><div class="support-reply-video-draft"><button class="text-button">Cancel</button></div></section>
+ </main></div>
+ <div id="quran-global-player" class="is-expanded"><div class="quran-player-extras"><fieldset id="quran-nature-options">
+  <label class="quran-nature-volume"><output></output></label></fieldset></div></div>
+ <aside class="quran-broadcast-overlay is-audio"><section class="quran-broadcast-dialog"><div class="quran-broadcast-screen">
+  <div class="quran-live-audio"><small data-audio-status></small></div></div></section></aside>
+ <dialog id="modal" open><div class="video-stories"><button class="story-series"></button>
+  <section class="video-story-player"><header class="video-story-player-head"><button class="video-story-rate"></button></header>
+   <div class="video-story-engagement story-reply-open"><div class="video-story-actions"><button data-story-action="comment"></button></div>
+    <section class="video-story-responses"><ul class="video-story-comments"><li>Text</li></ul><form><textarea></textarea><button></button></form></section>
+   </div></section></div></dialog>`;
+ const checks=[
+  ['.app-bootstrap__retry','#006651','#fff'],['.settings-save .settings-icon',null,'#fff'],
+  ['.wallpaper-picker-tile','#f1f7f5'],['.wallpaper-picker-face',null,'#005943'],['#wallpaper-picker summary',null,'#005943'],
+  ['#background-mode [aria-pressed=false]','#f1f7f5','#264c40'],['#background-mode [aria-pressed=true]','#d9f4e9','#005943'],
+  ['.names-source',null,'#00634e'],['.owner-activity-card','#f1f7f5'],['.owner-geo-tabs button','#d9f4e9'],
+  ['.salah-emoji-panel','#f1f7f5'],['.competition-score-mode','#f1f7f5'],
+  ['.qibla-map-toolbar button','#006651','#fff'],['.qibla-map-places button','#edf7f3','#005943'],
+  ['.qibla-map-3d-note',null,'#47645c'],['.support-reply-video-draft','#edf7f3','#132a24'],
+  ['.support-reply-video-draft button',null,'#005943'],['.quran-broadcast-dialog','#fff','#112923'],
+  ['.quran-broadcast-screen','#edf7f3'],['[data-audio-status]',null,'#47645c'],
+  ['#quran-nature-options','#f1f7f5'],['.quran-nature-volume output',null,'#00634e'],
+  ['.story-series','#edf7f3'],['.video-story-rate',null,'#fff'],['.video-story-actions','#f6fcf9'],
+  ['.video-story-responses','#fff','#112923'],['.video-story-comments li','#edf7f3','#132a24'],
+  ['.video-story-responses form button','#006651','#fff']
+ ];
+ for(const [width,height]of [[320,640],[393,852],[440,956]]){
+  const view=new Window({width,height}),d=view.document,sheet=d.createElement('style');
+  sheet.textContent=css;d.head.append(sheet);
+  const snapshot=()=>{
+   d.body.innerHTML=markup;
+   return checks.map(([selector])=>{
+    const c=view.getComputedStyle(d.querySelector(selector));return [c.backgroundColor,c.color];
+   });
+  };
+  const classic=snapshot();
+  d.documentElement.setAttribute('data-home-mint','');
+  const mint=snapshot();
+  checks.forEach(([selector,bg,fg],i)=>{
+   if(bg)assert.equal(mint[i][0],bg,width+' background '+selector);
+   if(fg)assert.equal(mint[i][1],fg,width+' foreground '+selector);
+  });
+  d.documentElement.removeAttribute('data-home-mint');
+  assert.deepEqual(snapshot(),classic);
+  await view.happyDOM.close();
+ }
+ console.log('PASS',checks.length,'light-theme controls at 320, 393 and 440 pixels and classic rollback');
+}
 await w.happyDOM.close();
 console.log('PASS: light sections in sync, reading choices isolated, five and six pillars with source.');
 

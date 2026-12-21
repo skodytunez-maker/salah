@@ -53,7 +53,13 @@ Deno.serve(async req=>{
   if(params.get('boards')==='1'){
    const boards:any={},listeningTotals:any={},withTotals=params.get('details')==='reciters';
    for(const p of COMPETITION_PERIODS){
-    let board;try{board=await publicBoard(p,day,holders,withTotals,shared);}catch(error){if(!withTotals)throw error;board=await publicBoard(p,day,holders);}
+    let board;
+    try{board=await publicBoard(p,day,holders,withTotals,shared);}
+    catch(error){
+     if(!withTotals)throw error;
+     // Only drop reciter details. Keep radio and room time in the aggregate.
+     board=await publicBoard(p,day,holders,false,shared);
+    }
     const {listeningTotal,...publicResult}=board;boards[p]=publicResult;
     if(Number.isSafeInteger(listeningTotal)&&listeningTotal>=0)listeningTotals[p]=listeningTotal;
    }
@@ -63,7 +69,7 @@ Deno.serve(async req=>{
    }catch{/* Keep the existing board available if its summary fails. */}
    return reply({day,boards,...(Object.keys(listeningTotals).length?{listeningTotals}:{})});
   }
-  return reply({period,day,...await publicBoard(period,day,holders)});
+  return reply({period,day,...await publicBoard(period,day,holders,false,shared)});
  }
  const user=await verified(req);if(!user)return reply({error:'sign_in_required'},401);
  if(req.method==='GET'){

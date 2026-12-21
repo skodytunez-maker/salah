@@ -20,7 +20,9 @@ function freeCache(storage,target,size){
    if(/^salah:quran-duration-v1:.+:\d+$/.test(key))candidates.push(key);
   }
  }
- const needed=Math.max(1024,Math.min(65536,size-(storage.getItem(target)?.length||0)));
+ // A new entry consumes space for its key too. Replacing an entry reuses it.
+ const existing=storage.getItem(target);
+ const needed=Math.max(1024,Math.min(65536,size+(existing===null?target.length:-existing.length)));
  let freed=0;
  for(const key of candidates){
   const raw=storage.getItem(key);

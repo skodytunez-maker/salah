@@ -37,6 +37,40 @@ import {mountMinute} from '../dist/js/quran-minute.js';
 import {mountWeek} from '../dist/js/listening-week.js';
 const ctx=vm.createContext({mountMinute,mountWeek,...interfaceLanguage,...quranUi,readingTheme,readingOptions,QURAN_TRANSLATION_IDS:["ru.kuliev"],BUNDLED_TRANSLATION_ID:"ru.kuliev",quranTranslations:{list:async()=>[],loadSurah(){throw Error("Bundled reader must not fetch another edition");}},mountQuranTranslationPicker:()=>()=>{},fixtureIndex:index,fixtureHost:host,read:store.read,write:store.write,readingPositions:i=>readingPositions(i,store),readReadingPosition:(i,n)=>readReadingPosition(i,n,store),saveReadingPosition:(i,p)=>saveReadingPosition(i,p,store),validPosition,RECITERS,reciterInfo,normalizeReciterFavorites:()=>[],RECITER_FAVORITES_KEY:'favorites',loadIndex:async()=>index,loadSurah:async n=>({number:n}),applyApprovedReciters:async()=>{},quranPlayback:{get state(){return playback;},subscribe(fn){fn(playback);return()=>{};}},readListeningPosition:()=>({surah:1,ayah:2,index:1}),actionIcon:()=>'',actionLabel:(_,text)=>'<span>'+text+'</span>',esc:s=>String(s),quranSectionTabs:()=>'<button id="quran-open-listening-scanner"></button>',mushafEntry:()=>'',broadcastButton:()=>'',bindQuranBroadcast(){},mountDailyAyah(){},showListeningScanner(){},offlineTextCount:async()=>0,minimizeQuranBroadcast(){},closeDailyAyah(){},matchMedia:()=>({addEventListener(){}}),document:doc,window:w,location,history,URLSearchParams,setTimeout,clearTimeout,captureReader:(data,ayah)=>opened.push([data.number,ayah])});
 const source=(await fs.readFile(new URL('../dist/js/quran.js',import.meta.url),'utf8')).replace(/^import.*\n/gm,'').replace(/export /g,'');const api=vm.runInContext(source+';index=fixtureIndex;host=fixtureHost;reader=(data,ayah)=>captureReader(data,ayah);({library,showQuran,stopQuran,verseResult,save:(p)=>{lastPosition=p;savePosition();}});',ctx);
+{
+ const raw=new Map([['quran-last-position',{surah:1,ayah:6}],[READING_POSITIONS_KEY,{'2':55}],['quran-bookmarks',[{surah:2,ayah:255}]]]);
+ let blocked='',full='',calls=0;
+ const guarded={
+  read:(key,fallback,error=fallback)=>key===blocked?error:raw.get(key)??fallback,
+  write:(key,v)=>{calls++;if(key===full)return false;raw.set(key,structuredClone(v));return true}
+ };
+ const next={surah:3,ayah:20},original=structuredClone(raw);
+ for(blocked of ['quran-last-position',READING_POSITIONS_KEY]){
+  assert.equal(saveReadingPosition(index,next,guarded),false);assert.equal(calls,0);
+ }
+ blocked='';full=READING_POSITIONS_KEY;
+ assert.equal(saveReadingPosition(index,next,guarded),false);assert.deepEqual(raw,original);
+ full='quran-last-position';
+ assert.equal(saveReadingPosition(index,next,guarded),false);
+ assert.deepEqual(raw.get('quran-last-position'),{surah:1,ayah:6});
+ assert.deepEqual(raw.get(READING_POSITIONS_KEY),{'1':6,'2':55,'3':20});
+ full='';assert.equal(saveReadingPosition(index,next,guarded),true);
+ assert.deepEqual(readReadingPosition(index,null,guarded),next);
+ const button=doc.createElement('button'),errors=[],toggle=vm.runInContext('toggleBookmark',ctx);
+ const prev={read:ctx.read,write:ctx.write,toast:ctx.toast};
+ Object.assign(ctx,guarded,{toast:message=>errors.push(message)});
+ button.dataset.bookmarkAyah='2';blocked='quran-bookmarks';calls=0;
+ toggle(button,1);assert.equal(calls,0);
+ blocked='';full='quran-bookmarks';toggle(button,1);
+ assert.equal(errors.length,2);assert.equal(button.hasAttribute('aria-pressed'),false);
+ assert.deepEqual(raw.get('quran-bookmarks'),original.get('quran-bookmarks'));
+ full='';toggle(button,1);assert.equal(button.getAttribute('aria-pressed'),'true');
+ assert.deepEqual(raw.get('quran-bookmarks'),[{surah:1,ayah:2},{surah:2,ayah:255}]);
+ toggle(button,1);assert.equal(button.getAttribute('aria-pressed'),'false');
+ assert.deepEqual(raw.get('quran-bookmarks'),original.get('quran-bookmarks'));
+ Object.assign(ctx,prev);
+ console.log('PASS denied reads, legacy position migration under quota, bookmark state and recovery');
+}
 api.library();const resume=host.querySelector('.quran-reading-resume');assert.ok(resume);assert.match(resume.textContent,/Аль-Бакара · аят 54/);assert.equal(resume.getAttribute('href'),'#quran?surah=2&ayah=54');assert.equal(host.querySelector('.weekly'),null);assert.equal(host.querySelector('#quran-resume-listening').hidden,true);assert.equal(resume.hidden,false,'The audio session cannot hide reading resume');assert.equal(host.querySelector('.quran-surah-row[href="#quran?surah=3&ayah=12"]')?.textContent.includes('с аята 12'),true);assert.match(api.verseResult({surah:2,ayah:1}),/surah=2&ayah=1/,'Explicit search references ignore saved reading positions');
 location.hash='#quran?surah=2';await api.showQuran(host);assert.deepEqual(opened.at(-1),[2,54]);location.hash='#quran?surah=2&ayah=1';await api.showQuran(host);assert.deepEqual(opened.at(-1),[2,1],'An explicit deep link must keep its requested ayah');location.hash='#quran?surah=114';await api.showQuran(host);assert.deepEqual(opened.at(-1),[114,1]);
 location.hash='#quran?surah=2&ayah=1&reciter=ar.alafasy&offline=1';api.save({surah:2,ayah:55});assert.match(location.hash,/ayah=55/);assert.match(location.hash,/offline=1/);assert.match(location.hash,/reciter=ar.alafasy/);location.hash='#home';api.save({surah:2,ayah:56});assert.equal(location.hash,'#home','An outgoing reader cannot replace a different route');api.stopQuran();

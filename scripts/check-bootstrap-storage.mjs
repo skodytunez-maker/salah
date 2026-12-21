@@ -191,6 +191,21 @@ await win.happyDOM.close();
   if(previousWindow)Object.defineProperty(globalThis,'window',previousWindow);else delete globalThis.window;
   await ui.happyDOM.close();
   console.log('PASS isolated cache, quota, denied storage, serialization, retry and restore errors');
+  {
+   const {storeWithQuotaRetry}=await import('../dist/js/storage-quota.js');
+   const key='salah:quran-bookmarks',raw=JSON.stringify(Array.from({length:53},(_,i)=>({surah:2,ayah:i+1})));
+   const stale='salah:weather:expired',timing='salah:quran-duration-v1:fixture:2';
+   const items=new Map([[stale,JSON.stringify({fetchedAt:1,filler:'x'.repeat(1120)})],[timing,'[2,5,7,9]'],['salah:history','{}']]);
+   const size=()=>[...items].reduce((n,[k,v])=>n+k.length+v.length,0),limit=size();
+   const limited={get length(){return items.size},key:i=>[...items.keys()][i],getItem:k=>items.get(k)??null,
+    removeItem:k=>items.delete(k),setItem(k,v){
+     if(size()+k.length+v.length>limit)throw new DOMException('fixture','QuotaExceededError');
+     items.set(k,v);
+    }};
+   storeWithQuotaRetry(limited,key,raw);
+   assert.equal(items.get(key),raw);assert.equal(items.get('salah:history'),'{}');
+   console.log('PASS first bookmark save includes key length when reclaiming disposable cache');
+  }
  }
 
 console.log('PASS: actual early and late app bootstrap initializers survive denied localStorage getter; activity/guest/listening setup continues, existing Auth observation, injected stores, refusal receipts and verified team visibility are preserved without permission/RPC/state mutations.');

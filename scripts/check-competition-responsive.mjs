@@ -70,6 +70,7 @@ for(const migration of ['20261217080000_listen_together','20261217101500_togethe
 await db.exec("create schema if not exists salah_visits_private;create table salah_visits_private.guest_activity_presence(device_hash text,kind text,active boolean,reported_at timestamptz);create table salah_competition_private.guest_players(public_id uuid primary key,activity_hash text,claimed_by uuid,created_at timestamptz default now());create function salah_competition_private.guest_scores(text,date)returns table(guest_id uuid,reciter text,seconds bigint)language sql as $$select null::uuid,null::text,0::bigint where false$$;");
 const aliasMigration=(await fs.readdir(new URL('../supabase/migrations/',import.meta.url))).find(x=>x.endsWith('_guest_stone_aliases.sql'));assert.ok(aliasMigration,'The public board fixture requires the private guest alias migration');
 await db.exec(await fs.readFile(new URL('../supabase/migrations/'+aliasMigration,import.meta.url),'utf8'));
+const failOnce=new Set();
 const sql=(strings,...args)=>{
  const segments=[];let query='';
  for(let i=0;i<strings.length;i++){
@@ -79,6 +80,7 @@ const sql=(strings,...args)=>{
   else{segments.push(value);query+='$'+segments.length;}
  }
  return {query,segments,then(resolve,reject){
+  if(query.includes('ranked as (')&&failOnce.delete(segments[0]))return reject(Error('fixture: interrupted detailed query'));
   const result=query.includes('ranked as (')?(readPeriods.push(segments[0]),db.query(query,segments).then(r=>r.rows)):Promise.resolve().then(()=>{
    if(query.includes('competition_scores'))return COMPETITION_PERIODS.map(period=>({period,seconds:'600'}));
    assert.ok(query.includes('competition_board'),'Public snapshots execute only read-only board and summary queries');readPeriods.push(segments[0]);
@@ -196,6 +198,17 @@ for(const p of ['all','day','week','month']){
  assert.equal(withRadio.listeningTotals[p],246);
 }
 assert.equal(JSON.stringify(withRadio).includes('@radio'),false);
+// A transient failure may remove detailed reciter fields, never shared seconds.
+for(const p of COMPETITION_PERIODS)failOnce.add(p);
+const recovered=await groupBoard();
+assert.equal(failOnce.size,0);
+assert.deepEqual(recovered.listeningTotals,withRadio.listeningTotals,'Retain radio and room time during summary fallback');
+assert.equal(recovered.boards.all.items[0].totalSeconds,undefined);
+assert.equal(JSON.stringify(recovered).includes('PRIVATE-CAROUSEL-IDENTITY'),false);
+const periodOnly=async extra=>(await serve(new Request('https://fixture.invalid?period=all&day='+testDay+extra))).json();
+assert.equal((await periodOnly('&shared=1')).listeningTotal,withRadio.listeningTotals.all);
+assert.equal((await periodOnly('')).listeningTotal,oldApp.listeningTotals.all);
+console.log('PASS detailed-query failure and single-period requests retain opted-in shared time, legacy totals unchanged');
 await db.exec("delete from salah_together_private.days where person='"+uid(2)+"'");
 const soloRadio=await groupBoard();assert.equal(soloRadio.boards.day.items[1].totalSeconds,60);
 assert.equal(soloRadio.boards.day.items[1].reciter,'@together');

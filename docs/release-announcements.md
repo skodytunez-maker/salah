@@ -1,5 +1,11 @@
 # SALAH release announcements
 
+## Maintenance 649 — 20 December 2026
+
+Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache. Keep the existing public announcement unchanged.
+
+Resume the in-progress local adhan at the live position on a native audio wake, network recovery or return from suspension. Respect manual pause during loading and the recorded end. Avoid repeated seeks during buffering. Preserve opted-in radio and group listening time on leaderboard retries and single-period reads. Fix light-theme contrast on Quran live and nature panels, story replies, chat drafts, map controls, knowledge, settings, ranking and activity panels. Preserve announcement 638.
+
 ## Maintenance 648 — 20 December 2026
 
 Rejoin the in-progress local adhan at the live offset after a delayed radio timer or an authorized system resume. Honor the selected recording length, offline fallback, manual pause and native alarm. Restore light-theme contrast for daily dua cards, lessons, radio indicators, story actions and switches. Match the top three rings to their medals and separate nearby listener hues. Exclude ar.noreensiddiq from new radio schedules, manual selection and requests while preserving personal listening and the active broadcast clock. Provide the next complete day to older radio planners so the current playback stays aligned at rollover. Discard stale referral fragments during email verification so a declined invite cannot be silently restored after changing the email. Recover a network-interrupted online lesson entry before handshake only, preserving active calls and access checks. Keep the original first-day clock on 647 broadcasts without a checkpoint, including during an authorised shuffle. Mark new continuous programmes with the current pool. Preserve announcement 638.

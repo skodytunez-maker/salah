@@ -1,101 +1,73 @@
 {
   "schema": 1,
-  "version": 648,
-  "baseCommit": "ff61ba0810753fe950a6b8192a06a355b977b2b2",
-  "note": "Rejoin the in-progress local adhan at the live offset after a delayed radio timer or an authorized system resume. Honor the selected recording length, offline fallback, manual pause and native alarm. Restore light-theme contrast for daily dua cards, lessons, radio indicators, story actions and switches. Match the top three rings to their medals and separate nearby listener hues. Exclude ar.noreensiddiq from new radio schedules, manual selection and requests while preserving personal listening and the active broadcast clock. Provide the next complete day to older radio planners so the current playback stays aligned at rollover. Discard stale referral fragments during email verification so a declined invite cannot be silently restored after changing the email. Recover a network-interrupted online lesson entry before handshake only, preserving active calls and access checks. Keep the original first-day clock on 647 broadcasts without a checkpoint, including during an authorised shuffle. Mark new continuous programmes with the current pool.",
-  "previousReleaseSource": "export const APP_VERSION=647;\nexport const APP_UPDATED_AT='2026-12-20';\nexport const APP_UPDATE_DATE='20 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 649,
+  "baseCommit": "1442d5ea3223b6efe51e7b2d130b0bc52874549f",
+  "note": "Resume the in-progress local adhan at the live position on a native audio wake, network recovery or return from suspension. Respect manual pause during loading and the recorded end. Avoid repeated seeks during buffering. Preserve opted-in radio and group listening time on leaderboard retries and single-period reads. Fix light-theme contrast on Quran live and nature panels, story replies, chat drafts, map controls, knowledge, settings, ranking and activity panels. Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache.",
+  "previousReleaseSource": "export const APP_VERSION=648;\nexport const APP_UPDATED_AT='2026-12-20';\nexport const APP_UPDATE_DATE='20 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Prepare maintenance candidate 648 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Prepare maintenance candidate 648 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Prepare maintenance candidate 648 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Prepare maintenance candidate 648 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Prepare maintenance candidate 648 preserving announcement 638."
+      "reason": "Prepare maintenance candidate 649 preserving announcement 638."
     },
     {
       "path": "dist/js/radio-station.js",
-      "reason": "Rejoin the in-progress local adhan at the live offset after a delayed radio timer or an authorized system resume. Honor the selected recording length, offline fallback, manual pause and native alarm. Restore light-theme contrast for daily dua cards, lessons, radio indicators, story actions and switches. Match the top three rings to their medals and separate nearby listener hues."
+      "reason": "Resume the in-progress local adhan at the live position on a native audio wake, network recovery or return from suspension. Respect manual pause during loading and the recorded end. Avoid repeated seeks during buffering."
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "reason": "Rejoin the in-progress local adhan at the live offset after a delayed radio timer or an authorized system resume. Honor the selected recording length, offline fallback, manual pause and native alarm. Restore light-theme contrast for daily dua cards, lessons, radio indicators, story actions and switches. Match the top three rings to their medals and separate nearby listener hues."
+      "reason": "Resume the in-progress local adhan at the live position on a native audio wake, network recovery or return from suspension. Respect manual pause during loading and the recorded end. Avoid repeated seeks during buffering."
+    },
+    {
+      "path": "supabase/functions/reciter-competition/index.ts",
+      "reason": "Preserve opted-in radio and group listening time on leaderboard retries and single-period reads."
+    },
+    {
+      "path": "scripts/check-competition-responsive.mjs",
+      "reason": "Preserve opted-in radio and group listening time on leaderboard retries and single-period reads."
     },
     {
       "path": "dist/css/home-theme.css",
-      "reason": "Rejoin the in-progress local adhan at the live offset after a delayed radio timer or an authorized system resume. Honor the selected recording length, offline fallback, manual pause and native alarm. Restore light-theme contrast for daily dua cards, lessons, radio indicators, story actions and switches. Match the top three rings to their medals and separate nearby listener hues."
+      "reason": "Fix light-theme contrast on Quran live and nature panels, story replies, chat drafts, map controls, knowledge, settings, ranking and activity panels."
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "reason": "Rejoin the in-progress local adhan at the live offset after a delayed radio timer or an authorized system resume. Honor the selected recording length, offline fallback, manual pause and native alarm. Restore light-theme contrast for daily dua cards, lessons, radio indicators, story actions and switches. Match the top three rings to their medals and separate nearby listener hues."
+      "reason": "Fix light-theme contrast on Quran live and nature panels, story replies, chat drafts, map controls, knowledge, settings, ranking and activity panels."
     },
     {
-      "path": "dist/js/competition-view.js",
-      "reason": "Rejoin the in-progress local adhan at the live offset after a delayed radio timer or an authorized system resume. Honor the selected recording length, offline fallback, manual pause and native alarm. Restore light-theme contrast for daily dua cards, lessons, radio indicators, story actions and switches. Match the top three rings to their medals and separate nearby listener hues."
+      "path": "dist/js/storage-quota.js",
+      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
     },
     {
-      "path": "scripts/check-reciter-competition.mjs",
-      "reason": "Rejoin the in-progress local adhan at the live offset after a delayed radio timer or an authorized system resume. Honor the selected recording length, offline fallback, manual pause and native alarm. Restore light-theme contrast for daily dua cards, lessons, radio indicators, story actions and switches. Match the top three rings to their medals and separate nearby listener hues."
+      "path": "dist/js/quran.js",
+      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
     },
     {
-      "path": "dist/js/radio-candidates.js",
-      "reason": "Exclude ar.noreensiddiq from new radio schedules, manual selection and requests while preserving personal listening and the active broadcast clock."
+      "path": "dist/js/quran-reading-progress.js",
+      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
     },
     {
-      "path": "supabase/functions/radio-program/day.mjs",
-      "reason": "Exclude ar.noreensiddiq from new radio schedules, manual selection and requests while preserving personal listening and the active broadcast clock."
+      "path": "scripts/check-bootstrap-storage.mjs",
+      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
     },
     {
-      "path": "scripts/check-radio-day.mjs",
-      "reason": "Exclude ar.noreensiddiq from new radio schedules, manual selection and requests while preserving personal listening and the active broadcast clock."
-    },
-    {
-      "path": "scripts/check-radio-preview.mjs",
-      "reason": "Exclude ar.noreensiddiq from new radio schedules, manual selection and requests while preserving personal listening and the active broadcast clock."
-    },
-    {
-      "path": "scripts/check-radio-continuous.mjs",
-      "reason": "Exclude ar.noreensiddiq from new radio schedules, manual selection and requests while preserving personal listening and the active broadcast clock. Keep the original first-day clock on 647 broadcasts without a checkpoint, including during an authorised shuffle. Mark new continuous programmes with the current pool."
-    },
-    {
-      "path": "scripts/check-radio-all-reciters.mjs",
-      "reason": "Exclude ar.noreensiddiq from new radio schedules, manual selection and requests while preserving personal listening and the active broadcast clock."
-    },
-    {
-      "path": "supabase/functions/radio-program/core.mjs",
-      "reason": "Provide the next complete day to older radio planners so the current playback stays aligned at rollover. Keep the original first-day clock on 647 broadcasts without a checkpoint, including during an authorised shuffle. Mark new continuous programmes with the current pool."
-    },
-    {
-      "path": "dist/js/radio-broadcast.js",
-      "reason": "Provide the next complete day to older radio planners so the current playback stays aligned at rollover."
-    },
-    {
-      "path": "dist/js/counter-account.js",
-      "reason": "Discard stale referral fragments during email verification so a declined invite cannot be silently restored after changing the email."
-    },
-    {
-      "path": "scripts/check-counter-account.mjs",
-      "reason": "Discard stale referral fragments during email verification so a declined invite cannot be silently restored after changing the email."
-    },
-    {
-      "path": "dist/js/owner-learning-frame.js",
-      "reason": "Recover a network-interrupted online lesson entry before handshake only, preserving active calls and access checks."
-    },
-    {
-      "path": "scripts/check-owner-learning-frame.mjs",
-      "reason": "Recover a network-interrupted online lesson entry before handshake only, preserving active calls and access checks."
+      "path": "scripts/check-quran-reading-progress.mjs",
+      "reason": "Preserve Quran bookmarks and reading positions on failed reads and quota errors. Count new keys when reclaiming disposable cache."
     }
   ],
   "generated": [
@@ -1899,7 +1871,7 @@
     },
     {
       "path": "dist/css/home-theme.css",
-      "sha": "c65d82f564b24b4842a54c8900326c7ef6deb9da"
+      "sha": "bc4f05f35bd2ade7a8bc98c8f167f8d48348aa09"
     },
     {
       "path": "dist/css/homework-work.css",
@@ -3187,7 +3159,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "debfb8f6a3bd87e300aee3d582bd5ad00080511e"
+      "sha": "2f88b3d86b9ce40f2d98a5a2c9e164ba54ff5b7a"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3323,7 +3295,7 @@
     },
     {
       "path": "dist/js/competition-view.js",
-      "sha": "ccaf287ff7fb0090da2a38e608918e36c3f05e3c"
+      "sha": "bbf7cb79d66a666f39c795c09ddd1ac89b443a55"
     },
     {
       "path": "dist/js/conversation-theme-assets.js",
@@ -3343,7 +3315,7 @@
     },
     {
       "path": "dist/js/counter-account.js",
-      "sha": "b39ae578598a79befa32a26a43d464f387deede9"
+      "sha": "98ae92f4ef8683e982f37095934f3b3c671047b4"
     },
     {
       "path": "dist/js/counter-sync-core.js",
@@ -4891,7 +4863,7 @@
     },
     {
       "path": "dist/js/owner-learning-frame.js",
-      "sha": "352d649bf6497952b86bcb41bc22bf15480dd762"
+      "sha": "9e85839beb193c08834d14d9beec7bece1658e1b"
     },
     {
       "path": "dist/js/owner-learning-links.js",
@@ -5279,11 +5251,11 @@
     },
     {
       "path": "dist/js/radio-broadcast.js",
-      "sha": "28d4a39640a89f319fb011989b5e60870d1bc67b"
+      "sha": "1088f569085a373324ca47a27780baa75ea11a0d"
     },
     {
       "path": "dist/js/radio-candidates.js",
-      "sha": "2005189956be7148e4c5f9137cd5711b784f6d03"
+      "sha": "d02d1237d67ecbd3a4cbc3c16382673c02971290"
     },
     {
       "path": "dist/js/radio-features.js",
@@ -5323,7 +5295,7 @@
     },
     {
       "path": "dist/js/radio-station.js",
-      "sha": "7e8620f009afce70a23e23a1e5300b0cd619db06"
+      "sha": "52671ef6b604022e2fbd25b805ad546d5556ee5c"
     },
     {
       "path": "dist/js/radio-studio.js",
@@ -5851,7 +5823,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "b700dbb089883029cab8cda8db66e9b6c93a7859"
+      "sha": "91de4dc979e72158f0661e180332fe5bb55df2be"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6423,7 +6395,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "c1121965a2cdd3e2c926191f8c7df26bd08a45cc"
+      "sha": "ef4ed5adf2e73a9d9a1f5fd6638933e82d955498"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6863,7 +6835,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "594173a25c008e490033aecb612ad91cf240410d"
+      "sha": "0c811618d68e0e71b3bfc5f4d1303744c44f1e34"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6991,7 +6963,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "e998668f69e0ab56ad0d429c61a59007d66e5d11"
+      "sha": "ad176f220b57fc3b931b1252321ee64b7a7037c7"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7639,7 +7611,7 @@
     },
     {
       "path": "scripts/check-counter-account.mjs",
-      "sha": "8be7fe64dee1d274c1e19b4591fc1234950834c7"
+      "sha": "cbcd6ab2beba12f375d2ad2a1ca8bb2bd9d3f5c4"
     },
     {
       "path": "scripts/check-counter-sync.mjs",
@@ -7879,7 +7851,7 @@
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "sha": "15b5dadb7d1d18f31e7a15f79399159048a4b802"
+      "sha": "bfbc6c184fb75ed15c8d9cec2d3c784a44f0f4cf"
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
@@ -8095,7 +8067,7 @@
     },
     {
       "path": "scripts/check-owner-learning-frame.mjs",
-      "sha": "ac8396bbbce12771097b77cf638073e9dfb6eb0b"
+      "sha": "5ed26b8cbe660e6e23f468cf9588a919833a5122"
     },
     {
       "path": "scripts/check-owner-live-activity.mjs",
@@ -8455,7 +8427,7 @@
     },
     {
       "path": "scripts/check-radio-all-reciters.mjs",
-      "sha": "381e9eaeae6785ee75f7a1eff592b45c84122cf4"
+      "sha": "982e2689c659fd64f1cfa62fd21866a4ce18079d"
     },
     {
       "path": "scripts/check-radio-broadcast.mjs",
@@ -8463,11 +8435,11 @@
     },
     {
       "path": "scripts/check-radio-continuous.mjs",
-      "sha": "b4bcbf8eb9fbe98202a42d361ed905aae944ee6d"
+      "sha": "a265ceebc9f972031898c9e818bebfe23fb640c5"
     },
     {
       "path": "scripts/check-radio-day.mjs",
-      "sha": "ee4d41203bef8bff6944ee57553046469d1221a3"
+      "sha": "e74def5aef516a604c2e857aeacba41725e5212e"
     },
     {
       "path": "scripts/check-radio-listening-meter.mjs",
@@ -8483,11 +8455,11 @@
     },
     {
       "path": "scripts/check-radio-preview.mjs",
-      "sha": "ac53dc449b50b8dfc4630767c4fa88b274af3111"
+      "sha": "fec8413ea6e716cc53b9fe142d02f223a55d7068"
     },
     {
       "path": "scripts/check-radio-reconnect.mjs",
-      "sha": "c0973b2ce7e47601bd473eb9404847dfb29a13e9"
+      "sha": "188c6e19e4580bbc746bb282210c0876896353ed"
     },
     {
       "path": "scripts/check-radio-rotation.mjs",
@@ -8523,7 +8495,7 @@
     },
     {
       "path": "scripts/check-reciter-competition.mjs",
-      "sha": "4db76ad3c48a177df32e664af880273e0c470e54"
+      "sha": "4ab0ddc36844bafd6df3372d631118a49895e78c"
     },
     {
       "path": "scripts/check-reciter-discovery.mjs",
@@ -9263,11 +9235,11 @@
     },
     {
       "path": "supabase/functions/radio-program/core.mjs",
-      "sha": "70b86d54bee7e3c452ef8c10df5994825ad63e36"
+      "sha": "100ea2c0d1826fe98a06824c6ca2565d96f97fdc"
     },
     {
       "path": "supabase/functions/radio-program/day.mjs",
-      "sha": "93cb3bcbb3699c97983faf2a8d1c19d3e08835de"
+      "sha": "5d5e500338979f1b2bc463b5c8585ad02500b744"
     },
     {
       "path": "supabase/functions/radio-program/index.ts",

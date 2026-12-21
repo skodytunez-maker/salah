@@ -570,7 +570,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(!canContinue(job)||(!explicit&&job.held!=='system'))return;
   // iOS may have suspended the element without dispatching pause.
   // Never rewind an already playing programme on a duplicate Play.
-  if(!job.held&&(!job.slot||!explicit||!job.audio.paused&&!job.audio.ended))return;
+  if(!job.held&&(!(job.slot||job.syncCall)||!explicit||!job.audio.paused&&!job.audio.ended))return;
   job.held=null;previous=now();
   playbackSession.setIntent(true,{reacquire:explicit});
   setForegroundAudio(job,true);if(active!==job)return;
@@ -695,7 +695,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    if(networkWait!==token||win.navigator.onLine===false)return;
    if(!ready()||foregroundAudioBusy())return cancel();
    token.cancel();networkWait=null;report();
-   start('stream');
+   // The online event may arrive before the first timer after suspension.
+   if(!joinCurrentCall())start('stream');
   };
   const unregister=registerPlayback(token,cancel);
   const release=subscribeAudioOwners(()=>{if(foregroundAudioBusy())cancel();});
@@ -781,15 +782,19 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    // restart on the very same element and job. Only the latest attempt owns it.
    let attempt=0;
    if(row&&automatic&&playing&&broadcast){
-    let seconds=callLength(row,job.fallback);
+    let seconds=callLength(row,job.fallback),correctedAt=-1;
     job.reanchor=true;
-    job.syncCall=(initial=false)=>{
+    job.syncCall=(initial=false,afterWait=false)=>{
      if(active!==job||job.held)return false;
      const target=(now()-row.at)/1000;
      if(target<0||target>=seconds){finish();return false;}
+     // A seek can cause waiting/playing again. Correct another stall only
+     // after audible progress, but always honour the end of the call above.
+     if(afterWait&&(audio.seeking||audio.currentTime<=correctedAt+.25))return true;
      // Set the default position before play() on iOS, then correct for
      // network delay when the new media becomes seekable.
      if(initial||Math.abs(audio.currentTime-target)>0.25){
+      if(job.began)correctedAt=target;
       try{audio.currentTime=target;}catch{if(!initial){finish();return false;}}
      }
      return true;
@@ -841,7 +846,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    // A suspended document can miss both the final timeupdate and ended.
    // Consult the media element, never the broadcast clock, before advancing.
    job.finishIfEnded=()=>{
-    if(active!==job||!point||!playing||!job.began||job.held==='user'||job.restoring||
+    if(active!==job||(!point&&!job.syncCall)||!playing||!job.began||job.held==='user'||job.restoring||
        !audio.ended||audio.error||audio.seeking||interrupted())return false;
     finish();return true;
    };
@@ -850,7 +855,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
     if(atHiddenEnd())return finish();
     if(audio.ended)return;
     // The new live source may be suspended before its first playing event.
-    if(playing&&(job.began||point)&&(interrupted()||doc.hidden&&win.navigator.standalone===true))holdStream(job,'system');
+    if(playing&&(job.began||point||job.syncCall)&&(interrupted()||doc.hidden&&win.navigator.standalone===true))holdStream(job,'system');
     else end();
    };
    audio.onended=finish;audio.onerror=fail;
@@ -864,6 +869,8 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
      if(job.held){
       job.held=null;previous=now();
       if(timeline){
+       // iOS can resume the element before notifying the audio session.
+       if(job.slot&&joinCurrentCall())return;
        job.reanchor=true;
        if(!job.slot&&!job.syncCall){stop(true);return start('stream');}
       }
@@ -871,7 +878,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
      }
      if(job.syncCall){
       // A seek can emit playing again. Do not chase buffer latency forever.
-      if(job.reanchor&&!job.syncCall())return;
+      if((job.reanchor||job.buffering)&&!job.syncCall(false,!job.reanchor))return;
       job.reanchor=false;
      }
      if(point&&!align(job,0.35))return;
@@ -916,7 +923,7 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
    paint(key,true);describe();panel.classList.remove('is-playing');
    // The previous media handlers point at the outgoing job until playing.
    // Keep OS control of the live station through the whole source switch.
-   if(point)syncControls(job,'loading');
+   if(point||job.syncCall)syncControls(job,'loading');
    playAudio(fail);
   }catch{if(!job||active===job){stop();report('rsError');}}
  }
@@ -1170,6 +1177,11 @@ export function mountRadioStation(root,{allowed,readClock,host,initial=[],listen
   if(doc.hidden){away=true;if(active)active.returnProbe=null;}
   else if(away){
    away=false;
+   // A local call has no programme slot. Recheck its own time window
+   // once on return, including when both pause and ended were missed.
+   if(active?.syncCall&&active.began&&!active.held&&canContinue(active)){
+    active.syncCall();
+   }
    if(returning){
     active.returnProbe={position:active.audio.currentTime,deadline:now()+3000,restarted:false};
     if(active.began&&!active.audio.paused&&!active.audio.ended)align(active,1.5);

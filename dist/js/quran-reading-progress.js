@@ -1,8 +1,9 @@
 import{read,write}from './storage.js';
 import{validPosition}from './quran-data.js';
 export const READING_POSITIONS_KEY='quran-reading-positions';
-export function readingPositions(index,storage={read}){
- const stored=storage.read(READING_POSITIONS_KEY,{}),positions={};
+export function readingPositions(index,storage={read},unreadable={}){
+ const stored=storage.read(READING_POSITIONS_KEY,{},null),positions={};
+ if(stored===null)return unreadable;
  if(stored&&typeof stored==='object'&&!Array.isArray(stored))for(const [key,ayah]of Object.entries(stored))if(/^[1-9]\d{0,2}$/.test(key)&&validPosition(index,{surah:Number(key),ayah}))positions[key]=ayah;
  return positions;
 }
@@ -14,10 +15,15 @@ export function readReadingPosition(index,surah=null,storage={read}){
 }
 export function saveReadingPosition(index,position,storage={read,write}){
  if(!validPosition(index,position))return false;
- const next={surah:position.surah,ayah:position.ayah},positions=readingPositions(index,storage),legacy=readReadingPosition(index,null,storage);
- if(legacy&&!positions[legacy.surah])positions[legacy.surah]=legacy.ayah;
+ // A denied or malformed read must never become an empty overwrite.
+ const positions=readingPositions(index,storage,null),unreadable=Symbol();
+ const legacy=storage.read('quran-last-position',null,unreadable);
+ if(!positions||legacy===unreadable)return false;
+ const next={surah:position.surah,ayah:position.ayah};
+ if(validPosition(index,legacy)&&!positions[legacy.surah])positions[legacy.surah]=legacy.ayah;
  positions[next.surah]=next.ayah;
- const savedLast=storage.write('quran-last-position',next),savedSurahs=storage.write(READING_POSITIONS_KEY,positions);return savedLast&&savedSurahs;
+ // Preserve a legacy-only position until its per-surah copy has been saved.
+ return storage.write(READING_POSITIONS_KEY,positions)&&storage.write('quran-last-position',next);
 }
 
 // A visible checkpoint is separate from completed coverage. Count each section
