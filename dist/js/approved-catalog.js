@@ -1,3 +1,4 @@
+import{attachName}from './reciter-labels.js';
 const PROJECT='https://kbltwszfvphgbxdbczsb.supabase.co';
 const PREFIX=PROJECT+'/storage/v1/object/public/salah-curated/';
 const knownAudio=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&(/^server\d{1,2}\.mp3quran\.net$/.test(u.hostname)||['cdn.mp3quran.net','archive.org','ummah.su'].includes(u.hostname)||/^ia\d+\.(?:us\.)?archive\.org$/.test(u.hostname));}catch{return false;}};
@@ -66,5 +67,5 @@ export function createApprovedCatalogLoader({fetcher=(...args)=>globalThis.fetch
 }
 const loadApprovedCatalog=createApprovedCatalogLoader();
 export async function approvedCatalog(){return typeof window==='undefined'?[]:loadApprovedCatalog();}
-export async function applyApprovedReciters(reciters,{updateExisting=true}={}){const rows=await approvedCatalog();for(const row of rows.filter(x=>x.kind==='reciter')){const existing=reciters.find(x=>x.id===row.id);if(existing&&updateExisting){for(const key of Object.keys(existing))delete existing[key];Object.assign(existing,row.payload);}else if(!existing)reciters.push({...row.payload});}return rows;}
+export async function applyApprovedReciters(reciters,{updateExisting=true}={}){const rows=await approvedCatalog();for(const row of rows.filter(x=>x.kind==='reciter')){const existing=reciters.find(x=>x.id===row.id);if(existing&&updateExisting){for(const key of Object.keys(existing))delete existing[key];Object.assign(existing,row.payload);attachName(existing);}else if(!existing){const item={...row.payload};attachName(item);reciters.push(item);}}return rows;}
 export async function applyApprovedWallpapers(cities,validate){const rows=await approvedCatalog(),merged=[...cities];for(const row of rows.filter(x=>x.kind==='wallpaper')){if(!validate({version:1,cities:[row.payload]}).length)continue;const index=merged.findIndex(x=>x.id===row.id);if(index>=0)merged[index]=row.payload;else merged.push(row.payload);}return merged;}
