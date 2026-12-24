@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": 652,
-  "baseCommit": "6c069e12873ae8befe70dfc82a89c074c53eddf2",
-  "note": "Preserve measured group listening time across uneven network delays. Align the displayed Sun and Moon arcs on tall portrait skies within the existing live sky mode. Keep access, prayer times and past listening totals unchanged.",
-  "previousReleaseSource": "export const APP_VERSION=651;\nexport const APP_UPDATED_AT='2026-12-24';\nexport const APP_UPDATE_DATE='24 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 653,
+  "baseCommit": "b69e2a78f1f9803fdfcd86b978a1db65a523bc42",
+  "note": "Fix the mobile dock to both viewport edges. Keep background scrolling locked only while the full listener ranking is open. Retain the current user marker and the independently scrollable list.",
+  "previousReleaseSource": "export const APP_VERSION=652;\nexport const APP_UPDATED_AT='2026-12-24';\nexport const APP_UPDATE_DATE='24 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
@@ -15,7 +15,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Review 652 against published 651."
+      "reason": "Review 653 against published 652."
     },
     {
       "path": "docs/release-announcements.md",
@@ -26,28 +26,16 @@
       "reason": "Record verification and remaining device checks."
     },
     {
-      "path": "scripts/check-listen-together-api.mjs",
-      "reason": "Shared listening clock, migration continuity and local midnight regression tests."
+      "path": "dist/quran-player.css",
+      "reason": "Anchor shared mobile dock to viewport edges."
     },
     {
-      "path": "scripts/check-listen-together.mjs",
-      "reason": "Shared listening clock, migration continuity and local midnight regression tests."
+      "path": "dist/quran.css",
+      "reason": "Keep full ranking within the viewport and isolate list scrolling."
     },
     {
-      "path": "scripts/check-sky-ui-layout.mjs",
-      "reason": "Align equal elevations on portrait skies. Keep astronomy and visibility unchanged."
-    },
-    {
-      "path": "scripts/check-together-midnight.mjs",
-      "reason": "Shared listening clock, migration continuity and local midnight regression tests."
-    },
-    {
-      "path": "supabase/migrations/20261224120000_together_clock.sql",
-      "reason": "Shared listening clock, migration continuity and local midnight regression tests."
-    },
-    {
-      "path": "dist/js/weather.js",
-      "reason": "Align equal elevations on portrait skies. Keep astronomy and visibility unchanged."
+      "path": "scripts/check-glass-style.mjs",
+      "reason": "Verify viewport and ranking scroll containment."
     }
   ],
   "generated": [
@@ -3139,7 +3127,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "eee4a296f9fb179979d768c7cf499bc413baeefb"
+      "sha": "5e5bfcf730d398251717210315aea50c7bd839b5"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5731,7 +5719,7 @@
     },
     {
       "path": "dist/js/weather.js",
-      "sha": "5170fc97d6e5c2c5fe9130a279ae90db9c36d430"
+      "sha": "8a6c8ac04f444aa02b224a85fc7a5abba10eb62c"
     },
     {
       "path": "dist/knowledge.css",
@@ -5803,7 +5791,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "ca9df407ba531610c23e044ad5a15e8643c80c22"
+      "sha": "e64b1a7109aa5284900170322655d76f7c84bb03"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6375,7 +6363,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "82b617b3fcc24ef57b76030ba782d764da2c430e"
+      "sha": "b85f39dcd1926c206b8fe4c5a47194f5e96d0f79"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6815,7 +6803,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "67608d8c88448c7a75fb53c3b4d843322ebec93f"
+      "sha": "14b640aedc90a93e4f38834447ce40f9a89a4fb1"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6943,7 +6931,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "0b6e200c8b50f376915f109ea60e2007e2c8a6a6"
+      "sha": "eaf479a99e86984b8de8a301664f153b12324b37"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7835,11 +7823,11 @@
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
-      "sha": "8cc5bfb87caea01dae037d2e9f708cc1f93dcc94"
+      "sha": "160b85a2407a7252a98b9351effb1bb1864391bf"
     },
     {
       "path": "scripts/check-listen-together.mjs",
-      "sha": "716f8f8e7326a5bc0bdf22dd02635efdd6afefee"
+      "sha": "8122ae56a906127a15b75b890e5a85014489f2ae"
     },
     {
       "path": "scripts/check-listener-presence-sql.mjs",
@@ -8603,7 +8591,7 @@
     },
     {
       "path": "scripts/check-sky-ui-layout.mjs",
-      "sha": "33ee4a9f0092118b8b4ecd6d66d0b914cd9c761f"
+      "sha": "e610b5e87717fc1562785ad52f336473a97f8354"
     },
     {
       "path": "scripts/check-staff-cabinet.mjs",
@@ -9836,6 +9824,14 @@
     {
       "path": "supabase/migrations/20261224080000_together_renew.sql",
       "sha": "4371d0b3ae4388444b709face5cae02974b305b0"
+    },
+    {
+      "path": "scripts/check-together-midnight.mjs",
+      "sha": "1defba597b24fc806531d5db8bbeadf15328491e"
+    },
+    {
+      "path": "supabase/migrations/20261224120000_together_clock.sql",
+      "sha": "83f266b5e20602a1920f32a3dc5dfa1f858e79e0"
     }
   ]
 }

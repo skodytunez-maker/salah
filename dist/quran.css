@@ -610,11 +610,20 @@ img[src$="/sherifmostafa.jpg"]{object-view-box:inset(2% 20% 38% 20%)}
 .competition-list-row .competition-time{
  margin-inline-start:34px;margin-top:1px;text-align:start;overflow-wrap:anywhere
 }
-/* Keep the full ranking's controls outside its own scrollport. */
+/* A late refresh must not scroll the page behind the full ranking.
+   Only the inner list scrolls. Closing or replacing it releases the page. */
+html:has(#modal[open]):has(.competition-full-panel),
+body:has(#modal[open]):has(.competition-full-panel){
+ overflow:hidden;overscroll-behavior:none
+}
+#modal[open]:has(.competition-full-panel){
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;
+ display:flex;flex-direction:column;overflow:hidden;
+ height:fit-content;max-height:calc(85% - var(--salah-safe-top,0px) - var(--salah-safe-bottom,0px))
+}
+#modal[open]:has(.competition-full-panel)>#modal-content,
 .competition-full-panel{
- display:flex;flex-direction:column;min-height:0;
- max-height:calc(85vh - 62px - var(--salah-safe-top,0px) - var(--salah-safe-bottom,0px));
- max-height:calc(85dvh - 62px - var(--salah-safe-top,0px) - var(--salah-safe-bottom,0px))
+ display:flex;flex-direction:column;min-height:0
 }
 .competition-full-panel>.modal-head{flex:none}
 .competition-full-panel>.competition-full-list{

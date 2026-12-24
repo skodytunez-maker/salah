@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 653 — 24 December 2026
+
+Fix the mobile dock to both viewport edges. Keep background scrolling locked only while the full listener ranking is open. Retain the current user marker and the independently scrollable list. Preserve the existing announcement.
+
 ## Maintenance 652 — 24 December 2026
 
 Preserve measured group listening time across uneven network delays. Align the displayed Sun and Moon arcs on tall portrait skies within the existing live sky mode. Keep access, prayer times and past listening totals unchanged. Preserve the existing announcement.

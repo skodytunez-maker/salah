@@ -25,6 +25,57 @@ for(const page of ['', 'menu-page', 'settings-page', 'home-page']){
  }
  await w.happyDOM.close();
 }
+// Model a stale dynamic viewport unit independently of the fixed containing block.
+// This tests the CSS contract, not the native WebKit compositor or network.
+for(const [width,height,previous] of [[402,874,440],[390,844,390],[440,956,440],[844,390,844]]){
+ const w=new Window({width,height}),d=w.document;
+ const style=d.createElement('style');
+ style.textContent=css.replace(/\b100dvh\b/g,previous+'px');
+ d.head.append(style);
+ d.body.innerHTML='<main id="app"></main><div id="app-bottom-dock"><nav id="mobile-nav"></nav><section class="quran-global-player"></section></div>';
+ const read=selector=>w.getComputedStyle(d.querySelector(selector));
+ for(const mint of [true,false]){
+  d.documentElement.toggleAttribute('data-home-mint',mint);
+  for(const state of ['loading','error','ready']){
+   d.body.classList.toggle('has-quran-audio',state==='ready');
+   d.querySelector('#app').innerHTML='<section class="competition-page"><div class="competition-'+state+'"></div></section>';
+   const dock=read('#app-bottom-dock'),nav=read('#mobile-nav'),player=read('.quran-global-player');
+   assert.equal(dock.position,'fixed');
+   assert.equal(parseFloat(dock.top),0);
+   const stretched=(!dock.height||dock.height==='auto')&&parseFloat(dock.bottom)===0;
+   const edge=stretched?height:parseFloat(dock.height);
+   assert.equal(edge,height,'Dock should follow the current fixed viewport at '+width+'×'+height+' during '+state);
+   for(const child of [nav,player]){
+    assert.equal(child.position,'absolute');
+    assert.equal(child.pointerEvents,'auto');
+   }
+  }
+ }
+ await w.happyDOM.close();
+}
+// The full ranking must not leak scrolling to the underlying day board.
+// Happy DOM caches ancestor styles across descendant attribute changes.
+for(const state of ['open','closed','other']){
+ const w=new Window({width:402,height:874}),d=w.document;
+ const style=d.createElement('style');style.textContent=css;
+ d.body.innerHTML='<main class="competition-page"></main><dialog id="modal"><div id="modal-content"><div class="competition-full-panel"><div class="modal-head"></div><div class="competition-full-list"></div></div></div></dialog>';
+ const modal=d.querySelector('#modal'),list=d.querySelector('.competition-full-list');
+ const read=node=>w.getComputedStyle(node);
+ modal.showModal();
+ if(state==='closed')modal.close();
+ if(state==='other')modal.querySelector('#modal-content').textContent='Other dialog';
+ d.head.append(style);
+ for(const root of [d.documentElement,d.body]){
+  assert.equal(read(root).overflow==='hidden',state==='open','Background lock for '+state);
+ }
+ if(state==='open'){
+  assert.equal(read(modal).position,'fixed');
+  assert.equal(read(modal).overflow,'hidden');
+  assert.equal(read(list).overflowY,'auto');
+  assert.equal(read(list).getPropertyValue('overscroll-behavior-y'),'contain');
+ }
+ await w.happyDOM.close();
+}
 // About and Sources share the same shell. The footer must not position the dock.
 for(const width of [320,390,402,430,844]){
  const w=new Window({width,height:width===844?390:852}),d=w.document;

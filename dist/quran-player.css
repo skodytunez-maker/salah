@@ -154,12 +154,11 @@ body.quran-focus.has-quran-audio .quran-verses{padding-bottom:100px}
 .quran-section-heading .quran-recognition-entry:active{background:#23344a}
 @media(max-width:360px){.quran-section-title .quran-section-heading{gap:4px}.quran-section-title .quran-section-heading>a{font-size:21px;padding:9px 4px}.quran-heading-tools{gap:4px}}
 
-/* One top-anchored viewport owns both mobile controls. WebKit can retain a
-   stale bottom-fixed layer after keyboard/background transitions. Children
-   use this dynamic-height box; no page scroll or focus is reset. */
+/* Stretch the shared dock between fixed viewport edges. A stale dvh value
+   must not lift the navigation or mini-player after a viewport change. */
 #app-bottom-dock{display:contents}
 @media(max-width:850px){
- body #app-bottom-dock{display:block;position:fixed;top:0;left:0;width:100%;height:100%;height:100dvh;z-index:40;pointer-events:none}
+ body #app-bottom-dock{display:block;position:fixed;top:0;bottom:0;left:0;width:100%;height:auto;z-index:40;pointer-events:none}
  body #app-bottom-dock>#mobile-nav,
  body #app-bottom-dock>.quran-global-player{position:absolute;pointer-events:auto}
  body #app-bottom-dock>.quran-global-player{left:0;right:0;margin-left:auto;margin-right:auto;transform:none}
