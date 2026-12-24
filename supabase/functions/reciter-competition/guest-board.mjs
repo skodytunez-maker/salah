@@ -22,7 +22,7 @@ export async function combinedPublicBoard(sql,period,day,holders={},withTotals=f
  upper(left(coalesce(nullif(btrim(u.raw_user_meta_data->>'nickname'),''),'Слушатель'),2))prefix,
  case when not ${thin} and v.mode='profile'then left(coalesce(nullif(btrim(u.raw_user_meta_data->>'nickname'),''),'Слушатель'),40)end nickname,
  case when not ${thin} and v.mode='profile'then exists(select 1 from storage.objects o where o.bucket_id='profile-avatars' and o.name=u.id::text||'/profile.jpg')else false end has_photo,
- coalesce(presence.remaining,joined.remaining,0)active_for_seconds,coalesce(presence.is_radio,joined.is_radio,false)active_radio
+ greatest(presence.remaining,joined.remaining,0)active_for_seconds,coalesce(presence.is_radio,joined.is_radio,false)active_radio,coalesce(joined.remaining,0)together_for_seconds
  from scores s
  join salah_competition_private.preferences p using(user_id)join public.reciter_listener_visibility v using(user_id)join auth.users u on u.id=s.user_id
  left join lateral (
@@ -36,7 +36,8 @@ export async function combinedPublicBoard(sql,period,day,holders={},withTotals=f
   select ceil(extract(epoch from (least(r.progress+interval '12 seconds',r.created+interval '6 hours')-statement_timestamp())))::int remaining,
    r.source='radio' is_radio
   from salah_together_private.members m join salah_together_private.rooms r on r.id=m.room
-  where ${shared} and m.person=s.user_id and r.owner_id<>m.person and r.measured>0
+  where ${shared} and m.person=s.user_id and r.measured>0
+   and (r.owner_id<>m.person or exists(select 1 from salah_together_private.members peer where peer.room=r.id and peer.person<>m.person))
    and not r.paused and not r.stopped and r.progress>statement_timestamp()-interval '12 seconds'
    and r.created>statement_timestamp()-interval '6 hours'
    and (u.banned_until is null or u.banned_until<=statement_timestamp())
@@ -46,7 +47,7 @@ export async function combinedPublicBoard(sql,period,day,holders={},withTotals=f
  where p.enabled and (s.reciter<>'@together' or u.banned_until is null or u.banned_until<=statement_timestamp()) and v.mode in('initial','profile') and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false)
  union all
  select null::uuid,g.public_id,'profile',true,s.reciter,s.seconds,null::text,'Г','Г',coalesce(alias.nickname,'Гость'),false,
- coalesce((select least(45,greatest(0,ceil(extract(epoch from(max(a.reported_at)+interval '45 seconds'-statement_timestamp())))))::int from salah_visits_private.guest_activity_presence a where a.device_hash=g.activity_hash and a.kind='listening' and a.active and a.reported_at>statement_timestamp()-interval '45 seconds'),0),false
+ coalesce((select least(45,greatest(0,ceil(extract(epoch from(max(a.reported_at)+interval '45 seconds'-statement_timestamp())))))::int from salah_visits_private.guest_activity_presence a where a.device_hash=g.activity_hash and a.kind='listening' and a.active and a.reported_at>statement_timestamp()-interval '45 seconds'),0),false,0
  from salah_competition_private.guest_scores(${period},${day}::date)s join salah_competition_private.guest_players g on g.public_id=s.guest_id left join salah_competition_private.guest_aliases alias on alias.guest_id=g.public_id where g.claimed_by is null
  ), heard as(
  select *,sum(seconds)over(partition by id)::bigint total_seconds,row_number()over(partition by id order by (reciter='@together'),seconds desc,case when reciter=preferred then 0 else 1 end,reciter)favorite from source
@@ -62,11 +63,11 @@ export async function combinedPublicBoard(sql,period,day,holders={},withTotals=f
  floor(extract(epoch from statement_timestamp())*1000000)::bigint revision from result r`;
  const rows=snapshot.items,revision=Number(snapshot.revision),listeningTotal=Number(snapshot.listening_total);
  if(!Number.isSafeInteger(revision)||revision<=0||!Number.isSafeInteger(listeningTotal)||listeningTotal<0||!Array.isArray(rows))throw Error('invalid_board');
- if(thin)return{revision,listeningTotal,limited:rows.length===1000,items:rows.map(r=>({id:r.id,guest:r.guest===true,mode:r.mode,reciter:r.reciter,seconds:Number(r.seconds),rank:Number(r.place),totalSeconds:Number(r.total_seconds),reciters:Array.isArray(r.reciters)?r.reciters.map(x=>({reciter:x.reciter,seconds:Number(x.seconds)})):[],activeForSeconds:Number(r.active_for_seconds)||0,...(r.active_radio?{activeRadio:true}:{})}))};
+ if(thin)return{revision,listeningTotal,limited:rows.length===1000,items:rows.map(r=>({id:r.id,guest:r.guest===true,mode:r.mode,reciter:r.reciter,seconds:Number(r.seconds),rank:Number(r.place),totalSeconds:Number(r.total_seconds),reciters:Array.isArray(r.reciters)?r.reciters.map(x=>({reciter:x.reciter,seconds:Number(x.seconds)})):[],activeForSeconds:Number(r.active_for_seconds)||0,...(r.active_radio?{activeRadio:true}:{}),...(r.together_for_seconds>0?{togetherForSeconds:Number(r.together_for_seconds)}:{})}))};
  const labels=publicListenerRows(rows.filter(r=>!r.guest)),byId=new Map(labels.map(r=>[r.id,r]));
  // Old clients require the legacy nickname to retain their non-clickable guest flag.
  return{items:rows.map(r=>({...((r.guest)?{id:r.id,mode:'profile',initial:'Г',nickname:'Гость '+String(r.id).slice(0,6).toUpperCase(),guestDisplayName:r.nickname,hasPhoto:false,guest:true}:byId.get(r.id)),
- reciter:r.reciter,seconds:Number(r.seconds),rank:Number(r.place),activeForSeconds:Number(r.active_for_seconds)||0,...(r.active_radio?{activeRadio:true}:{}),
+ reciter:r.reciter,seconds:Number(r.seconds),rank:Number(r.place),activeForSeconds:Number(r.active_for_seconds)||0,...(r.active_radio?{activeRadio:true}:{}),...(r.together_for_seconds>0?{togetherForSeconds:Number(r.together_for_seconds)}:{}),
  ...(withTotals?{totalSeconds:Number(r.total_seconds),...(Array.isArray(r.reciters)?{reciters:r.reciters.map(x=>({reciter:x.reciter,seconds:Number(x.seconds)}))}:{})}:{}),
  awards:r.guest?[]:[...(holders.week===r.user_id?['week']:[]),...(holders.month===r.user_id?['month']:[])]})),
  revision,limited:rows.length===1000,listeningTotal};

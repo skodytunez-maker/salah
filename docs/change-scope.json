@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "version": 650,
-  "baseCommit": "89807c435203677aa1d6fa1897772de0ba72b05b",
-  "note": "Distinguish progress from the track for reserve recovery, app downloads and the Names section in the light theme. Align mobile portrait controls and restore contrast on account arrows. Keep award and listening calculations unchanged.",
-  "previousReleaseSource": "export const APP_VERSION=649;\nexport const APP_UPDATED_AT='2026-12-20';\nexport const APP_UPDATE_DATE='20 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 651,
+  "baseCommit": "d09d464d30600f1c4927018b9897b39ecffb1f4e",
+  "note": "Let hosts renew expired QR invitations in a running session. Show group listeners in the ranking and recover from interrupted confirmations. Keep startup working when local storage or background notification checks are unavailable.",
+  "previousReleaseSource": "export const APP_VERSION=650;\nexport const APP_UPDATED_AT='2026-12-21';\nexport const APP_UPDATE_DATE='21 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Maintenance version and date, retain announcement 638."
+      "reason": "Release version and date, retain announcement 638."
     },
     {
       "path": "dist/sw.js",
@@ -15,31 +15,119 @@
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Review 650 against published 649."
+      "reason": "Review 651 against published 650."
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Record quiet maintenance."
+      "reason": "Record release."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Record account checks."
+      "reason": "Record group and startup checks."
     },
     {
-      "path": "dist/css/home-theme.css",
-      "reason": "Track and fill colours and readable award arrows."
+      "path": "dist/js/competition-client.js",
+      "reason": "Group invitation renewal, time recovery and live presence."
     },
     {
-      "path": "dist/css/owner-workspace.css",
-      "reason": "Align photo control bounds."
+      "path": "dist/js/competition-page.js",
+      "reason": "Group invitation renewal, time recovery and live presence."
     },
     {
-      "path": "scripts/build-light-sections.mjs",
-      "reason": "Classify native progress parts before ancestor keywords."
+      "path": "dist/js/competition-view.js",
+      "reason": "Group invitation renewal, time recovery and live presence."
     },
     {
-      "path": "scripts/check-light-sections.mjs",
-      "reason": "Check contrast, native track and fill rules, rollback."
+      "path": "dist/js/listen-together.js",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "scripts/check-competition-live.mjs",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "scripts/check-listen-together-api.mjs",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "scripts/check-listen-together.mjs",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "scripts/check-listener-presence-sql.mjs",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "scripts/check-listener-presence.mjs",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "scripts/check-together-renew-ui.mjs",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "supabase/migrations/20261224080000_together_renew.sql",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "supabase/functions/listen-together/core.mjs",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "supabase/functions/reciter-competition/guest-board.mjs",
+      "reason": "Group invitation renewal, time recovery and live presence."
+    },
+    {
+      "path": "dist/js/activity-presence-core.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "dist/js/activity-presence.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "dist/js/app-state.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "dist/js/dhikr-reminder.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "dist/js/guest-competition.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "dist/js/guest-presence.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "dist/js/learning-progress.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "dist/js/series-celebration.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "dist/js/staff-push-core.js",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "scripts/check-bootstrap-storage.mjs",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "scripts/check-dhikr-reminder.mjs",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "scripts/check-staff-push.mjs",
+      "reason": "Handle unavailable local storage and background reminder checks."
+    },
+    {
+      "path": "supabase/functions/background-reminders/index.ts",
+      "reason": "Handle unavailable local storage and background reminder checks."
     }
   ],
   "generated": [
@@ -1843,7 +1931,7 @@
     },
     {
       "path": "dist/css/home-theme.css",
-      "sha": "e975fc7ee757c70f79a4506d6d2d5570db191bb0"
+      "sha": "e9b4c06984a84719e663e2a4e087a8281ab677e1"
     },
     {
       "path": "dist/css/homework-work.css",
@@ -1887,7 +1975,7 @@
     },
     {
       "path": "dist/css/owner-workspace.css",
-      "sha": "5d0d6ca4ce317ef9f39be78f98e5b6836ce8d430"
+      "sha": "0121120bd32444f7c94f999dd4d2b9265e5a7b86"
     },
     {
       "path": "dist/css/qr-login.css",
@@ -3131,7 +3219,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "8cbac1d5d1df9994cd8c22ca106ad50e51928e99"
+      "sha": "e9887a766d8bef9b716710aa171438fad8eb31c6"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5795,7 +5883,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "67a131f94c538d86eb7474a3f64a2cdb8b06bfe4"
+      "sha": "8dd5ae418a8cbd7657eff38a8ead8750d2dcf566"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6367,7 +6455,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "71e5e1172203a188248e796648953087daa27c91"
+      "sha": "515425f35822064a60a7b7b4b4e79df2464d32d6"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6807,7 +6895,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "1e006843ed69f21f2d5560b7bce5499dbf3467e0"
+      "sha": "819f41552495ccce57945e92645a77fe5843cb2f"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6935,7 +7023,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "798276a4e29b54805ce6e67651913901a044440f"
+      "sha": "84a2eae8da44aafba0593013fa43fbf5058e153c"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7271,7 +7359,7 @@
     },
     {
       "path": "scripts/build-light-sections.mjs",
-      "sha": "0906de05bd02da9265733992ede6ef07c508da95"
+      "sha": "21c9bfe918364f1e2de98c7e314b2f2e806280a5"
     },
     {
       "path": "scripts/build-owner-reminders.mjs",
@@ -7823,7 +7911,7 @@
     },
     {
       "path": "scripts/check-light-sections.mjs",
-      "sha": "a51a929371d7b41bd5c7cbdea148ce8828719e06"
+      "sha": "213c85fe8da7a5d2047340c49aeeb09bb7923657"
     },
     {
       "path": "scripts/check-listen-together-api.mjs",

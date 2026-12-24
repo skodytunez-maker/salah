@@ -6,6 +6,27 @@ import{staffPushEvent,dispatchStaffPush}from '../supabase/functions/background-r
 import{notification}from '../supabase/functions/background-reminders/core.mjs';
 import{validateAction}from '../supabase/functions/staff-cabinet/core.mjs';
 const user=crypto.randomUUID(),other=crypto.randomUUID(),device=crypto.randomUUID(),room=crypto.randomUUID(),message=crypto.randomUUID(),now=Date.now();
+// The app starts a background refresh even with no signed-in staff account.
+{
+ let who=null,fail=true,clears=0,requests=0,lateFailure;
+ const probe=createStaffPushClient({getUserId:()=>who,platform:'web',
+  provider:{enable:async()=>({subscription:{endpoint:'fixture'}})},readDevice:()=>device,writeDevice:()=>true,
+  request:async()=>{requests++;return {enabled:true};},
+  workerAccount:async id=>{
+   if(id===null)clears++;
+   if(fail==='delay')await new Promise((_,reject)=>{lateFailure=reject;});
+   else if(fail)throw new DOMException('Registration unavailable','SecurityError');
+  }});
+ const blocked=await probe.refresh();
+ assert.equal(blocked.enabled,false);assert.equal(blocked.supported,false);
+ fail=false;assert.equal((await probe.refresh()).supported,true);
+ assert.equal(clears,2);assert.equal(requests,0);
+ fail='delay';const stale=probe.refresh();who=user;fail=false;
+ assert.equal((await probe.refresh()).enabled,true);
+ lateFailure(Error('late worker timeout'));assert.equal((await stale).enabled,true);
+ fail=true;await assert.rejects(probe.enable(),/Registration unavailable/);
+ assert.equal(requests,1,'no registration without worker acknowledgement');
+}
 let actor=user,prompts=0,enabled=false,calls=[],markers=[],ids=new Map(),hold=null;
 const provider={prepare:async()=>{},enable:()=>{prompts++;return Promise.resolve({subscription:{endpoint:'fixture'}});},registration:async()=>({subscription:{endpoint:'fixture'}})};
 const client=createStaffPushClient({getUserId:()=>actor,platform:'web',provider,readDevice:u=>ids.get(u),writeDevice:(u,id)=>{ids.set(u,id);return true;},workerAccount:async u=>markers.push(u),request:async(action,args)=>{calls.push({action,args});if(hold)await hold;if(action==='chat.push.status')return{enabled,reason:enabled?'':'user'};enabled=action==='chat.push.register';return{enabled};}});

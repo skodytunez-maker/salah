@@ -213,10 +213,20 @@ function normalizeDhikrReminder(value){return {enabled:value?.enabled===true,day
 function dhikrAllowedAt(at,zone){
  try{const parts=new Intl.DateTimeFormat('en',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date(at));const hour=Number(parts.find(p=>p.type==='hour')?.value);return hour>=8&&hour<22;}catch{return false;}
 }
-function readDhikrActivity(storage=globalThis.localStorage){try{return dhikrTimestamp(Number(storage.getItem(DHIKR_ACTIVITY_KEY)));}catch{return 0;}}
-function markDhikrActivity(now=Date.now(),storage=globalThis.localStorage,target=globalThis.window){
+// Accessing the storage property itself can throw in restricted contexts.
+function readDhikrActivity(storage){
+ try{
+  if(storage===undefined)storage=globalThis.localStorage;
+  return dhikrTimestamp(Number(storage.getItem(DHIKR_ACTIVITY_KEY)));
+ }catch{return 0;}
+}
+function markDhikrActivity(now=Date.now(),storage,target=globalThis.window){
  if(!dhikrTimestamp(now))return false;
- try{storage.setItem(DHIKR_ACTIVITY_KEY,String(Math.max(now,readDhikrActivity(storage))));target?.dispatchEvent(new Event('salah:dhikr-activity'));return true;}catch{return false;}
+ try{
+  if(storage===undefined)storage=globalThis.localStorage;
+  storage.setItem(DHIKR_ACTIVITY_KEY,String(Math.max(now,readDhikrActivity(storage))));
+  target?.dispatchEvent(new Event('salah:dhikr-activity'));return true;
+ }catch{return false;}
 }
 // Daily calendar scheduling is independent of activity inside or outside SALAH.
 // Keep the lastUse argument for older callers; it never postpones a daily reminder.

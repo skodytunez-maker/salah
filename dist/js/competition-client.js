@@ -88,12 +88,13 @@ function validBoardSource(row){
  if(row.reciter!=='@together')return allowed.has(row.reciter);
  return row.guest!==true&&row.totalSeconds===row.seconds&&(!row.reciters||Array.isArray(row.reciters)&&!row.reciters.length);
 }
+const togetherUntil=(row,startedAt)=>row.guest!==true&&Number.isInteger(row.togetherForSeconds)&&row.togetherForSeconds>0&&row.togetherForSeconds<=12?startedAt+row.togetherForSeconds*1000:0;
 function parseFullRows(items,startedAt){
  const seen=new Set();return items.flatMap(row=>{
   const person=safeListener(row);if(!person||seen.has(person.id)||!validBoardSource(row)||!Number.isSafeInteger(row.seconds)||row.seconds<=0||!Number.isSafeInteger(row.rank)||row.rank<=0)return[];seen.add(person.id);
   const total=Number.isSafeInteger(row.totalSeconds)&&row.totalSeconds>=row.seconds?row.totalSeconds:null,ids=new Set();
   const reciters=total!==null&&Array.isArray(row.reciters)?row.reciters.filter(item=>{if(!allowed.has(item?.reciter)||ids.has(item.reciter)||!Number.isSafeInteger(item.seconds)||item.seconds<=0||item.seconds>total)return false;ids.add(item.reciter);return true;}).map(({reciter,seconds})=>({reciter,seconds})):[];
-  return[{...person,...(total!==null?{totalSeconds:total,reciters}:{}),activeRadio:row.activeRadio===true&&row.guest!==true,listeningUntil:Number.isInteger(row.activeForSeconds)&&row.activeForSeconds>0&&row.activeForSeconds<=45?startedAt+row.activeForSeconds*1000:0,reciter:row.reciter,seconds:row.seconds,rank:row.rank,awards:Array.isArray(row.awards)?row.awards.filter(k=>k==='week'||k==='month').slice(0,2):[]}];
+  return[{...person,...(total!==null?{totalSeconds:total,reciters}:{}),togetherUntil:togetherUntil(row,startedAt),activeRadio:row.activeRadio===true&&row.guest!==true,listeningUntil:Number.isInteger(row.activeForSeconds)&&row.activeForSeconds>0&&row.activeForSeconds<=45?startedAt+row.activeForSeconds*1000:0,reciter:row.reciter,seconds:row.seconds,rank:row.rank,awards:Array.isArray(row.awards)?row.awards.filter(k=>k==='week'||k==='month').slice(0,2):[]}];
  });
 }
 function saveFullBoard(day,period,mode,rows,{revision,totalSeconds,limited=false}){
@@ -110,7 +111,7 @@ function saveFullBoard(day,period,mode,rows,{revision,totalSeconds,limited=false
    const old=known.get(next.id),candidate=full.get(next.id),oldRevision=before?.metadataRevisions?.get(next.id)??null;
    const useFull=matches(candidate)&&(!matches(old)||oldRevision===null||revision>=oldRevision),metadata=useFull?candidate:matches(old)?old:null;
    if(!metadata)continue;
-   hydrated.push({...metadata,reciter:next.reciter,seconds:next.seconds,rank:next.rank,...(metadata.totalSeconds!==undefined?{totalSeconds:next.totalSeconds,reciters:next.reciters.map(item=>({...item}))}:{}),activeRadio:next.activeRadio,listeningUntil:next.activeForSeconds?fence.startedAt+next.activeForSeconds*1000:0});
+   hydrated.push({...metadata,reciter:next.reciter,seconds:next.seconds,rank:next.rank,...(metadata.totalSeconds!==undefined?{totalSeconds:next.totalSeconds,reciters:next.reciters.map(item=>({...item}))}:{}),togetherUntil:next.togetherUntil,activeRadio:next.activeRadio,listeningUntil:next.activeForSeconds?fence.startedAt+next.activeForSeconds*1000:0});
    metadataRevisions.set(next.id,useFull?revision:oldRevision);
   }
   store.set(key,{...before,rows:hydrated,metadataRevisions,at:Date.now(),totalSeconds:aggregateTotals.get(key)?.seconds??totalSeconds,limited:fence.limited,revision:fence.revision});return true;
@@ -154,7 +155,7 @@ export async function loadCompetition(period='all',{force=false,mode='total'}={}
  if(!result&&mode==='total'&&(period==='week'||period==='month'))throw Error('unavailable');
  return result||[];
 }
-function parseThinRows(items){
+function parseThinRows(items,startedAt){
  if(!Array.isArray(items)||items.length>1000)throw Error('invalid_live_items');const seen=new Set();
  return items.map(row=>{
   if(!row||!/^[-a-f0-9]{36}$/i.test(row.id||'')||seen.has(row.id)||!['initial','profile'].includes(row.mode)||typeof row.guest!=='boolean'||!validBoardSource(row)||!Number.isSafeInteger(row.seconds)||row.seconds<=0||!Number.isSafeInteger(row.totalSeconds)||row.totalSeconds<row.seconds||!Number.isSafeInteger(row.rank)||row.rank<1)throw Error('invalid_live_row');seen.add(row.id);
@@ -162,13 +163,13 @@ function parseThinRows(items){
   if(!Array.isArray(reciters)||reciters.length>allowed.size)throw Error('invalid_live_reciters');
   const parsed=reciters.map(item=>{if(!allowed.has(item?.reciter)||ids.has(item.reciter)||!Number.isSafeInteger(item.seconds)||item.seconds<=0||item.seconds>row.totalSeconds)throw Error('invalid_live_reciters');ids.add(item.reciter);return{reciter:item.reciter,seconds:item.seconds};});
   if(!Number.isSafeInteger(row.activeForSeconds)||row.activeForSeconds<0||row.activeForSeconds>45)throw Error('invalid_live_presence');
-  return{id:row.id,mode:row.mode,guest:row.guest,reciter:row.reciter,seconds:row.seconds,totalSeconds:row.totalSeconds,rank:row.rank,reciters:parsed,activeRadio:row.activeRadio===true&&!row.guest,activeForSeconds:row.activeForSeconds};
+  return{id:row.id,mode:row.mode,guest:row.guest,reciter:row.reciter,seconds:row.seconds,totalSeconds:row.totalSeconds,rank:row.rank,reciters:parsed,togetherUntil:togetherUntil(row,startedAt),activeRadio:row.activeRadio===true&&!row.guest,activeForSeconds:row.activeForSeconds};
  });
 }
 function applyThinBoard(data,startedAt){
  const{day,period,mode,revision,listeningTotal}=data,key=day+':'+period,watermark=revisionKey(day,period,mode),beforeRevision=rowRevisions.get(watermark);
  if(beforeRevision!==undefined&&revision<=beforeRevision||!revisionCurrent(revision,aggregateTotals.get(key)?.revision))return{accepted:false,changed:false,needsRefresh:false};
- const items=parseThinRows(data.items),byId=new Map(items.map(row=>[row.id,row])),cache=boardStore(mode),before=cache.get(key);let changed=saveAggregate(day,period,listeningTotal,revision),needsRefresh=!before;
+ const items=parseThinRows(data.items,startedAt),byId=new Map(items.map(row=>[row.id,row])),cache=boardStore(mode),before=cache.get(key);let changed=saveAggregate(day,period,listeningTotal,revision),needsRefresh=!before;
  const removed=new Set(),rows=[],previousIds=new Set((before?.rows||[]).map(row=>row.id));
  for(const row of before?.rows||[]){
   const next=byId.get(row.id);
@@ -177,7 +178,7 @@ function applyThinBoard(data,startedAt){
   if(!sameReciter||row.rank!==next.rank||oldIds!==newIds)needsRefresh=true;
   const values=new Map(next.reciters.map(item=>[item.reciter,item.seconds])),reciters=row.reciters?.map(item=>({...item,seconds:values.get(item.reciter)??item.seconds}));
   const seconds=sameReciter?next.seconds:values.get(row.reciter)??row.seconds;
-  const merged={...row,seconds,...(row.totalSeconds!==undefined?{totalSeconds:next.totalSeconds,reciters}:{}),activeRadio:next.activeRadio,listeningUntil:next.activeForSeconds?startedAt+next.activeForSeconds*1000:0};
+  const merged={...row,seconds,...(row.totalSeconds!==undefined?{totalSeconds:next.totalSeconds,reciters}:{}),togetherUntil:next.togetherUntil,activeRadio:next.activeRadio,listeningUntil:next.activeForSeconds?startedAt+next.activeForSeconds*1000:0};
   if(row.seconds!==merged.seconds||row.totalSeconds!==merged.totalSeconds||JSON.stringify(row.reciters)!==JSON.stringify(merged.reciters))changed=true;rows.push(merged);
  }
  if(items.some(item=>!previousIds.has(item.id)))needsRefresh=true;

@@ -28,5 +28,5 @@ export function activityView(doc,location,playback=null){
 export function guestActivityId(state,storage,randomUUID=()=>crypto.randomUUID()){
  if(state.identityKnown!==true||state.signedIn||state.userId||state.reason==='auth_unavailable')return null;
  const valid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v||'');
- try{let id=storage.getItem('salah:guest-device-v1');if(!valid(id)){id=randomUUID();if(!valid(id))return null;storage.setItem('salah:guest-device-v1',id);id=storage.getItem('salah:guest-device-v1');}return valid(id)?id:null;}catch{return null;}
+ try{if(typeof storage==='function')storage=storage();let id=storage.getItem('salah:guest-device-v1');if(!valid(id)){id=randomUUID();if(!valid(id))return null;storage.setItem('salah:guest-device-v1',id);id=storage.getItem('salah:guest-device-v1');}return valid(id)?id:null;}catch{return null;}
 }

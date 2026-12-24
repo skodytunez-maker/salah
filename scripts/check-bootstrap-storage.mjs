@@ -1,3 +1,4 @@
+import{guestActivityId}from '../dist/js/activity-presence-core.js';
 import assert from 'node:assert/strict';
 import{readFile}from 'node:fs/promises';
 import{runInNewContext}from 'node:vm';
@@ -6,6 +7,8 @@ import{createReadingContext}from '../dist/js/account-reading-context.js';
 const win=new Window({url:'https://fixture.invalid/#home'}),doc=win.document;Object.assign(globalThis,{window:win,document:doc,Event:win.Event});
 let getterCalls=0;
 Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){getterCalls++;throw new DOMException('Fixture storage access denied','SecurityError')}});
+let generated=0;assert.equal(guestActivityId({identityKnown:true},()=>globalThis.localStorage,()=>{generated++;}),null);
+assert.equal(generated,0);assert.equal(getterCalls,1);getterCalls=0;
 const[{createNotificationInvite,INVITE_KEY},{createOwnerReleaseCard},{createTeamPreviewNews,mountTeamPreviewNewsEntry},release,{settings,storageAvailable}]=await Promise.all([
  import('../dist/js/notification-invite.js'),import('../dist/js/owner-release-card.js'),import('../dist/js/team-preview-news.js'),import('../dist/js/app-release.js'),import('../dist/js/storage.js')
 ]);

@@ -69,17 +69,24 @@ for(const thin of [false,true]){
  const joined=await sharedBadge(thin);
  assert.equal(joined.activeRadio,true,'Accepted radio listener gets the live radio badge');
  assert.ok(joined.activeForSeconds>0&&joined.activeForSeconds<=12);
+ assert.equal(joined.togetherForSeconds,joined.activeForSeconds);
  assert.equal(joined.seconds,120);
  assert(!JSON.stringify(joined).includes(tab2));
 }
 await pg.query("update salah_together_private.rooms set source='quran'");
 assert.equal((await sharedBadge(true)).activeRadio,undefined);
-assert.ok((await sharedBadge(true)).activeForSeconds>0);
+assert.ok((await sharedBadge(true)).togetherForSeconds>0);
 for(const change of ["paused=true","stopped=true","progress=now()-interval '13 seconds'","measured=0","owner_id='"+uid+"'"]){
  await pg.query('update salah_together_private.rooms set '+change);
  assert.equal((await sharedBadge(false)).activeForSeconds,0,change);
+ assert.equal((await sharedBadge(true)).togetherForSeconds,undefined,change);
  await pg.query("update salah_together_private.rooms set source='radio',paused=false,stopped=false,progress=now(),measured=1000,owner_id=$1",[tab2]);
 }
+await pg.query("update salah_together_private.rooms set owner_id=$1",[uid]);
+await pg.query("insert into salah_together_private.members values($1,$2)",[tab2,tab]);
+assert.ok((await sharedBadge(true)).togetherForSeconds>0,'Host gets people badge with a participant');
+await pg.query("delete from salah_together_private.members where person=$1",[tab2]);
+assert.equal((await sharedBadge(false)).togetherForSeconds,undefined,'Host alone has no people badge');
 await pg.query("delete from salah_together_private.members");
 assert.equal((await sharedBadge(true)).activeForSeconds,0);
 await db.update(user,packet(2,true,tab2));await pg.query("update public.reciter_listener_visibility set mode='initial'");const anonymous=(await ctx.board('all','2026-10-27')).items[0];assert.equal(anonymous.activeForSeconds,45);assert.ok(!anonymous.nickname&&!anonymous.hasPhoto,'Anonymous playback never exposes a name or photo');assert.equal((await db.update(user,packet(3,true,tab2))).playing,true);

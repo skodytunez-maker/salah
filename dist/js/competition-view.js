@@ -43,10 +43,11 @@ const participantRing=p=>medalRings[medalForRank(p.rank)]??(rings[p.id]===undefi
 const listening=p=>['initial','profile'].includes(p.mode)&&Number.isFinite(p.listeningUntil)&&p.listeningUntil>Date.now();
 const headphones='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v8H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 1-2Zm16 0h-3v8h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-1-2Z"/></svg>';
 const radioSignal='<svg viewBox="-3 -3 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"><circle cx="14" cy="14" r="3.15" fill="currentColor" stroke="none"/><path d="M8.5 8.5a7.8 7.8 0 0 0 0 11m11-11a7.8 7.8 0 0 1 0 11M5 5a12.7 12.7 0 0 0 0 18M23 5a12.7 12.7 0 0 1 0 18"/></svg>';
-const badgeKey=radio=>radio?'teamUi.radioTitle':'rankingUi.listeningQuran';
+const togetherIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2c3 1 4 3 4 6"/></svg>';
+const badgeKey=(radio,together)=>together?'releaseUi.together627Title':radio?'teamUi.radioTitle':'rankingUi.listeningQuran';
 const playbackBadge=p=>{
- const radio=p.activeRadio===true&&listening(p);
- return '<span class="competition-listening" role="img" '+uiAttribute(badgeKey(radio),{},'aria-label')+(radio?' data-on-radio':'')+(listening(p)?'':' hidden')+'>'+(radio?radioSignal:headphones)+'</span>';
+ const active=listening(p),together=active&&p.togetherUntil>Date.now(),radio=active&&!together&&p.activeRadio===true;
+ return '<span class="competition-listening" role="img" '+uiAttribute(badgeKey(radio,together),{},'aria-label')+(together?' data-listening-together':radio?' data-on-radio':'')+(active?'':' hidden')+'>'+(together?togetherIcon:radio?radioSignal:headphones)+'</span>';
 };
 const avatar=p=>'<span class="competition-user-face" data-listening-person="'+esc(p.id)+'" style="--listener-ring:'+participantRing(p)+'"><span>'+esc(p.initial)+'</span>'+(p.mode==='profile'&&p.hasPhoto?'<img src="'+esc(competitionAvatar(p.id))+'" alt="" loading="lazy">':'')+playbackBadge(p)+'</span>';
 const leaderAwards=p=>{const kinds=[...new Set(Array.isArray(p.awards)?p.awards:[])].filter(k=>k==='week'||k==='month');return kinds.length?'<span class="competition-award-badges" data-count="'+kinds.length+'">'+kinds.map(k=>'<span class="competition-leader-award"><span class="competition-leader-picture competition-leader-'+k+'"><img src="'+awardArtwork(k)+'" alt=""></span><small>'+uiLeaf(k==='week'?'rankingUi.weekLeader':'rankingUi.monthLeader')+'</small></span>').join('')+'</span>':'';};
@@ -190,12 +191,13 @@ export function updateCompetitionTimes(host,rows,mode='total'){
   for(const face of root.querySelectorAll('[data-listening-person]')){
    const p=results.get(face.dataset.listeningPerson),badge=face.querySelector('.competition-listening');if(!badge)continue;
    badge.hidden=!p||!listening(p);
-   const radio=!badge.hidden&&p.activeRadio===true;
-   if(radio!==badge.hasAttribute('data-on-radio')){
+   const together=!badge.hidden&&p.togetherUntil>Date.now(),radio=!badge.hidden&&!together&&p.activeRadio===true;
+   if(radio!==badge.hasAttribute('data-on-radio')||together!==badge.hasAttribute('data-listening-together')){
+    badge.toggleAttribute('data-listening-together',together);
     badge.toggleAttribute('data-on-radio',radio);
-    badge.setAttribute('data-i18n-aria-label',badgeKey(radio));
-    badge.setAttribute('aria-label',t(badgeKey(radio)));
-    badge.innerHTML=radio?radioSignal:headphones;
+    badge.setAttribute('data-i18n-aria-label',badgeKey(radio,together));
+    badge.setAttribute('aria-label',t(badgeKey(radio,together)));
+    badge.innerHTML=together?togetherIcon:radio?radioSignal:headphones;
    }
   }
   for(const card of root.querySelectorAll('[data-competition-entry]')){

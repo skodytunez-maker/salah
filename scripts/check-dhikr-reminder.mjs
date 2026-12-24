@@ -67,6 +67,18 @@ assert.equal(dhikr(ny,localTimestamp('2026-10-04','12:00',nyCity.timezone))[0].m
 // Storage events remain available to unrelated activity features; scheduling never reads them.
 const map=new Map(),storage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)},target=new EventTarget();let signals=0;target.addEventListener('salah:dhikr-activity',()=>signals++);
 assert.equal(readDhikrActivity(storage),0);assert.equal(markDhikrActivity(start,storage,target),true);markDhikrActivity(start-1,storage,target);assert.equal(readDhikrActivity(storage),start);assert.equal(signals,2);assert.deepEqual([...map.keys()],[DHIKR_ACTIVITY_KEY]);
+// In a restricted browser the property getter itself may throw before getItem.
+const storageDescriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+try{
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw new DOMException('Blocked','SecurityError');}});
+ assert.equal(readDhikrActivity(),0);
+ assert.equal(markDhikrActivity(start,undefined,target),false);
+ assert.equal(readDhikrActivity(storage),start);
+ assert.equal(signals,2,'no activity event without a successful write');
+}finally{
+ if(storageDescriptor)Object.defineProperty(globalThis,'localStorage',storageDescriptor);
+ else delete globalThis.localStorage;
+}
 globalThis.localStorage=storage;
 assert.equal('dhikrLastAt' in pushPreferences({...settings,reminders:{enabled:true}}),false,'No legacy timestamp upload without opt-in');
 assert.equal('dhikrLastAt' in pushPreferences({...settings,reminders:{...reminders,enabled:false}}),false);

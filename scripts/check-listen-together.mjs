@@ -38,6 +38,7 @@ create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_an
 create function auth.uid() returns uuid language sql as $$select current_setting('request.jwt.claim.sub',true)::uuid$$;`);
 await db.exec(readFileSync('supabase/migrations/20261217080000_listen_together.sql','utf8').replace(/^\uFEFF/,''));
 await db.exec(readFileSync('supabase/migrations/20261217101500_together_contacts.sql','utf8').replace(/^\uFEFF/,''));
+await db.exec(readFileSync('supabase/migrations/20261224080000_together_renew.sql','utf8').replace(/^\uFEFF/,''));
 // Local stand-in for private Realtime delivery, no external connections.
 await db.exec(`create schema realtime;
 create function realtime.topic() returns text language sql as $$select current_setting('test.topic',true)$$;
@@ -55,6 +56,42 @@ await assert.rejects(run(0,'status'),/permission denied/);
 await db.exec('set role authenticated');
 await assert.rejects(db.exec('select * from salah_together_private.days'),/permission denied/);
 await assert.rejects(run(4,'start',{source:'quran'}),/sign in/);
+// Reissuing an invitation must never move the host clock or credit a late guest retroactively.
+for(const source of ['radio','quran']){
+ const owner=9,first=8,late=7,other=6;
+ const total=async i=>(await run(i,'status')).total;
+ const a=await total(first),b=await total(late);
+ const {room:{id:group}}=await run(owner,'start',{source});
+ await run(first,'join',{room:group});
+ await db.exec("reset role;update salah_together_private.rooms set created=now()-interval '11 minutes' where not stopped;set role authenticated");
+ await age(6);
+ await run(owner,'pulse',{room:group,ms:5000});
+ assert.equal((await run(late,'preview',{room:group})).error,'expired');
+ assert.equal((await run(owner,'status')).room.link,false);
+ const issue=async(i=owner,d=device)=>run(i,'renew',{room:group,device:d,circle:true});
+ const refreshed=(await issue()).room;
+ assert.equal(refreshed.count,2);assert.equal(refreshed.id,group);
+ const code=refreshed.inviteCode;assert.ok(code&&code!==group);
+ assert.equal((await issue()).room.inviteCode,code);
+ assert.equal((await issue(first)).error,'inactive');
+ assert.equal((await issue(owner,randomUUID())).error,'inactive');
+ assert.equal((await run(first,'status')).room.inviteCode,undefined);
+ assert.equal((await run(late,'join',{room:group})).error,'expired');
+ assert.equal((await run(late,'preview',{room:code})).preview.id,code);
+ assert.equal((await run(late,'join',{room:code,circle:true})).room.id,group);
+ assert.equal(await total(late),b);
+ await age(5);await run(owner,'pulse',{room:group,ms:9000});
+ await run(owner,'pulse',{room:group,ms:9000});
+ assert.equal(await total(first),a+9000);assert.equal(await total(late),b+4000);
+ await db.exec("reset role;update salah_together_private.rooms set invite_until=now()-interval '1 second' where not stopped;set role authenticated");
+ assert.equal((await run(other,'join',{room:code})).error,'expired');
+ const next=(await issue()).room.inviteCode;assert.ok(next&&next!==code);
+ assert.equal((await run(other,'preview',{room:code})).error,'expired');
+ await run(owner,'leave',{room:group,ms:9000});
+ assert.equal((await run(other,'join',{room:next})).error,'expired');
+ assert.equal((await issue()).error,'inactive');
+}
+console.log('PASS: renewed QR, expiry, authorization, independent credit and replay');
 // Three people share one device. The device's own player supplies the host time.
 for(const source of ['quran','radio']){
  const totals=async()=>{const values=[];for(const i of [0,1,2])values.push((await run(i,'status')).total);return values;};
@@ -152,6 +189,7 @@ for(const source of ['quran','radio']){
  }
  assert.equal((await run(10,'join',{room:group})).room.count,10);
  assert.equal((await run(spare,'join',{room:group})).error,'full');
+ assert.equal((await run(host,'renew',{room:group})).error,'full');
  await age(5);await run(host,'pulse',{room:group,ms:4000});
  for(const [index,n] of members.entries())assert.equal((await run(n,'status')).total,before[index]+4000);
  assert.equal((await run(spare,'status')).total,0);

@@ -29,10 +29,10 @@ function summaryLine(summary){
  if(!summary||summary.peak<2)return '';
  const seconds=Math.floor(summary.ms/1000);
  const value=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
- return (summary.host&&!summary.control?'':'Вместе · '+value+'  ·  ')+'Максимум участников · '+summary.peak;
+ return summary.host&&!summary.control?'':'Вместе · '+value;
 }
 function participants(count){
- return '<div class="lt-participants"><span>Участники</span><strong>'+groupIcon+count+'</strong></div>';
+ return '<div class="lt-participants"><span>Участники</span><strong>'+groupIcon+count+' из '+groupLimit+'</strong></div>';
 }
 const localKey=user=>'salah:together-leave:'+user;
 function pending(user){try{return localStorage.getItem(localKey(user));}catch{return null;}}
@@ -74,8 +74,9 @@ async function transport(getClient,user,payload){
 
 export function initTogether({playback,ruqyah,getAccount,getClient,credit,request=transport}){
  // Serialize writes with room updates, while keeping feedback local to each recipient.
+ let renewPending=false,syncFailures=0;
  const invitations=new Set(),inviteErrors=new Map();
- function clearInvites(){invitations.clear();inviteErrors.clear();}
+ function clearInvites(){renewPending=false;invitations.clear();inviteErrors.clear();}
  function canInvite(id){
   return room?.control&&!depart&&room.count<groupLimit&&contacts.some(c=>c.id===id&&!c.here&&!c.invited);
  }
@@ -157,7 +158,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
  function checkUser(){
   const auth=getAccount(),id=personalDataAllowed()&&auth.signedIn&&auth.userId||'';
   if(user===id)return;
-  stopWatching();cancelWake();rosterAt=lastSentMs=0;++epoch;summary=null;clearInvites();peers=[];tab='meeting';manage=false;user=id;device=id?crypto.randomUUID():'';
+  stopWatching();cancelWake();rosterAt=lastSentMs=0;++epoch;syncFailures=0;summary=null;clearInvites();peers=[];tab='meeting';manage=false;user=id;device=id?crypto.randomUUID():'';
   scanner?.();scanner=null;room=null;contacts=[];offer=null;ms=0;lastBeat=0;due=0;changed=paused=false;ready=false;busy=false;
   depart=id?pending(id)||'':'';error=note=lastView='';
   if(!id){code='';dialog?.close();}
@@ -205,7 +206,16 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   busy=true;error='';if(!['pulse','status'].includes(op))note='';
   paint();
   try{
-   const data=await request(getClient,user,payload);
+   let data;
+   try{data=await request(getClient,user,payload);}
+   catch(failure){
+    // A lost response can follow a committed write. Reconcile once, never replay the action.
+    checkUser();
+    if(epoch!==token||!['join','start','renew'].includes(op)||['session','missing','request'].includes(failure.message)||navigator.onLine===false)throw failure;
+    const state=await request(getClient,user,{op:'status',device,circle:true});
+    if(!state?.room||op==='renew'&&(!state.room.inviteCode||state.room.id!==prior))throw failure;
+    data=state;
+   }
    checkUser();if(epoch!==token)return;
    if(data.error){
     error=errors[data.error]||'Попробуйте ещё раз.';
@@ -221,6 +231,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
     if(data.contacts&&(!compact||!data.room))contacts=data.contacts;
     room=data.room||null;
     if(!compact)rosterAt=started;
+    if(room?.id!==prior||op==='pulse'||op==='status')syncFailures=0;
     if(room?.id!==prior)lastSentMs=0;
     else if(room?.control&&op==='pulse')lastSentMs=payload.ms;
     summary=meetingSummary(summary,room,data.total);
@@ -247,7 +258,12 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
    error=e.message==='session'?'Не удалось подтвердить вход. Проверьте аккаунт и повторите попытку.':
     e.message==='unavailable'?'Совместное прослушивание временно недоступно. Попробуйте чуть позже.':
     e.message==='missing'?'Совместное прослушивание пока недоступно.':'Не удалось связаться с SALAH. Повторите попытку.';
-   due=Date.now()+(room||depart?6000:60000);
+   if(room&&!depart&&['pulse','status'].includes(op)&&!['session','missing','request'].includes(e.message)){
+    // Retry a fresh cumulative measurement, including audio heard during the outage.
+    syncFailures=Math.min(syncFailures+1,3);
+    error=room.control?'Сервер пока не подтвердил время. Повторяем отправку…':'Не удалось обновить время. Повторяем подключение…';
+    due=Date.now()+[0,1500,3000,6000][syncFailures];
+   }else due=Date.now()+(room||depart?6000:60000);
   }finally{
    if(epoch===token){
     if(op==='invite'){
@@ -257,10 +273,12 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
       error='';
      }
     }
+    if(op==='renew'||!canRenew())renewPending=false;
     busy=false;paint();
     if(depart&&op!=='leave')void send('leave');
     else if(changed&&room?.control&&!error)void send('pulse');
     else if(code&&code!==offer?.id&&!error)void send('preview');
+    else if(renewPending)void send('renew');
     else if(invitations.size)flushInvites();
     else if(refreshPending){refreshPending=false;refreshTogether();}
     if(!busy)scheduleWake();
@@ -304,7 +322,8 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   if(user&&!busy)void send(code?'preview':room?.control?'pulse':'status');
  }
  function close(){dialog?.close();}
- function url(){return QURAN_SHARE_BASE+'#quran?invite='+room.id;}
+ function canRenew(){return room?.control&&room.renewable&&!room.link&&!room.inviteCode&&!depart&&room.count<groupLimit;}
+ function url(){return QURAN_SHARE_BASE+'#quran?invite='+(room.inviteCode||room.id);}
  function tabs(){
   const incoming=peers.filter(p=>p.state==='incoming').length;
   const item=(name,title)=>'<button type="button" data-lt="'+name+'" aria-pressed="'+(tab===name)+'">'+title+'</button>';
@@ -345,7 +364,8 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   if(room){
    const header='<div class="lt-banner"><span>'+label(room.source)+'</span><strong>'+(room.active?'Слушаем':'Пауза')+'</strong></div>'+participants(room.count);
    const details=room.control?room.count>=groupLimit?'<p>Все места заняты. Когда кто-то выйдет, вы сможете снова пригласить слушателя.</p>':
-     room.link?'<div class="lt-qr" role="img" aria-label="QR-код для подключения"></div><p>QR-код действует 10 минут с начала встречи.</p>'+action('share','Поделиться ссылкой','lt-main'):
+     room.link||room.inviteCode?'<div class="lt-qr" role="img" aria-label="QR-код для подключения"></div><p>QR-код действует до 10 минут.</p>'+action('share','Поделиться ссылкой','lt-main'):
+      canRenew()?'<p>Срок кода истёк. Пригласите ещё кого-нибудь, не прерывая встречу.</p>'+action('renew','Новый QR-код','lt-main'):
       '<p>Срок QR-кода истёк. Пригласите слушателей во вкладке «Близкие».</p>':
      '<p>'+(room.host?'Вы управляете звуком с другого устройства.':'Звук на устройстве <bdi>'+esc(room.nick)+'</bdi>. Время сохраняется в «Мой топ» и учитывается в общем зачёте, если вы участвуете в «Топ SALAH».')+'</p>';
    return header+'<small class="lt-summary" data-lt-summary hidden></small>'+tabs()+(tab==='circle'?list():details)+action('leave','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
@@ -392,7 +412,10 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   }
   paintSummary();
   for(const btn of section.querySelectorAll('[data-lt]')){
-   if(btn.dataset.lt==='invite'){
+   if(btn.dataset.lt==='renew'){
+    btn.disabled=renewPending;
+    btn.setAttribute('aria-busy',String(renewPending));
+   }else if(btn.dataset.lt==='invite'){
     const waiting=invitations.has(btn.dataset.id);
     btn.disabled=waiting;
     if(btn.getAttribute('aria-busy')!==String(waiting)){
@@ -415,7 +438,10 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
   if(op==='circle'||op==='meeting'){tab=op;manage=false;}
   else if(op==='manage')manage=!manage;
   else if(['ask','accept','dismiss'].includes(op)&&room&&peers.some(p=>p.id===id))await send(op,{member:id});
-  else if(op==='share'&&room?.control&&room.link){
+  else if(op==='renew'&&canRenew()&&!renewPending){
+   renewPending=true;
+   if(!busy)await send('renew');
+  }else if(op==='share'&&room?.control&&(room.link||room.inviteCode)){
    const link=url();
    try{
     if(navigator.share)await navigator.share({title:'Слушаем вместе · SALAH',url:link});
@@ -441,7 +467,7 @@ export function initTogether({playback,ruqyah,getAccount,getClient,credit,reques
    else await send(op,{room:id,save});
   }else if(op==='decline'){code='';offer=null;await send(op,{room:id});close();}
   else if(op==='leave'){leave();}
-  else if(op==='retry')await send(code?'preview':'status');
+  else if(op==='retry')await send(code?'preview':room?.control?'pulse':'status');
   else if(op==='invite'){
    if(!canInvite(id)||invitations.has(id))return;
    inviteErrors.delete(id);invitations.add(id);flushInvites();

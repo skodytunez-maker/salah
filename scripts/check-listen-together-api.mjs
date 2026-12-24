@@ -35,6 +35,7 @@ try{
  create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;`);
  await db.exec(readFileSync('supabase/migrations/20261217080000_listen_together.sql','utf8').replace(/^\uFEFF/,''));
 await db.exec(readFileSync('supabase/migrations/20261217101500_together_contacts.sql','utf8').replace(/^\uFEFF/,''));
+await db.exec(readFileSync('supabase/migrations/20261224080000_together_renew.sql','utf8').replace(/^\uFEFF/,''));
  for(const [id,sid] of sessions){
   await db.query('insert into auth.users(id,email_confirmed_at) values ($1,now())',[id]);
   await db.query('insert into auth.sessions values ($1,$2,null)',[sid,id]);
@@ -58,6 +59,12 @@ await db.exec(readFileSync('supabase/migrations/20261217101500_together_contacts
   assert.equal((await success(guest,'status',{user:host})).room,undefined);
   assert.equal((await success(guest,'preview',{room})).preview.source,source);
   assert.equal((await success(guest,'join',{room,zone:'UTC'})).room.count,2);
+  assert.equal((await post(host,'renew')).status,400);
+  assert.equal((await success(guest,'renew',{room})).error,'inactive');
+  assert.equal((await success(host,'renew',{room})).room.inviteCode,undefined);
+  await db.exec("update salah_together_private.rooms set created=now()-interval '11 minutes' where not stopped");
+  const renewal=await success(host,'renew',{room,circle:true});
+  assert.ok(renewal.room.inviteCode);assert.equal(renewal.room.id,room);
   assert.equal((await success(host,'pulse',{room,ms:0,paused:true})).room.active,false);
   assert.equal((await success(guest,'leave',{room,ms:0})).room,undefined);
   assert.equal((await success(host,'leave',{room,ms:0})).room,undefined);

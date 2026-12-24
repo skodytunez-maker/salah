@@ -12,7 +12,7 @@ export function initAppState({playback,getAccount=counterSyncStatus,getClient=ac
  if(initialized||!personalDataAllowed())return;initialized=true;
  let session=null,auth=null,authSubscription=null,revision=0,disposed=false,pageHidden=false;
  const identity=()=>{if(!personalDataAllowed())return null;const account=getAccount();if(account?.identityKnown!==true)return null;
-  const device=guestActivityId(account,localStorage);if(device)return{scope:'guest:'+device,guest:true,device};
+  const device=guestActivityId(account,()=>globalThis.localStorage);if(device)return{scope:'guest:'+device,guest:true,device};
   if(!account.signedIn||!account.userId||session?.user?.id!==account.userId)return null;const sid=sessionId(session);return sid?{scope:'account:'+account.userId+':'+sid,id:account.userId,sessionId:sid}:null;
  };
  const send=async(packet,{identity:person,signal,keepalive})=>{

@@ -6,7 +6,15 @@ export function createStaffPushClient({getUserId,request,platform,provider,readD
  function scope(){const user=getUserId();if(user!==actor){revision++;actor=user;void workerAccount(null).catch(()=>{});paint({enabled:false,supported:true});}return user;}
  async function device(user){if(platform==='android'){const status=await provider.status();if(!status.staffMessages)throw Error('Обновите Android-приложение для уведомлений команды.');if(!status.staffEnabled)return null;return(await provider.registration(user)).device;}return readDevice(user)||null;}
  async function refresh({renew=false}={}){
-  const user=scope(),version=revision;if(!UUID.test(user||'')){await workerAccount(null);return state;}
+  const user=scope(),version=revision;
+  if(!UUID.test(user||'')){
+   // Startup and sign-out refresh in the background. A late reply must not
+   // change the next account's status or authorize a push registration.
+   let supported=true;
+   try{await workerAccount(null);}catch{supported=false;}
+   if(current(version,user)&&(state.enabled||state.supported!==supported))paint({enabled:false,supported});
+   return state;
+  }
   if(busy){const pending=busy;await pending.task;if(pending.user!==user&&current(version,user))return refresh({renew});return state;}
   const task=(async()=>{try{await provider.prepare?.();const id=await device(user);if(!current(version,user))return state;if(!id){await workerAccount(null);paint({enabled:false,supported:true});return state;}
    const result=await request('chat.push.status',{device:id});if(!current(version,user))return state;let enabled=result.enabled===true;

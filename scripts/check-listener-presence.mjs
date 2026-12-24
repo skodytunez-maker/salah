@@ -107,13 +107,26 @@ assert.match(icons[0].getAttribute('aria-label'),/Радио SALAH/);
 assert.notEqual(icons[0].innerHTML,prior);
 context.api.updateCompetitionTimes(host,rows);assert.equal(icons[0].innerHTML,prior);
 context.api.updateCompetitionTimes(host,radioRows);
+const groupRows=radioRows.map(p=>({...p,togetherUntil:clock+12000}));
+const markup=context.api.competitionMarkup(groupRows);
+assert.equal(markup.match(/data-listening-together/g)?.length,2);
+context.api.updateCompetitionTimes(host,groupRows);
+for(const badge of icons){
+ assert.equal(badge.getAttribute('aria-label'),'Слушаем вместе');
+ assert.ok(badge.hasAttribute('data-listening-together')&&!badge.hasAttribute('data-on-radio'));
+ assert.ok(badge.querySelector('svg circle[cx="9"]'));
+}
+context.api.updateCompetitionTimes(host,rows);assert.equal(icons[0].innerHTML,prior);
+context.api.updateCompetitionTimes(host,groupRows);clock+=12001;
+context.api.updateCompetitionTimes(host,groupRows);
+assert.ok(icons[0].hasAttribute('data-on-radio'));assert.equal(icons[1].innerHTML,prior);
 const card=host.firstElementChild;clock+=45001;context.api.updateCompetitionTimes(host,rows);assert.equal(icons[0].hidden,true);assert.equal(host.firstElementChild,card,'Expiry updates in place without rerendering the ranking');
 win.happyDOM.abort();
 // A slow response or a warm cache cannot restart the server's short lease.
 let requestClock=Date.parse('2026-10-27T08:00:00Z'),networkDelay=5000,active=45,mode='profile';
-const clientContext=vm.createContext(rankingUiContext({personalDataAllowed:()=>true,OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture',RECITERS,safeListener,listeningDayKey,read:(_k,d)=>d,write(){},Date:class extends Date{static now(){return requestClock;}},Intl,AbortController,AbortSignal,setTimeout,clearTimeout,fetch:async()=>{requestClock+=networkDelay;return{ok:true,json:async()=>({day:listeningDayKey(requestClock),boards:Object.fromEntries(['all','day','week','month'].map(p=>[p,{items:[{id:'11111111-1111-4111-8111-111111111111',nickname:'Fixture',initial:'F',mode,reciter:'ar.alafasy',seconds:120,rank:1,activeForSeconds:active,activeRadio:true}]}]))})};},window:{dispatchEvent(){}},Event:class{}}));
+const clientContext=vm.createContext(rankingUiContext({personalDataAllowed:()=>true,OWNER_PROJECT_URL:'https://fixture.invalid',OWNER_PUBLIC_KEY:'fixture',RECITERS,safeListener,listeningDayKey,read:(_k,d)=>d,write(){},Date:class extends Date{static now(){return requestClock;}},Intl,AbortController,AbortSignal,setTimeout,clearTimeout,fetch:async()=>{requestClock+=networkDelay;return{ok:true,json:async()=>({day:listeningDayKey(requestClock),boards:Object.fromEntries(['all','day','week','month'].map(p=>[p,{items:[{id:'11111111-1111-4111-8111-111111111111',nickname:'Fixture',initial:'F',mode,reciter:'ar.alafasy',seconds:120,rank:1,activeForSeconds:active,activeRadio:true,togetherForSeconds:12}]}]))})};},window:{dispatchEvent(){}},Event:class{}}));
 const clientSource=await fs.readFile(new URL('../dist/js/competition-client.js',import.meta.url),'utf8');vm.runInContext(clientSource.replace(/^import.*\n/gm,'').replace(/export /g,'')+'\nglobalThis.api={loadCompetition,clearCompetitionCache,cachedCompetition};',clientContext);
-let began=requestClock;let loaded=await clientContext.api.loadCompetition('all');assert.equal(loaded[0].activeRadio,true);assert.equal(loaded[0].listeningUntil,began+45000);assert.equal(clientContext.api.cachedCompetition('all')[0].listeningUntil,began+45000,'Reading cache does not extend the status');
+let began=requestClock;let loaded=await clientContext.api.loadCompetition('all');assert.equal(loaded[0].activeRadio,true);assert.equal(loaded[0].togetherUntil,began+12000);assert.equal(loaded[0].listeningUntil,began+45000);assert.equal(clientContext.api.cachedCompetition('all')[0].listeningUntil,began+45000,'Reading cache does not extend the status');
 for(const value of [46,-1,'45',null]){clientContext.api.clearCompetitionCache();active=value;assert.equal((await clientContext.api.loadCompetition('all'))[0].listeningUntil,0);}
 clientContext.api.clearCompetitionCache();active=45;mode='initial';began=requestClock;loaded=await clientContext.api.loadCompetition('all');assert.equal(loaded[0].listeningUntil,began+45000);assert.equal(loaded[0].nickname,undefined);assert.ok(!loaded[0].hasPhoto);
 clientContext.api.clearCompetitionCache();mode='profile';networkDelay=60000;loaded=await clientContext.api.loadCompetition('all');assert.ok(loaded[0].listeningUntil<requestClock,'Delayed data arrives already expired');

@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 651 — 24 December 2026
+
+Let hosts renew expired QR invitations in a running session. Show group listeners in the ranking and recover from interrupted confirmations. Keep startup working when local storage or background notification checks are unavailable. Preserve the existing announcement.
+
 ## Maintenance 650 — 21 December 2026
 
 Distinguish progress from the track for reserve recovery, app downloads and the Names section in the light theme. Align mobile portrait controls and restore contrast on account arrows. Keep award and listening calculations unchanged. Preserve the existing announcement.

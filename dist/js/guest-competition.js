@@ -12,7 +12,7 @@ export function initGuestCompetition({getAccount,getClient,now=Date.now,credit=n
  tracker=createGuestCompetitionTracker({getAccount:account,now,credit,
  readState:()=>read('guest-competition-v1',null),writeState:s=>write('guest-competition-v1',s),
  randomSecret:()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join(''),
- activityDevice:()=>guestActivityId(getAccount(),localStorage),
+ activityDevice:()=>guestActivityId(getAccount(),()=>globalThis.localStorage),
  exclusive:fn=>navigator.locks?.request?navigator.locks.request('salah:guest-competition-v1',fn):Promise.resolve().then(fn),
  networkExclusive:fn=>navigator.locks?.request?navigator.locks.request('salah:guest-competition-network-v1',fn):Promise.resolve().then(fn),
  fastOptions:{online:()=>navigator.onLine!==false},

@@ -12,7 +12,7 @@ function sessionScope(session){try{const claims=JSON.parse(atob(session.access_t
 export function initActivityPresence({playback}={}){
  if(initialized||!personalDataAllowed())return;initialized=true;let session=null,revision=0,guestListener=null,guestDevice=null,guestHolder=null;
  const identity=()=>{const state=counterSyncStatus();if(!personalDataAllowed())return null;
-  const device=guestActivityId(state,localStorage);if(device)return{id:device,scope:'guest:'+device,guest:true,device,selectedCity:guestSelectedContext(settings.city)};
+  const device=guestActivityId(state,()=>globalThis.localStorage);if(device)return{id:device,scope:'guest:'+device,guest:true,device,selectedCity:guestSelectedContext(settings.city)};
   if(!session||!state.signedIn||state.userId!==session.user.id)return null;const scope=sessionScope(session);return scope?{id:state.userId,scope,token:session.access_token}:null;
  };
  const send=async(packet,options)=>{const person=options.identity;if(!person)throw Error('changed');

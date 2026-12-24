@@ -2,13 +2,13 @@
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store','Content-Type':'application/json','X-Content-Type-Options':'nosniff'};
 const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
-const actions=new Set(['status','start','preview','join','pulse','leave','decline','invite','forget','ask','accept','dismiss']);
+const actions=new Set(['status','start','preview','join','pulse','leave','decline','invite','forget','renew','ask','accept','dismiss']);
 function valid(p){
  if(!actions.has(p?.op)||!uuid(p.device))return false;
  if(p.circle!=null&&typeof p.circle!=='boolean')return false;
  if(['ask','accept','dismiss'].includes(p.op)&&(!p.circle||!uuid(p.room)||!uuid(p.member)))return false;
  if(p.room!=null&&!uuid(p.room))return false;
- if(['join','preview','leave','pulse','decline','invite'].includes(p.op)&&!uuid(p.room))return false;
+ if(['join','preview','leave','pulse','decline','invite','renew'].includes(p.op)&&!uuid(p.room))return false;
  if(['invite','forget'].includes(p.op)&&!uuid(p.contact))return false;
  if(p.op==='start'&&!['quran','radio'].includes(p.source))return false;
  if(['leave','pulse'].includes(p.op)&&(!Number.isSafeInteger(p.ms)||p.ms<0))return false;
