@@ -36,6 +36,7 @@ try{
  await db.exec(readFileSync('supabase/migrations/20261217080000_listen_together.sql','utf8').replace(/^\uFEFF/,''));
 await db.exec(readFileSync('supabase/migrations/20261217101500_together_contacts.sql','utf8').replace(/^\uFEFF/,''));
 await db.exec(readFileSync('supabase/migrations/20261224080000_together_renew.sql','utf8').replace(/^\uFEFF/,''));
+await db.exec(readFileSync('supabase/migrations/20261224120000_together_clock.sql','utf8').replace(/^\uFEFF/,''));
  for(const [id,sid] of sessions){
   await db.query('insert into auth.users(id,email_confirmed_at) values ($1,now())',[id]);
   await db.query('insert into auth.sessions values ($1,$2,null)',[sid,id]);

@@ -638,16 +638,25 @@ function paintSky(scene,sky,now,render=true){
  // Keep the solar light on the disc without changing astronomical data or photo geometry.
  const {width,height}=skyProjectionContext||{};
  const phone=width<600&&height>width;
- // Use visible height, since the Medina and default photographs have
- // different horizons. Compress the lowest part of the arc a little more.
- const y=phone&&skyProjectionPlane?(skyProjectionPlane.top+sky.sunY*skyProjectionPlane.height/100)/height:0;
- const extra=phone?Math.min(.11,Math.max(0,(y-.25)*.32)+Math.max(0,y-.5)*.48)*height:0;
- scene.style.setProperty('--sky-sun-offset',-extra+'px');
- const moonLift=phone?Math.min(72,Math.max(24,height*.07)):0;
- const lifted=phone?portraitMoon(sky,skyProjectionPlane,height,moonLift):sky;
- const moonOffset=phone&&skyProjectionPlane?(lifted.moonY-sky.moonY)*skyProjectionPlane.height/100:0;
+ // A deep sky (e.g. Tyumen) uses the Moon's full arc for both discs.
+ // Blend by the visible skyline to keep the calibrated lower-sky photos
+ // unchanged. This depends on the artwork alone, never on foreground UI.
+ const plane=skyProjectionPlane;
+ const lift=phone?Math.min(72,Math.max(24,height*.07)):0;
+ let sunOffset=0,moonOffset=0;
+ if(phone&&plane?.height){
+  const horizon=(plane.top+plane.height*sky.horizonY/100)/height;
+  const depth=Number.isFinite(horizon)?Math.max(0,Math.min(1,(horizon-.60)/.08)):0;
+  const blend=depth*depth*(3-2*depth);
+  const y=(plane.top+plane.height*sky.sunY/100)/height;
+  const shallow=-height*Math.min(.11,Math.max(0,(y-.25)*.32)+Math.max(0,y-.5)*.48);
+  const arc=bodyY=>portraitArcOffset(bodyY,sky.horizonY,plane,height,lift);
+  sunOffset=blend===1?arc(sky.sunY):blend===0?shallow:shallow+(arc(sky.sunY)-shallow)*blend;
+  moonOffset=arc(sky.moonY);
+ }
+ scene.style.setProperty('--sky-sun-offset',sunOffset+'px');
  scene.style.setProperty('--sky-moon-offset',moonOffset+'px');
- skyProjected={...sky,sunLift:extra+moonLift,moonLift:moonLift-moonOffset};
+ skyProjected={...sky,sunLift:lift-sunOffset,moonLift:lift-moonOffset};
  const context=[skyProjectionKey,settings.wallpaper,settings.landmarkCity,settings.backgroundMode,settings.city?.latitude,settings.city?.longitude,previewOverride,previewStarted].join(':');
  const reset=previousSkyContext!==context||previousSkyTime===null||Math.abs(now-previousSkyTime)>5000||previousSky&&['sunX','moonX'].some(key=>Math.abs(projectedSky[key]-previousSky[key])>15);
  scene.classList.toggle('sky-reset',reset);previousSkyContext=context;previousSkyTime=now;previousSky=projectedSky;
@@ -655,17 +664,16 @@ function paintSky(scene,sky,now,render=true){
  lastSkyHorizon=sky.horizonY||58;scene.style.setProperty('--sky-horizonY',String(lastSkyHorizon));
  if(render)renderUnifiedSky(scene,true);
 }
-// Reframe the Moon along a continuous portrait arc. The sky and its
-// cloud sampler use the same point. Preserve the skyline and real phase.
-function portraitMoon(sky,plane,height,lift){
- if(!plane?.height||!Number.isFinite(sky.horizonY)||!Number.isFinite(sky.moonY))return sky;
- const floor=plane.top+plane.height*sky.horizonY/100-lift;
- const y=plane.top+plane.height*sky.moonY/100-lift;
+// Pixel offset relative to the CSS lift. Reuse it for the cloud sampler.
+function portraitArcOffset(bodyY,horizonY,plane,height,lift){
+ if(!Number.isFinite(horizonY)||!Number.isFinite(bodyY))return 0;
+ const floor=plane.top+plane.height*horizonY/100-lift;
+ const y=plane.top+plane.height*bodyY/100-lift;
  const top=.09*height;
- if(floor<=top||y>=floor)return sky;
+ if(floor<=top||y>=floor)return 0;
  const arc=Math.max(0,Math.min(1,(y+lift-.07*height)/(floor+lift-.07*height)));
  const adjusted=top+(floor-top)*(.08*arc+.92*arc**6.6);
- return {...sky,moonY:(adjusted+lift-plane.top)/plane.height*100};
+ return adjusted-y;
 }
 function skyNeedsAnimation(){
  if(!liveSkyActive()||skyPageHidden||document.hidden||!document.body.classList.contains('home-page')||settings.motion||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return false;

@@ -39,6 +39,7 @@ create function auth.uid() returns uuid language sql as $$select current_setting
 await db.exec(readFileSync('supabase/migrations/20261217080000_listen_together.sql','utf8').replace(/^\uFEFF/,''));
 await db.exec(readFileSync('supabase/migrations/20261217101500_together_contacts.sql','utf8').replace(/^\uFEFF/,''));
 await db.exec(readFileSync('supabase/migrations/20261224080000_together_renew.sql','utf8').replace(/^\uFEFF/,''));
+await db.exec(readFileSync('supabase/migrations/20261224120000_together_clock.sql','utf8').replace(/^\uFEFF/,''));
 // Local stand-in for private Realtime delivery, no external connections.
 await db.exec(`create schema realtime;
 create function realtime.topic() returns text language sql as $$select current_setting('test.topic',true)$$;

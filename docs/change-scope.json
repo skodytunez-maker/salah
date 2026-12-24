@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": 651,
-  "baseCommit": "d09d464d30600f1c4927018b9897b39ecffb1f4e",
-  "note": "Let hosts renew expired QR invitations in a running session. Show group listeners in the ranking and recover from interrupted confirmations. Keep startup working when local storage or background notification checks are unavailable.",
-  "previousReleaseSource": "export const APP_VERSION=650;\nexport const APP_UPDATED_AT='2026-12-21';\nexport const APP_UPDATE_DATE='21 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 652,
+  "baseCommit": "6c069e12873ae8befe70dfc82a89c074c53eddf2",
+  "note": "Preserve measured group listening time across uneven network delays. Align the displayed Sun and Moon arcs on tall portrait skies within the existing live sky mode. Keep access, prayer times and past listening totals unchanged.",
+  "previousReleaseSource": "export const APP_VERSION=651;\nexport const APP_UPDATED_AT='2026-12-24';\nexport const APP_UPDATE_DATE='24 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
@@ -15,119 +15,39 @@
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Review 651 against published 650."
+      "reason": "Review 652 against published 651."
     },
     {
       "path": "docs/release-announcements.md",
-      "reason": "Record release."
+      "reason": "Record quiet maintenance."
     },
     {
       "path": "docs/work-queue.md",
-      "reason": "Record group and startup checks."
-    },
-    {
-      "path": "dist/js/competition-client.js",
-      "reason": "Group invitation renewal, time recovery and live presence."
-    },
-    {
-      "path": "dist/js/competition-page.js",
-      "reason": "Group invitation renewal, time recovery and live presence."
-    },
-    {
-      "path": "dist/js/competition-view.js",
-      "reason": "Group invitation renewal, time recovery and live presence."
-    },
-    {
-      "path": "dist/js/listen-together.js",
-      "reason": "Group invitation renewal, time recovery and live presence."
-    },
-    {
-      "path": "scripts/check-competition-live.mjs",
-      "reason": "Group invitation renewal, time recovery and live presence."
+      "reason": "Record verification and remaining device checks."
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
-      "reason": "Group invitation renewal, time recovery and live presence."
+      "reason": "Shared listening clock, migration continuity and local midnight regression tests."
     },
     {
       "path": "scripts/check-listen-together.mjs",
-      "reason": "Group invitation renewal, time recovery and live presence."
+      "reason": "Shared listening clock, migration continuity and local midnight regression tests."
     },
     {
-      "path": "scripts/check-listener-presence-sql.mjs",
-      "reason": "Group invitation renewal, time recovery and live presence."
+      "path": "scripts/check-sky-ui-layout.mjs",
+      "reason": "Align equal elevations on portrait skies. Keep astronomy and visibility unchanged."
     },
     {
-      "path": "scripts/check-listener-presence.mjs",
-      "reason": "Group invitation renewal, time recovery and live presence."
+      "path": "scripts/check-together-midnight.mjs",
+      "reason": "Shared listening clock, migration continuity and local midnight regression tests."
     },
     {
-      "path": "scripts/check-together-renew-ui.mjs",
-      "reason": "Group invitation renewal, time recovery and live presence."
+      "path": "supabase/migrations/20261224120000_together_clock.sql",
+      "reason": "Shared listening clock, migration continuity and local midnight regression tests."
     },
     {
-      "path": "supabase/migrations/20261224080000_together_renew.sql",
-      "reason": "Group invitation renewal, time recovery and live presence."
-    },
-    {
-      "path": "supabase/functions/listen-together/core.mjs",
-      "reason": "Group invitation renewal, time recovery and live presence."
-    },
-    {
-      "path": "supabase/functions/reciter-competition/guest-board.mjs",
-      "reason": "Group invitation renewal, time recovery and live presence."
-    },
-    {
-      "path": "dist/js/activity-presence-core.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "dist/js/activity-presence.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "dist/js/app-state.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "dist/js/dhikr-reminder.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "dist/js/guest-competition.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "dist/js/guest-presence.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "dist/js/learning-progress.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "dist/js/series-celebration.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "dist/js/staff-push-core.js",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "scripts/check-bootstrap-storage.mjs",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "scripts/check-dhikr-reminder.mjs",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "scripts/check-staff-push.mjs",
-      "reason": "Handle unavailable local storage and background reminder checks."
-    },
-    {
-      "path": "supabase/functions/background-reminders/index.ts",
-      "reason": "Handle unavailable local storage and background reminder checks."
+      "path": "dist/js/weather.js",
+      "reason": "Align equal elevations on portrait skies. Keep astronomy and visibility unchanged."
     }
   ],
   "generated": [
@@ -3143,11 +3063,11 @@
     },
     {
       "path": "dist/js/activity-presence-core.js",
-      "sha": "098309cddffff01539ecacaea127b494b664d5d7"
+      "sha": "67da1c56c84283b2a188c85236033024c37ab525"
     },
     {
       "path": "dist/js/activity-presence.js",
-      "sha": "4b30ad2f1a9705fbf1896c10a9bc91d1eb7e9e08"
+      "sha": "c2d7f076ef97744de04ec5e6980e576f1f27d38b"
     },
     {
       "path": "dist/js/adhkar-activity-core.js",
@@ -3219,7 +3139,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "e9887a766d8bef9b716710aa171438fad8eb31c6"
+      "sha": "eee4a296f9fb179979d768c7cf499bc413baeefb"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3235,7 +3155,7 @@
     },
     {
       "path": "dist/js/app-state.js",
-      "sha": "25e191aa63043556116135779474ed7b9965073b"
+      "sha": "862c8fa4fa551a7f0aca55e8f9e8bca54952e3fe"
     },
     {
       "path": "dist/js/app.js",
@@ -3339,7 +3259,7 @@
     },
     {
       "path": "dist/js/competition-client.js",
-      "sha": "60bffc387db2962d7b23c830fb5ea0f92886225f"
+      "sha": "394c83ebc682a3856c28c79c159a2d14cc18b445"
     },
     {
       "path": "dist/js/competition-fast-progress.js",
@@ -3351,11 +3271,11 @@
     },
     {
       "path": "dist/js/competition-page.js",
-      "sha": "d637da543b9aff10ca20efd0afeac7b010d86339"
+      "sha": "fbcb81fabfcbeac901d1108e02f1392a13e50bd3"
     },
     {
       "path": "dist/js/competition-view.js",
-      "sha": "bbf7cb79d66a666f39c795c09ddd1ac89b443a55"
+      "sha": "e3f37c3ea43aab4b42038f0c297a9c5de110e1be"
     },
     {
       "path": "dist/js/conversation-theme-assets.js",
@@ -3415,7 +3335,7 @@
     },
     {
       "path": "dist/js/dhikr-reminder.js",
-      "sha": "3ba16ed080bc29ccfc4056c4f8c65efef3da06f8"
+      "sha": "fec686c528ea045547c6927ca02eab3222df6305"
     },
     {
       "path": "dist/js/dua-pronunciation.js",
@@ -3467,7 +3387,7 @@
     },
     {
       "path": "dist/js/guest-competition.js",
-      "sha": "cc84fd485d8028defca2462f2779287bde8b67c7"
+      "sha": "785971d3192df889f59b3768fbaba39185da5e24"
     },
     {
       "path": "dist/js/guest-context.js",
@@ -3479,7 +3399,7 @@
     },
     {
       "path": "dist/js/guest-presence.js",
-      "sha": "cbb8d838ed1cfe5b7d686884db76f547862173de"
+      "sha": "f031eea33c81f3f756cade55ddda75d2b785004d"
     },
     {
       "path": "dist/js/guest-registration-nudge.js",
@@ -4707,7 +4627,7 @@
     },
     {
       "path": "dist/js/learning-progress.js",
-      "sha": "1d2b554471a93502c74bcb3c9a9e2d9bc71db458"
+      "sha": "0684803f748b91218ba97d744b3b629116caf996"
     },
     {
       "path": "dist/js/learning-state.js",
@@ -4743,7 +4663,7 @@
     },
     {
       "path": "dist/js/listen-together.js",
-      "sha": "68bd4f884ebbc6ce67b57e4ff559910628080051"
+      "sha": "8f53c4b2b030d016aa34d293e68dc2ffd75c0d08"
     },
     {
       "path": "dist/js/listener-presence-core.js",
@@ -5435,7 +5355,7 @@
     },
     {
       "path": "dist/js/series-celebration.js",
-      "sha": "8d895bc37de46cdd51eb1ebc6f5a362ce0dae1ee"
+      "sha": "5d26f8b91ebe33819cc012f4831c5cfb1eb6c152"
     },
     {
       "path": "dist/js/settings-screens.js",
@@ -5511,7 +5431,7 @@
     },
     {
       "path": "dist/js/staff-push-core.js",
-      "sha": "c4f7f2035fbfa0e3a19e4c01e81d2c59166159e9"
+      "sha": "72e690e213960522de251ad59c83747cc718f4b3"
     },
     {
       "path": "dist/js/staff-push.js",
@@ -5883,7 +5803,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "8dd5ae418a8cbd7657eff38a8ead8750d2dcf566"
+      "sha": "ca9df407ba531610c23e044ad5a15e8643c80c22"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6455,7 +6375,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "515425f35822064a60a7b7b4b4e79df2464d32d6"
+      "sha": "82b617b3fcc24ef57b76030ba782d764da2c430e"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6895,7 +6815,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "819f41552495ccce57945e92645a77fe5843cb2f"
+      "sha": "67608d8c88448c7a75fb53c3b4d843322ebec93f"
     },
     {
       "path": "docs/release-artwork.md",
@@ -7023,7 +6943,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "84a2eae8da44aafba0593013fa43fbf5058e153c"
+      "sha": "0b6e200c8b50f376915f109ea60e2007e2c8a6a6"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7571,7 +7491,7 @@
     },
     {
       "path": "scripts/check-bootstrap-storage.mjs",
-      "sha": "0414167908c8397c3be672e12d41011de8766844"
+      "sha": "fceffd49438a9b847659e148e79ee58f345a36db"
     },
     {
       "path": "scripts/check-broadcast-audio.mjs",
@@ -7651,7 +7571,7 @@
     },
     {
       "path": "scripts/check-competition-live.mjs",
-      "sha": "6a32f8b794cdfce60616bcf8675230b92f76ae65"
+      "sha": "29f834bd6234975287a534f404a99f9b8798d94f"
     },
     {
       "path": "scripts/check-competition-period-consistency.mjs",
@@ -7703,7 +7623,7 @@
     },
     {
       "path": "scripts/check-dhikr-reminder.mjs",
-      "sha": "3c62f6ebf874a6798d622476c2fd972ee8846537"
+      "sha": "9f47da554d1020881e4f2a8625e51d4951cd6963"
     },
     {
       "path": "scripts/check-dua-pronunciation.mjs",
@@ -7915,19 +7835,19 @@
     },
     {
       "path": "scripts/check-listen-together-api.mjs",
-      "sha": "abda3ebcb45c0ef4aa34adb567913958d9ba5a13"
+      "sha": "8cc5bfb87caea01dae037d2e9f708cc1f93dcc94"
     },
     {
       "path": "scripts/check-listen-together.mjs",
-      "sha": "bf9fe41ad08109d485e38e70b924365742e712a0"
+      "sha": "716f8f8e7326a5bc0bdf22dd02635efdd6afefee"
     },
     {
       "path": "scripts/check-listener-presence-sql.mjs",
-      "sha": "23a4de8906e9dcbfb09173bdd414299d922cd403"
+      "sha": "5e634bc94e0484f34d1f710f6b4d87a9fa47ce8e"
     },
     {
       "path": "scripts/check-listener-presence.mjs",
-      "sha": "eae5cbccb69d236d965ecbdf38752c71b4646316"
+      "sha": "878abe84fde08e0193bfa65c6ec826ce93283c80"
     },
     {
       "path": "scripts/check-listening-credit-client.mjs",
@@ -8723,7 +8643,7 @@
     },
     {
       "path": "scripts/check-staff-push.mjs",
-      "sha": "e722bf7f3e4a699317fc7ff96e6f210454fe4f22"
+      "sha": "e4d7b0b4b918af94828e3aad23899b3e6b0b3422"
     },
     {
       "path": "scripts/check-staff-reactions.mjs",
@@ -9123,7 +9043,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/index.ts",
-      "sha": "32141cf14fd8c28a9d5618a9cce7f8c8201c5ebe"
+      "sha": "e41b2b62b0253da1c08d9586e8602dcf59ca0a73"
     },
     {
       "path": "supabase/functions/background-reminders/native-support-dispatch.mjs",
@@ -9239,7 +9159,7 @@
     },
     {
       "path": "supabase/functions/listen-together/core.mjs",
-      "sha": "a2612d0b8cd22678d23575ae2546875aa585dbd2"
+      "sha": "975c3e9ca4de4b188f9358e5e17034cd138f56bc"
     },
     {
       "path": "supabase/functions/listen-together/index.ts",
@@ -9339,7 +9259,7 @@
     },
     {
       "path": "supabase/functions/reciter-competition/guest-board.mjs",
-      "sha": "a15d6fee9f401ce2f23a2a2a6b365ea0248628d8"
+      "sha": "3a3f461915e8b036d7b8a54452a3adf8a937dd7c"
     },
     {
       "path": "supabase/functions/reciter-competition/index.ts",
@@ -9908,6 +9828,14 @@
     {
       "path": "tests/support/check-unlink.cjs",
       "sha": "3882645ac7dd7b3ec4a2461f022ee742152ecb43"
+    },
+    {
+      "path": "scripts/check-together-renew-ui.mjs",
+      "sha": "499044a6fcd177ed49d4fffea5d518466a2db64b"
+    },
+    {
+      "path": "supabase/migrations/20261224080000_together_renew.sql",
+      "sha": "4371d0b3ae4388444b709face5cae02974b305b0"
     }
   ]
 }

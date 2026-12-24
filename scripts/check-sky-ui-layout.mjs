@@ -3,7 +3,7 @@ import {readFile}from 'node:fs/promises';
 import vm from 'node:vm';
 import {Window}from '../tests/staff/node_modules/happy-dom/lib/index.js';
 import {layoutSkyObjects}from '../dist/js/sky-ui-layout.js';
-import {skyObjects,skyProjectionFrame,projectSkyObjects,moonAppearance}from '../dist/js/wallpapers.js';
+import {skyGeometry,skyObjects,skyProjectionFrame,projectSkyObjects,moonAppearance}from '../dist/js/wallpapers.js';
 const sample=Object.freeze({sunX:50,sunY:30,sun:1,moonX:42,moonY:45,moon:.42,horizonY:56,phase:.25});
 for(const obstacles of [[],[{left:0,top:0,right:393,bottom:853}],[{left:100,top:100,right:320,bottom:700}]])assert.equal(layoutSkyObjects(sample,{frame:{left:0,top:0,width:393,height:853},viewport:{width:393,height:853},obstacles}),sample,'UI layouts may cover discs but cannot alter their coordinates/visibility');
 const source=await readFile(new URL('../dist/js/weather.js',import.meta.url),'utf8'),start=source.indexOf('function paintSky('),end=source.indexOf('function skyNeedsAnimation()',start);assert.ok(start>=0&&end>start);const paintSource=source.slice(start,end);assert.doesNotMatch(paintSource,/getBoundingClientRect|querySelectorAll|layoutSkyObjects/,'Sky painting must not read UI geometry');
@@ -50,6 +50,35 @@ for(const viewport of [{width:393,height:853},{width:844,height:390},{width:768,
   assert.ok(y>110&&y<191,'Tyumen Moon clears both the timer and the title');
   assert.equal(ctx.skyProjected.moon,actual.moon);
   assert.equal(ctx.skyProjected.moonLift,.07*852-parseFloat(scene.style.getPropertyValue('--sky-moon-offset')));
+  // Tyumen, winter, 13:22 local. Verify the displayed center, not just the raw projection.
+  for(const [width,height] of [[393,852],[402,874],[430,932],[440,956]]){
+   const frame={width,height,wallpaper:'landmark',landmark:'tyumen',geometry:{width:853,height:1844}};
+   const plane=skyProjectionFrame(frame);
+   ctx.skyProjectionContext=frame;ctx.skyProjectionPlane=plane;
+   const at=Date.parse('2026-12-24T13:22:00+05:00');
+   const sample=skyObjects(at,null,'auto',null,city);
+   ctx.paintSky(scene,sample,at,false);
+   const screenY=body=>(plane.top+plane.height*ctx.skyProjected[body+'Y']/100-ctx.skyProjected[body+'Lift'])/height;
+   const solarCenter=screenY('sun');
+   assert.ok(solarCenter>.365&&solarCenter<.405,'Tyumen winter Sun should be between the activity row and the prayer label. Got '+solarCenter);
+   const projected=projectSkyObjects(sample,frame);
+   assert.equal(ctx.skyProjected.sunX,projected.sunX);
+   assert.equal(ctx.skyProjected.sunY,projected.sunY);
+   assert.equal(ctx.skyProjected.sun,sample.sun);
+   const commonLift=Math.min(72,Math.max(24,.07*height));
+   for(const body of ['sun','moon']){
+    const cssOffset=parseFloat(scene.style.getPropertyValue('--sky-'+body+'-offset'));
+    assert.ok(Math.abs(ctx.skyProjected[body+'Lift']-(commonLift-cssOffset))<1e-8,'Cloud sampling follows the visible disc');
+   }
+   let previous=1;
+   for(let i=0;i<=90;i++){
+    const y=skyGeometry.horizon/skyGeometry.height*100-i*50/90;
+    ctx.paintSky(scene,{...sample,sunY:y,moonY:y},at,false);
+    assert.ok(Math.abs(screenY('sun')-screenY('moon'))<1e-8,'Equal elevations share an arc');
+    assert.ok(screenY('sun')<previous,'Ascending arc remains continuous and strictly monotone');
+    previous=screenY('sun');
+   }
+  }
   ctx.skyProjectionContext=projectionContext;
   ctx.skyProjectionPlane=skyProjectionFrame(projectionContext);
  }

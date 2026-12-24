@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 652 — 24 December 2026
+
+Preserve measured group listening time across uneven network delays. Align the displayed Sun and Moon arcs on tall portrait skies within the existing live sky mode. Keep access, prayer times and past listening totals unchanged. Preserve the existing announcement.
+
 ## Maintenance 651 — 24 December 2026
 
 Let hosts renew expired QR invitations in a running session. Show group listeners in the ranking and recover from interrupted confirmations. Keep startup working when local storage or background notification checks are unavailable. Preserve the existing announcement.
