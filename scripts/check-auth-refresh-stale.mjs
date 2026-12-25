@@ -65,6 +65,7 @@ for(const method of ['setSession','refreshSession']){
 console.log('PASS: pinned SDK/public API + production lock options;stale read/manual refresh/startup/tick send no obsolete refresh;logout/new actor win;explicit credentials and real revocation preserved;vendor patch reverses to exact upstream SHA256.');
 
 for (const response of [
+ ()=>Response.json({message:'Service restricted'},{status:402}),
  ()=>Response.json({code:'over_request_rate_limit'},{status:429,headers:{'Retry-After':'30'}}),
  ()=>new Response(null,{status:408}),
  ()=>new Response('<html>Portal</html>',{headers:{'Content-Type':'text/html'}}),
@@ -83,13 +84,13 @@ for (const response of [
 }
 console.log('PASS: transient rate limits, timeouts and HTML during refresh preserve storage and recover via the pinned SDK.');
 
-{
+for(const status of [429,402]){
  let at=100000,hits=0;
  const url='https://fixture.invalid/auth/v1/token?grant_type=refresh_token',post={method:'POST'};
- const transport=createAuthTransport({now:()=>at,request:async()=>{hits++;return Response.json({code:'rate_limited'},{status:429,headers:{'retry-after':'90'}});}});
+ const transport=createAuthTransport({now:()=>at,request:async()=>{hits++;return Response.json({code:'restricted'},{status,headers:{'retry-after':'90'}});}});
  assert.equal((await transport(url,post)).status,503);
  at+=89000;assert.equal((await transport(url,post)).status,503);assert.equal(hits,1);
- for(const other of ['token?grant_type=password','verify','logout','otp'])assert.equal((await transport('https://fixture.invalid/auth/v1/'+other,post)).status,429);
+ for(const other of ['token?grant_type=password','verify','logout','otp'])assert.equal((await transport('https://fixture.invalid/auth/v1/'+other,post)).status,status);
  assert.equal(hits,5);at+=1000;await transport(url,post);assert.equal(hits,6);
  console.log('PASS: protect renewal only, respect retry-after, and preserve OTP, password and sign-out errors.');
 }

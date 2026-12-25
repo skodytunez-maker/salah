@@ -43,7 +43,7 @@ function changed(base,latest,timeZone){
  if(reciters.size>4||Object.keys(days).length>2)return{needsFull:true};
  return reciters.size?{body:{action:'progress',totals,days,timeZone}}:{};
 }
-export function createCompetitionFastProgress({getContext,send,onResult=()=>true,requestFull=()=>{},now=()=>globalThis.performance?.now?.()??Date.now(),schedule=setTimeout,cancel=clearTimeout}={}){
+export function createCompetitionFastProgress({getContext,send,batchMs=1000,onResult=()=>true,requestFull=()=>{},now=()=>globalThis.performance?.now?.()??Date.now(),schedule=setTimeout,cancel=clearTimeout}={}){
  let currentKey=null,epoch=0,serial=0,baseline=null,latest=null,full=null,inflight=null,timer=null,lastSent=-Infinity,retryAt=0,lastFullRequest=-Infinity,capability='unknown',wantedFull=false,finalPending=false,disposed=false;
  const stopTimer=()=>{if(timer!==null)cancel(timer);timer=null;};
  const stopRequestTimer=entry=>{if(entry.timeout!==null)cancel(entry.timeout);entry.timeout=null;};
@@ -67,7 +67,10 @@ export function createCompetitionFastProgress({getContext,send,onResult=()=>true
   if(!baseline){if(wantedFull)askFull('baseline');return;}
   if(!latest)return;const delta=changed(baseline,latest,ctx.timeZone);
   if(delta.needsFull){requireFull('changed-bucket-limit-or-reset');return;}if(!delta.body){finalPending=false;return;}
-  const wait=Math.max(lastSent+1000,retryAt)-now();if(wait>0){stopTimer();timer=schedule(()=>{timer=null;pump();},wait);return;}
+  // Coalesce absolute samples, including the tail of a quiet stream.
+  // Stop/pagehide still uses the original one-second transport floor.
+  const interval=finalPending?1000:Math.max(1000,batchMs);
+  const wait=Math.max(lastSent+interval,retryAt)-now();if(wait>0){stopTimer();timer=schedule(()=>{timer=null;pump();},wait);return;}
   stopTimer();lastSent=now();const controller=new AbortController(),entry={epoch,key:ctx.key,scope:ctx.scope,controller,snapshot:latest,timeout:null,final:finalPending};finalPending=false;inflight=entry;entry.timeout=schedule(()=>controller.abort(),10000);
   void Promise.resolve().then(()=>{if(!alive(entry))throw Error('cancelled');return send(delta.body,{signal:controller.signal,scope:entry.scope,snapshot:entry.snapshot,keepalive:entry.final});}).then(async reply=>{
    if(!current(entry))return;if(!alive(entry)){requireFull('timeout',{backoff:true});return;}const applied=await onResult(reply,{scope:entry.scope,snapshot:entry.snapshot,signal:controller.signal});if(!current(entry))return;if(!alive(entry)){requireFull('timeout',{backoff:true});return;}
@@ -76,6 +79,7 @@ export function createCompetitionFastProgress({getContext,send,onResult=()=>true
   }).catch(error=>{if(current(entry))requireFull(error?.status===400||error?.status===404?'unsupported':'network',{backoff:true});}).finally(()=>{stopRequestTimer(entry);if(inflight===entry){inflight=null;pump();}});
  }
  return{
+  get batching(){return capability==='yes'&&!!baseline;},
   beginFull(){const ctx=context();if(disposed||!ctx.active)return null;invalidate();capability='unknown';wantedFull=false;const token=Object.freeze({id:++serial,epoch,key:ctx.key});full=token;return token;},
   acknowledgeFull(token,snapshot,reply){const ctx=context();if(disposed||!token||full!==token||token.epoch!==epoch||token.key!==ctx.key||!ctx.active)return false;full=null;const source=wholeCompetitionSnapshot(snapshot);wantedFull=false;
    if(!source||reply?.ok!==true){baseline=null;capability='unknown';return false;}
@@ -86,6 +90,11 @@ export function createCompetitionFastProgress({getContext,send,onResult=()=>true
   failFull(token){if(full!==token||!token)return;full=null;baseline=null;capability='unknown';wantedFull=true;retryAt=now()+15000;askFull('full-failed');},
   sample(snapshot,{final=false}={}){const ctx=context();if(disposed||!ctx.active)return false;const source=wholeCompetitionSnapshot(snapshot);if(!source){requireFull('invalid-snapshot');return false;}latest=source;finalPending=finalPending||final;
    if(!baseline&&!full&&capability==='unknown')wantedFull=true;pump();return true;
+  },
+  flushPending(){
+   const ctx=context();
+   if(disposed||!ctx.active||!latest||!baseline||!changed(baseline,latest,ctx.timeZone).body)return;
+   finalPending=true;pump();
   },
   refresh(){context();pump();},
   dispose(){if(disposed)return;disposed=true;invalidate();latest=null;wantedFull=false;},

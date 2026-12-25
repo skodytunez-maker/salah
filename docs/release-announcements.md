@@ -1,5 +1,9 @@
 # SALAH release announcements
 
+## Maintenance 654 — 25 December 2026
+
+Batch registered listening uploads, bound live and full ranking refreshes, keep the last measured seconds and avoid clearing saved refresh sessions during HTTP 402 restrictions. Preserve the existing announcement.
+
 ## Maintenance 653 — 24 December 2026
 
 Fix the mobile dock to both viewport edges. Keep background scrolling locked only while the full listener ranking is open. Retain the current user marker and the independently scrollable list. Preserve the existing announcement.

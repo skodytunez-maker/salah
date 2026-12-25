@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": 653,
-  "baseCommit": "b69e2a78f1f9803fdfcd86b978a1db65a523bc42",
-  "note": "Fix the mobile dock to both viewport edges. Keep background scrolling locked only while the full listener ranking is open. Retain the current user marker and the independently scrollable list.",
-  "previousReleaseSource": "export const APP_VERSION=652;\nexport const APP_UPDATED_AT='2026-12-24';\nexport const APP_UPDATE_DATE='24 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 654,
+  "baseCommit": "f795659bcb4ebdd3178ea3a742d849689c35b0ab",
+  "note": "Batch registered listening uploads, bound live and full ranking refreshes, keep the last measured seconds and avoid clearing saved refresh sessions during HTTP 402 restrictions.",
+  "previousReleaseSource": "export const APP_VERSION=653;\nexport const APP_UPDATED_AT='2026-12-24';\nexport const APP_UPDATE_DATE='24 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
@@ -15,7 +15,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Review 653 against published 652."
+      "reason": "Review 654 against published 653."
     },
     {
       "path": "docs/release-announcements.md",
@@ -26,16 +26,48 @@
       "reason": "Record verification and remaining device checks."
     },
     {
-      "path": "dist/quran-player.css",
-      "reason": "Anchor shared mobile dock to viewport edges."
+      "path": "dist/js/auth-transport.js",
+      "reason": "Treat project quota errors on renewal as temporary."
     },
     {
-      "path": "dist/quran.css",
-      "reason": "Keep full ranking within the viewport and isolate list scrolling."
+      "path": "dist/js/counter-account.js",
+      "reason": "Use the existing unavailable notice on Auth 402."
     },
     {
-      "path": "scripts/check-glass-style.mjs",
-      "reason": "Verify viewport and ranking scroll containment."
+      "path": "scripts/check-auth-refresh-stale.mjs",
+      "reason": "Test renewal and request cooldown on 402."
+    },
+    {
+      "path": "scripts/check-counter-account.mjs",
+      "reason": "Test 402 on email, verify, resend and password."
+    },
+    {
+      "path": "dist/js/competition-fast-progress.js",
+      "reason": "Batch measured progress and flush the trailing value."
+    },
+    {
+      "path": "dist/js/competition-client.js",
+      "reason": "Reduce registered progress writes and public reads, back off after quota refusals."
+    },
+    {
+      "path": "dist/js/competition-page.js",
+      "reason": "Refresh the full board once per minute and on structural changes."
+    },
+    {
+      "path": "scripts/check-competition-account-progress.mjs",
+      "reason": "Bound calls per minute and test trailing samples."
+    },
+    {
+      "path": "scripts/check-competition-adhkar.mjs",
+      "reason": "Exercise delayed session during batched listening."
+    },
+    {
+      "path": "scripts/check-competition-live.mjs",
+      "reason": "Check slower board updates and offline and quota handling."
+    },
+    {
+      "path": "scripts/check-live-listening-total.mjs",
+      "reason": "Exercise the complete board timer at the new one-minute cadence."
     }
   ],
   "generated": [
@@ -3127,7 +3159,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "5e5bfcf730d398251717210315aea50c7bd839b5"
+      "sha": "ace7dc13641c7feb4cc3e0116ca2954242013605"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5759,11 +5791,11 @@
     },
     {
       "path": "dist/quran-player.css",
-      "sha": "23cdb80996c0e42d0041fa90540507a41915ecce"
+      "sha": "ea6eed80e0253765eb386051397ad421378ff6cd"
     },
     {
       "path": "dist/quran.css",
-      "sha": "816dbfbadfb1b83e554564994855cbc51e386ff0"
+      "sha": "3ad72bdab4d8c4ffd334cecb6acd8e1e765205ee"
     },
     {
       "path": "dist/reciter-portrait-credits.html",
@@ -5791,7 +5823,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "e64b1a7109aa5284900170322655d76f7c84bb03"
+      "sha": "9eac82cecd97c892eab1271acd973f102dea8d47"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6363,7 +6395,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "b85f39dcd1926c206b8fe4c5a47194f5e96d0f79"
+      "sha": "ef5b7d948c1604679c3bdb7ee470439bdebdd04e"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6803,7 +6835,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "14b640aedc90a93e4f38834447ce40f9a89a4fb1"
+      "sha": "8615d0f3f6f335e87b869fafe83cf2ea8a0f9378"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6931,7 +6963,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "eaf479a99e86984b8de8a301664f153b12324b37"
+      "sha": "d81a0128d717c8fa5aa2ab167d9469043017871c"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7663,7 +7695,7 @@
     },
     {
       "path": "scripts/check-glass-style.mjs",
-      "sha": "2512c3f107883c0573fb7e0523a3cbf41449260a"
+      "sha": "e020bbe4b696dd65adc388545de43ffedbde7b9a"
     },
     {
       "path": "scripts/check-google-play.mjs",

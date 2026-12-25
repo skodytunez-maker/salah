@@ -43,12 +43,14 @@ const advance=async n=>{for(let i=0;i<n;i++){
  if((playback.state.positionSeconds-364)%15===0)void api.syncCompetitionNow();
  await drain();
 }};
-await advance(5);assert.equal(remote,369);assert.ok(clock-lastPlaying<45000);
+await advance(5);assert.equal(counter.totals[voice],369);assert.equal(remote,365,'First point is immediate, further seconds are pending');assert.ok(clock-lastPlaying<45000);
 route.hash='#adhkar';win.dispatchEvent(new Event('hashchange'));markers.counted(id);await advance(9);
 assert.equal(activity.at(-1).active,true);
-blocked=true;await advance(3);assert.ok(delayed.length>=2);
+blocked=true;await advance(8);assert.ok(delayed.length>=2);
 route.hash='#home';win.dispatchEvent(new Event('hashchange'));markers.sample();blocked=false;
-await advance(61);
+await advance(56);
+assert.equal(counter.totals[voice],442);
+win.dispatchEvent(new Event('salah:personal-listening-final'));await drain();
 assert.equal(activity.at(-1).kind,'dhikr');assert.equal(activity.at(-1).active,false);
 assert.ok(clock-lastPlaying<45000,'Quran badge must recover after leaving Adhkar despite a stuck session lookup');
 assert.equal(remote,442,'Recover only the measured 78 seconds on top of 6:04');

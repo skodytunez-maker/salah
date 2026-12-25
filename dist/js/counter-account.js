@@ -23,6 +23,7 @@ const emailLimited=error=>error?.status===429||['over_email_send_rate_limit','ov
 let slowMailNotice=null;
 function emailErrorMessage(error){
  if(navigator.onLine===false)return uiMessage('accountUi.emailOffline');
+ if(error?.status===402)return uiMessage('accountUi.loginUnavailable');
  if(emailLimited(error))return uiMessage('accountUi.emailLimit');
  if(error?.status>=500||error?.code==='unexpected_failure')return uiMessage('accountUi.emailUnavailable');
  return uiMessage('accountUi.emailFailed');
@@ -30,7 +31,7 @@ function emailErrorMessage(error){
 function loginErrorMessage(error,method){
  if(navigator.onLine===false||error?.message==='offline')return uiMessage('accountUi.loginOffline');
  if(error?.status===429||error?.code==='over_request_rate_limit')return uiMessage('accountUi.loginLimit');
- if(error?.status>=500||error?.status===408||['unexpected_failure','request_timeout'].includes(error?.code)||['AuthRetryableFetchError','AbortError','TimeoutError'].includes(error?.name))return uiMessage('accountUi.loginUnavailable');
+ if(error?.status===402||error?.status>=500||error?.status===408||['unexpected_failure','request_timeout'].includes(error?.code)||['AuthRetryableFetchError','AbortError','TimeoutError'].includes(error?.name))return uiMessage('accountUi.loginUnavailable');
  if(method==='code'&&['otp_expired','invalid_credentials','invalid_code'].includes(error?.code))return uiMessage('accountUi.codeInvalid');
  if(method==='password'&&['invalid_credentials','invalid_login'].includes(error?.code))return uiMessage('accountUi.credentialsInvalid');
  return uiMessage(method==='code'?'accountUi.codeCheckFailed':'accountUi.loginCheckFailed');

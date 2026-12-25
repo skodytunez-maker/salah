@@ -33,6 +33,7 @@ function fixture({firstFull=ACK,firstSnapshot=ledger(100)}={}){
   const body=options.body?JSON.parse(options.body):null,action=body?.action||'own',entry={url,body,action,user:options.headers?.Authorization?.slice(7),signal:options.signal,keepalive:options.keepalive,at:clock,jsonStarted:false,finished:false};requests.push(entry);
   const isPost=options.method==='POST';if(isPost){activePosts++;peakPosts=Math.max(peakPosts,activePosts);}
   const plan=plans.get(action)?.shift();
+  if(plan?.status)return{ok:false,status:plan.status};
   return{ok:true,status:200,async json(){entry.jsonStarted=true;try{
    if(plan?.json)return await plan.json;
    if(plan?.error)throw plan.error;
@@ -66,16 +67,55 @@ function fixture({firstFull=ACK,firstSnapshot=ledger(100)}={}){
  };
 }
 
-// Capability is acknowledged by the real full snapshot, then actual eligible
-// events send compact cumulative points every second without a per-tick own GET.
+// An explicit quota response must not trigger the ordinary 15-second retry.
+{
+ const quota=fixture();quota.queue('own',{status:402});await quota.drain();
+ await quota.advance(119999);await quota.api.syncCompetitionNow();await quota.drain();
+ assert.equal(quota.owns().length,1);assert.equal(quota.posts().length,0);
+ await quota.advance(1);const resumed=quota.api.syncCompetitionNow();await quota.drain();await resumed;
+ assert.equal(quota.posts('snapshot').length,1);quota.dispose();
+}
+
+// Count actual adapter requests during a minute with a final stop.
+{
+ const minute=fixture();await minute.drain();
+ for(let i=1;i<=60;i++){
+  await minute.advance(1000);minute.setSeconds(100+i);minute.progress({final:i===60});
+  for(const timer of minute.intervals)if(i*1000%timer.ms===0)timer.fn();
+  await minute.drain();
+ }
+ await minute.advance(1000);
+ assert.equal(minute.posts().at(-1).body.totals[reciter],160);
+ assert.equal(minute.posts().at(-1).body.days[day][reciter],160);
+ assert.equal(minute.peakPosts,1);
+ console.log('60s playback',minute.requests.length,'requests',minute.posts('progress').length,'compact',minute.posts('snapshot').length,'full',minute.owns().length,'own; 60 seconds credited in payload');
+ assert.ok(minute.requests.length<=12,'Bound total reads and writes, including the complete baseline');
+ minute.dispose();
+}
+
+// Real producer with a complete baseline, sparse writes and an early final tail.
 let h=fixture();await h.drain();
 assert.equal(h.posts('snapshot').length,1);assert.equal(h.posts('snapshot')[0].body.totals[reciter],100);
-assert.equal(h.owns().length,2,'One own read before the initial full and one after its acknowledgement');
-for(let seconds=101;seconds<=105;seconds++){await h.advance(1000);h.setSeconds(seconds);h.progress();await h.drain();const point=h.posts('progress').at(-1);assert.equal(point.body.totals[reciter],seconds);assert.equal(point.body.days[day][reciter],seconds);assert.equal(point.at,(seconds-100)*1000);assert.equal(point.user,'token:'+A);assert.equal(point.signal.aborted,false);}
-assert.equal(h.posts('progress').length,5);assert.equal(h.owns().length,2,'Fast progress never reloads the entire own profile');assert.equal(h.posts('snapshot').length,1,'The compact path does not become one full snapshot per second');
-const beforeIdle=h.posts().length;await h.advance(3000);h.progress();await h.drain();assert.equal(h.posts().length,beforeIdle,'A clock tick or duplicate event cannot invent eligible listening');
-h.doc.hidden=true;h.setSeconds(106);h.progress();await h.drain();assert.equal(h.posts('progress').at(-1).body.totals[reciter],106,'A hidden page still uploads actual metered progress');
-await h.advance(1000);h.setSeconds(107);h.progress({final:true});await h.drain();assert.equal(h.posts('progress').at(-1).keepalive,true,'A genuine final progress event requests a bounded keepalive upload');assert.equal(h.owns().length,2);assert.equal(h.peakPosts,1);h.dispose();
+assert.equal(h.owns().length,2);
+for(let seconds=101;seconds<=105;seconds++){
+ await h.advance(1000);h.setSeconds(seconds);h.progress();await h.drain();
+ assert.equal(h.posts('progress').length,1);
+}
+const first=h.posts('progress')[0];assert.equal(first.body.totals[reciter],101);assert.equal(first.at,1000);assert.equal(first.user,'token:'+A);assert.equal(first.signal.aborted,false);
+h.doc.hidden=true;h.setSeconds(106);h.progress();await h.drain();await h.advance(6000);
+const hidden=h.posts('progress').at(-1);assert.equal(hidden.body.totals[reciter],106);assert.equal(hidden.body.days[day][reciter],106);assert.equal(hidden.at,11000);
+await h.advance(1000);h.setSeconds(107);h.progress({final:true});await h.drain();
+const tail=h.posts('progress').at(-1);assert.equal(tail.keepalive,true);assert.equal(tail.body.totals[reciter],107);assert.equal(tail.at,12000);
+const beforeIdle=h.posts().length;await h.advance(15000);h.progress();await h.drain();assert.equal(h.posts().length,beforeIdle,'No unmeasured credit');
+assert.equal(h.owns().length,2);assert.equal(h.posts('snapshot').length,1);assert.equal(h.peakPosts,1);h.dispose();
+
+// Hiding a page between media callbacks must flush the existing trailing sample.
+h=fixture();await h.drain();await h.advance(1000);h.setSeconds(101);h.progress();await h.drain();
+await h.advance(2000);h.setSeconds(103);h.progress();await h.drain();
+assert.equal(h.posts('progress').length,1);h.emit('pagehide');await h.drain();
+assert.equal(h.posts('progress').length,2);assert.equal(h.posts('progress')[1].keepalive,true);
+assert.equal(h.posts('progress')[1].body.totals[reciter],103);
+h.emit('pagehide');await h.advance(15000);assert.equal(h.posts('progress').length,2);h.dispose();
 
 // A snapshot lacking the full capability acknowledgement cannot enable fast
 // writes optimistically. Existing deployments may still send only {ok:true}.
@@ -88,7 +128,7 @@ h=fixture();await h.drain();const delayed=deferred(),hold='bbbbbbbb-bbbb-4bbb-8b
 const stalled=h.posts('progress')[0];assert.equal(stalled.jsonStarted,true);assert.equal(h.activePosts,1);h.setSeconds(102);const full=h.api.syncCompetitionNow(true,{recovery:true});await h.drain();assert.equal(stalled.signal.aborted,true);assert.equal(h.posts('snapshot').length,1,'A full cannot overlap an aborted but undrained request');assert.equal(h.activePosts,1);
 delayed.resolve({...ACK,creditPaused:true,creditPauseToken:hold});await h.drain();await full;
 assert.equal(h.creditReplies.some(row=>row.result.creditPauseToken===hold),false,'An abort after HTTP but before delayed JSON is checked before applying hold state');assert.equal(h.posts('snapshot').length,2);assert.equal(h.posts('snapshot')[1].body.totals[reciter],102);assert.equal(h.peakPosts,1,'Full and compact uploads remain serialized while cancellation drains');
-await h.advance(1000);h.setSeconds(103);h.progress();await h.drain();assert.equal(h.posts('progress').at(-1).body.totals[reciter],103,'The acknowledged full baseline restarts the real fast producer');h.dispose();
+await h.advance(1000);h.setSeconds(103);h.progress();await h.drain();await h.advance(9000);assert.equal(h.posts('progress').at(-1).body.totals[reciter],103,'The acknowledged full baseline restarts the real fast producer');h.dispose();
 
 // Bind the original owner before a queued upload begins, not when the drained
 // upload finally enters request(). Otherwise A's body could use B's session.
@@ -102,10 +142,10 @@ const newFull=h.api.syncCompetitionNow(true,{recovery:true});await h.drain();awa
 h=fixture();await h.drain();const locked=deferred();h.sdkPlans.push(locked);const count=h.requests.length,presence=h.api.sendCompetitionPresence({action:'presence-fixture'},{userId:A}).then(()=>({ok:true}),error=>({error}));await h.drain();h.setSnapshot(ledger(7));h.setAccount(B);await h.drain();locked.resolve(session(A));await h.drain();const cancelled=await presence;assert.ok(cancelled.error,'An account change after the SDK lock rejects the old request');assert.equal(h.requests.slice(count).some(row=>row.action==='presence-fixture'),false,'No stale authenticated body reaches HTTP after SDK session resolution');h.dispose();
 
 // A compact server reply requesting a new full baseline must force recovery
-// before the regular fifteen-second upload throttle, and then resume fast mode.
+// before the regular full upload throttle, and then resume fast mode.
 h=fixture();await h.drain();h.queue('progress',{data:{ok:true,progressVersion:1,accepted:false,needsFull:true}});await h.advance(1000);h.setSeconds(101);h.progress();await h.drain();
 assert.equal(h.posts('snapshot').length,2,'requestFull forces a real adapter recovery while the ordinary full throttle is still active');assert.equal(h.posts('snapshot')[1].at,1000);assert.equal(h.posts('snapshot')[1].body.totals[reciter],101);
-await h.advance(1000);h.setSeconds(102);h.progress();await h.drain();assert.equal(h.posts('progress').at(-1).body.totals[reciter],102);assert.equal(h.peakPosts,1);h.dispose();
+await h.advance(1000);h.setSeconds(102);h.progress();await h.drain();await h.advance(9000);assert.equal(h.posts('progress').at(-1).body.totals[reciter],102);assert.equal(h.peakPosts,1);h.dispose();
 
 // Separate daily sums can land exactly on whole seconds while the same
 // lifetime additions land just below that whole value in binary arithmetic.
@@ -132,4 +172,4 @@ assert.equal(competitionProgress(compactPacket,serverClock).totals[reciter],2,'T
 h=fixture({firstSnapshot:{...fractional,totals:{[reciter]:1.98}}});await h.drain();
 assert.equal(h.posts('snapshot').length,0,'A real missing duration cannot be treated as floating-point noise');h.dispose();
 
-console.log('PASS: actual registered adapter plus real fast producer, full capability ACK, eligible 1Hz/hidden/final progress without per-tick own GET, serialized cancellation drain, delayed-JSON hold rejection, bound queued/SDK account identity and forced full recovery.');
+console.log('PASS: actual registered adapter plus real fast producer, full capability ACK, eligible batched/hidden/final progress without per-tick own GET, serialized cancellation drain, delayed-JSON hold rejection, bound queued/SDK account identity and forced full recovery.');

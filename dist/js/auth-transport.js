@@ -19,12 +19,14 @@ export function createAuthTransport({request=(...args)=>fetch(...args),timeout=1
   try{
    const response=await request(input,{...options,signal:controller.signal});
    if(!renewal)return response;
-   if(response.status===429){
+   // Project quota restrictions do not revoke the current refresh token.
+   const limited=response.status===429||response.status===402;
+   if(limited){
     const retry=response.headers.get('retry-after')?.trim(),at=now();
     const delay=retry&&/^\d+$/.test(retry)?Number(retry)*1000:Date.parse(retry)-at;
     refreshAfter=at+(Number.isFinite(delay)&&delay>0?delay:60000);
    }
-   if(response.status===429||response.status===408||response.status>=500||
+   if(limited||response.status===408||response.status>=500||
       (response.ok&&/^text\/html\b/i.test(response.headers.get('content-type')||''))){
     void response.body?.cancel().catch(()=>{});
     return unavailable();

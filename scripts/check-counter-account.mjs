@@ -208,8 +208,8 @@ for(const mode of ['invalid','expired','unconfirmed']){
  const b=browser();await open(b);await requestCode(b);if(mode==='expired')b.fixture.verifyError={code:'otp_expired',status:403,message:'Private provider failure'};if(mode==='unconfirmed')b.fixture.verifySession=false;await confirm(b,mode==='invalid'?'abc':'123456');
  assert.match(b.select('#account-sync-status').textContent,mode==='invalid'?/от 6 до 8 цифр/:/Код неверен или истёк/);assert.equal(b.select('#counter-email-code').value,mode==='invalid'?'abc':'123456');assert.equal(b.select('#counter-account-email-form').querySelector('button').disabled,false);assert.equal(b.counterSyncStatus().signedIn,false);assert.equal(b.fixture.syncRequests,0);assert.equal(b.fixture.updates.length,0);assert.doesNotMatch(b.app.textContent,/Private provider failure/);if(mode==='invalid')assert.equal(b.fixture.codes.length,0);
 }
-for(const error of [{status:429,code:'over_request_rate_limit',message:'Private limit'},{status:503,message:'Private service error'},{name:'AuthRetryableFetchError',message:'Private network error'},{code:'request_timeout',message:'Private timeout'},Error('Private unknown failure')]){
- const b=browser();await open(b);await requestCode(b);b.fixture.verifyError=error;await confirm(b);
+for(const error of [{status:402,message:'Private restriction'},{status:429,code:'over_request_rate_limit',message:'Private limit'},{status:503,message:'Private service error'},{name:'AuthRetryableFetchError',message:'Private network error'},{code:'request_timeout',message:'Private timeout'},Error('Private unknown failure')]){
+ const b=browser();await open(b);await requestCode(b);b.fixture.verifyError=error;await confirm(b);if(error.status===402)assert.match(b.select('#account-sync-status').textContent,/Сервис входа временно недоступен/);
  assert.equal(b.select('#counter-email-code').value,'123456');assert.doesNotMatch(b.select('#account-sync-status').textContent,/Код неверен|истёк|Private/);assert.equal(b.select('#counter-account-email-form').querySelector('button').disabled,false);assert.equal(b.select('#counter-email-resend').disabled,true,'Verification failures do not bypass the resend cooldown');assert.match(b.select('#counter-email-resend').textContent,/60 с/);assert.equal(b.fixture.mail.length,1);assert.equal(b.fixture.syncRequests,0);
  b.fixture.verifyError=null;await confirm(b);assert.equal(b.counterSyncStatus().signedIn,true);assert.equal(b.fixture.mail.length,1,'A transient failure must not force another email');
 }
@@ -269,6 +269,18 @@ waiting.location.hash='#more';runDelay(8000);assert.equal(observed.length,2);
 waiting.fixture.otpGate.resolve();await leaving;
 console.log('PASS: delayed initial and repeat requests, isolated observer, returning after sleep and cancellation.');
 
+const restricted=browser();await open(restricted);
+restricted.fixture.otpError={status:402,message:'Private restriction'};
+const restrictedForm=await requestCode(restricted);
+assert.match(restricted.select('#account-sync-status').textContent,/Сервис входа временно недоступен/);
+assert.doesNotMatch(restricted.app.textContent,/через минуту|Private restriction/);
+assert.equal(restricted.fixture.mail.length,1);
+assert.equal(restrictedForm.querySelector('button').disabled,false);
+const blockedResend=browser();await open(blockedResend);await requestCode(blockedResend);
+blockedResend.fixture.now=61000;blockedResend.fixture.otpError={status:402,message:'Private restriction'};
+await blockedResend.select('#counter-email-resend').onclick();
+assert.match(blockedResend.select('#account-sync-status').textContent,/Сервис входа временно недоступен/);
+assert.ok(blockedResend.select('#counter-email-code'));
 const limited=browser();await open(limited);
 limited.fixture.otpError={status:429,code:'over_email_send_rate_limit'};
 const limitedForm=await requestCode(limited);
@@ -367,8 +379,8 @@ const choosePassword=browser();await open(choosePassword);choosePassword.select(
 const chooseCode=browser();await open(chooseCode);await requestCode(chooseCode);const existingCode=chooseCode.select('#counter-email-code');await chooseCode.select('#counter-login-method').onclick();await chooseCode.select('#counter-login-method').onclick();assert.equal(chooseCode.select('#counter-email-code'),existingCode);
 console.log('PASS: switching methods transfers email, shows only the chosen form, reports password errors beside its button and retains a requested code; explicit button login works.');
 
-for(const error of [{status:429,message:'Private rate limit'},{status:503,message:'Private unavailable'},{name:'AuthRetryableFetchError',message:'Private network'}]){
- const b=browser();await open(b);b.fixture.passwordError=error;const form=b.select('#counter-account-login');form.querySelector('input[type=email]').value='fixture@example.test';form.querySelector('input[type=password]').value='fixture-password';await form.submit();assert.doesNotMatch(b.select('#account-sync-status').textContent,/Проверьте почту и пароль|Private/);assert.equal(form.querySelector('button').disabled,false);assert.equal(form.querySelector('input[type=password]').value,'');assert.equal(b.fixture.syncRequests,0);
+for(const error of [{status:402,message:'Private restriction'},{status:429,message:'Private rate limit'},{status:503,message:'Private unavailable'},{name:'AuthRetryableFetchError',message:'Private network'}]){
+ const b=browser();await open(b);b.fixture.passwordError=error;const form=b.select('#counter-account-login');form.querySelector('input[type=email]').value='fixture@example.test';form.querySelector('input[type=password]').value='fixture-password';await form.submit();if(error.status===402)assert.match(b.select('#account-sync-status').textContent,/Сервис входа временно недоступен/);assert.doesNotMatch(b.select('#account-sync-status').textContent,/Проверьте почту и пароль|Private/);assert.equal(form.querySelector('button').disabled,false);assert.equal(form.querySelector('input[type=password]').value,'');assert.equal(b.fixture.syncRequests,0);
 }
 
 const protectedRetry=browser();await open(protectedRetry);await requestCode(protectedRetry);await confirm(protectedRetry);

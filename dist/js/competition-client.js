@@ -122,10 +122,17 @@ function saveFullBoard(day,period,mode,rows,{revision,totalSeconds,limited=false
  store.set(key,{rows,metadataRevisions:new Map(rows.map(row=>[row.id,revision])),at:Date.now(),totalSeconds,limited,revision});if(revision!==null)rowRevisions.set(watermark,revision);
  if(fence&&(revision===null||revision>fence.revision))thinRosters.delete(watermark);return true;
 }
+// A project-level quota refusal also applies to the other public board reads.
+let boardRetryAt=0;
+function boardUnavailable(response){
+ if(response.status===402)boardRetryAt=Date.now()+120000;
+ return Error('unavailable');
+}
 export async function loadCompetition(period='all',{force=false,mode='total'}={}){
  if(!personalDataAllowed())return [];
  if(!['all','day','week','month'].includes(period)||!['total','favorite'].includes(mode))throw Error('invalid');
  const day=listeningDayKey(Date.now()),cached=cachedCompetition(period,{mode});if(cached&&!force)return cached;
+ if(Date.now()<boardRetryAt||globalThis.navigator?.onLine===false)throw Error('unavailable');
  const legacy=mode==='favorite'&&boards.get(day+':'+period)?.limited===true,requestKey=day+(legacy?':favorite':':total');
  const pending=boardRequests.get(requestKey);
  if(pending)await pending.task;
@@ -133,7 +140,7 @@ export async function loadCompetition(period='all',{force=false,mode='total'}={}
   const controller=new AbortController(),startedAt=Date.now(),epoch=readEpoch,scope=currentReadScope(),timeout=setTimeout(()=>controller.abort(),11000),entry={controller,task:null};
   entry.task=(async()=>{
    let response;for(let attempt=0;attempt<2;attempt++){try{response=await fetch(endpoint+'?boards=1'+(legacy?'':'&details=reciters')+'&day='+day+'&shared=1',{headers:{apikey:OWNER_PUBLIC_KEY},credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});if(![502,503,504].includes(response.status)||attempt)break;}catch(error){if(controller.signal.aborted||attempt||error.name==='AbortError')throw error;}await new Promise(resolve=>setTimeout(resolve,400));if(controller.signal.aborted)throw Error('cancelled');}
-   if(!response.ok)throw Error('unavailable');const data=await response.json();if(data.day!==day||!data.boards)throw Error('invalid');
+   if(!response.ok)throw boardUnavailable(response);const data=await response.json();if(data.day!==day||!data.boards)throw Error('invalid');
    const parsed=[];for(const p of['all','day','week','month']){const board=data.boards[p];if(!Array.isArray(board?.items))throw Error('invalid');parsed.push([p,parseFullRows(board.items,startedAt),board.limited===true,readRevision(board.revision)]);}
    if(controller.signal.aborted||epoch!==readEpoch||!personalDataAllowed()||scope!==currentReadScope()||day!==listeningDayKey(Date.now()))throw Error('cancelled');pruneBoards(day);
    for(const[p,rows,limited,revision]of parsed){
@@ -191,10 +198,11 @@ function applyThinBoard(data,startedAt){
 }
 async function fetchCompetitionUpdate(period='all',{mode='total',signal,getScope=currentReadScope}={}){
  if(!personalDataAllowed()||!['all','day','week','month'].includes(period)||!['total','favorite'].includes(mode))throw Error('invalid_live_scope');
+ if(Date.now()<boardRetryAt)throw Error('unavailable');
  const day=listeningDayKey(Date.now()),scope=getScope(),epoch=readEpoch,startedAt=Date.now(),controller=new AbortController(),abort=()=>controller.abort(),timeout=setTimeout(abort,10000);
  if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});liveControllers.add(controller);
  try{
-  const response=await fetch(endpoint+'?live=1&day='+day+'&period='+period+'&mode='+mode+'&shared=1',{headers:{apikey:OWNER_PUBLIC_KEY},credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});if(!response.ok)throw Error('unavailable');const data=await response.json();
+  const response=await fetch(endpoint+'?live=1&day='+day+'&period='+period+'&mode='+mode+'&shared=1',{headers:{apikey:OWNER_PUBLIC_KEY},credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});if(!response.ok)throw boardUnavailable(response);const data=await response.json();
   if(controller.signal.aborted||epoch!==readEpoch||!personalDataAllowed()||scope!==getScope()||day!==listeningDayKey(Date.now()))throw Error('cancelled');
   if(data.day!==day||data.period!==period||data.mode!==mode||readRevision(data.revision)===null||!Number.isSafeInteger(data.listeningTotal)||data.listeningTotal<0)throw Error('invalid_live_scope');
   pruneBoards(day);return{...applyThinBoard(data,startedAt),day,period,mode,revision:data.revision};
@@ -210,6 +218,7 @@ export async function loadCompetitionUpdate(period='all',options={}){
 // Only this visible Top consumes the thin feed. One request at a time, no
 // interpolation, no hidden/offline backlog and no ownership of any audio.
 export function watchCompetitionUpdates(period,{mode='total',onUpdate=()=>{},onError=()=>{},getScope=currentReadScope,doc=document,win=window,schedule=setTimeout,cancel=clearTimeout,now=Date.now}={}){
+ const pollMs=5000;
  let stopped=false,timer=null,controller=null,generation=0,failures=0,lastStart=-Infinity;const initialScope=getScope();
  const active=()=>!stopped&&!doc.hidden&&win.navigator?.onLine!==false&&personalDataAllowed()&&getScope()===initialScope;
  const clear=()=>{if(timer!==null)cancel(timer);timer=null;};
@@ -218,7 +227,7 @@ export function watchCompetitionUpdates(period,{mode='total',onUpdate=()=>{},onE
   timer=null;if(!active()||controller)return;const request=controller=new AbortController(),token=++generation;lastStart=now();
   try{const result=await loadCompetitionUpdate(period,{mode,signal:request.signal,getScope});if(stopped||request.signal.aborted||token!==generation||!active())return;failures=0;if(result.accepted)onUpdate(result);}
   catch(error){if(!stopped&&!request.signal.aborted&&token===generation&&active()&&error.message!=='cancelled'){failures=Math.min(4,failures+1);onError(error);}}
-  finally{if(controller===request)controller=null;if(!stopped)queue(failures?Math.min(15000,1000*2**failures):Math.max(0,1000-Math.max(0,now()-lastStart)));}
+  finally{if(controller===request)controller=null;if(!stopped)queue(Math.max(boardRetryAt-Date.now(),failures?Math.min(60000,pollMs*2**failures):pollMs-Math.max(0,now()-lastStart),0));}
  }
  const resume=()=>{generation++;clear();controller?.abort();if(active()){failures=0;if(!controller)queue(Math.max(0,1000-Math.max(0,now()-lastStart)));}};
  doc.addEventListener('visibilitychange',resume);win.addEventListener('online',resume);win.addEventListener('offline',resume);queue(0);
@@ -244,14 +253,15 @@ export async function syncCompetitionNow(force=false,{recovery=false}={}){
   const packet=wholeCompetitionSnapshot({totals:onlyAllowed(source.totals),days:Object.fromEntries(Object.entries(source.days||{}).map(([day,rows])=>[day,onlyAllowed(rows)]))});
   if(!packet)return;
   const {totals,days}=packet;
-  const resumeCredit=credit?.resumeToken('account:'+user),signature=JSON.stringify({totals,days,resumeCredit});if(!Object.keys(totals).length||signature===lastSignature&&!force||!resumeCredit&&!recovery&&Date.now()-lastUpload<15000)return;
+  const resumeCredit=credit?.resumeToken('account:'+user),signature=JSON.stringify({totals,days,resumeCredit});if(!Object.keys(totals).length||signature===lastSignature&&!force||!resumeCredit&&!recovery&&Date.now()-lastUpload<(fastProgress?.batching&&!force?60000:15000))return;
   const body={action:'snapshot',device:deviceId(),totals,days,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',...(resumeCredit?{resumeCredit}:{})},token=fastProgress?.beginFull();
   let result;try{result=await upload(body,{userId:user});}catch(error){fastProgress?.failFull(token);throw error;}if(user!==account().userId)return;fastProgress?.acknowledgeFull(token,{totals,days},result);lastSignature=signature;lastUpload=Date.now();await refreshCompetitionOwn({force:true});
- }catch{if(user===account().userId)retryAt=Date.now()+15000;}})();inflight=task;try{await task;}finally{if(inflight===task)inflight=null;}
+ }catch(error){if(user===account().userId)retryAt=Date.now()+(error?.status===402?120000:15000);}})();inflight=task;try{await task;}finally{if(inflight===task)inflight=null;}
 }
 export function initCompetition({getAccount,getClient,getSnapshot,isEnabled,credit:creditPolicy=null}){if(!personalDataAllowed()||initialized)return;initialized=true;account=getAccount;client=getClient;snapshot=getSnapshot;enabled=isEnabled;credit=creditPolicy;
  localSnapshotRef=snapshot();localSnapshotOwner=account().userId;
- fastProgress=createCompetitionFastProgress({getContext:()=>{const state=account(),user=state.signedIn?state.userId:null;return{scope:user?'account:'+user:null,enabled:!!user&&personalDataAllowed()&&enabled()&&own?.enabled===true&&own.mode!=='hidden',online:navigator.onLine!==false,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'};},send:(body,options)=>{const user=options.scope?.slice(8);if(!user||account().userId!==user)throw Error('Аккаунт изменился');return upload({...body,device:deviceId()},{...options,userId:user});},requestFull:()=>syncCompetitionNow(true,{recovery:true})});
+ fastProgress=createCompetitionFastProgress({batchMs:10000,getContext:()=>{const state=account(),user=state.signedIn?state.userId:null;return{scope:user?'account:'+user:null,enabled:!!user&&personalDataAllowed()&&enabled()&&own?.enabled===true&&own.mode!=='hidden',online:navigator.onLine!==false,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'};},send:(body,options)=>{const user=options.scope?.slice(8);if(!user||account().userId!==user)throw Error('Аккаунт изменился');return upload({...body,device:deviceId()},{...options,userId:user});},requestFull:()=>syncCompetitionNow(true,{recovery:true})});
  const progress=({final=false}={})=>fastProgress.sample(snapshot(),{final});window.addEventListener('salah:personal-listening-progress',()=>progress());window.addEventListener('salah:personal-listening-final',()=>progress({final:true}));window.addEventListener('offline',()=>fastProgress.refresh());
- setInterval(()=>void syncCompetitionNow(),15000);window.addEventListener('salah:listening-credit-action',()=>void syncCompetitionNow());window.addEventListener('salah:personal-listening',()=>void syncCompetitionNow());window.addEventListener('online',()=>void syncCompetitionNow());window.addEventListener('salah:counter-status',()=>void syncCompetitionNow());window.addEventListener('salah:popularity-updated',()=>{lastOwn=0;void syncCompetitionNow();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void syncCompetitionNow();});void syncCompetitionNow();
+ window.addEventListener('pagehide',()=>fastProgress.flushPending());
+ setInterval(()=>void syncCompetitionNow(),15000);window.addEventListener('salah:listening-credit-action',()=>void syncCompetitionNow());window.addEventListener('salah:personal-listening',()=>void syncCompetitionNow());window.addEventListener('online',()=>void syncCompetitionNow());window.addEventListener('salah:counter-status',()=>void syncCompetitionNow());window.addEventListener('salah:popularity-updated',()=>{lastOwn=0;void syncCompetitionNow();});document.addEventListener('visibilitychange',()=>{if(document.hidden)fastProgress.flushPending();else void syncCompetitionNow();});void syncCompetitionNow();
 }
