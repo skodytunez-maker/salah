@@ -1,6 +1,6 @@
-export const APP_VERSION=654;
-export const APP_UPDATED_AT='2026-12-25';
-export const APP_UPDATE_DATE='25 декабря 2026';
-export const APP_CHANGES=[];
-export const APP_ANNOUNCEMENT={"version":638,"date":"2026-12-19","changes":["Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры."]};
-export const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';
+export const APP_VERSION=655;
+export const APP_UPDATED_AT='2026-12-29';
+export const APP_UPDATE_DATE='29 декабря 2026';
+export const APP_CHANGES=["SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!"];
+export const APP_ANNOUNCEMENT={"version":655,"date":"2026-12-29","changes":["SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!"]};
+export const APP_NEWS_UNTIL='2027-01-05T23:59:59Z';

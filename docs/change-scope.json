@@ -1,73 +1,29 @@
 {
   "schema": 1,
-  "version": 654,
-  "baseCommit": "f795659bcb4ebdd3178ea3a742d849689c35b0ab",
-  "note": "Batch registered listening uploads, bound live and full ranking refreshes, keep the last measured seconds and avoid clearing saved refresh sessions during HTTP 402 restrictions.",
-  "previousReleaseSource": "export const APP_VERSION=653;\nexport const APP_UPDATED_AT='2026-12-24';\nexport const APP_UPDATE_DATE='24 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 655,
+  "baseCommit": "11be75dec5ea017be9e49308f5bbc4ad40f2bee3",
+  "note": "Notify SALAH users of service recovery and preserve streaks during the outage.",
+  "previousReleaseSource": "export const APP_VERSION=654;\nexport const APP_UPDATED_AT='2026-12-25';\nexport const APP_UPDATE_DATE='25 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Release version and date, retain announcement 638."
+      "reason": "Public service recovery notice"
     },
     {
       "path": "dist/sw.js",
-      "reason": "Versioned cache and resource sizes."
+      "reason": "Refresh app shell and byte sizes"
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Review 654 against published 653."
+      "reason": "Review release 655"
     },
     {
-      "path": "docs/release-announcements.md",
-      "reason": "Record quiet maintenance."
+      "path": "dist/js/release-illustrations.js",
+      "reason": "Show service recovery message and streak medals"
     },
     {
-      "path": "docs/work-queue.md",
-      "reason": "Record verification and remaining device checks."
-    },
-    {
-      "path": "dist/js/auth-transport.js",
-      "reason": "Treat project quota errors on renewal as temporary."
-    },
-    {
-      "path": "dist/js/counter-account.js",
-      "reason": "Use the existing unavailable notice on Auth 402."
-    },
-    {
-      "path": "scripts/check-auth-refresh-stale.mjs",
-      "reason": "Test renewal and request cooldown on 402."
-    },
-    {
-      "path": "scripts/check-counter-account.mjs",
-      "reason": "Test 402 on email, verify, resend and password."
-    },
-    {
-      "path": "dist/js/competition-fast-progress.js",
-      "reason": "Batch measured progress and flush the trailing value."
-    },
-    {
-      "path": "dist/js/competition-client.js",
-      "reason": "Reduce registered progress writes and public reads, back off after quota refusals."
-    },
-    {
-      "path": "dist/js/competition-page.js",
-      "reason": "Refresh the full board once per minute and on structural changes."
-    },
-    {
-      "path": "scripts/check-competition-account-progress.mjs",
-      "reason": "Bound calls per minute and test trailing samples."
-    },
-    {
-      "path": "scripts/check-competition-adhkar.mjs",
-      "reason": "Exercise delayed session during batched listening."
-    },
-    {
-      "path": "scripts/check-competition-live.mjs",
-      "reason": "Check slower board updates and offline and quota handling."
-    },
-    {
-      "path": "scripts/check-live-listening-total.mjs",
-      "reason": "Exercise the complete board timer at the new one-minute cadence."
+      "path": "supabase/migrations/20261229040601_protect_listening_streaks_december_outage.sql",
+      "reason": "Record deployed outage protection"
     }
   ],
   "generated": [
@@ -3159,7 +3115,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "ace7dc13641c7feb4cc3e0116ca2954242013605"
+      "sha": "131d7799d12a6c44bcaf928bd530bb9230ffe43c"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3227,7 +3183,7 @@
     },
     {
       "path": "dist/js/auth-transport.js",
-      "sha": "e68239b4641ca9b13535a32486d2c5169ff75daa"
+      "sha": "9ef36631926393f7bbf9cfcf1539f93af282a347"
     },
     {
       "path": "dist/js/award-celebration-core.js",
@@ -3279,11 +3235,11 @@
     },
     {
       "path": "dist/js/competition-client.js",
-      "sha": "394c83ebc682a3856c28c79c159a2d14cc18b445"
+      "sha": "d426dbf2be5c2d9d6eaefc303e53f49acb601574"
     },
     {
       "path": "dist/js/competition-fast-progress.js",
-      "sha": "f5d90893e1957fbba75011e755c3a1400a5ba842"
+      "sha": "6c1be2627ac4b4a7197f1502324ef87becf2ebfb"
     },
     {
       "path": "dist/js/competition-motion.js",
@@ -3291,7 +3247,7 @@
     },
     {
       "path": "dist/js/competition-page.js",
-      "sha": "fbcb81fabfcbeac901d1108e02f1392a13e50bd3"
+      "sha": "ad6350c1838af6a1e350320bf768206c8d52c2b5"
     },
     {
       "path": "dist/js/competition-view.js",
@@ -3315,7 +3271,7 @@
     },
     {
       "path": "dist/js/counter-account.js",
-      "sha": "98ae92f4ef8683e982f37095934f3b3c671047b4"
+      "sha": "4a402b23f87d4ab007664c39c3ae76461182cc67"
     },
     {
       "path": "dist/js/counter-sync-core.js",
@@ -5823,7 +5779,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "9eac82cecd97c892eab1271acd973f102dea8d47"
+      "sha": "d699d891dc7e6c2bfb2b8cd3b7d971671c01b706"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6395,7 +6351,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "ef5b7d948c1604679c3bdb7ee470439bdebdd04e"
+      "sha": "cd9763a7e922a5b9358208fb5eff2f4cf3ee8974"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -6835,7 +6791,7 @@
     },
     {
       "path": "docs/release-announcements.md",
-      "sha": "8615d0f3f6f335e87b869fafe83cf2ea8a0f9378"
+      "sha": "60296d458f54d8eb11fd0b0cd6450f66bae5481f"
     },
     {
       "path": "docs/release-artwork.md",
@@ -6963,7 +6919,7 @@
     },
     {
       "path": "docs/work-queue.md",
-      "sha": "d81a0128d717c8fa5aa2ab167d9469043017871c"
+      "sha": "304cdd040cec8e4923e4c97651568aa50628de08"
     },
     {
       "path": "docs/yookassa-sandbox.md",
@@ -7479,7 +7435,7 @@
     },
     {
       "path": "scripts/check-auth-refresh-stale.mjs",
-      "sha": "2daf1411f7123a5a68483eb54a3d7505c59a235e"
+      "sha": "740cdc2b31bb63f03507c8df6469a4afe34f003e"
     },
     {
       "path": "scripts/check-auth-session.mjs",
@@ -7571,11 +7527,11 @@
     },
     {
       "path": "scripts/check-competition-account-progress.mjs",
-      "sha": "db84c9f3dfb361d76f13a90630529078768eb121"
+      "sha": "b46548401a0b2c093db21391ce153434214177be"
     },
     {
       "path": "scripts/check-competition-adhkar.mjs",
-      "sha": "33b9eebb71c106ba3fd98116ec1b7d4532366cc8"
+      "sha": "ebc6315f809fa26b23e00929e4f5602546608fe8"
     },
     {
       "path": "scripts/check-competition-client.mjs",
@@ -7591,7 +7547,7 @@
     },
     {
       "path": "scripts/check-competition-live.mjs",
-      "sha": "29f834bd6234975287a534f404a99f9b8798d94f"
+      "sha": "c2fa1a3c587e1cf1d207cca5705fd63dae35b462"
     },
     {
       "path": "scripts/check-competition-period-consistency.mjs",
@@ -7611,7 +7567,7 @@
     },
     {
       "path": "scripts/check-counter-account.mjs",
-      "sha": "cbcd6ab2beba12f375d2ad2a1ca8bb2bd9d3f5c4"
+      "sha": "fb1d36f0b997f003ed095702fa273fce7d3f922d"
     },
     {
       "path": "scripts/check-counter-sync.mjs",
@@ -7891,7 +7847,7 @@
     },
     {
       "path": "scripts/check-live-listening-total.mjs",
-      "sha": "42815df7c7ed98bd269edef7c6dd1d184cb8111d"
+      "sha": "1ce8a857adc3d42e57ab10500b53c9224992eed1"
     },
     {
       "path": "scripts/check-live-sky-opt-in.mjs",
