@@ -65,7 +65,14 @@ export async function synchronizeCounters({verifySession=false}={}){
  const wasSignedIn=counterSyncStatus().signedIn;
  busy=(async()=>{
   if(!await refreshAccountSession({verifySession}))return{ok:false,reason:reason||'signed_out'};
-  const userId=session.user.id;status='saving';notice();
+  const userId=session.user.id;
+  // A verified account can reopen before the independent counter upload.
+  if(counterSyncStatus().signedIn&&host&&accountArea&&location.hash.split('?')[0]==='#account'&&host.querySelector('#account-form-area')===accountArea&&
+     (accountArea.querySelector('#account-session-retry')||!wasSignedIn&&accountArea.querySelector('#counter-account-email-form'))){
+   await showCounterAccount(host,'',true);
+   if(!identityKnown||session?.user?.id!==userId)return{ok:false,reason:'account_changed'};
+  }
+  status='saving';notice();
   try{
    const result=await getEngine().sync();
    if(session?.user?.id!==userId)return{ok:false,reason:'account_changed'};
@@ -73,17 +80,24 @@ export async function synchronizeCounters({verifySession=false}={}){
   }catch{if(session?.user?.id===userId){status='pending';reason='storage_unavailable';notice();}return{ok:false,reason:'storage_unavailable'};}
  })();let result;try{result=await busy;}finally{busy=null;}
  if(wasSignedIn&&!counterSyncStatus().signedIn&&host&&location.hash.split('?')[0]==='#account'&&host.querySelector('#account-form-area')===accountArea)await showCounterAccount(host,uiMessage('accountUi.sessionEnded'),true);
- if(counterSyncStatus().signedIn&&host&&location.hash.split('?')[0]==='#account'&&host.querySelector('#account-form-area')===accountArea&&(accountArea.querySelector('#account-session-retry')||!wasSignedIn&&accountArea.querySelector('#counter-account-email-form')))await showCounterAccount(host,'',true);
  return result;
 }
 let pendingSessionCheck=false;
 function schedule(verify=false){pendingSessionCheck=pendingSessionCheck||verify===true;clearTimeout(timer);timer=setTimeout(()=>{const verifySession=pendingSessionCheck;pendingSessionCheck=false;synchronizeCounters({verifySession});},700);}
 export function initCounterAccounts({onSlowCodeRequest}={}){
  slowMailNotice=onSlowCodeRequest;
- accountAuthClient().auth.onAuthStateChange(event=>{if(event!=='TOKEN_REFRESHED'){identityKnown=false;notice();queueMicrotask(schedule);}});
+ accountAuthClient().auth.onAuthStateChange(event=>{
+  // A renewal can be the first successful Auth event after an outage.
+  // Read the latest SDK state outside its lock, never trust an event payload.
+  if(event==='TOKEN_REFRESHED'){
+   if(!session||!identityKnown||reason==='auth_unavailable')schedule(true);
+   return;
+  }
+  identityKnown=false;notice();queueMicrotask(schedule);
+ });
  window.addEventListener('salah:counter-changed',schedule);
  window.addEventListener('salah:adhkar-counted',event=>{const state=counterSyncStatus();if(!state.signedIn||event.detail?.account!==state.userId)return;try{if(localStorage.getItem('salah:counter-active-account')!==state.userId)return;if(getActivityQueue().mark(state.userId,event.detail.day))schedule();}catch{}});
- window.addEventListener('storage',e=>{if(e.key==='salah:adhkar-progress-v2')schedule();});
+ window.addEventListener('storage',e=>{if(e.key==='salah:adhkar-progress-v2')schedule();if(e.key==='salah-owner-session-v1'&&!session&&e.newValue)schedule(true);});
  window.addEventListener('online',()=>schedule(true));window.addEventListener('pageshow',()=>schedule(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(true);});
  // A cold start can fail before the first session reaches memory. Retry it on
  // the existing timer, without polling signed-out users or queuing extra work.
@@ -134,7 +148,7 @@ export async function showCounterAccount(container,message='',force=false,mode='
  }
  const accountReady=await refreshAccountSession();if(!active())return;
  if(counterSyncStatus().signedIn)applyInvitation(area);
- if(accountReady)void synchronizeCounters();
+ if(accountReady&&!busy)void synchronizeCounters();
  if(!counterSyncStatus().signedIn&&reason==='auth_unavailable'){
   setUiMessage(container.querySelector('#counter-account-heading'),uiMessage('accountUi.myAccount'));
   report(uiMessage('accountUi.sessionCheckFailed'));

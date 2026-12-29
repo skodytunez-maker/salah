@@ -49,7 +49,7 @@ function browser(){
  const listeners=new Map(),window={addEventListener(type,callback){if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push(callback);},dispatchEvent(event){for(const callback of listeners.get(event.type)||[])callback(event);}};
  const fixture={now:0,session:null,otpError:null,verifyError:null,passwordError:null,verifySession:true,otpGate:null,verifyGate:null,passwordGate:null,sessionGate:null,mail:[],codes:[],passwords:[],updates:[],updateError:null,updateGate:null,factors:[],factorError:null,levelError:null,level:{currentLevel:"aal1",nextLevel:"aal1"},syncGate:null,syncRequests:0,userChecks:0,refreshes:0,refreshError:null,refreshGate:null,signOuts:[]};
  const confirmed=(email,nickname='Fixture')=>({access_token:'fixture-token',user:{id:'11111111-1111-4111-8111-111111111111',email,email_confirmed_at:'2026-10-02T01:00:00Z',user_metadata:{nickname}}});
- const auth={onAuthStateChange(){},
+ const auth={onAuthStateChange(fn){fixture.authEvent=fn;},
   getSession:async()=>{if(fixture.sessionGate)await fixture.sessionGate.promise;return{data:{session:fixture.session},error:null};},
   getUser:async token=>{fixture.userChecks++;assert.equal(token,fixture.session?.access_token);const user=fixture.session?.user;if(fixture.refreshGate)await fixture.refreshGate.promise;return{data:{user},error:fixture.refreshError};},
   refreshSession:async()=>{fixture.refreshes++;if(fixture.refreshGate)await fixture.refreshGate.promise;return{data:{session:fixture.session},error:fixture.refreshError};},
@@ -453,3 +453,21 @@ console.log('PASS: actual account restoration publishes unresolved/resolved iden
  assert.equal(b.select('#account-session-retry'),null);assert.equal(b.fixture.signOuts.length,0);
  console.log('PASS: automatic cold-start recovery after a temporary outage, without a new code.');
 }
+
+for(const trigger of ['renewed','storage']){
+ const b=browser(),timers=new Map();let seq=0;
+ b.fixture.arm=(fn,delay)=>{timers.set(++seq,{fn,delay});return seq;};
+ b.fixture.cancel=id=>timers.delete(id);
+ b.initCounterAccounts();await b.showCounterAccount(b.app);assert.ok(b.select('#counter-account-email-form'));
+ timers.clear();b.fixture.session=structuredClone(cold.fixture.session);
+ b.fixture.syncGate=deferred();
+ if(trigger==='renewed')b.fixture.authEvent('TOKEN_REFRESHED');
+ else b.window.dispatchEvent({type:'storage',key:'salah-owner-session-v1',newValue:'fixture'});
+ const job=[...timers.values()].find(x=>x.delay===700);assert.ok(job);job.fn();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(b.select('#counter-account-heading').textContent,'Мой аккаунт');
+ assert.equal(b.fixture.passwords.length+b.fixture.mail.length,0);
+ assert.ok(b.fixture.userChecks>0);
+ b.fixture.syncGate.resolve();await new Promise(resolve=>setImmediate(resolve));
+}
+console.log('PASS: late SDK renewal and cross-tab recovery verify the current user before counter upload completes.');

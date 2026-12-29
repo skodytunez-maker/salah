@@ -1,49 +1,29 @@
 {
   "schema": 1,
-  "version": 656,
-  "baseCommit": "a67caf1e1ce907835696a9a204748d46afd7794a",
-  "note": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks.",
-  "previousReleaseSource": "export const APP_VERSION=655;\nexport const APP_UPDATED_AT='2026-12-29';\nexport const APP_UPDATE_DATE='29 декабря 2026';\nexport const APP_CHANGES=[\"SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!\"];\nexport const APP_ANNOUNCEMENT={\"version\":655,\"date\":\"2026-12-29\",\"changes\":[\"SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!\"]};\nexport const APP_NEWS_UNTIL='2027-01-05T23:59:59Z';\n",
+  "version": 657,
+  "baseCommit": "b94ac6de7b2073cc5a92e23073547569a84ce0b9",
+  "note": "Resume verified sessions after late renewal without waiting for counter uploads.",
+  "previousReleaseSource": "export const APP_VERSION=656;\nexport const APP_UPDATED_AT='2026-12-29';\nexport const APP_UPDATE_DATE='29 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":655,\"date\":\"2026-12-29\",\"changes\":[\"SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!\"]};\nexport const APP_NEWS_UNTIL='2027-01-05T23:59:59Z';\n",
   "allowed": [
     {
-      "path": "dist/js/owner-return-core.js",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
-    },
-    {
-      "path": "supabase/functions/owner-reminders/index.ts",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
-    },
-    {
-      "path": "supabase/functions/background-reminders/index.ts",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
-    },
-    {
-      "path": "dist/js/owner-return.js",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
-    },
-    {
-      "path": "scripts/check-owner-return.mjs",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
-    },
-    {
       "path": "dist/js/app-release.js",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+      "reason": "Quiet release 657"
     },
     {
       "path": "dist/sw.js",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
-    },
-    {
-      "path": "supabase/migrations/20261229041432_owner_broadcast_opted_in_accounts.sql",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
-    },
-    {
-      "path": "scripts/check-owner-return-ui.mjs",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+      "reason": "Update cache and resource sizes"
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+      "reason": "Review release 657"
+    },
+    {
+      "path": "dist/js/counter-account.js",
+      "reason": "Recheck restored sessions and reopen the account before syncing"
+    },
+    {
+      "path": "scripts/check-counter-account.mjs",
+      "reason": "Cover renewal and storage events during a stalled sync"
     }
   ],
   "generated": [
@@ -3135,7 +3115,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "9d081d2f771512553840c0c5a993c9da6f342fba"
+      "sha": "63f30776e9f61ef644b6373eb51639cc7771dfa6"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -4859,11 +4839,11 @@
     },
     {
       "path": "dist/js/owner-return-core.js",
-      "sha": "e781da9f6ea66f73148f900d39acfc1c5f042f11"
+      "sha": "f2896ea171a38923534e9223c4d967206e3fcfad"
     },
     {
       "path": "dist/js/owner-return.js",
-      "sha": "914d186eae2a2416e340e9def8f7713ec309c023"
+      "sha": "b366cc807b1cf6901e23cc61f15e1f7327991bae"
     },
     {
       "path": "dist/js/owner-support-status.js",
@@ -5799,7 +5779,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "1c727ee9268cedcc5c475822e6ab5173049dc20d"
+      "sha": "0917a746308ecfaacffeaaf8b3141df0c98b6e31"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6371,7 +6351,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "18261adb1f8bf633be672957f2ff36516bfa5f7a"
+      "sha": "84c116c8823f7479e82e001dfa034b1e02933348"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -8071,11 +8051,11 @@
     },
     {
       "path": "scripts/check-owner-return-ui.mjs",
-      "sha": "2fa099e38cc2f600c6291900e1b8eaacf5803248"
+      "sha": "c1e619134f6c872bbb109197d87916dc93c2d44b"
     },
     {
       "path": "scripts/check-owner-return.mjs",
-      "sha": "ae1768019316850b59eb1dc1e2201572e5e74ee1"
+      "sha": "dce269e9f4e6291c924f4d48d01eef93044621e0"
     },
     {
       "path": "scripts/check-owner-role-privacy.mjs",
@@ -9039,7 +9019,7 @@
     },
     {
       "path": "supabase/functions/background-reminders/index.ts",
-      "sha": "e41b2b62b0253da1c08d9586e8602dcf59ca0a73"
+      "sha": "8c0bd873c1e2f4ea3c2f70a1980daac772cd5d8f"
     },
     {
       "path": "supabase/functions/background-reminders/native-support-dispatch.mjs",
@@ -9199,7 +9179,7 @@
     },
     {
       "path": "supabase/functions/owner-reminders/index.ts",
-      "sha": "a0cd5cadc217f96bd5783ab7887b03b429eda723"
+      "sha": "3c23737d977afd5a9f2201a04879e77d4a2ea019"
     },
     {
       "path": "supabase/functions/owner-reminders/runtime.txt",
@@ -9844,6 +9824,10 @@
     {
       "path": "supabase/migrations/20261229040601_protect_listening_streaks_december_outage.sql",
       "sha": "10f57786b70a38518fcf8b24c0cd9bf30bda047b"
+    },
+    {
+      "path": "supabase/migrations/20261229041432_owner_broadcast_opted_in_accounts.sql",
+      "sha": "ce9a1312957774c42618faaa9d45a3c86bac775d"
     }
   ]
 }
