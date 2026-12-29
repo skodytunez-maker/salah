@@ -1,29 +1,49 @@
 {
   "schema": 1,
-  "version": 655,
-  "baseCommit": "11be75dec5ea017be9e49308f5bbc4ad40f2bee3",
-  "note": "Notify SALAH users of service recovery and preserve streaks during the outage.",
-  "previousReleaseSource": "export const APP_VERSION=654;\nexport const APP_UPDATED_AT='2026-12-25';\nexport const APP_UPDATE_DATE='25 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":638,\"date\":\"2026-12-19\",\"changes\":[\"Светлая тема SALAH. Светлая тема теперь работает и внутри разделов. В «Основах веры» каждый столп выделен отдельно. Чтобы открыть полный плеер, нажмите на портрет или название суры.\"]};\nexport const APP_NEWS_UNTIL='2026-12-26T23:59:59Z';\n",
+  "version": 656,
+  "baseCommit": "a67caf1e1ce907835696a9a204748d46afd7794a",
+  "note": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks.",
+  "previousReleaseSource": "export const APP_VERSION=655;\nexport const APP_UPDATED_AT='2026-12-29';\nexport const APP_UPDATE_DATE='29 декабря 2026';\nexport const APP_CHANGES=[\"SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!\"];\nexport const APP_ANNOUNCEMENT={\"version\":655,\"date\":\"2026-12-29\",\"changes\":[\"SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!\"]};\nexport const APP_NEWS_UNTIL='2027-01-05T23:59:59Z';\n",
   "allowed": [
     {
+      "path": "dist/js/owner-return-core.js",
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+    },
+    {
+      "path": "supabase/functions/owner-reminders/index.ts",
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+    },
+    {
+      "path": "supabase/functions/background-reminders/index.ts",
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+    },
+    {
+      "path": "dist/js/owner-return.js",
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+    },
+    {
+      "path": "scripts/check-owner-return.mjs",
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+    },
+    {
       "path": "dist/js/app-release.js",
-      "reason": "Public service recovery notice"
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
     },
     {
       "path": "dist/sw.js",
-      "reason": "Refresh app shell and byte sizes"
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+    },
+    {
+      "path": "supabase/migrations/20261229041432_owner_broadcast_opted_in_accounts.sql",
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
+    },
+    {
+      "path": "scripts/check-owner-return-ui.mjs",
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Review release 655"
-    },
-    {
-      "path": "dist/js/release-illustrations.js",
-      "reason": "Show service recovery message and streak medals"
-    },
-    {
-      "path": "supabase/migrations/20261229040601_protect_listening_streaks_december_outage.sql",
-      "reason": "Record deployed outage protection"
+      "reason": "Add opt-in broadcasts for the owner, preserving MFA, quiet hours and recipient checks."
     }
   ],
   "generated": [
@@ -3115,7 +3135,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "131d7799d12a6c44bcaf928bd530bb9230ffe43c"
+      "sha": "9d081d2f771512553840c0c5a993c9da6f342fba"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -5299,7 +5319,7 @@
     },
     {
       "path": "dist/js/release-illustrations.js",
-      "sha": "09c1514b1376d23090338eac0b756e711eabf085"
+      "sha": "8da99164c1108f8a5f51b972010564d22d8e11f2"
     },
     {
       "path": "dist/js/release-reactions.js",
@@ -5779,7 +5799,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "d699d891dc7e6c2bfb2b8cd3b7d971671c01b706"
+      "sha": "1c727ee9268cedcc5c475822e6ab5173049dc20d"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6351,7 +6371,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "cd9763a7e922a5b9358208fb5eff2f4cf3ee8974"
+      "sha": "18261adb1f8bf633be672957f2ff36516bfa5f7a"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -9820,6 +9840,10 @@
     {
       "path": "supabase/migrations/20261224120000_together_clock.sql",
       "sha": "83f266b5e20602a1920f32a3dc5dfa1f858e79e0"
+    },
+    {
+      "path": "supabase/migrations/20261229040601_protect_listening_streaks_december_outage.sql",
+      "sha": "10f57786b70a38518fcf8b24c0cd9bf30bda047b"
     }
   ]
 }

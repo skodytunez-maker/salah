@@ -514,7 +514,7 @@ async function dispatchNativeSupportPush({db,sender,clock=Date.now}){
  }}));return sent;
 }
 
-const RETURN_DAYS=[7,14,30];
+const RETURN_DAYS=[0,7,14,30];
 const RETURN_COOLDOWN=7*86400000;
 const RETURN_TTL=120000;
 const RETURN_DEFAULT_TEXT='Уделим несколько минут Корану и азкарам? Откройте SALAH.';
@@ -525,7 +525,7 @@ function returnAllowedAt(now,zone){try{if(typeof zone!=='string'||zone.length>80
 function returnRecipientReady(row,now){
  if(!row||!RETURN_UUID.test(row.user||'')||!RETURN_UUID.test(row.device||'')||!RETURN_UUID.test(row.id||'')||!['web','native'].includes(row.channel)||!RETURN_DAYS.includes(row.days)||row.confirmed!==true||row.anonymous!==false||row.banned!==false||row.sessionActive!==true||row.deviceEnabled!==true||!returnAllowedAt(now,row.timeZone))return false;
  const last=returnStamp(row.lastVisit),snapshot=returnStamp(row.activityAt),sent=returnStamp(row.lastSent),expires=returnStamp(row.campaignExpires);
- return !!last&&!!snapshot&&!!expires&&expires>now&&now-last>=row.days*86400000&&last<=snapshot&&(!sent||now-sent>=RETURN_COOLDOWN)&&!!returnText(row.body);
+ return !!last&&!!snapshot&&!!expires&&expires>now&&now-last>=row.days*86400000&&(row.days===0||last<=snapshot)&&(!sent||now-sent>=RETURN_COOLDOWN)&&!!returnText(row.body);
 }
 function ownerReturnNotice(row,now){
  if(!returnRecipientReady(row,now))return null;

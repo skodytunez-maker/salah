@@ -9,6 +9,10 @@ const id=crypto.randomUUID(),user=crypto.randomUUID(),device=crypto.randomUUID()
 const row={id,user,device,channel:'web',timeZone:'UTC',days:7,confirmed:true,anonymous:false,banned:false,sessionActive:true,deviceEnabled:true,lastVisit:now-8*day,activityAt:now-8*day,campaignExpires:now+day,body:RETURN_DEFAULT_TEXT};
 assert.equal(returnRecipientReady(row,now),true);for(const patch of[{confirmed:false},{anonymous:true},{banned:true},{sessionActive:false},{deviceEnabled:false},{lastVisit:now},{lastVisit:now-7*day},{lastSent:now-day},{campaignExpires:now},{timeZone:'unknown'},{body:'\u0000text'}, {user:'bad'}])assert.equal(returnRecipientReady({...row,...patch},now),false,JSON.stringify(patch));
 assert.equal(returnAllowedAt(Date.parse('2026-11-02T22:00:00Z'),'UTC'),false);assert.equal(returnAllowedAt(Date.parse('2026-11-02T08:00:00Z'),'UTC'),true);
+const everyone={...row,days:0,lastVisit:now};
+assert.equal(returnRecipientReady(everyone,now),true);
+for(const patch of [{lastSent:now-day},{deviceEnabled:false},{sessionActive:false},{anonymous:true},{days:-1}])assert.equal(returnRecipientReady({...everyone,...patch},now),false);
+assert.equal(safeReturnCampaign({id,state:'draft',days:0,body:row.body}).days,0);
 const notice=ownerReturnNotice(row,now);assert.equal(notice.url,'#home');assert.equal(notice.expiresAt-now,120000);assert.equal(notice.user,user);
 let requests=0;const report={id,state:'draft',days:7,body:row.body,reachable:1,token:'DO_NOT_EXPOSE',subscription:'DO_NOT_EXPOSE'};
 const deps={getUser:async()=>({data:{user:{id:owner,email_confirmed_at:'2026-10-01',factors:[{factor_type:'totp',status:'verified'}]}}}),getClaims:async()=>({data:{claims:{sub:owner,iss:'https://kbltwszfvphgbxdbczsb.supabase.co/auth/v1',session_id:sid,aal:'aal2'}}}),isSessionActive:async()=>true,request:async(uid,session,action,input)=>{requests++;assert.equal(uid,owner);assert.equal(session,sid);assert.equal(input.id,id);return report;}};
