@@ -32,3 +32,7 @@ Rollout refreshes the web cache to `tyumen-table-v3` and the server cache to `ty
 The selected Calendar source previously stopped at 30 November. Add all 31 days from the owner-supplied photo labeled Tyumen December 2026, including the separately printed first Asr and mosque Asr values. The printed method is Spiritual Administration of Muslims of the Moscow Region. The Auto and Al-Hakk choices retain their December source.
 
 The app precaches the added table. Publish the file before deploying the updated reminder worker. The explicit Calendar reminder cache advances to v5 so a saved November-only result cannot hide December.
+
+## January 2027
+
+Auto and Calendar include the supplied Tyumen calendar for 1–31 January 2027. Both printed Asr times are preserved. All 217 values were compared with OCR of the original photo. Explicit Al-Hakk remains separate. Deploy the reminder worker after the public JSON becomes available. Its v6 cache for Auto and Calendar excludes stale December-only results.

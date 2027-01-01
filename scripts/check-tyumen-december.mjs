@@ -44,7 +44,7 @@ updateSettings({city,school:1,tyumenTimeSource:'calendar'});
 const legacyCache=new Map([['tyumen-published-v4:calendar',{}]]);
 const calendarSettings={...p,tyumenTimeSource:'calendar'};
 const server=await scheduleRows(calendarSettings,Date.parse(day+'T12:00:00+05:00'),{cache:{get:async k=>legacyCache.get(k),put:async(k,v)=>legacyCache.set(k,v)},fetcher:fileResponse});
-assert.ok(legacyCache.has('tyumen-published-v5:calendar'),'Ignore stale November-only combined cache');
+assert.ok(legacyCache.has('tyumen-published-v6:calendar'),'Ignore stale November-only combined cache');
 const web=await loadMonth(day);
 assert.equal(web[day].source,'tyumen-table');
 assert.equal(web['2026-11-30'].source,'tyumen-table');
@@ -75,3 +75,39 @@ for(const tyumenTimeSource of ['auto','al-hakk']){
 const worker=await readFile(new URL('../dist/sw.js',import.meta.url),'utf8');
 assert.ok(JSON.parse(worker.match(/const ASSETS=(\[[^\n]*\]);/)[1]).includes('./data/tyumen-december-2026.json'));
 console.log('PASS: user-selected December calendar loads all 31 verified rows, both Asr values, saved offline data and its own reminder cache. Auto and Al-Hakk keep their original December source.');
+
+// January follows December in both Auto and Calendar. The explicit Al-Hakk selection stays isolated.
+const january=JSON.parse(await readFile(new URL('../dist/data/tyumen-january-2027.json',import.meta.url),'utf8'));
+assert.equal(Object.keys(january.days).length,31);
+assert.ok(JSON.parse(worker.match(/const ASSETS=(\[[^\n]*\]);/)[1]).includes('./data/tyumen-january-2027.json'));
+await assert.rejects(loadMonth('2027-01-01'),/нет данных/);
+for(const source of ['auto','calendar']){
+ updateSettings({tyumenTimeSource:source});
+ const webDays=await loadMonth('2027-01-01');
+ const prefs=preferences({...calendarSettings,tyumenTimeSource:source});
+ const cacheRows=new Map([['tyumen-published-v5:calendar',{}],['tyumen-published-v4:auto',{}]]);
+ const rows=await scheduleRows(prefs,Date.parse('2027-01-01T12:00:00+05:00'),{cache:{get:async k=>cacheRows.get(k),put:async(k,v)=>cacheRows.set(k,v)},fetcher:fileResponse});
+ for(let i=1;i<=31;i++){
+  const date='2027-01-'+String(i).padStart(2,'0'),row=january.days[date];
+  assert.equal(row.timezone,city.timezone);
+  assert.deepEqual(webDays[date],row);
+  assert.deepEqual(rows[date],row);
+  const {Fajr,Sunrise,Dhuhr,Asr,Maghrib,Isha}=row.timings;
+  const values=[Fajr,Sunrise,Dhuhr,row.asrFirst,Asr,Maghrib,Isha];
+  for(const [j,value] of values.entries()){
+   assert.ok(value.startsWith(date+'T')&&value.endsWith('+05:00'));
+   if(j)assert.ok(Date.parse(value)>Date.parse(values[j-1]));
+  }
+  for(const school of [0,1]){
+   const times=timingsFor(date,webDays,school);
+   assert.equal(times.Asr,Date.parse(school?Asr:row.asrFirst));
+   assert.equal(times.Asr,serverTimings(date,rows,{...prefs,school}).Asr);
+   assert.equal(buildPrayerWidgetSnapshot({city,school,method:3,startDay:date,days:webDays,timingsFor:d=>timingsFor(d,webDays,school)}).days[0].prayers.Asr,times.Asr);
+  }
+ }
+ assert.equal(formatTime(timingsFor('2027-01-31',webDays,1).Asr,city.timezone),'15:09');
+ globalThis.fetch=async()=>{throw Error('offline')};
+ assert.deepEqual((await loadMonth('2027-01-15'))['2027-01-15'],january.days['2027-01-15']);
+ globalThis.fetch=fileResponse;
+}
+console.log('PASS: January 2027, both Asr columns, web, widget, offline, reminder rows and source isolation.');

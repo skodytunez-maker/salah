@@ -89,7 +89,7 @@ export async function scheduleRows(p,now,{cache,fetcher=fetch}){
  if(isTyumen(p)){
   // Never invent a new Tyumen timetable when no approved local month exists.
   const source=normalizeTyumenSource(p.tyumenTimeSource);
-  const key=source==='calendar'?'tyumen-published-v5:calendar':'tyumen-published-v4:'+source;
+  const key=source==='al-hakk'?'tyumen-published-v4:al-hakk':'tyumen-published-v6:'+source;
   const saved=await cache.get(key,now);
   if(saved)return saved;
   for(const file of tyumenSourceFiles(p.tyumenTimeSource)){const data=await json(PUBLIC_APP+'data/'+file+(file==='tyumen-november-2026.json'?'?source=2026-11-15':''));Object.assign(rows,data.days||{});}

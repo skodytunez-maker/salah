@@ -1,29 +1,49 @@
 {
   "schema": 1,
-  "version": 657,
-  "baseCommit": "b94ac6de7b2073cc5a92e23073547569a84ce0b9",
-  "note": "Resume verified sessions after late renewal without waiting for counter uploads.",
-  "previousReleaseSource": "export const APP_VERSION=656;\nexport const APP_UPDATED_AT='2026-12-29';\nexport const APP_UPDATE_DATE='29 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":655,\"date\":\"2026-12-29\",\"changes\":[\"SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!\"]};\nexport const APP_NEWS_UNTIL='2027-01-05T23:59:59Z';\n",
+  "version": 658,
+  "baseCommit": "c8438c394b2ccfa2c80520109d50e77998203162",
+  "note": "Tyumen January 2027 timetable with both published Asr columns.",
+  "previousReleaseSource": "export const APP_VERSION=657;\nexport const APP_UPDATED_AT='2026-12-29';\nexport const APP_UPDATE_DATE='29 декабря 2026';\nexport const APP_CHANGES=[];\nexport const APP_ANNOUNCEMENT={\"version\":655,\"date\":\"2026-12-29\",\"changes\":[\"SALAH снова работает. Мы восстановили ударные серии, которые прервались из-за сбоя 25–28 декабря. Если вы вышли из аккаунта, войдите снова. Благодарим за терпение!\"]};\nexport const APP_NEWS_UNTIL='2027-01-05T23:59:59Z';\n",
   "allowed": [
     {
       "path": "dist/js/app-release.js",
-      "reason": "Quiet release 657"
+      "reason": "Quiet release 658"
     },
     {
       "path": "dist/sw.js",
-      "reason": "Update cache and resource sizes"
+      "reason": "Precache January and refresh resource sizes"
     },
     {
       "path": "docs/change-scope.json",
-      "reason": "Review release 657"
+      "reason": "Review release 658"
     },
     {
-      "path": "dist/js/counter-account.js",
-      "reason": "Recheck restored sessions and reopen the account before syncing"
+      "path": "dist/data/tyumen-january-2027.json",
+      "reason": "Owner supplied January calendar"
     },
     {
-      "path": "scripts/check-counter-account.mjs",
-      "reason": "Cover renewal and storage events during a stalled sync"
+      "path": "dist/js/tyumen-source.js",
+      "reason": "January for Auto and Calendar"
+    },
+    {
+      "path": "supabase/functions/background-reminders/core.mjs",
+      "reason": "Invalidate pre-January timetable caches"
+    },
+    {
+      "path": "supabase/functions/background-reminders/index.ts",
+      "reason": "Regenerate reminder bundle"
+    },
+    {
+      "path": "scripts/check-tyumen-december.mjs",
+      "reason": "Verify January following December, widget, web and server"
+    },
+    {
+      "path": "scripts/check-tyumen-november.mjs",
+      "reason": "Expect updated Calendar cache namespace"
+    },
+    {
+      "path": "docs/tyumen-sources.md",
+      "reason": "Document January coverage"
     }
   ],
   "generated": [
@@ -3115,7 +3135,7 @@
     },
     {
       "path": "dist/js/app-release.js",
-      "sha": "63f30776e9f61ef644b6373eb51639cc7771dfa6"
+      "sha": "ea74b5f172df11e5cf068734b9efa06a7dbc26a2"
     },
     {
       "path": "dist/js/app-sharing.js",
@@ -3271,7 +3291,7 @@
     },
     {
       "path": "dist/js/counter-account.js",
-      "sha": "4a402b23f87d4ab007664c39c3ae76461182cc67"
+      "sha": "8511b9693f741cc2ad9beacebf88ec7b58c77b92"
     },
     {
       "path": "dist/js/counter-sync-core.js",
@@ -5779,7 +5799,7 @@
     },
     {
       "path": "dist/sw.js",
-      "sha": "0917a746308ecfaacffeaaf8b3141df0c98b6e31"
+      "sha": "0363ea5a4f16615912a4dd51a506fdb2323a7e9a"
     },
     {
       "path": "dist/theme-boot.js",
@@ -6351,7 +6371,7 @@
     },
     {
       "path": "docs/change-scope.json",
-      "sha": "84c116c8823f7479e82e001dfa034b1e02933348"
+      "sha": "afb79a61953eee4000ca32b3000119dbfebe475e"
     },
     {
       "path": "docs/city-wallpapers-20261016.json",
@@ -7567,7 +7587,7 @@
     },
     {
       "path": "scripts/check-counter-account.mjs",
-      "sha": "fb1d36f0b997f003ed095702fa273fce7d3f922d"
+      "sha": "c4f841f0ec28585abd1bf281db8b99ea15ab31c3"
     },
     {
       "path": "scripts/check-counter-sync.mjs",
